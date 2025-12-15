@@ -11,9 +11,11 @@ import ProtectedRoute from './components/ProtectedRoute';
 // Pages
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import Courses from './pages/Courses';
 import EBooks from './pages/E-books';
 import Consultation from './pages/Consultation';
+import LiveCourses from './pages/LiveCourses';
 import Profile from './pages/Dashboard/Profile';
 
 // Placeholder Pages for un-generated files to prevent build errors
@@ -47,9 +49,9 @@ const App: React.FC = () => {
             {/* Public Routes */}
             <Route path={ROUTES.HOME} element={<Home />} />
             <Route path={ROUTES.LOGIN} element={<Login />} />
-            <Route path={ROUTES.REGISTER} element={<Placeholder title="Register" />} />
+            <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
             <Route path={ROUTES.COURSES} element={<Courses />} />
-            <Route path={ROUTES.LIVE_COURSES} element={<Placeholder title="Live Courses" />} />
+            <Route path={ROUTES.LIVE_COURSES} element={<LiveCourses title="Live Courses" />} />
             <Route path={ROUTES.CAREER_SUPPORT} element={<Placeholder title="Career Support" />} />
             <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
             <Route path="/courses/:id" element={<Placeholder title="Course Details" />} />

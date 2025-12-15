@@ -1,17 +1,7 @@
 import React from "react";
 import { Star, Clock, User, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-
-interface CourseCardProps {
-  id: number;
-  title: string;
-  instructor: string;
-  price: number;
-  rating: number;
-  image: string;
-  duration: string;
-  category: string;
-}
+import { CourseCardProps } from '../utils/types';
 
 const CourseCard: React.FC<CourseCardProps> = ({
   id,

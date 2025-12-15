@@ -1,5 +1,14 @@
-import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
-import api from '../api/axios';
+import React, {
+  createContext,
+  useState,
+  useEffect,
+  ReactNode,
+  useContext,
+} from 'react';
+
+/* =======================
+   Types
+======================= */
 
 interface User {
   id: number;
@@ -9,102 +18,158 @@ interface User {
   role: 'student' | 'instructor' | 'admin';
 }
 
+interface RegisterData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}
+
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (userData: any) => Promise<void>;
-  logout: () => void;
   isAuthenticated: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (data: RegisterData) => Promise<void>;
+  logout: () => void;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+/* =======================
+   Context
+======================= */
 
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
+
+/* =======================
+   Provider
+======================= */
+
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+
+  /* =======================
+     Check Auth on Load
+  ======================= */
 
   useEffect(() => {
-    checkAuthStatus();
+    const token = localStorage.getItem('access_token');
+
+    if (token) {
+      console.log('🔐 Existing token found, restoring session');
+
+      setUser({
+        id: 1,
+        email: 'demo@student.com',
+        firstName: 'Demo',
+        lastName: 'User',
+        role: 'student',
+      });
+    }
+
+    setLoading(false);
   }, []);
 
-  const checkAuthStatus = async () => {
-    const token = localStorage.getItem('access_token');
-    if (token) {
-      try {
-        // Mocking user fetch for demo if backend isn't live
-        // const response = await api.get('/user/profile/');
-        // setUser(response.data);
-        
-        // Simulating successful profile fetch
-        setUser({
-            id: 1,
-            email: 'student@gradleap.com',
-            firstName: 'Demo',
-            lastName: 'User',
-            role: 'student'
-        });
-      } catch (error) {
-        logout();
-      }
-    }
-    setLoading(false);
-  };
+  /* =======================
+     Login
+  ======================= */
 
   const login = async (email: string, password: string) => {
-    // Real API call would be:
-    // const response = await api.post('/auth/login/', { email, password });
-    // localStorage.setItem('access_token', response.data.access);
-    // localStorage.setItem('refresh_token', response.data.refresh);
-    // setUser(response.data.user);
+    console.log('🟢 LOGIN REQUEST');
+    console.log({ email, password });
 
-    // Mock Simulation
     return new Promise<void>((resolve) => {
-        setTimeout(() => {
-            localStorage.setItem('access_token', 'mock_access_token');
-            localStorage.setItem('refresh_token', 'mock_refresh_token');
-            setUser({
-                id: 1,
-                email: email,
-                firstName: 'Demo',
-                lastName: 'User',
-                role: 'student'
-            });
-            resolve();
-        }, 1000);
+      setTimeout(() => {
+        localStorage.setItem('access_token', 'mock_access_token');
+        localStorage.setItem('refresh_token', 'mock_refresh_token');
+
+        setUser({
+          id: 1,
+          email,
+          firstName: 'Demo',
+          lastName: 'User',
+          role: 'student',
+        });
+
+        console.log('✅ LOGIN SUCCESS');
+        resolve();
+      }, 1000);
     });
   };
 
-  const register = async (userData: any) => {
-    // Real API: await api.post('/auth/register/', userData);
-    return new Promise<void>((resolve) => setTimeout(resolve, 1000));
+  /* =======================
+     Register
+  ======================= */
+
+  const register = async (data: RegisterData) => {
+    console.log('🟡 REGISTER REQUEST');
+    console.log(data);
+
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        localStorage.setItem('access_token', 'mock_access_token');
+        localStorage.setItem('refresh_token', 'mock_refresh_token');
+
+        setUser({
+          id: Date.now(),
+          email: data.email,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          role: 'student',
+        });
+
+        console.log('✅ REGISTER SUCCESS');
+        resolve();
+      }, 1000);
+    });
   };
 
+  /* =======================
+     Logout
+  ======================= */
+
   const logout = () => {
+    console.log('🔴 LOGOUT');
+
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setUser(null);
   };
 
+  /* =======================
+     Provider Value
+  ======================= */
+
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      loading, 
-      login, 
-      register, 
-      logout,
-      isAuthenticated: !!user 
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 };
 
-// Export the hook for usage in components
+/* =======================
+   Hook
+======================= */
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
+
+  if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
+
   return context;
 };

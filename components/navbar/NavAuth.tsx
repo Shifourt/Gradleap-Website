@@ -28,10 +28,10 @@ const NavAuth = () => {
         </Link>
 
         <Link
-          to={ROUTES.REGISTER}
+          to={ROUTES.CONSULTANCY}
           className="px-5 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-secondary transition-all shadow-lg shadow-primary/30"
         >
-          Get Started
+          Free Consultation
         </Link>
       </div>
     );

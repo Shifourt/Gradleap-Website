@@ -71,6 +71,30 @@ export const MOCK_COURSES = [
   }
 ];
 
+// Mock Data for Demo Purposes Live courses (simulating DB)
+export const MOCK_LIVE_CLASSES = [
+  {
+    id: 101,
+    title: "React Hooks Deep Dive",
+    instructor: "Sarah Jenkins",
+    date: "2023-11-15",
+    time: "10:00 AM",
+    duration: "2h",
+    enrolled: true,
+    thumbnail: "https://picsum.photos/400/250?random=4",
+    meetLink: "https://meet.google.com/abc-defg-hij"
+  },
+  {
+    id: 102,
+    title: "System Design Interview Prep",
+    instructor: "Mark Cubano",
+    date: "2023-11-18",
+    time: "02:00 PM",
+    duration: "1.5h",
+    enrolled: false,
+    thumbnail: "https://picsum.photos/400/250?random=5"
+  }
+];
 
 // Mock Data for Demo Purposes e-books (simulating DB)
 export const MOCK_EBOOKS = [
