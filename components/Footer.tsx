@@ -71,7 +71,7 @@ const Footer: React.FC = () => {
               </li>
               <li className="flex items-center space-x-3 text-sm text-gray-500">
                 <Phone className="w-5 h-5 text-primary flex-shrink-0" />
-                <span>+1 (555) 123-45</span>
+                <span>+1 (555) 123-485</span>
               </li>
             </ul>
           </div>
