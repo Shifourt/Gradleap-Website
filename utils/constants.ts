@@ -14,6 +14,9 @@ export const ROUTES = {
   EBOOKS: '/ebooks',
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
+  //Courses
+  COURSE_DETAILS: (id: number) => `/courses/${id}`,
+  LIVE_COURSE_DETAILS: (id: number) => `/live-courses/${id}`,
   // Services
   STUDY_ABROAD: '/services/study-abroad',
   RESEARCH: '/services/research',
