@@ -13,6 +13,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Courses from './pages/Courses';
 import EBooks from './pages/E-books';
+import Consultation from './pages/Consultation';
 import Profile from './pages/Dashboard/Profile';
 
 // Placeholder Pages for un-generated files to prevent build errors
@@ -50,7 +51,7 @@ const App: React.FC = () => {
             <Route path={ROUTES.COURSES} element={<Courses />} />
             <Route path={ROUTES.LIVE_COURSES} element={<Placeholder title="Live Courses" />} />
             <Route path={ROUTES.CAREER_SUPPORT} element={<Placeholder title="Career Support" />} />
-            <Route path="/consultation" element={<Placeholder title="Free Consultation" />} />
+            <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
             <Route path="/courses/:id" element={<Placeholder title="Course Details" />} />
             <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
 

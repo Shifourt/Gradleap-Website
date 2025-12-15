@@ -74,40 +74,40 @@ export const MOCK_COURSES = [
 
 // Mock Data for Demo Purposes e-books (simulating DB)
 export const MOCK_EBOOKS = [
-{
-id: 1,
-title: 'Mastering React Patterns',
-author: 'John Doe',
-price: 19.99,
-rating: 4.7,
-image: 'https://picsum.photos/300/420?random=11',
-category: 'Frontend',
-pages: 320,
-format: 'PDF',
-published: '2024'
-},
-{
-id: 2,
-title: 'Django REST APIs in Practice',
-author: 'Dr. Sarah Smith',
-price: 24.99,
-rating: 4.8,
-image: 'https://picsum.photos/300/420?random=12',
-category: 'Backend',
-pages: 280,
-format: 'PDF + EPUB',
-published: '2023'
-},
-{
-id: 3,
-title: 'Applied Machine Learning with Python',
-author: 'Alex Chen',
-price: 29.99,
-rating: 4.6,
-image: 'https://picsum.photos/300/420?random=13',
-category: 'Data Science',
-pages: 410,
-format: 'PDF',
-published: '2024'
-}
+  {
+    id: 1,
+    title: 'Mastering React Patterns',
+    author: 'John Doe',
+    price: 19.99,
+    rating: 4.7,
+    image: 'https://picsum.photos/300/420?random=11',
+    category: 'Frontend',
+    pages: 320,
+    format: 'PDF',
+    published: '2024'
+  },
+  {
+    id: 2,
+    title: 'Django REST APIs in Practice',
+    author: 'Dr. Sarah Smith',
+    price: 24.99,
+    rating: 4.8,
+    image: 'https://picsum.photos/300/420?random=12',
+    category: 'Backend',
+    pages: 280,
+    format: 'PDF + EPUB',
+    published: '2023'
+  },
+  {
+    id: 3,
+    title: 'Applied Machine Learning with Python',
+    author: 'Alex Chen',
+    price: 29.99,
+    rating: 4.6,
+    image: 'https://picsum.photos/300/420?random=13',
+    category: 'Data Science',
+    pages: 410,
+    format: 'PDF',
+    published: '2024'
+  }
 ];

@@ -42,7 +42,7 @@ const HeroSection = () => {
               </Link>
 
               <Link
-                to="/consultation"
+                to={ROUTES.CONSULTANCY}
                 className="px-8 py-4 border border-gray-200 rounded-xl font-semibold text-gray-700 hover:text-primary hover:border-primary"
               >
                 Book Consultation
