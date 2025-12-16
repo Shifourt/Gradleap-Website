@@ -1,36 +1,40 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { ROUTES } from './utils/constants';
+import { AuthProvider } from '../context/AuthContext';
+import { ROUTES } from '../src/utils/constants';
 
 // Layouts
-import Navbar from './components/navbar/Navbar';
-import Footer from './components/Footer';
-import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from '../src/components/navbar/Navbar';
+import Footer from '../src/components/Footer';
+import ProtectedRoute from '../src/components/ProtectedRoute';
 
 // Pages
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Courses from './pages/Courses';
-import EBooks from './pages/E-books';
-import Consultation from './pages/Consultation';
-import LiveCourses from './pages/LiveCourses';
-import Profile from './pages/Dashboard/Profile';
+import Home from '../src/pages/Home';
+import Login from '../src/pages/Login';
+import Register from '../src/pages/Register';
+import Courses from '../src/pages/Courses';
+import EBooks from '../src/pages/E-books';
+import Consultation from '../src/pages/Consultation';
+import LiveCourses from '../src/pages/LiveCourses';
+import Profile from '../src/pages/Dashboard/Profile';
 
-// Placeholder Pages for un-generated files to prevent build errors
+// Placeholder Pages (dark-mode ready)
 const Placeholder = ({ title }: { title: string }) => (
-  <div className="min-h-screen pt-20 flex items-center justify-center bg-gray-50">
-    <div className="text-center p-8 bg-white rounded-xl shadow-lg">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{title}</h1>
-        <p className="text-gray-500">This feature is under development.</p>
+  <div className="min-h-screen pt-20 flex items-center justify-center bg-light dark:bg-dark">
+    <div className="text-center p-8 bg-white dark:bg-slate-900 rounded-xl shadow-lg dark:shadow-black/40">
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">
+        {title}
+      </h1>
+      <p className="text-gray-500 dark:text-slate-400">
+        This feature is under development.
+      </p>
     </div>
   </div>
 );
 
 const MainLayout: React.FC = () => {
   return (
-    <div className="flex flex-col min-h-screen font-sans text-gray-900">
+    <div className="flex flex-col min-h-screen font-sans bg-light dark:bg-dark text-gray-900 dark:text-slate-200">
       <Navbar />
       <main className="flex-grow">
         <Outlet />
@@ -59,7 +63,7 @@ const App: React.FC = () => {
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
-              <Route path={ROUTES.DASHBOARD} element={<Profile />} /> {/* Default to profile for now */}
+              <Route path={ROUTES.DASHBOARD} element={<Profile />} />
               <Route path={ROUTES.PROFILE} element={<Profile />} />
               <Route path={ROUTES.MY_COURSES} element={<Placeholder title="My Courses" />} />
             </Route>

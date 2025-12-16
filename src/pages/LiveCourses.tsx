@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Search, Filter } from "lucide-react";
 import { LiveClassCard } from "../components/LiveClassCard";
-import { getLiveClasses } from "../api/courses.api";
+import { getLiveClasses } from "../../api/courses.api";
 import { LiveClass } from "../utils/types";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 
 const LiveCourses: React.FC = () => {
   const [classes, setClasses] = useState<LiveClass[]>([]);

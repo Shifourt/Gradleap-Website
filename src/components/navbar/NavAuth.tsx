@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../../context/AuthContext';
 import { ROUTES } from '../../utils/constants';
 import { User, ChevronDown } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';

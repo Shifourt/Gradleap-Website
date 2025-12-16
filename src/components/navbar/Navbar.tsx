@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../utils/constants';
 
@@ -33,30 +33,37 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+<nav className="sticky top-0 z-50 bg-white/90 border-b border-gray-100">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="flex items-center justify-between h-20">
 
-          <NavLogo />
-          <div className="flex items-center gap-4">
-            <DesktopNav active={active} setActive={setActive} />
-            <NavAuth />
-          </div>
+      {/* LEFT */}
+      <NavLogo />
 
-
-          {isAuthenticated && user && active === 'profile' && (
-            <ProfileDropdown user={user} onLogout={handleLogout} />
-          )}
-          </div>
+      {/* RIGHT */}
+      <div className="flex items-center gap-4">
+        {/* Desktop menu */}
+        <div className="hidden lg:flex items-center gap-4">
+          <DesktopNav active={active} setActive={setActive} />
+          <NavAuth />
         </div>
-      <MobileNav
-        open={mobileOpen}
-        setOpen={setMobileOpen}
-        user={user}
-        isAuthenticated={isAuthenticated}
-        onLogout={handleLogout}
-      />
-    </nav>
+            {/* Mobile slide menu */}
+        <MobileNav
+          open={mobileOpen}
+          setOpen={setMobileOpen}
+          user={user}
+          isAuthenticated={isAuthenticated}
+          onLogout={handleLogout}
+        />
+      </div>
+    </div>
+  </div>
+
+  {isAuthenticated && user && active === 'profile' && (
+    <ProfileDropdown user={user} onLogout={handleLogout} />
+  )}
+</nav>
+
   );
 };
 

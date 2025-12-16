@@ -17,7 +17,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
   return (
     <>
       {/* Toggle */}
-      <div className="flex md:hidden items-center">
+      <div className="flex lg:hidden items-center">
         {isAuthenticated && (
           <div className="mr-4 w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-sm font-bold">
             {user?.firstName?.[0]}
@@ -34,7 +34,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
 
       {/* Overlay */}
       {open && (
-        <div className="md:hidden fixed inset-0 top-20 z-40 bg-white overflow-y-auto border-t pb-20 animate-in slide-in-from-top-5 duration-300">
+        <div className="lg:hidden fixed inset-0 top-20 z-40 bg-white overflow-y-auto border-t pb-20 animate-in slide-in-from-top-5 duration-300">
           <div className="p-4 space-y-2">
 
             <Link

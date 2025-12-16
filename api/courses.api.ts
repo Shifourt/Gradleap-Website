@@ -1,6 +1,6 @@
 import api from './axios';
-import { CourseCardProps, LiveClass } from '../utils/types';
-import { MOCK_COURSES, MOCK_LIVE_CLASSES } from '../utils/constants';
+import { CourseCardProps, LiveClass } from '../src/utils/types';
+import { MOCK_COURSES, MOCK_LIVE_CLASSES } from '../src/utils/constants';
 
 export const getCourses = async (): Promise<CourseCardProps[]> => {
   // return api.get('/courses/').then(res => res.data);
