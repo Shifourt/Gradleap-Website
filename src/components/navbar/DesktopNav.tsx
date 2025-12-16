@@ -44,7 +44,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
 
         {active === 'courses' && (
           <div
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[720px]
+            className="absolute top-full left-1/2 -translate-x-1/2 w-[720px]
                        bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-xl
                        border border-default overflow-hidden
                        animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl shadow-black/25"

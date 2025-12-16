@@ -14,7 +14,7 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
   return (
     <div
       className="
-        absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[800px]
+        absolute top-full left-1/2 -translate-x-1/2 w-[800px]
         bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl
         rounded-2xl shadow-xl
         border border-default
