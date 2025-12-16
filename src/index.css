@@ -2,48 +2,121 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-    font-family: 'Inter', sans-serif;
-    background-color: #f8fafc;
+/* ========================================================= */
+/* 🌙 BASE STYLES (Global, Typography, Dark Mode)            */
+/* ========================================================= */
+
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-900;
   }
-  /* Custom scrollbar for tech feel */
-  ::-webkit-scrollbar {
-    width: 8px;
+
+  html.dark {
+    @apply bg-slate-950 text-slate-100;
   }
-  ::-webkit-scrollbar-track {
-    background: #f1f1f1; 
+
+  body {
+    @apply antialiased;
   }
-  ::-webkit-scrollbar-thumb {
-    background: #119E71; 
-    border-radius: 4px;
+
+  /* Headings */
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-slate-900 dark:text-slate-100;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #0a7f5a; 
+
+  /* Paragraphs */
+  p {
+    @apply text-slate-600 dark:text-slate-400;
   }
-.nav-link {
-  color: #4b5563;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-.nav-link:hover {
-  color: #119E71;
 }
 
-.dropdown {
-  position: absolute;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-  border: 1px solid #eee;
-  z-index: 50;
-}
+/* ========================================================= */
+/* 🧱 COMPONENTS (Reusable UI Blocks)                        */
+/* ========================================================= */
 
-.dropdown-item {
-  display: block;
-  padding: 8px 16px;
-  font-size: 14px;
-}
-.dropdown-item:hover {
-  background: #f9fafb;
-  color: #119E71;
+@layer components {
+
+  /* ------------------ */
+  /* Layout Sections    */
+  /* ------------------ */
+
+  .section {
+    @apply bg-white dark:bg-slate-950 transition-colors;
+  }
+
+  .section-muted {
+    @apply bg-slate-50 dark:bg-slate-900 transition-colors;
+  }
+
+  /* ------------------ */
+  /* Cards              */
+  /* ------------------ */
+
+  .card {
+    @apply bg-white dark:bg-slate-900
+           border border-slate-200 dark:border-slate-800
+           rounded-2xl shadow-sm
+           transition-colors;
+  }
+
+  .card-dark {
+    @apply bg-slate-900;
+  }
+
+  /* ------------------ */
+  /* Text Helpers       */
+  /* ------------------ */
+
+  .text-muted {
+    @apply text-gray-500 dark:text-slate-400 transition-colors;
+  }
+
+  /* ------------------ */
+  /* Borders            */
+  /* ------------------ */
+
+  .border-default {
+    @apply border-gray-300 dark:border-slate-700 transition-colors;
+  }
+
+  /* ------------------ */
+  /* Form Elements      */
+  /* ------------------ */
+
+  .bg-background {
+    @apply bg-white dark:bg-slate-800;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg
+           border border-gray-300 dark:border-slate-700
+           bg-background
+           text-gray-900 dark:text-slate-200
+           placeholder-gray-500 dark:placeholder-slate-400
+           focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary
+           transition-colors;
+  }
+
+  /* ------------------ */
+  /* Buttons            */
+  /* ------------------ */
+
+  .btn-primary {
+    @apply flex justify-center items-center
+           px-6 py-3
+           text-sm font-medium text-white
+           bg-primary rounded-xl
+           hover:bg-secondary
+           focus:outline-none focus:ring-2 focus:ring-primary/50
+           disabled:opacity-70
+           transition-all;
+  }
+
+  .btn-outline {
+    @apply px-6 py-3 rounded-xl
+           border border-slate-300 dark:border-slate-700
+           text-slate-700 dark:text-slate-300
+           hover:border-primary hover:text-primary
+           transition-colors;
+  }
 }

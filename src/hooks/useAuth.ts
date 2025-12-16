@@ -1,6 +1,6 @@
 import { useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
-import axios from '../api/axios';
+import { AuthContext } from '../../context/AuthContext';
+import axios from '../../api/axios';
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

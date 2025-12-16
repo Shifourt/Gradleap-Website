@@ -1,27 +1,62 @@
 import { LayoutDashboard, User, LogOut } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../utils/constants';
 import DropdownItem from './DropdownItem';
+import React from 'react';
 
-const ProfileDropdown = ({ user, onLogout }: any) => {
+interface ProfileDropdownProps {
+  user: {
+    firstName: string;
+    lastName: string;
+    email: string;
+  };
+  onLogout: () => void;
+}
+
+const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => {
   return (
-    <div className="absolute top-full right-0 w-56 mt-1 bg-white rounded-xl shadow-xl border p-2">
-      <div className="px-4 py-3 border-b mb-1">
-        <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-        <p className="text-xs text-gray-500">{user.email}</p>
+    <div
+      className="
+        absolute top-full right-0 mt-2 w-56
+        bg-card dark:bg-card-dark
+        rounded-xl shadow-xl
+        border border-default
+        p-2
+        animate-in fade-in slide-in-from-top-1 duration-150
+      "
+    >
+      {/* User Info */}
+      <div className="px-4 py-3 border-b border-default mb-1">
+        <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
+          {user.firstName} {user.lastName}
+        </p>
+        <p className="text-xs text-muted">
+          {user.email}
+        </p>
       </div>
 
-      <DropdownItem to={ROUTES.DASHBOARD} icon={LayoutDashboard}>Dashboard</DropdownItem>
-      <DropdownItem to={ROUTES.PROFILE} icon={User}>Profile</DropdownItem>
+      {/* Links */}
+      <DropdownItem to={ROUTES.DASHBOARD} icon={LayoutDashboard}>
+        Dashboard
+      </DropdownItem>
 
-      <div className="h-px bg-gray-100 my-1" />
+      <DropdownItem to={ROUTES.PROFILE} icon={User}>
+        Profile
+      </DropdownItem>
 
+      <div className="h-px bg-slate-200 dark:bg-slate-800 my-1" />
+
+      {/* Logout */}
       <button
         onClick={onLogout}
-        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 rounded-lg"
+        className="
+          w-full flex items-center gap-3 px-4 py-2.5 rounded-lg
+          text-sm font-medium text-red-600 dark:text-red-400
+          hover:bg-red-50 dark:hover:bg-red-900/20
+          transition-colors
+        "
       >
         <LogOut className="w-4 h-4" />
-        Sign Out
+        Sign out
       </button>
     </div>
   );

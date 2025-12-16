@@ -18,32 +18,50 @@ import Consultation from '../src/pages/Consultation';
 import LiveCourses from '../src/pages/LiveCourses';
 import Profile from '../src/pages/Dashboard/Profile';
 
-// Placeholder Pages (dark-mode ready)
+/* -------------------- */
+/* Placeholder Component */
+/* -------------------- */
 const Placeholder = ({ title }: { title: string }) => (
-  <div className="min-h-screen pt-20 flex items-center justify-center bg-light dark:bg-dark">
-    <div className="text-center p-8 bg-white dark:bg-slate-900 rounded-xl shadow-lg dark:shadow-black/40">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div
+      className="text-center p-8 rounded-xl shadow-lg
+                 bg-white dark:bg-slate-900
+                 border border-slate-200 dark:border-slate-800"
+    >
+      <h1 className="text-2xl font-bold mb-2">
         {title}
       </h1>
-      <p className="text-gray-500 dark:text-slate-400">
+      <p className="text-slate-600 dark:text-slate-400">
         This feature is under development.
       </p>
     </div>
   </div>
 );
 
+/* -------------------- */
+/* Main Layout */
+/* -------------------- */
 const MainLayout: React.FC = () => {
   return (
-    <div className="flex flex-col min-h-screen font-sans bg-light dark:bg-dark text-gray-900 dark:text-slate-200">
+    <div
+      className="flex min-h-screen flex-col font-sans
+                 bg-slate-50 dark:bg-slate-950
+                 text-slate-900 dark:text-slate-100"
+    >
       <Navbar />
+
       <main className="flex-grow">
         <Outlet />
       </main>
+
       <Footer />
     </div>
   );
 };
 
+/* -------------------- */
+/* App */
+/* -------------------- */
 const App: React.FC = () => {
   return (
     <AuthProvider>
@@ -55,17 +73,35 @@ const App: React.FC = () => {
             <Route path={ROUTES.LOGIN} element={<Login />} />
             <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
             <Route path={ROUTES.COURSES} element={<Courses />} />
-            <Route path={ROUTES.LIVE_COURSES} element={<LiveCourses title="Live Courses" />} />
-            <Route path={ROUTES.CAREER_SUPPORT} element={<Placeholder title="Career Support" />} />
-            <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
-            <Route path="/courses/:id" element={<Placeholder title="Course Details" />} />
-            <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
+            <Route
+              path={ROUTES.LIVE_COURSES}
+              element={<LiveCourses title="Live Courses" />}
+            />
+            <Route
+              path={ROUTES.CAREER_SUPPORT}
+              element={<Placeholder title="Career Support" />}
+            />
+            <Route
+              path={ROUTES.CONSULTANCY}
+              element={<Consultation title="Free Consultation" />}
+            />
+            <Route
+              path="/courses/:id"
+              element={<Placeholder title="Course Details" />}
+            />
+            <Route
+              path={ROUTES.EBOOKS}
+              element={<EBooks title="E-books" />}
+            />
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
               <Route path={ROUTES.DASHBOARD} element={<Profile />} />
               <Route path={ROUTES.PROFILE} element={<Profile />} />
-              <Route path={ROUTES.MY_COURSES} element={<Placeholder title="My Courses" />} />
+              <Route
+                path={ROUTES.MY_COURSES}
+                element={<Placeholder title="My Courses" />}
+              />
             </Route>
           </Route>
         </Routes>

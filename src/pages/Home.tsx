@@ -6,7 +6,7 @@ import CTASection from '../components/home/CTASection';
 
 const Home = () => {
   return (
-    <div className="overflow-x-hidden">
+    <div className="overflow-x-hidden bg-slate-50 dark:bg-slate-950">
       <HeroSection />
       <StatsSection />
       <FeaturesSection />
@@ -17,3 +17,4 @@ const Home = () => {
 };
 
 export default Home;
+

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAuth } from '../../../hooks/useAuth';
+import { useAuth } from '../../hooks/useAuth';
 import { User, Mail, Book, Award, Clock } from 'lucide-react';
 
 const Profile: React.FC = () => {

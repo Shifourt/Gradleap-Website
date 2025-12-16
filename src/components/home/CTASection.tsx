@@ -3,14 +3,14 @@ import { ROUTES } from '../../utils/constants';
 
 const CTASection = () => {
   return (
-    <section className="py-24 bg-white relative overflow-hidden">
+    <section className="py-24 section relative overflow-hidden">
       {/* Decorative blobs */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-primary/20 rounded-full blur-3xl opacity-40" />
       <div className="absolute bottom-0 left-0 w-72 h-72 bg-secondary/20 rounded-full blur-3xl opacity-40" />
 
       <div className="max-w-5xl mx-auto px-4 relative z-10 text-center">
-        <div className="bg-gradient-to-r from-primary to-secondary rounded-3xl p-12 md:p-20 text-white shadow-2xl shadow-primary/30">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
+        <div className="bg-primary dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl p-12 md:p-20 text-white shadow-2xl shadow-primary/30">
+          <h2 className="text-3xl text-white dark:text-slate-100 md:text-4xl font-bold mb-6">
             Ready to transform your career?
           </h2>
 

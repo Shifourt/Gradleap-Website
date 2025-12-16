@@ -5,7 +5,7 @@ import { ROUTES } from '../../utils/constants';
 
 const HeroSection = () => {
   return (
-    <section className="relative pt-20 pb-32 bg-white overflow-hidden">
+    <section className="relative pt-20 pb-32 bg-white dark:bg-slate-950 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] opacity-25" />
       <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl opacity-50" />
@@ -22,14 +22,14 @@ const HeroSection = () => {
               Next-Gen Learning Platform
             </span>
 
-            <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 mb-6">
+            <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">
               Leap into the future with <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
                 GradLeap
               </span>
             </h1>
 
-            <p className="text-xl text-gray-500 mb-10">
+            <p className="text-xl text-slate-600 dark:text-slate-400 mb-10">
               Unlock your potential with industry-leading courses in Software Engineering, Data Science, and Research.
             </p>
 
@@ -43,7 +43,10 @@ const HeroSection = () => {
 
               <Link
                 to={ROUTES.CONSULTANCY}
-                className="px-8 py-4 border border-gray-200 rounded-xl font-semibold text-gray-700 hover:text-primary hover:border-primary"
+                className="px-8 py-4 border border-slate-300 dark:border-slate-700
+             rounded-xl font-semibold
+             text-slate-700 dark:text-slate-300
+             hover:text-primary hover:border-primary"
               >
                 Book Consultation
               </Link>

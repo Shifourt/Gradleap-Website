@@ -14,42 +14,42 @@ const LiveCourses: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-10 pb-24 overflow-x-hidden">
+    <div className="min-h-screen bg-light dark:bg-dark pt-10 pb-24 overflow-x-hidden transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
         <div className="mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-slate-200 mb-3 transition-colors">
             Live Classes
           </h1>
-          <p className="text-gray-500 max-w-2xl">
+          <p className="text-muted max-w-2xl">
             Interact with mentors in real-time, ask questions, and join hands-on
             live workshops and bootcamps.
           </p>
         </div>
 
-        {/* Search & Filters (same pattern as Courses & E-books) */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200 mb-12">
+        {/* Search & Filters */}
+        <div className="card p-4 sm:p-5 mb-12">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
             {/* Search */}
             <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search live classes..."
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full pl-10 pr-4 py-3 border border-default rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors"
               />
             </div>
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <button className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 border border-gray-200 rounded-xl text-gray-600 hover:bg-gray-50 font-medium">
+              <button className="btn-outline w-full sm:w-auto flex items-center justify-center gap-2">
                 <Filter className="w-4 h-4" />
                 Filters
               </button>
 
-              <select className="w-full sm:w-auto px-5 py-3 border border-gray-200 rounded-xl text-gray-600 bg-transparent focus:outline-none font-medium">
+              <select className="btn-outline w-full sm:w-auto px-5 py-3 bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors">
                 <option>Upcoming</option>
                 <option>Enrolled</option>
                 <option>Past Sessions</option>
@@ -67,11 +67,11 @@ const LiveCourses: React.FC = () => {
 
         {/* Auth CTA */}
         {!isAuthenticated && (
-          <div className="mt-16 bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center max-w-3xl mx-auto">
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+          <div className="mt-16 card border-primary/20 p-8 text-center max-w-3xl mx-auto">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-slate-200 mb-2 transition-colors">
               Want to join a live session?
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-muted mb-6">
               Create an account to enroll in live workshops, bootcamps,
               and mentor-led sessions.
             </p>
