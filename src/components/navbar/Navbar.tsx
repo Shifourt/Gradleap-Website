@@ -39,7 +39,6 @@ const Navbar = () => {
       className="
         sticky top-0 z-50
         bg-white/90 dark:bg-slate-950/80
-        backdrop-blur-md
         border-b border-default
         transition-colors
       "
