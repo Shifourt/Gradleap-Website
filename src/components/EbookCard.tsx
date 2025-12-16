@@ -1,8 +1,10 @@
 import React from 'react';
 import { Star, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export interface EbookCardProps {
   id: number;
+  slug: string;
   title: string;
   author: string;
   price: number;
@@ -15,6 +17,7 @@ export interface EbookCardProps {
 }
 
 const EbookCard: React.FC<EbookCardProps> = ({
+  slug,
   title,
   author,
   price,
@@ -24,7 +27,15 @@ const EbookCard: React.FC<EbookCardProps> = ({
   format,
 }) => {
   return (
-    <div className="card shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden">
+    <Link
+      to={`/ebooks/${slug}`}
+      className="
+        card flex flex-col overflow-hidden
+        transition-all duration-300
+        hover:shadow-lg hover:-translate-y-1
+        focus:outline-none focus:ring-2 focus:ring-primary/30
+      "
+    >
       {/* Cover */}
       <div className="h-56 sm:h-64 overflow-hidden">
         <img
@@ -37,7 +48,11 @@ const EbookCard: React.FC<EbookCardProps> = ({
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-grow">
-        <h3 className="font-semibold text-lg mb-1 line-clamp-2 hover:text-primary transition">
+        <h3 className="
+          font-semibold text-lg mb-1 line-clamp-2
+          text-slate-900 dark:text-slate-100
+          hover:text-primary transition
+        ">
           {title}
         </h3>
 
@@ -56,7 +71,11 @@ const EbookCard: React.FC<EbookCardProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="mt-auto pt-4 border-t border-default flex items-center justify-between gap-3">
+        <div className="
+          mt-auto pt-4
+          border-t border-default
+          flex items-center justify-between gap-3
+        ">
           <div>
             <p className="text-primary font-bold text-xl">
               ${price}
@@ -66,13 +85,19 @@ const EbookCard: React.FC<EbookCardProps> = ({
             </p>
           </div>
 
-          <button className="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl">
+          <span className="
+            inline-flex items-center gap-2
+            px-4 py-2.5 text-sm font-medium
+            rounded-xl
+            bg-primary/10 text-primary
+            dark:bg-primary/20
+          ">
             <BookOpen className="w-4 h-4" />
             Details
-          </button>
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 };
 

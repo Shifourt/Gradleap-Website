@@ -44,7 +44,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
 
         {active === 'courses' && (
           <div
-            className="absolute top-full left-1/2 -translate-x-1/2 w-[720px]
+            className="absolute mt-0.5 top-full left-1/2 -translate-x-1/2 w-[720px]
                        bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-xl
                        border border-default overflow-hidden
                        animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl shadow-black/25"
@@ -70,7 +70,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
                   {liveCourses.slice(0, 5).map(course => (
                     <DropdownItem
                       key={course.id}
-                      to={ROUTES.LIVE_COURSE_DETAILS(course.id)}
+                      to={ROUTES.LIVE_COURSE_DETAILS(course.slug)}
                       className="block p-3 rounded-xl bg-white dark:bg-slate-900
                                  border border-default shadow-sm
                                  hover:border-primary/40 hover:shadow-md
@@ -97,20 +97,23 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
                   View all recorded courses →
                 </Link>
 
-                <div className="space-y-2">
-                  {recordedCourses.slice(0, 5).map(course => (
-                    <DropdownItem
-                      key={course.id}
-                      to={ROUTES.COURSE_DETAILS(course.id)}
-                      className="block p-3 rounded-xl bg-white dark:bg-slate-900
-                                 border border-default shadow-sm
-                                 hover:border-primary/40 hover:shadow-md
-                                 transition-all"
-                    >
-                      {course.title}
-                    </DropdownItem>
-                  ))}
-                </div>
+              <div className="space-y-2">
+                {recordedCourses.slice(0, 5).map(course => (
+                  <DropdownItem
+                    key={course.id}
+                    to={ROUTES.COURSE_DETAILS(course.slug)}
+                    className="
+                      block p-3 rounded-xl
+                      bg-white dark:bg-slate-900
+                      border border-default shadow-sm
+                      hover:border-primary/40 hover:shadow-md
+                      transition-all
+                    "
+                  >
+                    {course.title}
+                  </DropdownItem>
+                ))}
+              </div>
               </div>
 
             </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Search, Filter } from "lucide-react";
-import { LiveClassCard } from "../components/LiveClassCard";
+import { LiveCourseCard } from "../components/LiveCourseCard";
 import { getLiveClasses } from "../../api/courses.api";
 import { LiveClass } from "../utils/types";
 import { useAuth } from "../../context/AuthContext";
@@ -61,7 +61,7 @@ const LiveCourses: React.FC = () => {
         {/* Live Classes List */}
         <div className="space-y-6 max-w-5xl mx-auto">
           {classes.map((cls) => (
-            <LiveClassCard key={cls.id} liveClass={cls} />
+            <LiveCourseCard key={cls.id} liveClass={cls} />
           ))}
         </div>
 

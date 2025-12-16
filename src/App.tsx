@@ -13,7 +13,10 @@ import Home from '../src/pages/Home';
 import Login from '../src/pages/Login';
 import Register from '../src/pages/Register';
 import Courses from '../src/pages/Courses';
+import LiveCourseDetail from '../src/pages/LiveCourseDetail';
+import CourseDetail from '../src/pages/CourseDetail';
 import EBooks from '../src/pages/E-books';
+import EbookDetail from '../src/pages/EbookDetail';
 import Consultation from '../src/pages/Consultation';
 import LiveCourses from '../src/pages/LiveCourses';
 import Profile from '../src/pages/Dashboard/Profile';
@@ -86,12 +89,20 @@ const App: React.FC = () => {
               element={<Consultation title="Free Consultation" />}
             />
             <Route
-              path="/courses/:id"
-              element={<Placeholder title="Course Details" />}
+              path="/courses/recorded/:slug"
+              element={<CourseDetail title="Course Details" />}
+            />
+            <Route
+              path="/courses/live-courses/:slug"
+              element={<LiveCourseDetail title="Live Course Detail" />}
             />
             <Route
               path={ROUTES.EBOOKS}
               element={<EBooks title="E-books" />}
+            />
+            <Route
+              path={ROUTES.EbookDetail}
+              element={<EbookDetail title="EbookDetail" />}
             />
 
             {/* Protected Routes */}

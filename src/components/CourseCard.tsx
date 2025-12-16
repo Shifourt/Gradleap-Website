@@ -5,6 +5,7 @@ import { CourseCardProps } from '../utils/types';
 
 const CourseCard: React.FC<CourseCardProps> = ({
   id,
+  slug,
   title,
   instructor,
   price,
@@ -64,7 +65,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </span>
 
           <Link
-            to={`/courses/${id}`}
+            to={`/courses/recorded/${slug}`}
             className="inline-flex items-center justify-center gap-2 text-primary font-semibold hover:text-secondary transition"
           >
             View Details

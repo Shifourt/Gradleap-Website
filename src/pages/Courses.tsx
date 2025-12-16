@@ -54,11 +54,6 @@ const Courses: React.FC = () => {
           {MOCK_COURSES.map((course) => (
             <CourseCard key={course.id} {...course} />
           ))}
-
-          {/* Optional duplicates for UI fullness */}
-          {MOCK_COURSES.map((course) => (
-            <CourseCard key={`dup-${course.id}`} {...course} id={course.id + 100} />
-          ))}
         </div>
 
         {/* Load More */}

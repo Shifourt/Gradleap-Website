@@ -16,12 +16,12 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
   return (
     <div
       className="
-        absolute top-full right-0 mt-2 w-56
-        bg-card dark:bg-card-dark
+        absolute top-full right-0 mt-0.5 w-56
+        bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl
         rounded-xl shadow-xl
         border border-default
         p-2
-        animate-in fade-in slide-in-from-top-1 duration-150
+        animate-in fade-in slide-in-from-top-1 duration-150 shadow-2xl shadow-black/25
       "
     >
       {/* User Info */}

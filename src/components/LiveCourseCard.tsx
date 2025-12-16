@@ -1,12 +1,13 @@
 import React from "react";
-import { Calendar, Clock, Timer, Play } from "lucide-react";
+import { Calendar, Clock, Timer, Play, ArrowRight } from "lucide-react";
 import { LiveClass } from "../utils/types";
+import { Link } from "react-router-dom";
 
 interface LiveClassCardProps {
   liveClass: LiveClass;
 }
 
-export const LiveClassCard: React.FC<LiveClassCardProps> = ({ liveClass }) => {
+export const LiveCourseCard: React.FC<LiveClassCardProps> = ({ liveClass }) => {
   return (
     <div className="card border-default shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col sm:flex-row gap-6 p-5">
 
@@ -34,15 +35,9 @@ export const LiveClassCard: React.FC<LiveClassCardProps> = ({ liveClass }) => {
             {liveClass.title}
           </h3>
 
-          {liveClass.enrolled ? (
-            <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-800 text-green-700 dark:text-green-300 rounded-full text-xs font-bold uppercase tracking-wide">
-              Enrolled
-            </span>
-          ) : (
-            <span className="inline-block px-3 py-1 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 rounded-full text-xs font-bold uppercase tracking-wide">
-              Upcoming
-            </span>
-          )}
+          <span className="inline-block px-3 py-1 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 rounded-full text-xs font-bold uppercase tracking-wide">
+            Upcoming
+          </span>
         </div>
 
         <p className="text-muted text-sm mb-4">
@@ -69,20 +64,13 @@ export const LiveClassCard: React.FC<LiveClassCardProps> = ({ liveClass }) => {
 
         {/* Action */}
         <div className="mt-auto">
-          {liveClass.enrolled ? (
-            <a
-              href={liveClass.meetLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary w-full sm:w-auto"
-            >
-              Join Class
-            </a>
-          ) : (
-            <button className="w-full sm:w-auto btn-outline">
-              Enroll Now
-            </button>
-          )}
+          <Link
+            to={`/courses/live-courses/${liveClass.slug}`}
+            className="inline-flex items-center justify-center gap-2 text-primary font-semibold hover:text-secondary transition"
+          >
+            View Details
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
     </div>

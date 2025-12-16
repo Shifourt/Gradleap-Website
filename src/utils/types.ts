@@ -7,6 +7,7 @@ export interface RegisterData {
 
 export interface CourseCardProps {
   id: number;
+  slug: string;
   title: string;
   instructor: string;
   price: number;
@@ -18,10 +19,12 @@ export interface CourseCardProps {
 
 export interface LiveClass {
   id: number;
+  slug: string;
   title: string;
   instructor: string;
   date: string;
   time: string;
+  description: string;
   duration: string;
   enrolled: boolean;
   meetLink?: string;
