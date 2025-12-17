@@ -73,7 +73,6 @@ const MainLayout: React.FC = () => {
 const App: React.FC = () => {
   return (
     <AuthProvider>
-      <Router>
         <Routes>
           <Route element={<MainLayout />}>
             {/* Public Routes */}
@@ -122,7 +121,6 @@ const App: React.FC = () => {
             </Route>
           </Route>
         </Routes>
-      </Router>
     </AuthProvider>
   );
 };
