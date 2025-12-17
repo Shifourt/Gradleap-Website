@@ -27,6 +27,7 @@ import VideoResumeService from './pages/Career/VideoResumeService';
 import PortfolioService from './pages/Career/PortfolioService';
 import DashboardHome from './pages/Dashboard/DashboardHome';
 import MyCourses from './pages/Dashboard/MyCourses';
+import CheckoutPage from './pages/CheckoutPage';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -82,6 +83,7 @@ const App: React.FC = () => {
             <Route path={ROUTES.LOGIN} element={<Login />} />
             <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
             <Route path={ROUTES.COURSES} element={<Courses />} />
+            <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
             <Route
               path={ROUTES.LIVE_COURSES}
               element={<LiveCourses title="Live Courses" />}

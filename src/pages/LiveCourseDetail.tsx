@@ -65,8 +65,8 @@ const LiveCourseDetail: React.FC = () => {
 
         {/* Meet Link */}
         <Link
-          to="/"
-          className="inline-block px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 transition"
+          to={`/checkout/live/${liveClass.slug}`}
+          className="inline-block px-6 py-3 bg-primary text-white rounded-xl"
         >
           Enroll Now
         </Link>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Star, BookOpen, FileText } from 'lucide-react';
 import { MOCK_EBOOKS } from '../utils/constants';
 
@@ -77,9 +77,12 @@ const EbookDetail: React.FC = () => {
             <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
               ${ebook.price}
             </span>
-            <button className="btn-primary px-8">
+            <Link
+              to={`/checkout/ebook/${ebook.slug}`}
+              className="btn-primary px-8"
+            >
               Buy Now
-            </button>
+            </Link>
           </div>
         </div>
       </div>

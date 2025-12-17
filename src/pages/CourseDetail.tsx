@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Star, Clock, User, PlayCircle } from 'lucide-react';
 import { MOCK_COURSES } from '../utils/constants';
 
@@ -61,10 +61,13 @@ const CourseDetail: React.FC = () => {
               ${course.price}
             </span>
 
-            <button className="btn-primary px-8 flex items-center gap-2">
-              <PlayCircle className="w-5 h-5" />
-              {course.isLive ? 'Join Live Class' : 'Enroll Now'}
-            </button>
+            <Link
+              to={`/checkout/course/${course.slug}`}
+              className="btn-primary px-8"
+            >
+                <PlayCircle className="w-5 h-5" />
+                Enroll Now
+            </Link>
           </div>
         </div>
       </div>
