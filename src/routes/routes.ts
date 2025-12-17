@@ -8,6 +8,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
+  MYCOURSES: '/dashboard/courses',
   PROFILE: '/profile',
   LIVE_COURSES: '/courses/live',
   COURSES: '/courses/recorded',

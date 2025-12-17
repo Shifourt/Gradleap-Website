@@ -25,6 +25,8 @@ import CoverLetterService from './pages/Career/CoverLetterService';
 import SOPService from './pages/Career/SOPService';
 import VideoResumeService from './pages/Career/VideoResumeService';
 import PortfolioService from './pages/Career/PortfolioService';
+import DashboardHome from './pages/Dashboard/DashboardHome';
+import MyCourses from './pages/Dashboard/MyCourses';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -112,7 +114,8 @@ const App: React.FC = () => {
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
-              <Route path={ROUTES.DASHBOARD} element={<Profile />} />
+              <Route path={ROUTES.DASHBOARD} element={<DashboardHome />} />
+              <Route path={ROUTES.MYCOURSES} element={<MyCourses />} />
               <Route path={ROUTES.PROFILE} element={<Profile />} />
               <Route
                 path={ROUTES.MY_COURSES}
