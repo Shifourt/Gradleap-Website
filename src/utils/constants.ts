@@ -24,11 +24,11 @@ export const ROUTES = {
   CONSULTANCY: '/services/consultancy',
   // Career Support
   CAREER_SUPPORT: '/career',
-  CV: '/career/cv',
-  COVER_LETTER: '/career/cover-letter',
-  SOP: '/career/sop',
-  VIDEO_RESUME: '/career/video-resume',
-  PORTFOLIO: '/career/portfolio',
+  CV_SERVICE: "/career-services/cv",
+  COVER_LETTER_SERVICE: "/career-services/cover-letter",
+  SOP_SERVICE: "/career-services/sop",
+  VIDEO_RESUME_SERVICE: "/career-services/video-resume",
+  PORTFOLIO_SERVICE: "/career-services/portfolio",
 };
 
 // Brand Colors (for JS usage if needed outside Tailwind)

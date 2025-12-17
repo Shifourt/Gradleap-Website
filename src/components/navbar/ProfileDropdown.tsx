@@ -1,5 +1,5 @@
 import { LayoutDashboard, User, LogOut } from 'lucide-react';
-import { ROUTES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 import DropdownItem from './DropdownItem';
 import React from 'react';
 
@@ -18,7 +18,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
       className="
         absolute top-full right-0 mt-0.5 w-56
         bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl
-        rounded-xl shadow-xl
+        rounded-xl
         border border-default
         p-2
         animate-in fade-in slide-in-from-top-1 duration-150 shadow-2xl shadow-black/25

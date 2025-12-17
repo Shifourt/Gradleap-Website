@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
-import { ROUTES } from '../src/utils/constants';
+import { ROUTES } from '../src/routes/routes';
 
 // Layouts
 import Navbar from '../src/components/navbar/Navbar';
@@ -20,6 +20,11 @@ import EbookDetail from '../src/pages/EbookDetail';
 import Consultation from '../src/pages/Consultation';
 import LiveCourses from '../src/pages/LiveCourses';
 import Profile from '../src/pages/Dashboard/Profile';
+import CVService from './pages/Career/CVService';
+import CoverLetterService from './pages/Career/CoverLetterService';
+import SOPService from './pages/Career/SOPService';
+import VideoResumeService from './pages/Career/VideoResumeService';
+import PortfolioService from './pages/Career/PortfolioService';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -81,10 +86,6 @@ const App: React.FC = () => {
               element={<LiveCourses title="Live Courses" />}
             />
             <Route
-              path={ROUTES.CAREER_SUPPORT}
-              element={<Placeholder title="Career Support" />}
-            />
-            <Route
               path={ROUTES.CONSULTANCY}
               element={<Consultation title="Free Consultation" />}
             />
@@ -104,6 +105,11 @@ const App: React.FC = () => {
               path={ROUTES.EbookDetail}
               element={<EbookDetail title="EbookDetail" />}
             />
+            <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
+            <Route path={ROUTES.COVER_LETTER_SERVICE} element={<CoverLetterService />} />
+            <Route path={ROUTES.SOP_SERVICE} element={<SOPService />} />
+            <Route path={ROUTES.VIDEO_RESUME_SERVICE} element={<VideoResumeService />} />
+            <Route path={ROUTES.PORTFOLIO_SERVICE} element={<PortfolioService />} />
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>

@@ -9,7 +9,7 @@ import {
   MapPin,
   Phone,
 } from 'lucide-react';
-import { ROUTES } from '../utils/constants';
+import { ROUTES } from '../routes/routes';
 import Logo from '../assets/1.png';
 
 const Footer: React.FC = () => {

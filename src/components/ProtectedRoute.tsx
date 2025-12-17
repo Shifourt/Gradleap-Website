@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { ROUTES } from '../utils/constants';
+import { ROUTES } from '../routes/routes';
 
 const ProtectedRoute: React.FC = () => {
   const { isAuthenticated, loading } = useAuth();

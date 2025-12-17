@@ -1,7 +1,7 @@
 import React from 'react'
 import { ChevronDown, Video, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 import DropdownItem from './DropdownItem';
 import ServicesMegaMenu from './ServicesMegaMenu';
 import { recordedCourses, liveCourses } from '../../utils/courseHelpers';
@@ -45,7 +45,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
         {active === 'courses' && (
           <div
             className="absolute mt-0.5 top-full left-1/2 -translate-x-1/2 w-[720px]
-                       bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-xl
+                       bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl
                        border border-default overflow-hidden
                        animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl shadow-black/25"
           >

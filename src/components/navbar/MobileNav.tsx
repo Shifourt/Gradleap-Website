@@ -1,6 +1,6 @@
 import { Menu, X, GraduationCap, Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 import MobileAccordion from './MobileAccordion';
 
 interface Props {
@@ -116,11 +116,11 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                 </div>
 
                 {[
-                  { label: 'CV / Resume', path: ROUTES.CV },
-                  { label: 'Cover Letter', path: ROUTES.COVER_LETTER },
-                  { label: 'SOP', path: ROUTES.SOP },
-                  { label: 'Video Resume', path: ROUTES.VIDEO_RESUME },
-                  { label: 'Portfolio', path: ROUTES.PORTFOLIO },
+                  { label: 'CV / Resume', path: ROUTES.CV_SERVICE },
+                  { label: 'Cover Letter', path: ROUTES.COVER_LETTER_SERVICE },
+                  { label: 'SOP', path: ROUTES.SOP_SERVICE },
+                  { label: 'Video Resume', path: ROUTES.VIDEO_RESUME_SERVICE },
+                  { label: 'Portfolio', path: ROUTES.PORTFOLIO_SERVICE },
                 ].map(item => (
                   <Link
                     key={item.label}

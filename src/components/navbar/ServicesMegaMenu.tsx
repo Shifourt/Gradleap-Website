@@ -8,7 +8,7 @@ import {
   Library,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 
 const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
   return (
@@ -16,7 +16,7 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
       className="
         absolute top-full mt-0.5 left-1/2 -translate-x-1/2 w-[800px]
         bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl
-        rounded-2xl shadow-xl
+        rounded-2xl
         border border-default
         overflow-hidden
         animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl shadow-black/25
@@ -83,11 +83,11 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
 
           <ul className="space-y-1">
             {[
-              { label: 'CV / Resume', to: ROUTES.CV, icon: FileText },
-              { label: 'Cover Letter', to: ROUTES.COVER_LETTER, icon: PenTool },
-              { label: 'SOP', to: ROUTES.SOP, icon: FileText },
-              { label: 'Video Resume', to: ROUTES.VIDEO_RESUME, icon: Video },
-              { label: 'Portfolio', to: ROUTES.PORTFOLIO, icon: Library },
+              { label: 'CV / Resume', to: ROUTES.CV_SERVICE, icon: FileText },
+              { label: 'Cover Letter', to: ROUTES.COVER_LETTER_SERVICE, icon: PenTool },
+              { label: 'SOP', to: ROUTES.SOP_SERVICE, icon: FileText },
+              { label: 'Video Resume', to: ROUTES.VIDEO_RESUME_SERVICE, icon: Video },
+              { label: 'Portfolio', to: ROUTES.PORTFOLIO_SERVICE, icon: Library },
             ].map(item => (
               <li key={item.label}>
                 <Link

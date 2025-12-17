@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ROUTES } from '../utils/constants';
+import { ROUTES } from '../routes/routes';
 
 const Register: React.FC = () => {
   const [firstName, setFirstName] = useState('');
