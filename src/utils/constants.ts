@@ -51,7 +51,7 @@ export const MOCK_COURSES = [
     duration: '12h 30m',
     level: 'Advanced',
     language: 'English',
-    isLive: false,
+    enrolled: false,
     description:
       'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
     whatYouWillLearn: [
@@ -82,7 +82,7 @@ export const MOCK_COURSES = [
     duration: '18h 15m',
     level: 'Intermediate',
     language: 'English',
-    isLive: false,
+    enrolled: true,
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
     whatYouWillLearn: [
@@ -111,7 +111,7 @@ export const MOCK_COURSES = [
     duration: '24h 00m',
     level: 'Beginner → Advanced',
     language: 'English',
-    isLive: true,
+    enrolled: false,
     startTime: '2025-03-20T10:00:00Z',
     description:
       'Live instructor-led course covering machine learning concepts with hands-on projects.',
@@ -142,7 +142,7 @@ export const MOCK_LIVE_CLASSES = [
     time: "10:00 AM",
     description: "bangladesh",
     duration: "2h",
-    enrolled: true,
+    enrolled: false,
     thumbnail: "https://picsum.photos/400/250?random=4",
     meetLink: "https://meet.google.com/abc-defg-hij"
   },

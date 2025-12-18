@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CreditCard, Lock } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 import { MOCK_EBOOKS, MOCK_COURSES, MOCK_LIVE_CLASSES } from "../utils/constants";
 
 // ----------------------------------
@@ -21,6 +22,8 @@ interface Product {
 const CheckoutPage: React.FC = () => {
   const { type, slug } = useParams<{ type: ProductType; slug: string }>();
   const navigate = useNavigate();
+  const { isAuthenticated, loading } = useAuth();
+
 
   const product: Product | null = useMemo(() => {
     if (type === "ebook") {
@@ -51,14 +54,26 @@ const CheckoutPage: React.FC = () => {
   const total = product.price + tax;
 
   const handlePayment = () => {
+  // wait until auth state is resolved
+  if (loading) return;
+
+  // 🔒 NOT logged in → redirect to login
+  if (!isAuthenticated) {
+    navigate("/login", {
+      state: {
+        redirectTo: `/checkout/${type}/${slug}`,
+      },
+    });
+    return;
+  }
+
+  // ✅ Logged in → proceed with payment
     // 🔒 REAL FLOW:
     // 1. Call backend -> create Stripe PaymentIntent
     // 2. Confirm payment with Stripe Elements
-
-    alert("Payment successful (demo)");
-    navigate("/payment-success");
-  };
-
+  alert("Payment successful (demo)");
+  navigate("/");
+};
   return (
     <div className="min-h-screen bg-light dark:bg-dark py-12 px-4">
       <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -166,15 +181,11 @@ const CheckoutPage: React.FC = () => {
           {/* Pay Button */}
           <button
             onClick={handlePayment}
-            className="
-              btn-primary w-full py-3 text-base
-              flex items-center justify-center gap-2
-              shadow-md hover:shadow-lg
-              transition-all
-            "
+            disabled={loading}
+            className="btn-primary w-full py-3"
           >
             <CreditCard className="w-5 h-5" />
-            Pay ${total.toFixed(2)}
+            {loading ? "Checking..." : `Pay $${total.toFixed(2)}`}
           </button>
 
           {/* Footer */}
@@ -192,31 +203,6 @@ const CheckoutPage: React.FC = () => {
 export default CheckoutPage;
 
 /* ------------------------------------------------
- ROUTES (IMPORTANT)
----------------------------------------------------
-Add this to your router:
-
-<Route path="/checkout/:type/:slug" element={<CheckoutPage />} />
-
----------------------------------------------------
- HOW TO CONNECT FROM PRODUCT PAGES
----------------------------------------------------
-
-EBOOK BUTTON:
-<button onClick={() => navigate(`/checkout/ebook/${ebook.slug}`)}>
-  Buy Now
-</button>
-
-COURSE BUTTON:
-<button onClick={() => navigate(`/checkout/course/${course.slug}`)}>
-  Enroll Now
-</button>
-
-LIVE CLASS BUTTON:
-<button onClick={() => navigate(`/checkout/live/${liveClass.slug}`)}>
-  Enroll Now
-</button>
-
 ---------------------------------------------------
  BACKEND (REAL PAYMENT)
 ---------------------------------------------------
@@ -224,7 +210,6 @@ LIVE CLASS BUTTON:
 • Webhook for confirmation
 • Grant access after payment
 
-Ask me and I will build:
 ✔ Stripe backend (Node)
 ✔ SSLCommerz / bKash (Bangladesh)
 ✔ Payment success + invoice page

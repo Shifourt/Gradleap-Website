@@ -13,7 +13,10 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || ROUTES.DASHBOARD;
+  const redirectTo =
+  (location.state as { redirectTo?: string })?.redirectTo ||
+  ROUTES.DASHBOARD;
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +25,7 @@ const Login: React.FC = () => {
 
     try {
       await login(email, password);
-      navigate(from, { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError('Invalid email or password. Please try again.');
     } finally {
@@ -39,9 +42,15 @@ const Login: React.FC = () => {
             <span className="font-bold text-2xl">G</span>
           </div>
           <h2 className="text-3xl font-bold text-gray-900 dark:text-slate-200 transition-colors">Welcome back</h2>
-          <p className="mt-2 text-sm text-muted transition-colors">
-            Sign in to continue your learning journey
-          </p>
+          {location.state?.redirectTo ? (
+            <div className="text-sm text-primary text-center">
+              Please log in to continue your purchase
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-muted transition-colors">
+              Sign in to continue your learning journey
+            </p>
+          )}
         </div>
 
         {error && (

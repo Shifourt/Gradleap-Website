@@ -1,9 +1,13 @@
 import React from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { User, Mail, Book, Award, Clock } from 'lucide-react';
+import { MOCK_COURSES, MOCK_LIVE_CLASSES } from '@/src/utils/constants';
 
 const Profile: React.FC = () => {
   const { user } = useAuth();
+  const recordedCourses = MOCK_COURSES.filter(c => c.enrolled);
+  const liveCourses = MOCK_LIVE_CLASSES.filter(c => c.enrolled);
+  const AllCourses = recordedCourses.length + liveCourses.length
 
   return (
     <div className="max-w-5xl mx-auto py-10 px-4">
@@ -63,7 +67,7 @@ const Profile: React.FC = () => {
             <div className="card flex flex-col items-center justify-center py-6">
               <Book className="w-6 h-6 text-blue-500 mb-2" />
               <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                4
+                {AllCourses}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 Enrolled Courses

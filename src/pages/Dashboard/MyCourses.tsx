@@ -5,7 +5,7 @@ import RecordedCourseCard from "../../components/MyCourses/RecordedCourseCard";
 import LiveOwnedCourseCard from "../../components/MyCourses/LiveOwnedCourseCard";
 
 const MyCourses: React.FC = () => {
-  const recordedCourses = MOCK_COURSES.filter(c => !c.isLive);
+  const recordedCourses = MOCK_COURSES.filter(c => c.enrolled);
   const liveCourses = MOCK_LIVE_CLASSES.filter(c => c.enrolled);
 
   return (

@@ -5,7 +5,7 @@ import { MOCK_COURSES, MOCK_LIVE_CLASSES } from "../../utils/constants";
 import { ROUTES } from "../../utils/constants";
 
 const DashboardHome: React.FC = () => {
-  const recordedCourses = MOCK_COURSES.filter(c => !c.isLive);
+  const recordedCourses = MOCK_COURSES.filter(c => c.enrolled);
   const liveCourses = MOCK_LIVE_CLASSES.filter(c => c.enrolled);
 
   return (
