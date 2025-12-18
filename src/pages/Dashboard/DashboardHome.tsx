@@ -2,7 +2,7 @@ import React from "react";
 import { BookOpen, Video, Award, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MOCK_COURSES, MOCK_LIVE_CLASSES } from "../../utils/constants";
-import { ROUTES } from "../../utils/constants";
+import { ROUTES } from "../../routes/routes";
 
 const DashboardHome: React.FC = () => {
   const recordedCourses = MOCK_COURSES.filter(c => c.enrolled);
@@ -95,7 +95,7 @@ const DashboardHome: React.FC = () => {
                 </p>
 
                 <Link
-                  to={ROUTES.COURSE_DETAILS(course.slug)}
+                  to={ROUTES.COURSE_VIDEOS(course.slug)}
                   className="inline-flex items-center gap-2 text-primary font-medium"
                 >
                   Resume

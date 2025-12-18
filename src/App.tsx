@@ -29,6 +29,7 @@ import DashboardHome from './pages/Dashboard/DashboardHome';
 import MyCourses from './pages/Dashboard/MyCourses';
 import CheckoutPage from './pages/CheckoutPage';
 import CourseClasses from './pages/Classes/CourseClasses';
+import LiveCourseClasses from './pages/Classes/LiveCourseClasses';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -129,6 +130,10 @@ const App: React.FC = () => {
                 element={<CourseClasses title="Course Classes" />}
               />
             </Route>
+            <Route
+              path="/dashboard/courses/live-courses/:slug"
+              element={<LiveCourseClasses />}
+            />
           </Route>
         </Routes>
     </AuthProvider>

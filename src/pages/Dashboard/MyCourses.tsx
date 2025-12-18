@@ -15,28 +15,8 @@ const MyCourses: React.FC = () => {
         My Courses
       </h1>
 
-      {/* RECORDED COURSES */}
-      <section className="mb-14">
-        <div className="flex items-center gap-3 mb-6">
-          <BookOpen className="w-5 h-5 text-primary" />
-          <h2 className="text-xl font-semibold">
-            Recorded Courses
-          </h2>
-        </div>
-
-        {recordedCourses.length === 0 ? (
-          <p className="text-muted">You haven’t enrolled in any recorded courses yet.</p>
-        ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recordedCourses.map(course => (
-              <RecordedCourseCard key={course.id} course={course} />
-            ))}
-          </div>
-        )}
-      </section>
-
       {/* LIVE COURSES */}
-      <section>
+      <section className="mb-14">
         <div className="flex items-center gap-3 mb-6">
           <Video className="w-5 h-5 text-primary" />
           <h2 className="text-xl font-semibold">
@@ -50,6 +30,26 @@ const MyCourses: React.FC = () => {
           <div className="space-y-5 max-w-4xl">
             {liveCourses.map(live => (
               <LiveOwnedCourseCard key={live.id} live={live} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* RECORDED COURSES */}
+      <section>
+        <div className="flex items-center gap-3 mb-6">
+          <BookOpen className="w-5 h-5 text-primary" />
+          <h2 className="text-xl font-semibold">
+            Recorded Courses
+          </h2>
+        </div>
+
+        {recordedCourses.length === 0 ? (
+          <p className="text-muted">You haven’t enrolled in any recorded courses yet.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recordedCourses.map(course => (
+              <RecordedCourseCard key={course.id} course={course} />
             ))}
           </div>
         )}

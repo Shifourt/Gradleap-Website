@@ -82,7 +82,7 @@ export const MOCK_COURSES = [
     duration: '18h 15m',
     level: 'Intermediate',
     language: 'English',
-    enrolled: false,
+    enrolled: true,
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
     whatYouWillLearn: [
@@ -111,7 +111,7 @@ export const MOCK_COURSES = [
     duration: '24h 00m',
     level: 'Beginner → Advanced',
     language: 'English',
-    enrolled: false,
+    enrolled: true,
     startTime: '2025-03-20T10:00:00Z',
     description:
       'Live instructor-led course covering machine learning concepts with hands-on projects.',
@@ -179,7 +179,6 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
   },
 };
 
-
 // Mock Data for Demo Purposes Live courses (simulating DB)
 export const MOCK_LIVE_CLASSES = [
   {
@@ -191,7 +190,7 @@ export const MOCK_LIVE_CLASSES = [
     time: "10:00 AM",
     description: "bangladesh",
     duration: "2h",
-    enrolled: false,
+    enrolled: true,
     thumbnail: "https://picsum.photos/400/250?random=4",
     meetLink: "https://meet.google.com/abc-defg-hij"
   },
@@ -204,10 +203,47 @@ export const MOCK_LIVE_CLASSES = [
     time: "02:00 PM",
     description: "bangladesh",
     duration: "1.5h",
-    enrolled: false,
+    enrolled: true,
     thumbnail: "https://picsum.photos/400/250?random=5"
   }
 ];
+
+export const MOCK_LIVE_COURSE_CONTENT: Record<string, any> = {
+  "React-Hooks-Deep-Dive": {
+    liveSlug: "React-Hooks-Deep-Dive",
+    title: "React Hooks Deep Dive",
+    sessions: [
+      {
+        id: 1,
+        title: "Session 1: Introduction to Hooks",
+        videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        duration: "1h 10m",
+        recordedAt: "2023-11-15",
+      },
+      {
+        id: 2,
+        title: "Session 2: useEffect Deep Dive",
+        videoUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
+        duration: "50m",
+        recordedAt: "2023-11-16",
+      },
+    ],
+  },
+
+  "System-Design-Interview-Prep": {
+    liveSlug: "System-Design-Interview-Prep",
+    title: "System Design Interview Prep",
+    sessions: [
+      {
+        id: 1,
+        title: "Session 1: System Design Basics",
+        videoUrl: "https://www.youtube.com/watch?v=3tmd-ClpJxA",
+        duration: "1h 30m",
+        recordedAt: "2023-11-18",
+      },
+    ],
+  },
+};
 
 // Mock Data for Demo Purposes e-books (simulating DB)
 export const MOCK_EBOOKS = [

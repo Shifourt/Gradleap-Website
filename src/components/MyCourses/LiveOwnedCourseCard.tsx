@@ -1,5 +1,7 @@
 import React from "react";
-import { Calendar, Clock, Video } from "lucide-react";
+import { Calendar, Clock, Video, PlayCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ROUTES } from "../../routes/routes";
 
 const LiveOwnedCourseCard = ({ live }: any) => {
   return (
@@ -31,17 +33,29 @@ const LiveOwnedCourseCard = ({ live }: any) => {
           </span>
         </div>
 
-        {live.meetLink && (
-          <a
-            href={live.meetLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 mt-4 text-primary font-medium"
+        <div className="flex flex-wrap gap-4 mt-4">
+          {/* Join Live */}
+          {live.meetLink && (
+            <a
+              href={live.meetLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-primary font-medium"
+            >
+              <Video className="w-4 h-4" />
+              Join Live Class
+            </a>
+          )}
+
+          {/* Recorded Videos */}
+          <Link
+            to={ROUTES.LIVE_COURSE_VIDEOS(live.slug)}
+            className="inline-flex items-center gap-2 text-primary font-medium"
           >
-            <Video className="w-4 h-4" />
-            Join Live Class
-          </a>
-        )}
+            <PlayCircle className="w-4 h-4" />
+            Recorded Live Videos
+          </Link>
+        </div>
       </div>
     </div>
   );
