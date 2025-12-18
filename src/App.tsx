@@ -129,11 +129,11 @@ const App: React.FC = () => {
                 path="/dashboard/courses/recorded/:slug"
                 element={<CourseClasses title="Course Classes" />}
               />
+              <Route
+                path="/dashboard/courses/live-courses/:slug"
+                element={<LiveCourseClasses />}
+              />
             </Route>
-            <Route
-              path="/dashboard/courses/live-courses/:slug"
-              element={<LiveCourseClasses />}
-            />
           </Route>
         </Routes>
     </AuthProvider>
