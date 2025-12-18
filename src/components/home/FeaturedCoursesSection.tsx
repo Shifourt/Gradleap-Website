@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { ROUTES, MOCK_COURSES } from '../../utils/constants';
+import { MOCK_COURSES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 import CourseCard from '../CourseCard';
 
 const FeaturedCoursesSection = () => {

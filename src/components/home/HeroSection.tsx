@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { ROUTES } from '../../utils/constants';
+import { ROUTES } from '../../routes/routes';
 
 const HeroSection = () => {
   return (
