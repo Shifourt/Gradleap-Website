@@ -20,6 +20,9 @@ export const ROUTES = {
   //Courses
   COURSE_DETAILS: (slug: string) => `/courses/recorded/${slug}`,
   LIVE_COURSE_DETAILS: (slug: string) => `/courses/live-courses/${slug}`,
+  //My Course
+  COURSE_VIDEOS: (slug: string) => `/dashboard/courses/recorded/${slug}`,
+  LIVE_COURSE_VIDEOS: (slug: string) => `/dashboard/courses/live-courses/${slug}`,
   // Services
   STUDY_ABROAD: '/services/study-abroad',
   RESEARCH: '/services/research',

@@ -28,6 +28,7 @@ import PortfolioService from './pages/Career/PortfolioService';
 import DashboardHome from './pages/Dashboard/DashboardHome';
 import MyCourses from './pages/Dashboard/MyCourses';
 import CheckoutPage from './pages/CheckoutPage';
+import CourseClasses from './pages/Classes/CourseClasses';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -122,6 +123,10 @@ const App: React.FC = () => {
               <Route
                 path={ROUTES.MY_COURSES}
                 element={<Placeholder title="My Courses" />}
+              />
+              <Route
+                path="/dashboard/courses/recorded/:slug"
+                element={<CourseClasses title="Course Classes" />}
               />
             </Route>
           </Route>

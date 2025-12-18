@@ -24,7 +24,7 @@ const RecordedCourseCard = ({ course }: any) => {
         </div>
 
         <Link
-          to={ROUTES.COURSE_DETAILS(course.slug)}
+          to={ROUTES.COURSE_VIDEOS(course.slug)}
           className="inline-flex items-center gap-2 text-primary font-medium"
         >
           Continue Learning

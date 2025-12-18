@@ -51,7 +51,7 @@ export const MOCK_COURSES = [
     duration: '12h 30m',
     level: 'Advanced',
     language: 'English',
-    enrolled: false,
+    enrolled: true,
     description:
       'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
     whatYouWillLearn: [
@@ -82,7 +82,7 @@ export const MOCK_COURSES = [
     duration: '18h 15m',
     level: 'Intermediate',
     language: 'English',
-    enrolled: true,
+    enrolled: false,
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
     whatYouWillLearn: [
@@ -129,6 +129,55 @@ export const MOCK_COURSES = [
     lastUpdated: 'March 2025'
   }
 ];
+
+export const MOCK_COURSE_CONTENT: Record<string, any> = {
+  "advanced-django-rest-framework": {
+    courseSlug: "advanced-django-rest-framework",
+    sections: [
+      {
+        id: 1,
+        title: "Introduction & Setup",
+        order: 1,
+        lessons: [
+          {
+            id: 1,
+            title: "Welcome to the Course",
+            videoUrl: "https://www.youtube.com/watch?v=_ydmP4Jalao",
+            duration: "06:30",
+            isPreview: true,
+            isCompleted: false,
+            order: 1,
+          },
+          {
+            id: 2,
+            title: "Environment Setup",
+            videoUrl: "https://www.youtube.com/watch?v=8UTR7QJ8pXU",
+            duration: "12:10",
+            isPreview: false,
+            isCompleted: false,
+            order: 2,
+          },
+        ],
+      },
+      {
+        id: 2,
+        title: "Advanced Serializers",
+        order: 2,
+        lessons: [
+          {
+            id: 3,
+            title: "Nested Serializers",
+            videoUrl: "https://example.com/video3.mp4",
+            duration: "18:45",
+            isPreview: false,
+            isCompleted: false,
+            order: 1,
+          },
+        ],
+      },
+    ],
+  },
+};
 
 
 // Mock Data for Demo Purposes Live courses (simulating DB)
