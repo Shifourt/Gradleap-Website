@@ -1,4 +1,3 @@
-// components/career/ServiceHero.tsx
 interface Props {
   title: string;
   subtitle: string;

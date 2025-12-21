@@ -1,155 +1,96 @@
-import React from "react";
-import { BookOpen, Video, Award, ArrowRight } from "lucide-react";
+import LiveOwnedCourseCard from "@/src/components/MyCourses/LiveOwnedCourseCard";
+import RecordedCourseCard from "@/src/components/MyCourses/RecordedCourseCard";
+import { MOCK_COURSES, MOCK_LIVE_CLASSES } from "@/src/utils/constants";
+import { BookOpen, Video, Award } from "lucide-react";
 import { Link } from "react-router-dom";
-import { MOCK_COURSES, MOCK_LIVE_CLASSES } from "../../utils/constants";
-import { ROUTES } from "../../routes/routes";
+import { useOutletContext } from "react-router-dom";
 
-const DashboardHome: React.FC = () => {
+const DashboardHome = () => {
+  // Access the state passed from DashboardLayout
+  const { activeType } = useOutletContext<{ activeType: string }>();
+
   const recordedCourses = MOCK_COURSES.filter(c => c.enrolled);
   const liveCourses = MOCK_LIVE_CLASSES.filter(c => c.enrolled);
 
+  const courses = activeType === "recorded" ? recordedCourses : liveCourses;
+
   return (
-    <div className="max-w-7xl mx-auto py-10 px-4">
+    <div className="max-w-7xl mx-auto">
 
       {/* Header */}
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
-          Dashboard
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">
+          {activeType === "recorded" ? "Recorded Courses" : "Live Courses"}
         </h1>
-        <p className="text-muted mt-1">
-          Welcome back! Continue your learning journey.
+        <p className="text-sm text-muted">
+          Continue your learning journey
         </p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-14">
-        <div className="card p-6 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-primary/10">
-            <BookOpen className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold">
-              {recordedCourses.length}
-            </p>
-            <p className="text-sm text-muted">
-              Recorded Courses
-            </p>
-          </div>
+      {/* Stats (Mobile Friendly) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+        <div className="card p-4 text-center">
+          <BookOpen className="mx-auto mb-2 text-primary" />
+          <p className="text-xl font-bold">{recordedCourses.length}</p>
+          <p className="text-xs text-muted">Recorded</p>
         </div>
 
-        <div className="card p-6 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-primary/10">
-            <Video className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold">
-              {liveCourses.length}
-            </p>
-            <p className="text-sm text-muted">
-              Live Courses
-            </p>
-          </div>
+        <div className="card p-4 text-center">
+          <Video className="mx-auto mb-2 text-primary" />
+          <p className="text-xl font-bold">{liveCourses.length}</p>
+          <p className="text-xs text-muted">Live</p>
         </div>
 
-        <div className="card p-6 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-primary/10">
-            <Award className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold">
-              2
-            </p>
-            <p className="text-sm text-muted">
-              Certificates Earned
-            </p>
-          </div>
+        <div className="card p-4 text-center hidden sm:block">
+          <Award className="mx-auto mb-2 text-primary" />
+          <p className="text-xl font-bold">2</p>
+          <p className="text-xs text-muted">Certificates</p>
         </div>
       </div>
 
-      {/* Continue Learning */}
-      <div className="card p-6 mb-14">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold">
-            Continue Learning
-          </h2>
-          <Link
-            to={ROUTES.MY_COURSES}
-            className="text-sm text-primary font-medium hover:underline"
-          >
-            View all
-          </Link>
-        </div>
+      {/* Courses */}
+      <div className="">
+        {courses.length ? (
+              <div className="mt-4">
+                {activeType === "recorded" ? (
+                  <section>
+                    <div className="flex items-center gap-3 mb-6">
+                      <BookOpen className="w-5 h-5 text-primary" />
+                      <h2 className="text-xl font-semibold">
+                        Recorded Courses
+                      </h2>
+                    </div>
 
-        {recordedCourses.length > 0 ? (
-          <div className="flex flex-col sm:flex-row gap-6">
-            {recordedCourses.slice(0, 2).map(course => (
-              <div
-                key={course.id}
-                className="flex-1 border border-default rounded-xl p-4"
-              >
-                <h3 className="font-medium mb-1 line-clamp-2">
-                  {course.title}
-                </h3>
-                <p className="text-sm text-muted mb-3">
-                  {course.instructor}
-                </p>
-
-                <Link
-                  to={ROUTES.COURSE_VIDEOS(course.slug)}
-                  className="inline-flex items-center gap-2 text-primary font-medium"
-                >
-                  Resume
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                    {recordedCourses.length === 0 ? (
+                      <p className="text-muted">You haven’t enrolled in any recorded courses yet.</p>
+                    ) : (
+                      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {recordedCourses.map(course => (
+                          <RecordedCourseCard key={course.id} course={course} />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                ) : (
+                  <section className="mb-14">
+                    <div className="flex items-center gap-3 mb-6">
+                      <Video className="w-5 h-5 text-primary" />
+                      <h2 className="text-xl font-semibold">
+                        Live Courses
+                      </h2>
+                    </div>
+                      <div className="space-y-5 max-w-4xl">
+                        {liveCourses.map(live => (
+                          <LiveOwnedCourseCard key={live.id} live={live} />
+                        ))}
+                      </div>
+                  </section>
+                )}
               </div>
-            ))}
-          </div>
         ) : (
-          <p className="text-muted">
-            You haven’t started any courses yet.
-          </p>
+          <p className="text-muted">No courses found.</p>
         )}
       </div>
-
-      {/* Upcoming Live Class */}
-      <div className="card p-6">
-        <h2 className="text-lg font-semibold mb-4">
-          Upcoming Live Class
-        </h2>
-
-        {liveCourses.length > 0 ? (
-          <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-            <img
-              src={liveCourses[0].thumbnail}
-              alt={liveCourses[0].title}
-              className="w-full sm:w-48 h-28 object-cover rounded-xl"
-            />
-
-            <div className="flex-1">
-              <h3 className="font-semibold mb-1">
-                {liveCourses[0].title}
-              </h3>
-              <p className="text-sm text-muted mb-2">
-                {liveCourses[0].date} • {liveCourses[0].time}
-              </p>
-
-              <a
-                href={liveCourses[0].meetLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-medium"
-              >
-                Join Live Session →
-              </a>
-            </div>
-          </div>
-        ) : (
-          <p className="text-muted">
-            No upcoming live classes.
-          </p>
-        )}
-      </div>
-
     </div>
   );
 };
