@@ -101,9 +101,6 @@ const App: React.FC = () => {
 
         {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}
         <Route element={<ProtectedRoute />}>
-          {/* Wrapping these in DashboardLayout ensures they share 
-             the dashboard's specific sidebar/header instead of the main site one 
-          */}
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<DashboardHome />} /> {/* localhost:3000/dashboard */}
