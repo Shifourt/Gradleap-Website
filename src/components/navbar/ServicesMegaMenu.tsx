@@ -41,7 +41,7 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
       initial="hidden"
       animate="visible"
       exit="hidden"
-      className="absolute top-full mt-2 right-1/4 -translate-x-1/4 w-[750px]
+      className="absolute top-full right-1/4 -translate-x-1/4 w-[850px]
                  bg-white/95 dark:bg-slate-950/90 backdrop-blur-2xl
                  rounded-[2rem] border border-slate-200/50 dark:border-slate-800/50
                  overflow-hidden shadow-[0_30px_80px_-15px_rgba(0,0,0,0.3)] z-50"

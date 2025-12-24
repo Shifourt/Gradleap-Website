@@ -14,14 +14,14 @@ interface DesktopNavProps {
 
 const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
   return (
-    <nav className="hidden md:flex items-center gap-1 p-1 bg-white/50 dark:bg-slate-950/50 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800">
+    <nav className="hidden md:flex items-center gap-1 p-1 bg-white/50 dark:bg-slate-950/50 rounded-full border border-slate-200 dark:border-slate-800">
       
       {/* --- HOME LINK --- */}
       <NavLink to={ROUTES.HOME} label="Home" />
 
       {/* --- COURSES DROPDOWN --- */}
       <div 
-        className="relative"
+        className="static"
         onMouseEnter={() => setActive('courses')} 
         onMouseLeave={() => setActive(null)}
       >
@@ -34,8 +34,8 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute top-full right-1/4 -translate-x-1/2 mt-2 w-[680px]
-           bg-white/95 dark:bg-slate-900/90 backdrop-blur-4xl rounded-3xl
+              className="absolute top-full right-1/4 -translate-x-1/2 w-[720px]
+           bg-white dark:bg-slate-900/90 backdrop-blur-4xl rounded-3xl
            border border-slate-200 dark:border-slate-800 overflow-hidden
            shadow-[0_20px_50px_rgba(0,0,0,0.2)] z-50"
             >
@@ -90,7 +90,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
 
       {/* --- SERVICES --- */}
       <div 
-        className="relative"
+        className="static"
         onMouseEnter={() => setActive('services')} 
         onMouseLeave={() => setActive(null)}
       >
@@ -98,9 +98,6 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
         <AnimatePresence>
           {active === 'services' && (
             <motion.div 
-              initial={{ opacity: 0, y: 10 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              exit={{ opacity: 0, y: 10 }}
               className="z-50"
             >
               <ServicesMegaMenu onClose={() => setActive(null)} />
