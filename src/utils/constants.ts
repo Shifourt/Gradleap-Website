@@ -155,34 +155,98 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
 // Mock Data for Demo Purposes Live courses (simulating DB)
 export const MOCK_LIVE_CLASSES = [
   {
-    id: 101,
-    title: "React Hooks Deep Dive",
-    slug: "React-Hooks-Deep-Dive",
-    instructor: "Sarah Jenkins",
-    date: "2023-11-15",
-    time: "10:00 AM",
-    description: "bangladesh",
-    duration: "2h",
+    id: 1,
+    slug: 'advanced-django-rest-framework',
+    title: 'Advanced Django Rest Framework',
+    instructor: 'Dr. Sarah Smith',
+    price: 49.99,
+    rating: 4.8,
+    image: 'https://picsum.photos/800/450?random=1',
+    category: 'Backend',
+    duration: '12h 30m',
+    level: 'Advanced',
+    language: 'English',
     enrolled: true,
-    thumbnail: "https://picsum.photos/400/250?random=4",
-    meetLink: "https://meet.google.com/abc-defg-hij"
+    description:
+      'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
+    whatYouWillLearn: [
+      'Advanced serializers & views',
+      'JWT authentication',
+      'API security best practices',
+      'Pagination & filtering',
+      'Deployment strategies'
+    ],
+    curriculum: [
+      { title: 'Introduction & Setup', lessons: 6 },
+      { title: 'Advanced Serializers', lessons: 8 },
+      { title: 'Authentication & Permissions', lessons: 10 },
+      { title: 'Optimization & Deployment', lessons: 7 }
+    ],
+    lastUpdated: 'February 2025'
   },
+
   {
-    id: 102,
-    title: "System Design Interview Prep",
-    slug: "System-Design-Interview-Prep",
-    instructor: "Mark Cubano",
-    date: "2023-11-18",
-    time: "02:00 PM",
-    description: "bangladesh",
-    duration: "1.5h",
+    id: 2,
+    slug: 'react-18-typescript-masterclass',
+    title: 'React 18 & TypeScript Masterclass',
+    instructor: 'John Doe',
+    price: 59.99,
+    rating: 4.9,
+    image: 'https://picsum.photos/800/450?random=2',
+    category: 'Frontend',
+    duration: '18h 15m',
+    level: 'Intermediate',
+    language: 'English',
     enrolled: true,
-    thumbnail: "https://picsum.photos/400/250?random=5"
+    description:
+      'Build modern, scalable React applications using React 18 and TypeScript.',
+    whatYouWillLearn: [
+      'React hooks & patterns',
+      'Type-safe components',
+      'Performance optimization',
+      'Project structuring'
+    ],
+    curriculum: [
+      { title: 'React Fundamentals', lessons: 12 },
+      { title: 'TypeScript Deep Dive', lessons: 9 },
+      { title: 'Advanced Patterns', lessons: 8 }
+    ],
+    lastUpdated: 'January 2025'
+  },
+
+  {
+    id: 3,
+    slug: 'machine-learning-with-python-live',
+    title: 'Machine Learning with Python',
+    instructor: 'Alex Chen',
+    price: 89.99,
+    rating: 4.7,
+    image: 'https://picsum.photos/800/450?random=3',
+    category: 'Data Science',
+    duration: '24h 00m',
+    level: 'Beginner → Advanced',
+    language: 'English',
+    enrolled: true,
+    startTime: '2025-03-20T10:00:00Z',
+    description:
+      'Live instructor-led course covering machine learning concepts with hands-on projects.',
+    whatYouWillLearn: [
+      'Supervised & unsupervised learning',
+      'Model evaluation',
+      'Real-world datasets',
+      'End-to-end ML workflows'
+    ],
+    curriculum: [
+      { title: 'ML Fundamentals', lessons: 6 },
+      { title: 'Regression & Classification', lessons: 10 },
+      { title: 'Projects & Case Studies', lessons: 8 }
+    ],
+    lastUpdated: 'March 2025'
   }
 ];
 
 export const MOCK_LIVE_COURSE_CONTENT: Record<string, any> = {
-  "React-Hooks-Deep-Dive": {
+  "machine-learning-with-python-live": {
     liveSlug: "React-Hooks-Deep-Dive",
     title: "React Hooks Deep Dive",
     sessions: [

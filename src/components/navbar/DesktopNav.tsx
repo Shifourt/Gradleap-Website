@@ -69,7 +69,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
                       <BookOpen className="w-4 h-4" />
                       Recorded Courses
                     </h4>
-                    <Link to={ROUTES.LIVE_COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
+                    <Link to={ROUTES.COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
                   </div>
                   <div className="space-y-3">
                     {recordedCourses.slice(0, 4).map(course => (

@@ -3,6 +3,8 @@ import StatsSection from '../components/home/StatsSection';
 import FeaturesSection from '../components/home/FeaturesSection';
 import FeaturedCoursesSection from '../components/home/FeaturedCoursesSection';
 import CTASection from '../components/home/CTASection';
+import BentoGrid from '../components/home/BentoGrid';
+import EbookSection from '../components/home/EbookSection';
 
 const Home = () => {
   return (
@@ -11,6 +13,8 @@ const Home = () => {
       <StatsSection />
       <FeaturesSection />
       <FeaturedCoursesSection />
+      <BentoGrid />
+      <EbookSection />
       <CTASection />
     </div>
   );
