@@ -1,5 +1,6 @@
-import React from 'react'
-import { ChevronDown, Video, BookOpen } from 'lucide-react';
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, Video, BookOpen, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import DropdownItem from './DropdownItem';
@@ -13,149 +14,128 @@ interface DesktopNavProps {
 
 const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
   return (
-    <div className="hidden md:flex items-center gap-2">
+    <nav className="hidden md:flex items-center gap-1 p-1 bg-white/50 dark:bg-slate-950/50 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-800">
+      
+      {/* --- HOME LINK --- */}
+      <NavLink to={ROUTES.HOME} label="Home" />
 
-      {/* Home */}
-      <Link
-        to={ROUTES.HOME}
-        className="px-4 py-2 text-sm font-medium text-muted hover:text-primary rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-      >
-        Home
-      </Link>
-
-      {/* Courses */}
-      <div
+      {/* --- COURSES DROPDOWN --- */}
+      <div 
         className="relative"
-        onMouseEnter={() => setActive('courses')}
+        onMouseEnter={() => setActive('courses')} 
         onMouseLeave={() => setActive(null)}
       >
-        <button
-          className="flex items-center gap-1 px-4 py-2 text-sm font-medium
-                     text-muted hover:text-primary rounded-full
-                     hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          Courses
-          <ChevronDown
-            className={`w-4 h-4 transition-transform ${
-              active === 'courses' ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+        <NavButton label="Courses" isActive={active === 'courses'} />
+        
+        <AnimatePresence>
+          {active === 'courses' && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="absolute top-full right-1/4 -translate-x-1/2 mt-2 w-[680px]
+           bg-white/95 dark:bg-slate-900/90 backdrop-blur-4xl rounded-3xl
+           border border-slate-200 dark:border-slate-800 overflow-hidden
+           shadow-[0_20px_50px_rgba(0,0,0,0.2)] z-50"
+            >
+              <div className="grid grid-cols-12 divide-x divide-slate-200 dark:divide-slate-800">
+                {/* LIVE COURSES */}
+                <div className="col-span-6 p-8 bg-primary/5">
+                  <div className="flex items-center justify-between mb-6">
+                    <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                      Live Courses
+                    </h4>
+                    <Link to={ROUTES.LIVE_COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
+                  </div>
 
-        {active === 'courses' && (
-          <div
-            className="absolute mt-0.5 top-full left-1/2 -translate-x-1/2 w-[720px]
-                       bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl
-                       border border-default overflow-hidden
-                       animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl shadow-black/25"
-          >
-            <div className="grid grid-cols-12 divide-x divide-slate-200 dark:divide-slate-800">
+                  <div className="space-y-3">
+                    {liveCourses.slice(0, 4).map(course => (
+                      <DropdownItem key={course.id} to={ROUTES.LIVE_COURSE_DETAILS(course.slug)}>
+                        <div className="group flex flex-col">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">{course.title}</span>
+                          <span className="text-xs text-slate-500 line-clamp-1">Expert-led interactive training</span>
+                        </div>
+                      </DropdownItem>
+                    ))}
+                  </div>
+                </div>
 
-              {/* LIVE COURSES */}
-              <div className="col-span-6 p-6 bg-slate-50/70 dark:bg-slate-900/40">
-                <h4 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <Video className="w-3 h-3" />
-                  Live Courses
-                </h4>
-
-                <Link
-                  to={ROUTES.LIVE_COURSES}
-                  className="inline-flex items-center text-sm font-semibold
-                             text-primary hover:text-secondary mb-3 transition-colors"
-                >
-                  View all live courses →
-                </Link>
-
-                <div className="space-y-2">
-                  {liveCourses.slice(0, 5).map(course => (
-                    <DropdownItem
-                      key={course.id}
-                      to={ROUTES.LIVE_COURSE_DETAILS(course.slug)}
-                      className="block p-3 rounded-xl bg-white dark:bg-slate-900
-                                 border border-default shadow-sm
-                                 hover:border-primary/40 hover:shadow-md
-                                 transition-all"
-                    >
-                      {course.title}
-                    </DropdownItem>
-                  ))}
+                {/* RECORDED COURSES */}
+                <div className="col-span-6 p-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Recorded Courses
+                    </h4>
+                    <Link to={ROUTES.LIVE_COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
+                  </div>
+                  <div className="space-y-3">
+                    {recordedCourses.slice(0, 4).map(course => (
+                      <DropdownItem key={course.id} to={ROUTES.COURSE_DETAILS(course.slug)}>
+                         <div className="group flex flex-col">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">{course.title}</span>
+                          <span className="text-xs text-slate-500 line-clamp-1">Learn at your own rhythm</span>
+                        </div>
+                      </DropdownItem>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              {/* RECORDED COURSES */}
-              <div className="col-span-6 p-6">
-                <h4 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <BookOpen className="w-3 h-3" />
-                  Recorded Courses
-                </h4>
-
-                <Link
-                  to={ROUTES.COURSES}
-                  className="inline-flex items-center text-sm font-semibold
-                             text-primary hover:text-secondary mb-3 transition-colors"
-                >
-                  View all recorded courses →
-                </Link>
-
-              <div className="space-y-2">
-                {recordedCourses.slice(0, 5).map(course => (
-                  <DropdownItem
-                    key={course.id}
-                    to={ROUTES.COURSE_DETAILS(course.slug)}
-                    className="
-                      block p-3 rounded-xl
-                      bg-white dark:bg-slate-900
-                      border border-default shadow-sm
-                      hover:border-primary/40 hover:shadow-md
-                      transition-all
-                    "
-                  >
-                    {course.title}
-                  </DropdownItem>
-                ))}
-              </div>
-              </div>
-
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Services */}
-      <div
+      {/* --- SERVICES --- */}
+      <div 
         className="relative"
-        onMouseEnter={() => setActive('services')}
+        onMouseEnter={() => setActive('services')} 
         onMouseLeave={() => setActive(null)}
       >
-        <button
-          className="flex items-center gap-1 px-4 py-2 text-sm font-medium
-                     text-muted hover:text-primary rounded-full
-                     hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          Other Services
-          <ChevronDown
-            className={`w-4 h-4 transition-transform ${
-              active === 'services' ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-
-        {active === 'services' && (
-          <ServicesMegaMenu onClose={() => setActive(null)} />
-        )}
+        <NavButton label="Other Services" isActive={active === 'services'} />
+        <AnimatePresence>
+          {active === 'services' && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              exit={{ opacity: 0, y: 10 }}
+              className="z-50"
+            >
+              <ServicesMegaMenu onClose={() => setActive(null)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* E-books */}
-      <Link
-        to={ROUTES.EBOOKS}
-        className="px-4 py-2 text-sm font-medium text-muted
-                   hover:text-primary rounded-full
-                   hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-      >
-        E-Books
-      </Link>
-    </div>
+      <NavLink to={ROUTES.EBOOKS} label="E-Books" />
+    </nav>
   );
 };
+
+// --- HELPER COMPONENTS FOR CLEANER CODE ---
+
+const NavLink = ({ to, label }: { to: string; label: string }) => (
+  <Link
+    to={to}
+    className="relative px-5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary transition-colors"
+  >
+    {label}
+  </Link>
+);
+
+const NavButton = ({ label, isActive }: { label: string; isActive: boolean }) => (
+  <button className="flex items-center gap-1.5 px-5 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary transition-colors">
+    {label}
+    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isActive ? 'rotate-180 text-primary' : ''}`} />
+    {isActive && (
+      <motion.div 
+        layoutId="nav-glow" 
+        className="absolute inset-0 bg-primary/5 dark:bg-primary/10 rounded-full -z-10" 
+      />
+    )}
+  </button>
+);
 
 export default DesktopNav;
