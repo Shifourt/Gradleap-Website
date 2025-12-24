@@ -2,6 +2,7 @@ import { BookOpen, Video, X, Home, ChevronLeft } from "lucide-react"; // Added H
 import { Link } from "react-router-dom"; // Import Link
 import { ROUTES } from "@/src/routes/routes"; // Import your routes constant
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
+import { div } from "framer-motion/client";
 
 const DashboardSidebar = ({ activeType, onChange, onClose }) => {
   return (

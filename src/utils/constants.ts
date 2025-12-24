@@ -167,6 +167,7 @@ export const MOCK_LIVE_CLASSES = [
     level: 'Advanced',
     language: 'English',
     enrolled: true,
+    meetLink: "https://meet.google.com/abc-defg-hij",
     description:
       'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
     whatYouWillLearn: [
@@ -198,6 +199,7 @@ export const MOCK_LIVE_CLASSES = [
     level: 'Intermediate',
     language: 'English',
     enrolled: true,
+    meetLink: "https://meet.google.com/abc-defg-hij",
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
     whatYouWillLearn: [
@@ -228,6 +230,7 @@ export const MOCK_LIVE_CLASSES = [
     language: 'English',
     enrolled: true,
     startTime: '2025-03-20T10:00:00Z',
+    meetLink: "https://meet.google.com/abc-defg-hij",
     description:
       'Live instructor-led course covering machine learning concepts with hands-on projects.',
     whatYouWillLearn: [
@@ -246,7 +249,7 @@ export const MOCK_LIVE_CLASSES = [
 ];
 
 export const MOCK_LIVE_COURSE_CONTENT: Record<string, any> = {
-  "machine-learning-with-python-live": {
+  "advanced-django-rest-framework": {
     liveSlug: "React-Hooks-Deep-Dive",
     title: "React Hooks Deep Dive",
     sessions: [

@@ -21,8 +21,8 @@ const EbookSection = () => {
                Premium <span className="italic font-serif text-slate-600 dark:text-slate-400">E-Books</span>
              </h2>
            </div>
-           <Link to="/resources" className="text-sm font-semibold text-slate-500 hover:text-primary transition-colors flex items-center gap-1">
-             Browse all resources <ArrowRight className="w-4 h-4" />
+           <Link to={ROUTES.EBOOKS} className="text-sm font-semibold text-slate-500 hover:text-primary transition-colors flex items-center gap-1">
+             Browse all Books <ArrowRight className="w-4 h-4" />
            </Link>
         </div>
 
