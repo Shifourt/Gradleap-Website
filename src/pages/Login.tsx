@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ROUTES } from '../routes/routes';
+import NavLogo from '../components/navbar/NavLogo';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -15,7 +16,7 @@ const Login: React.FC = () => {
 
   const redirectTo =
   (location.state as { redirectTo?: string })?.redirectTo ||
-  ROUTES.DASHBOARD;
+  ROUTES.HOME;
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,8 +39,8 @@ const Login: React.FC = () => {
       <div className="max-w-md w-full space-y-8 bg-card dark:bg-card-dark p-10 rounded-2xl shadow-xl border border-default transition-colors">
 
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 text-primary mb-4">
-            <span className="font-bold text-2xl">G</span>
+          <div className="inline-flex items-center justify-center w-12 h-12 mb-4">
+            <NavLogo />
           </div>
           <h2 className="text-3xl font-bold text-gray-900 dark:text-slate-200 transition-colors">Welcome back</h2>
           {location.state?.redirectTo ? (

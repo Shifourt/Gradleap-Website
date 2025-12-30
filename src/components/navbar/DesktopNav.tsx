@@ -35,7 +35,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="absolute top-full right-1/4 -translate-x-1/2 w-[720px]
-           bg-white dark:bg-slate-900/90 backdrop-blur-4xl rounded-3xl
+           bg-white dark:bg-slate-900 backdrop-blur-4xl rounded-3xl
            border border-slate-200 dark:border-slate-800 overflow-hidden
            shadow-[0_20px_50px_rgba(0,0,0,0.2)] z-50"
             >

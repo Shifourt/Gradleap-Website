@@ -5,6 +5,7 @@ import {
   Twitter,
   Instagram,
   Linkedin,
+  Youtube,
   Mail,
   MapPin,
   Phone,
@@ -29,17 +30,45 @@ const Footer: React.FC = () => {
             </p>
 
             <div className="flex gap-4">
-              <a className="text-slate-400 hover:text-primary transition">
+              <a 
+                className="text-slate-400 hover:text-primary transition cursor-pointer" 
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Twitter className="w-5 h-5" />
               </a>
-              <a className="text-slate-400 hover:text-primary transition">
+              <a 
+                className="text-slate-400 hover:text-primary transition cursor-pointer" 
+                href="https://www.linkedin.com/company/gradleap2020"
+                target="_blank"
+                rel="noopener noreferrer"
+                >
                 <Linkedin className="w-5 h-5" />
               </a>
-              <a className="text-slate-400 hover:text-primary transition">
+              <a 
+                className="text-slate-400 hover:text-primary transition cursor-pointer" 
+                href="https://www.instagram.com/gradleapbd?igsh=MW5xbjNnNXh4d3g3Zg=="
+                target="_blank"
+                rel="noopener noreferrer"
+                >
                 <Instagram className="w-5 h-5" />
               </a>
-              <a className="text-slate-400 hover:text-primary transition">
+              <a 
+                className="text-slate-400 hover:text-primary transition cursor-pointer" 
+                href="https://www.facebook.com/share/17dM6AKV4L/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noopener noreferrer"
+                >
                 <Facebook className="w-5 h-5" />
+              </a>
+              <a 
+                className="text-slate-400 hover:text-primary transition cursor-pointer" 
+                href="https://www.youtube.com/@GradLeap2024"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Youtube className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -95,11 +124,6 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-muted hover:text-primary">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
                 <Link to="/faq" className="text-muted hover:text-primary">
                   FAQs
                 </Link>
@@ -113,15 +137,15 @@ const Footer: React.FC = () => {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3 text-muted">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <span>123 Innovation Dr, Tech Valley, CA 94043</span>
+                <span>DIT Road, East Rampura, Rampura, Dhaka-1219</span>
               </li>
               <li className="flex items-center gap-3 text-muted">
                 <Mail className="w-5 h-5 text-primary shrink-0" />
-                <span>support@gradleap.com</span>
+                <span>contact@gradleap.org</span>
               </li>
               <li className="flex items-center gap-3 text-muted">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span>+1 (555) 123-485</span>
+                <span>+880 184 214 7978</span>
               </li>
             </ul>
           </div>

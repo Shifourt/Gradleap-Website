@@ -1,63 +1,94 @@
-import { BookOpen, Video, X, Home, ChevronLeft } from "lucide-react"; // Added Home icon
-import { Link } from "react-router-dom"; // Import Link
-import { ROUTES } from "@/src/routes/routes"; // Import your routes constant
+import { BookOpen, Video, X, Home, ChevronLeft, UserCircle } from "lucide-react"; 
+import { Link } from "react-router-dom";
+import { ROUTES } from "@/src/routes/routes";
+import NavLogo from '../../components/navbar/NavLogo';
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
-import { div } from "framer-motion/client";
 
 const DashboardSidebar = ({ activeType, onChange, onClose }) => {
+  const navItemClass = (isActive) => `
+    relative w-full px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200 group
+    ${isActive 
+      ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white font-medium" 
+      : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:text-slate-900 dark:hover:text-slate-200"}
+  `;
+
   return (
-    <aside className="relative w-72 bg-white/90 dark:bg-slate-950/80
-        border-b border-default
-        transition-colors p-5 h-full flex flex-col">
-      {/* Desktop collapse button */}
-      <button
-        onClick={onClose}
-        className="hidden lg:flex absolute -right-3 top-6 w-7 h-7 items-center justify-center 
-                  rounded-full bg-white dark:bg-slate-800 border shadow"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
+    <aside className="relative w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 h-full flex flex-col">
       
-      {/* Top Section: Logo & Close */}
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-xl font-bold">GradLeap</h2>
-        {/* Theme Toggle */}
-        <ThemeToggle />
-        {onClose && (
-          <button onClick={onClose} className="lg:hidden">
-            <X className="w-6 h-6" />
-          </button>
-        )}
+      {/* Desktop collapse button - Positioned perfectly on the border */}
+      <div className="hidden lg:block absolute -right-[12px] top-8 z-50">
+        <button
+          onClick={onClose}
+          className="w-6 h-6 flex items-center justify-center rounded-full 
+                     bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 
+                     text-slate-400 hover:text-slate-600 dark:hover:text-slate-300
+                     shadow-sm hover:shadow-md transition-all scale-100 hover:scale-110"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      
+      {/* Sidebar Header */}
+      <div className="p-6 pb-4 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+           {/* Placeholder Logo Icon */}
+          <NavLogo />
+        </div>
+        
+        <div className="flex items-center gap-1">
+          <div className="scale-90"><ThemeToggle /></div>
+          {onClose && (
+            <button onClick={onClose} className="lg:hidden p-1 text-slate-500 hover:bg-slate-100 rounded-md transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Main Navigation */}
-      <nav className="space-y-2 flex-grow">
+      <nav className="flex-grow px-4 space-y-1 mt-2">
+        <div className="text-[11px] font-semibold text-slate-400 dark:text-slate-600 uppercase tracking-wider mb-2 px-2">Learning</div>
+        
         <Link
           to="/dashboard"
           onClick={() => onChange("recorded")}
-          className={`w-full px-4 py-3 rounded-xl flex gap-3 transition-colors
-            ${activeType === "recorded" ? "bg-white text-[#5A2D82] font-semibold" : "hover:bg-white/10"}`}
+          className={navItemClass(activeType === "recorded")}
         >
-          <BookOpen /> Recorded Courses
+          <BookOpen className="w-4.5 h-4.5" /> 
+          <span>Recorded Courses</span>
         </Link>
 
         <Link
           to="/dashboard"
           onClick={() => onChange("live")}
-          className={`w-full px-4 py-3 rounded-xl flex gap-3 transition-colors
-            ${activeType === "live" ? "bg-white text-[#5A2D82] font-semibold" : "hover:bg-white/10"}`}
+          className={navItemClass(activeType === "live")}
         >
-          <Video /> Live Courses
+          <Video className="w-4.5 h-4.5" /> 
+          <span>Live Courses</span>
         </Link>
       </nav>
 
-      {/* Bottom Section: Back to Home */}
-      <div className="pt-4 border-t border-white/10">
+      {/* Footer Section */}
+      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <Link
           to={ROUTES.HOME}
-          className="w-full px-4 py-3 rounded-xl flex gap-3"
+          className="w-full px-3 py-2 rounded-lg flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
         >
-          <Home /> Back to Website
+          <Home className="w-4.5 h-4.5" /> 
+          <span className="text-sm">Back to Website</span>
+        </Link>
+
+        <Link
+          to="/dashboard/profile"
+          className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all"
+        >
+          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400">
+            <UserCircle className="w-5 h-5" />
+          </div>
+          <div className="flex flex-col overflow-hidden">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">John Doe</span>
+            <span className="text-[10px] text-slate-400">Student</span>
+          </div>
         </Link>
       </div>
     </aside>
