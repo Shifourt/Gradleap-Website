@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from '../../assets/1.png';
+import Logo2 from '../../assets/2.png';
 import { ROUTES } from '../../routes/routes';
 
 const NavLogo = () => {
@@ -11,11 +12,19 @@ const NavLogo = () => {
                  focus-visible:ring-primary/50 rounded-md"
       aria-label="GradLeap Home"
     >
+      {/* 1. Light Mode Logo: Visible by default, hidden in dark mode */}
       <img
         src={Logo}
         alt="GradLeap logo"
-        className="h-10 w-auto select-none transition-opacity
-                   hover:opacity-90"
+        className="h-10 w-auto select-none transition-opacity hover:opacity-90 block dark:hidden"
+        draggable={false}
+      />
+
+      {/* 2. Dark Mode Logo: Hidden by default, visible in dark mode */}
+      <img
+        src={Logo2}
+        alt="GradLeap logo"
+        className="h-10 w-auto select-none transition-opacity hover:opacity-90 hidden dark:block"
         draggable={false}
       />
     </Link>

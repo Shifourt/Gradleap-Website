@@ -10,7 +10,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { ROUTES } from '../routes/routes';
-import Logo from '../assets/1.png';
+import NavLogo from '../components/navbar/NavLogo';
 
 const Footer: React.FC = () => {
   return (
@@ -20,11 +20,7 @@ const Footer: React.FC = () => {
           {/* Brand */}
           <div className="space-y-4">
             <Link to={ROUTES.HOME} className="inline-flex items-center gap-2">
-              <img
-                src={Logo}
-                alt="GradLeap Logo"
-                className="h-10 w-auto object-contain"
-              />
+              <NavLogo />
             </Link>
 
             <p className="text-muted text-sm leading-relaxed">

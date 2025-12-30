@@ -18,7 +18,7 @@ const FloatingCode = () => {
       initial={{ opacity: 0, x: 50, rotate: 2 }}
       animate={{ opacity: 1, x: 0, rotate: -2 }}
       transition={{ duration: 1, delay: 0.5 }}
-      className="hidden lg:block absolute right-[-5%] top-[20%] w-[400px] bg-slate-900/80 backdrop-blur-xl border border-slate-700 rounded-lg shadow-2xl overflow-hidden font-mono text-sm z-0 select-none"
+      className="hidden lg:block absolute right-[-5%] top-[35%] w-[400px] bg-slate-900/80 backdrop-blur-xl border border-slate-700 rounded-lg shadow-2xl overflow-hidden font-mono text-sm z-0 select-none"
     >
       {/* Window Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/50">
