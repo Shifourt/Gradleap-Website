@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Facebook,
@@ -9,151 +10,137 @@ import {
   Mail,
   MapPin,
   Phone,
+  Send,
+  ArrowUpRight
 } from 'lucide-react';
 import { ROUTES } from '../routes/routes';
 import NavLogo from '../components/navbar/NavLogo';
 
 const Footer: React.FC = () => {
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="section border-t border-default pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Brand */}
-          <div className="space-y-4">
-            <Link to={ROUTES.HOME} className="inline-flex items-center gap-2">
+    <footer className="relative bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 pt-20 pb-10 overflow-hidden">
+      
+      {/* Decorative Gradient Flare */}
+      <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
+          
+          {/* 1. Brand & Newsletter Area (Spans 4 columns) */}
+          <div className="lg:col-span-4 space-y-8">
+            <Link to={ROUTES.HOME} className="inline-block hover:opacity-80 transition-opacity">
               <NavLogo />
             </Link>
 
-            <p className="text-muted text-sm leading-relaxed">
+            <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm font-medium">
               Empowering the next generation of tech leaders with advanced
-              courses, research opportunities, and career support.
+              courses, research opportunities, and global career support.
             </p>
-
-            <div className="flex gap-4">
-              <a 
-                className="text-slate-400 hover:text-primary transition cursor-pointer" 
-                href="https://www.youtube.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Twitter className="w-5 h-5" />
-              </a>
-              <a 
-                className="text-slate-400 hover:text-primary transition cursor-pointer" 
-                href="https://www.linkedin.com/company/gradleap2020"
-                target="_blank"
-                rel="noopener noreferrer"
-                >
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a 
-                className="text-slate-400 hover:text-primary transition cursor-pointer" 
-                href="https://www.instagram.com/gradleapbd?igsh=MW5xbjNnNXh4d3g3Zg=="
-                target="_blank"
-                rel="noopener noreferrer"
-                >
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a 
-                className="text-slate-400 hover:text-primary transition cursor-pointer" 
-                href="https://www.facebook.com/share/17dM6AKV4L/?mibextid=wwXIfr"
-                target="_blank"
-                rel="noopener noreferrer"
-                >
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a 
-                className="text-slate-400 hover:text-primary transition cursor-pointer" 
-                href="https://www.youtube.com/@GradLeap2024"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Youtube className="w-5 h-5" />
-              </a>
-            </div>
           </div>
 
-          {/* Platform */}
-          <div>
-            <h3 className="font-semibold mb-4">Platform</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to={ROUTES.COURSES} className="text-muted hover:text-primary">
-                  Browse Courses
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={ROUTES.LIVE_COURSES}
-                  className="text-muted hover:text-primary"
-                >
-                  Live Workshops
-                </Link>
-              </li>
-              <li>
-                <Link to="/research" className="text-muted hover:text-primary">
-                  Research & Publications
-                </Link>
-              </li>
-              <li>
-                <Link to="/study-abroad" className="text-muted hover:text-primary">
-                  Study Abroad
-                </Link>
-              </li>
+          {/* 2. Platform Links (Spans 2 columns) */}
+          <div className="lg:col-span-2">
+            <h3 className="font-black text-slate-900 dark:text-white mb-6 text-sm uppercase tracking-wider">Platform</h3>
+            <ul className="space-y-4">
+              {[
+                { label: 'Browse Courses', to: ROUTES.COURSES },
+                { label: 'Live Workshops', to: ROUTES.LIVE_COURSES },
+                { label: 'Research Lab', to: '/research' },
+                { label: 'Study Abroad', to: '/study-abroad' }
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors flex items-center group">
+                    {link.label}
+                    <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 transition-all" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Support */}
-          <div>
-            <h3 className="font-semibold mb-4">Support</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  to="/consultation"
-                  className="text-muted hover:text-primary"
-                >
-                  Free Consultation
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to={ROUTES.CAREER_SUPPORT}
-                  className="text-muted hover:text-primary"
-                >
-                  Career Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" className="text-muted hover:text-primary">
-                  FAQs
-                </Link>
-              </li>
+          {/* 3. Support Links (Spans 2 columns) */}
+          <div className="lg:col-span-2">
+            <h3 className="font-black text-slate-900 dark:text-white mb-6 text-sm uppercase tracking-wider">Support</h3>
+            <ul className="space-y-4">
+              {[
+                { label: 'Free Consultation', to: '/consultation' },
+                { label: 'Career Services', to: ROUTES.CAREER_SUPPORT },
+                { label: 'Success Stories', to: '/stories' },
+                { label: 'FAQs', to: '/faq' }
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h3 className="font-semibold mb-4">Contact</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3 text-muted">
-                <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <span>DIT Road, East Rampura, Rampura, Dhaka-1219</span>
+          {/* 4. Contact Info (Spans 4 columns) */}
+          <div className="lg:col-span-4 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 p-8 rounded-[2rem] shadow-sm">
+            <h3 className="font-black text-slate-900 dark:text-white mb-6 text-sm uppercase tracking-wider">Get in Touch</h3>
+            <ul className="space-y-6">
+              <li className="flex items-start gap-4 group">
+                <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+                  DIT Road, East Rampura, <br /> Rampura, Dhaka-1219
+                </span>
               </li>
-              <li className="flex items-center gap-3 text-muted">
-                <Mail className="w-5 h-5 text-primary shrink-0" />
-                <span>contact@gradleap.org</span>
+              <li className="flex items-center gap-4 group">
+                <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">contact@gradleap.org</span>
               </li>
-              <li className="flex items-center gap-3 text-muted">
-                <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span>+880 184 214 7978</span>
+              <li className="flex items-center gap-4 group">
+                <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 184 214 7978</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-default text-center text-sm text-slate-400">
-          © {new Date().getFullYear()} GradLeap. All rights reserved.
+        {/* Bottom Bar */}
+        <div className="pt-10 border-t border-slate-200 dark:border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="text-slate-500 text-xs font-bold uppercase tracking-widest">
+            © {currentYear} <span className="text-primary">GradLeap</span>. Built for the future.
+          </div>
+
+          {/* Social Icons with Hover Animation */}
+          <div className="flex gap-2">
+            {[
+              { icon: Linkedin, href: "https://www.linkedin.com/company/gradleap2020", label: "LinkedIn" },
+              { icon: Instagram, href: "https://www.instagram.com/gradleapbd", label: "Instagram" },
+              { icon: Facebook, href: "https://www.facebook.com/share/17dM6AKV4L", label: "Facebook" },
+              { icon: Youtube, href: "https://www.youtube.com/@GradLeap2024", label: "YouTube" },
+              { icon: Twitter, href: "https://twitter.com", label: "Twitter" }
+            ].map((social) => (
+              <motion.a
+                key={social.label}
+                whileHover={{ y: -3, scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                className="w-10 h-10 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-400 hover:text-primary hover:border-primary transition-all duration-300 shadow-sm"
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+              >
+                <social.icon className="w-5 h-5" />
+              </motion.a>
+            ))}
+          </div>
+
+          <div className="flex gap-6 text-xs font-bold text-slate-400 uppercase tracking-tighter">
+            <Link to="/privacy" className="hover:text-primary">Privacy</Link>
+            <Link to="/terms" className="hover:text-primary">Terms</Link>
+          </div>
         </div>
       </div>
     </footer>

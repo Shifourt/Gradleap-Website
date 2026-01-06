@@ -1,66 +1,50 @@
 import React from "react";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Book } from "lucide-react";
 import EbookCard from "../components/EbookCard";
 import { MOCK_EBOOKS } from "../utils/constants";
 
 const Ebooks: React.FC = () => {
   return (
-    <div className="min-h-screen bg-light dark:bg-dark pt-10 pb-24 overflow-x-hidden transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-12 pb-24 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-slate-200 mb-3 transition-colors">
-            Explore E-Books
-          </h1>
-          <p className="text-muted max-w-2xl">
-            High-quality digital books designed to deepen your understanding
-            and support self-paced learning.
-          </p>
-        </div>
-
-        {/* Search & Filters */}
-        <div className="card p-4 sm:p-5 mb-12">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-            {/* Search */}
-            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search e-books..."
-                className="w-full pl-10 pr-4 py-3 border border-default rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors"
-              />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div>
+            <div className="flex items-center gap-2 mb-2 text-primary font-bold uppercase tracking-widest text-xs">
+              <Book className="w-4 h-4" /> GradLeap Library
             </div>
-
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <button className="btn-outline w-full sm:w-auto flex items-center justify-center gap-2">
-                <Filter className="w-4 h-4" />
-                Filters
-              </button>
-
-              <select className="btn-outline w-full sm:w-auto px-5 py-3 bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors">
-                <option>Sort by: Popular</option>
-                <option>Newest</option>
-                <option>Price: Low to High</option>
-              </select>
-            </div>
+            <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-3">
+              Technical E-Books
+            </h1>
+            <p className="text-slate-600 dark:text-slate-400 max-w-xl text-lg">
+              Curated guides for developers and researchers. Downloadable in PDF and EPUB formats.
+            </p>
           </div>
         </div>
 
-        {/* Ebook Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Search Bar */}
+        <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 mb-12 flex flex-col md:flex-row gap-2">
+            <div className="relative flex-grow">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <input
+                type="text"
+                placeholder="Search by title, author or ISBN..."
+                className="w-full pl-12 pr-4 py-3 bg-transparent text-slate-900 dark:text-white focus:outline-none"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button className="px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl font-medium flex items-center gap-2">
+                <Filter className="w-4 h-4" /> Filters
+              </button>
+            </div>
+        </div>
+
+        {/* Ebook Grid - 4 columns for books */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
           {MOCK_EBOOKS.map((ebook) => (
             <EbookCard key={ebook.id} {...ebook} />
           ))}
-        </div>
-
-        {/* Load More */}
-        <div className="mt-16 text-center">
-          <button className="btn-outline px-10 py-3.5">
-            Load More E-Books
-          </button>
         </div>
       </div>
     </div>

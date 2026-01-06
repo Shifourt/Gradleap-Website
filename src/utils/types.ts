@@ -22,11 +22,18 @@ export interface LiveClass {
   slug: string;
   title: string;
   instructor: string;
-  date: string;
-  time: string;
-  description: string;
+  price: number;
+  rating: number;
+  image: string; 
+  category: string;
   duration: string;
+  level: string;
+  language: string;
   enrolled: boolean;
+  startTime?: string; 
   meetLink?: string;
-  thumbnail: string;
+  description: string;
+  whatYouWillLearn: string[];
+  curriculum: { title: string; lessons: number }[];
+  lastUpdated: string;
 }

@@ -1,64 +1,92 @@
-import React from "react";
+import React, { useState } from "react";
 import CourseCard from "../components/CourseCard";
-import { MOCK_COURSES } from "../utils/constants";
-import { Search, Filter } from "lucide-react";
+import { MOCK_COURSES } from "../utils/constants"; // Ensure this path is correct
+import { Search, SlidersHorizontal, Layers } from "lucide-react";
 
 const Courses: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Simple filter logic for demonstration
+  const filteredCourses = MOCK_COURSES.filter(course => 
+    course.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    course.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <div className="min-h-screen bg-light dark:bg-dark pt-10 pb-24 overflow-x-hidden transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-12 pb-24 overflow-x-hidden transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-slate-200 mb-3 transition-colors">
-            Explore Courses
-          </h1>
-          <p className="text-muted max-w-2xl">
-            Deep dive into specialized topics ranging from fundamental programming
-            to advanced research methodologies.
-          </p>
+        {/* 1. HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+                <div className="flex items-center gap-2 mb-2">
+                    <span className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+                        <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    </span>
+                    <span className="text-sm font-bold tracking-wide text-purple-600 dark:text-purple-400 uppercase">
+                        Self-Paced Learning
+                    </span>
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+                    Explore Recorded Courses
+                </h1>
+                <p className="text-slate-600 dark:text-slate-400 max-w-2xl text-lg">
+                    Deep dive into specialized topics with lifetime access. Learn at your own pace with project-based curriculums.
+                </p>
+            </div>
         </div>
 
-        {/* Search & Filters */}
-        <div className="card p-4 sm:p-5 mb-12">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        {/* 2. SEARCH & CONTROLS */}
+        <div className="sticky top-4 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 mb-10">
+          <div className="flex flex-col md:flex-row gap-2">
 
             {/* Search */}
-            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted w-5 h-5" />
+            <div className="relative flex-grow">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search for courses..."
-                className="w-full pl-10 pr-4 py-3 border border-default rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors"
+                placeholder="Search courses (e.g., React, Django, ML)..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-transparent text-slate-900 dark:text-white focus:outline-none placeholder:text-slate-400"
               />
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <button className="btn-outline w-full sm:w-auto flex items-center justify-center gap-2">
-                <Filter className="w-4 h-4" />
-                Filters
-              </button>
+            <div className="hidden md:block w-px bg-slate-200 dark:bg-slate-700 my-2"></div>
 
-              <select className="btn-outline w-full sm:w-auto px-5 py-3 bg-light dark:bg-dark text-gray-900 dark:text-slate-200 transition-colors">
+            {/* Filters */}
+            <div className="flex gap-2 p-1">
+              <select className="px-4 py-2 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary/20 cursor-pointer outline-none">
                 <option>Sort by: Popular</option>
                 <option>Newest</option>
                 <option>Price: Low to High</option>
               </select>
+              
+              <button className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-sm font-medium">
+                <SlidersHorizontal className="w-4 h-4" />
+                <span className="hidden sm:inline">Filters</span>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Course Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {MOCK_COURSES.map((course) => (
-            <CourseCard key={course.id} {...course} />
-          ))}
-        </div>
+        {/* 3. COURSE GRID */}
+        {filteredCourses.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredCourses.map((course) => (
+                <CourseCard key={course.id} {...course} />
+            ))}
+            </div>
+        ) : (
+            <div className="text-center py-20">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">No courses found</h3>
+                <p className="text-slate-500">Try adjusting your search terms.</p>
+            </div>
+        )}
 
-        {/* Load More */}
+        {/* 4. LOAD MORE */}
         <div className="mt-16 text-center">
-          <button className="btn-outline px-10 py-3.5">
+          <button className="px-8 py-3 rounded-full border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             Load More Courses
           </button>
         </div>
