@@ -15,7 +15,7 @@ const FloatingCode = () => {
 
   return (
     // Positioned absolutely to the right, centered vertically
-    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[50%] h-[60%] pointer-events-none z-0">
+    <div className="absolute hidden md:block right-0 top-1/2 -translate-y-1/2 w-[50%] h-[60%] pointer-events-none z-0">
       <motion.div
         animate={{ y: [0, -15, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
