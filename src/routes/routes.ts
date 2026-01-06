@@ -8,7 +8,6 @@ export const ROUTES = {
   DASHBOARD: '/dashboard',
   MYCOURSES: '/dashboard/courses',
   PROFILE: 'dashboard/profile',
-  LIVE_COURSES: '/courses/live',
   COURSES: '/courses',
   EBOOKS: '/ebooks',
   EbookDetail: '/ebooks/:slug',

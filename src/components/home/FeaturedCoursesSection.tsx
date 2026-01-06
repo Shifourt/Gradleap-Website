@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, Filter, ArrowRight, LayoutGrid } from 'lucide-react';
 import { MOCK_COURSES } from '../../utils/constants';
 import CourseCard from '../../components/CourseCard';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@/src/routes/routes';
 
 const FeaturedCoursesSection = () => {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -120,12 +122,14 @@ const FeaturedCoursesSection = () => {
 
         {/* --- Bottom CTA --- */}
         <div className="text-center mt-20 pt-10 border-t border-slate-200 dark:border-slate-800/50">
-          <button className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-primary-dark transition-all shadow-xl shadow-primary/25 overflow-hidden">
+          <Link 
+          to={ROUTES.COURSES}
+          className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-primary-dark transition-all shadow-xl shadow-primary/25 overflow-hidden">
             <span className="relative z-10 flex items-center gap-2">
                View All Courses <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </span>
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>
