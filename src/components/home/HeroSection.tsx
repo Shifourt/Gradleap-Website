@@ -84,7 +84,7 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <Link 
-              to={ROUTES.LIVE_COURSES} 
+              to={ROUTES.COURSES} 
               className="w-full sm:w-auto px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full font-semibold flex items-center justify-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-xl shadow-slate-900/20"
             >
               Start Learning
