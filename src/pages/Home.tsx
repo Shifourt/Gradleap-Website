@@ -1,21 +1,19 @@
 import HeroSection from '../components/home/HeroSection';
-import StatsSection from '../components/home/StatsSection';
 import FeaturesSection from '../components/home/FeaturesSection';
 import FeaturedCoursesSection from '../components/home/FeaturedCoursesSection';
-import CTASection from '../components/home/CTASection';
-import BentoGrid from '../components/home/BentoGrid';
+import CareerServices from '../components/home/CareerServices';
 import EbookSection from '../components/home/EbookSection';
+import ContactSection from '../components/home/ContactSection';
 
 const Home = () => {
   return (
     <div className="overflow-x-hidden bg-slate-50 dark:bg-slate-950">
       <HeroSection />
-      <StatsSection />
       <FeaturesSection />
       <FeaturedCoursesSection />
-      <BentoGrid />
+      <CareerServices />
       <EbookSection />
-      <CTASection />
+      <ContactSection />
     </div>
   );
 };

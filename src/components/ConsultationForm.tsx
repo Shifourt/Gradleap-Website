@@ -1,19 +1,29 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { User, Mail, Phone, MessageSquare, Send, ChevronDown } from 'lucide-react';
 
 const ConsultationForm: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    interest: 'Study Abroad',
     message: ''
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Simulate API Call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
     console.log("Form Submitted:", formData);
-    alert("Thank you! We will contact you shortly.");
-    setFormData({ name: '', email: '', phone: '', interest: 'Study Abroad', message: '' });
+    alert("Request Received! Our experts will call you within 24 hours.");
+    
+    setFormData({ name: '', email: '', phone: '', message: '' });
+    setIsSubmitting(false);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -21,84 +31,98 @@ const ConsultationForm: React.FC = () => {
   };
 
   return (
-    <form className="card border-default p-8 space-y-6" onSubmit={handleSubmit}>
-      <h3 className="text-2xl font-bold">Book Your Free Session</h3>
-
-      {/* Full Name */}
-      <div>
-        <label className="block text-sm font-medium mb-1">Full Name</label>
-        <input
-          required
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          placeholder="John Doe"
-          className="input-field"
-        />
+    <form onSubmit={handleSubmit} className="space-y-5">
+      
+      {/* Name Input */}
+      <div className="relative group">
+        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Full Name</label>
+        <div className="relative">
+          <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+          <input
+            required
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            placeholder="e.g. Tanvir Ahmed"
+            className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white placeholder:text-slate-400 font-medium"
+          />
+        </div>
       </div>
 
-      {/* Email */}
-      <div>
-        <label className="block text-sm font-medium mb-1">Email Address</label>
-        <input
-          required
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          placeholder="john@example.com"
-          className="input-field"
-        />
-      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Email */}
+        <div className="relative group">
+          <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Email</label>
+          <div className="relative">
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+            <input
+              required
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="name@email.com"
+              className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white placeholder:text-slate-400 font-medium"
+            />
+          </div>
+        </div>
 
-      {/* Phone */}
-      <div>
-        <label className="block text-sm font-medium mb-1">Phone Number</label>
-        <input
-          required
-          type="tel"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          placeholder="+1 (555) 000-0000"
-          className="input-field"
-        />
-      </div>
-
-      {/* Interest */}
-      <div>
-        <label className="block text-sm font-medium mb-1">I am interested in</label>
-        <select
-          name="interest"
-          value={formData.interest}
-          onChange={handleChange}
-          className="input-field bg-background"
-        >
-          <option>Study Abroad</option>
-          <option>Work Abroad</option>
-          <option>University Selection</option>
-          <option>Visa Assistance</option>
-        </select>
+        {/* Phone */}
+        <div className="relative group">
+          <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Phone</label>
+          <div className="relative">
+            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+            <input
+              required
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              placeholder="+880"
+              className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white placeholder:text-slate-400 font-medium"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Message */}
-      <div>
-        <label className="block text-sm font-medium mb-1">Message</label>
-        <textarea
-          name="message"
-          rows={4}
-          value={formData.message}
-          onChange={handleChange}
-          placeholder="Tell us about your goals..."
-          className="input-field"
-        ></textarea>
+      <div className="relative group">
+        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Brief Message</label>
+        <div className="relative">
+          <MessageSquare className="absolute left-4 top-5 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+          <textarea
+            name="message"
+            rows={4}
+            value={formData.message}
+            onChange={handleChange}
+            placeholder="Tell us about your background or goals..."
+            className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white placeholder:text-slate-400 font-medium resize-none"
+          ></textarea>
+        </div>
       </div>
 
-      {/* Submit */}
-      <button type="submit" className="btn-primary w-full">
-        Submit Request
-      </button>
+      {/* Submit Button */}
+      <motion.button
+        whileTap={{ scale: 0.98 }}
+        type="submit"
+        disabled={isSubmitting}
+        className="relative w-full overflow-hidden group bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all hover:shadow-2xl hover:shadow-primary/20 disabled:opacity-70"
+      >
+        <span className="relative z-10 flex items-center justify-center gap-2">
+          {isSubmitting ? (
+            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <>
+              Confirm Registration <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+            </>
+          )}
+        </span>
+      </motion.button>
+
+      <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-4">
+        🔒 Your data is encrypted and secure
+      </p>
     </form>
   );
 };

@@ -1,3 +1,4 @@
+import { Course } from "./types";
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000/api';
@@ -11,7 +12,10 @@ export const BRAND_COLORS = {
 };
 
 // Mock Data for Demo Purposes courses (simulating DB)
+// constants.ts
+
 export const MOCK_COURSES = [
+  // ================= RECORDED COURSES =================
   {
     id: 1,
     slug: 'advanced-django-rest-framework',
@@ -25,6 +29,7 @@ export const MOCK_COURSES = [
     level: 'Advanced',
     language: 'English',
     enrolled: true,
+    isLive: false,
     description:
       'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
     whatYouWillLearn: [
@@ -56,6 +61,7 @@ export const MOCK_COURSES = [
     level: 'Intermediate',
     language: 'English',
     enrolled: true,
+    isLive: false,
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
     whatYouWillLearn: [
@@ -72,6 +78,7 @@ export const MOCK_COURSES = [
     lastUpdated: 'January 2025'
   },
 
+  // ================= LIVE COURSES =================
   {
     id: 3,
     slug: 'machine-learning-with-python-live',
@@ -85,7 +92,9 @@ export const MOCK_COURSES = [
     level: 'Beginner → Advanced',
     language: 'English',
     enrolled: true,
+    isLive: true,
     startTime: '2025-03-20T10:00:00Z',
+    meetLink: 'https://meet.google.com/abc-defg-hij',
     description:
       'Live instructor-led course covering machine learning concepts with hands-on projects.',
     whatYouWillLearn: [
@@ -151,102 +160,6 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
     ],
   },
 };
-
-// Mock Data for Demo Purposes Live courses (simulating DB)
-export const MOCK_LIVE_CLASSES = [
-  {
-    id: 1,
-    slug: 'advanced-django-rest-framework',
-    title: 'Advanced Django Rest Framework',
-    instructor: 'Dr. Sarah Smith',
-    price: 49.99,
-    rating: 4.8,
-    image: 'https://picsum.photos/800/450?random=1',
-    category: 'Backend',
-    duration: '12h 30m',
-    level: 'Advanced',
-    language: 'English',
-    enrolled: true,
-    meetLink: "https://meet.google.com/abc-defg-hij",
-    description:
-      'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
-    whatYouWillLearn: [
-      'Advanced serializers & views',
-      'JWT authentication',
-      'API security best practices',
-      'Pagination & filtering',
-      'Deployment strategies'
-    ],
-    curriculum: [
-      { title: 'Introduction & Setup', lessons: 6 },
-      { title: 'Advanced Serializers', lessons: 8 },
-      { title: 'Authentication & Permissions', lessons: 10 },
-      { title: 'Optimization & Deployment', lessons: 7 }
-    ],
-    lastUpdated: 'February 2025'
-  },
-
-  {
-    id: 2,
-    slug: 'react-18-typescript-masterclass',
-    title: 'React 18 & TypeScript Masterclass',
-    instructor: 'John Doe',
-    price: 59.99,
-    rating: 4.9,
-    image: 'https://picsum.photos/800/450?random=2',
-    category: 'Frontend',
-    duration: '18h 15m',
-    level: 'Intermediate',
-    language: 'English',
-    enrolled: true,
-    meetLink: "https://meet.google.com/abc-defg-hij",
-    description:
-      'Build modern, scalable React applications using React 18 and TypeScript.',
-    whatYouWillLearn: [
-      'React hooks & patterns',
-      'Type-safe components',
-      'Performance optimization',
-      'Project structuring'
-    ],
-    curriculum: [
-      { title: 'React Fundamentals', lessons: 12 },
-      { title: 'TypeScript Deep Dive', lessons: 9 },
-      { title: 'Advanced Patterns', lessons: 8 }
-    ],
-    lastUpdated: 'January 2025'
-  },
-
-  {
-    id: 3,
-    slug: 'machine-learning-with-python-live',
-    title: 'Machine Learning with Python',
-    instructor: 'Alex Chen',
-    price: 89.99,
-    rating: 4.7,
-    image: 'https://picsum.photos/800/450?random=3',
-    category: 'Data Science',
-    duration: '24h 00m',
-    level: 'Beginner → Advanced',
-    language: 'English',
-    enrolled: true,
-    startTime: '2025-03-20T10:00:00Z',
-    meetLink: "https://meet.google.com/abc-defg-hij",
-    description:
-      'Live instructor-led course covering machine learning concepts with hands-on projects.',
-    whatYouWillLearn: [
-      'Supervised & unsupervised learning',
-      'Model evaluation',
-      'Real-world datasets',
-      'End-to-end ML workflows'
-    ],
-    curriculum: [
-      { title: 'ML Fundamentals', lessons: 6 },
-      { title: 'Regression & Classification', lessons: 10 },
-      { title: 'Projects & Case Studies', lessons: 8 }
-    ],
-    lastUpdated: 'March 2025'
-  }
-];
 
 export const MOCK_LIVE_COURSE_CONTENT: Record<string, any> = {
   "advanced-django-rest-framework": {
@@ -370,5 +283,104 @@ export const MOCK_EBOOKS = [
       'Model evaluation techniques',
       'Case studies'
     ]
+  }
+];
+
+export const JobPlacementcategories = [
+  "All",
+  "Web & App Development",
+  "Product Management",
+  "Business & Marketing",
+  "Data Engineering"
+];
+
+export const students = [
+  {
+    id: 1,
+    name: "Mainur Rahaman",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Intern Laravel Dev",
+    company: "Lilium Infotech",
+    image: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
+  {
+    id: 2,
+    name: "Muntasim Nafis",
+    course: "UI/UX Design Career Track",
+    batch: "Batch 44",
+    role: "UI/UX Designer",
+    company: "Spark Tech Agency",
+    image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
+    companyLogo: "https://ui-avatars.com/api/?name=S+T&background=fff&color=000",
+    category: "Product Management"
+  },
+  {
+    id: 3,
+    name: "Md Fazlul Karim",
+    course: "UI/UX Design Career Track",
+    batch: "Batch 43",
+    role: "UI/UX Designer",
+    company: "Join Venture AI",
+    image: "https://i.pravatar.cc/150?u=a04258114e29026302d",
+    companyLogo: "https://ui-avatars.com/api/?name=J+V&background=fff&color=000",
+    category: "Product Management"
+  },
+  {
+    id: 4,
+    name: "Abdur Rahman",
+    course: "Data Science Fundamentals",
+    batch: "Batch 32",
+    role: "Data Analyst",
+    company: "Cryption Verse",
+    image: "https://i.pravatar.cc/150?u=a042581f4e290260244",
+    companyLogo: "https://ui-avatars.com/api/?name=C+V&background=fff&color=000",
+    category: "Data Engineering"
+  },
+  {
+    id: 5,
+    name: "Sarah Jenkins",
+    course: "Digital Marketing Pro",
+    batch: "Batch 12",
+    role: "SEO Specialist",
+    company: "MarketHub",
+    image: "https://i.pravatar.cc/150?u=a042581f4e290260249",
+    companyLogo: "https://ui-avatars.com/api/?name=M+H&background=fff&color=000",
+    category: "Business & Marketing"
+  },
+  {
+    id: 6,
+    name: "David Chen",
+    course: "MERN Stack Development",
+    batch: "Batch 15",
+    role: "React Developer",
+    company: "TechFlow",
+    image: "https://i.pravatar.cc/150?u=a042581f4e290260241",
+    companyLogo: "https://ui-avatars.com/api/?name=T+F&background=fff&color=000",
+    category: "Web & App Development"
+  },
+  {
+    id: 7,
+    name: "Emily Davis",
+    course: "Python for Data Science",
+    batch: "Batch 09",
+    role: "Jr. Data Engineer",
+    company: "DataCorp",
+    image: "https://i.pravatar.cc/150?u=a042581f4e290260242",
+    companyLogo: "https://ui-avatars.com/api/?name=D+C&background=fff&color=000",
+    category: "Data Engineering"
+  },
+  {
+    id: 8,
+    name: "Michael Brown",
+    course: "Product Management 101",
+    batch: "Batch 21",
+    role: "Associate PM",
+    company: "InnovateX",
+    image: "https://i.pravatar.cc/150?u=a042581f4e290260243",
+    companyLogo: "https://ui-avatars.com/api/?name=I+X&background=fff&color=000",
+    category: "Product Management"
   }
 ];

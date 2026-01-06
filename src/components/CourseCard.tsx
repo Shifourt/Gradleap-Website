@@ -1,99 +1,127 @@
 import React from "react";
-import { Star, Clock, User, ArrowRight, BarChart, BookOpen } from "lucide-react";
+import {
+  Clock,
+  Star,
+  ArrowRight,
+  BarChart,
+  Video,
+  PlayCircle,
+  Globe
+} from "lucide-react";
 import { Link } from "react-router-dom";
-// Adjust import based on your actual type definition file
-import { CourseCardProps } from '../utils/types'; 
+import { motion } from "framer-motion";
+import { Course } from "../utils/types";
 
-const CourseCard: React.FC<CourseCardProps> = ({
-  id,
-  slug,
-  title,
-  instructor,
-  price,
-  rating,
-  image,
-  duration,
-  category,
-  level,
-}) => {
+interface CourseCardProps {
+  course: Course;
+}
+
+const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
+  const courseUrl = course.isLive
+    ? `/courses/live-courses/${course.slug}`
+    : `/courses/recorded/${course.slug}`;
+
   return (
-    <div className="group flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-slate-200/50 dark:hover:shadow-slate-900/50 transition-all duration-300 h-full">
-
-      {/* 1. IMAGE AREA */}
-      <div className="relative h-48 overflow-hidden">
+    <motion.div 
+      whileHover={{ y: -8 }}
+      className="group flex flex-col h-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-100 dark:border-slate-800/50 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] transition-all duration-500"
+    >
+      {/* --- THUMBNAIL SECTION --- */}
+      <div className="relative aspect-[16/10] overflow-hidden">
         <img
-          src={image}
-          alt={title}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          src={course.image}
+          alt={course.title}
+          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
           loading="lazy"
         />
         
-        {/* Category Badge */}
-        <span className="absolute top-3 left-3 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider text-primary border border-slate-200 dark:border-slate-800">
-          {category}
-        </span>
+        {/* Overlay Gradients */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent opacity-60" />
 
-        {/* Level Badge (Bottom Right) */}
-        {level && (
-          <span className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-[10px] font-medium flex items-center gap-1">
-            <BarChart className="w-3 h-3" /> {level}
+        {/* Top Badges */}
+        <div className="absolute top-4 left-4 flex gap-2">
+          <span className="px-3 py-1.5 text-[10px] font-black tracking-widest text-white bg-white/20 backdrop-blur-md rounded-xl uppercase border border-white/20">
+            {course.category}
           </span>
+        </div>
+
+        <div className="absolute top-4 right-4">
+          <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white flex items-center gap-1.5 backdrop-blur-md border border-white/20
+            ${course.isLive ? "bg-rose-500/80" : "bg-primary/80"}`}>
+            {course.isLive ? <Video size={12} strokeWidth={3} /> : <PlayCircle size={12} strokeWidth={3} />}
+            {course.isLive ? "Live" : "Masterclass"}
+          </span>
+        </div>
+
+        {/* Floating Level Badge */}
+        {course.level && (
+          <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-slate-900/90 px-3 py-1.5 rounded-xl shadow-sm">
+             <div className="flex items-center gap-1.5 text-slate-900 dark:text-white">
+                <BarChart size={12} className="text-primary" />
+                <span className="text-[10px] font-bold uppercase tracking-tight">{course.level}</span>
+             </div>
+          </div>
         )}
       </div>
 
-      {/* 2. CONTENT AREA */}
-      <div className="p-5 flex flex-col flex-grow">
-
-        {/* Instructor & Rating */}
-        <div className="flex items-center justify-between text-xs font-medium text-slate-500 mb-3">
-          <div className="flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5" />
-            <span className="truncate max-w-[120px]">{instructor}</span>
+      {/* --- CONTENT SECTION --- */}
+      <div className="flex flex-col flex-grow p-6">
+        
+        {/* Instructor & Rating Row */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+               <Globe size={12} />
+            </div>
+            <span className="text-xs font-bold text-slate-500 tracking-tight">
+              {course.instructor}
+            </span>
           </div>
-          <div className="flex items-center gap-1 text-amber-500">
-            <Star className="w-3.5 h-3.5 fill-current" />
-            <span>{rating}</span>
+          
+          <div className="flex items-center gap-1 text-amber-500 bg-amber-50 dark:bg-amber-500/10 px-2 py-1 rounded-lg">
+            <Star size={10} fill="currentColor" />
+            <span className="text-[11px] font-black">{course.rating}</span>
           </div>
         </div>
 
         {/* Title */}
-        <Link to={`/courses/recorded/${slug}`}>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 line-clamp-2 group-hover:text-primary transition-colors leading-tight">
-            {title}
-            </h3>
-        </Link>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-4 line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+          {course.title}
+        </h3>
 
-        {/* Metadata */}
-        <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mb-5">
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
-            <Clock className="w-3.5 h-3.5" />
-            <span>{duration}</span>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 gap-4 mt-auto pt-6 border-t border-slate-50 dark:border-slate-800">
+          <div className="flex items-center gap-2 text-slate-400">
+            <Clock size={14} className="text-slate-300" />
+            <span className="text-xs font-medium">{course.duration}</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Modules</span>
+          <div className="flex items-center gap-2 text-slate-400">
+            <Globe size={14} className="text-slate-300" />
+            <span className="text-xs font-medium">{course.language}</span>
           </div>
         </div>
+      </div>
 
-        {/* 3. FOOTER / ACTION */}
-        <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-[10px] text-slate-400 uppercase font-bold">Price</span>
-            <span className="text-xl font-bold text-slate-900 dark:text-white">
-                ${price}
-            </span>
+      {/* --- FOOTER SECTION --- */}
+      <div className="px-6 pb-6">
+        <div className="flex items-center justify-between p-2 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
+          <div className="pl-3">
+            <span className="block text-[8px] font-black uppercase tracking-[0.2em] text-slate-400">Tuition</span>
+            <p className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+              ${course.price}
+            </p>
           </div>
 
           <Link
-            to={`/courses/recorded/${slug}`}
-            className="px-4 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold group-hover:bg-primary group-hover:text-white transition-all flex items-center gap-2"
+            to={courseUrl}
+            className="h-12 px-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 group/btn hover:bg-primary hover:text-white transition-all duration-300"
           >
-            Details
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            Explore
+            <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
           </Link>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

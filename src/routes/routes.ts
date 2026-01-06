@@ -2,13 +2,14 @@
 // Routes
 export const ROUTES = {
   HOME: '/',
+  JOBPLACEMENT: '/job-placements',
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
   MYCOURSES: '/dashboard/courses',
   PROFILE: 'dashboard/profile',
   LIVE_COURSES: '/courses/live',
-  COURSES: '/courses/recorded',
+  COURSES: '/courses',
   EBOOKS: '/ebooks',
   EbookDetail: '/ebooks/:slug',
   MY_COURSES: '/dashboard/courses',

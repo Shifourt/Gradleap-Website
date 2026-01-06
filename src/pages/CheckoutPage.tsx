@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CreditCard, Lock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { MOCK_EBOOKS, MOCK_COURSES, MOCK_LIVE_CLASSES } from "../utils/constants";
+import { MOCK_EBOOKS, MOCK_COURSES } from "../utils/constants";
 
 // ----------------------------------
 // Types
@@ -24,21 +24,32 @@ const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, loading } = useAuth();
 
-
+  // ----------------------------------
+  // Resolve product (single source)
+  // ----------------------------------
   const product: Product | null = useMemo(() => {
+    if (!type || !slug) return null;
+
     if (type === "ebook") {
       return MOCK_EBOOKS.find(e => e.slug === slug) || null;
     }
+
     if (type === "course") {
-      return MOCK_COURSES.find(c => c.slug === slug) || null;
-    }
-    if (type === "live") {
       return (
-        MOCK_LIVE_CLASSES.find(
-          c => c.slug === slug || c.title.toLowerCase().replace(/\s+/g, "-") === slug
+        MOCK_COURSES.find(
+          c => c.slug === slug && !c.isLive
         ) || null
       );
     }
+
+    if (type === "live") {
+      return (
+        MOCK_COURSES.find(
+          c => c.slug === slug && c.isLive
+        ) || null
+      );
+    }
+
     return null;
   }, [type, slug]);
 
@@ -53,32 +64,32 @@ const CheckoutPage: React.FC = () => {
   const tax = product.price * 0.05;
   const total = product.price + tax;
 
+  // ----------------------------------
+  // Payment Handler
+  // ----------------------------------
   const handlePayment = () => {
-  // wait until auth state is resolved
-  if (loading) return;
+    if (loading) return;
 
-  // 🔒 NOT logged in → redirect to login
-  if (!isAuthenticated) {
-    navigate("/login", {
-      state: {
-        redirectTo: `/checkout/${type}/${slug}`,
-      },
-    });
-    return;
-  }
+    // 🔒 Not logged in → redirect
+    if (!isAuthenticated) {
+      navigate("/login", {
+        state: {
+          redirectTo: `/checkout/${type}/${slug}`,
+        },
+      });
+      return;
+    }
 
-  // ✅ Logged in → proceed with payment
-    // 🔒 REAL FLOW:
-    // 1. Call backend -> create Stripe PaymentIntent
-    // 2. Confirm payment with Stripe Elements
-  alert("Payment successful (demo)");
-  navigate("/");
-};
+    // ✅ Logged in → payment flow (demo)
+    alert("Payment successful (demo)");
+    navigate("/");
+  };
+
   return (
     <div className="min-h-screen bg-light dark:bg-dark py-12 px-4">
       <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-        {/* Product Summary */}
+        {/* ================= ORDER SUMMARY ================= */}
         <div className="lg:col-span-2 card p-6">
           <h2 className="text-xl font-semibold mb-6">Order Summary</h2>
 
@@ -88,12 +99,14 @@ const CheckoutPage: React.FC = () => {
               alt={product.title}
               className="w-32 h-40 object-cover rounded-xl"
             />
+
             <div className="flex-1">
               <h3 className="text-lg font-semibold">{product.title}</h3>
               <p className="text-sm text-muted mt-2">
                 {product.description || "Digital product purchase"}
               </p>
             </div>
+
             <span className="font-semibold">${product.price}</span>
           </div>
 
@@ -102,10 +115,12 @@ const CheckoutPage: React.FC = () => {
               <span>Subtotal</span>
               <span>${product.price}</span>
             </div>
+
             <div className="flex justify-between">
               <span>Tax (5%)</span>
               <span>${tax.toFixed(2)}</span>
             </div>
+
             <div className="flex justify-between font-semibold text-base">
               <span>Total</span>
               <span>${total.toFixed(2)}</span>
@@ -113,19 +128,15 @@ const CheckoutPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Payment Box */}
+        {/* ================= PAYMENT BOX ================= */}
         <div className="card border-default p-8 space-y-6">
-          {/* Header */}
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">
-              Payment Details
-            </h2>
+            <h2 className="text-2xl font-bold">Payment Details</h2>
             <span className="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 font-medium">
               Secure Checkout
             </span>
           </div>
 
-          {/* Cardholder Name */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Cardholder Name
@@ -138,7 +149,6 @@ const CheckoutPage: React.FC = () => {
             />
           </div>
 
-          {/* Card Number */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Card Number
@@ -151,7 +161,6 @@ const CheckoutPage: React.FC = () => {
             />
           </div>
 
-          {/* Expiry + CVC */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -178,7 +187,6 @@ const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Pay Button */}
           <button
             onClick={handlePayment}
             disabled={loading}
@@ -188,30 +196,14 @@ const CheckoutPage: React.FC = () => {
             {loading ? "Checking..." : `Pay $${total.toFixed(2)}`}
           </button>
 
-          {/* Footer */}
           <div className="flex items-center justify-center gap-2 text-xs text-muted">
             <Lock className="w-4 h-4" />
             Your payment information is encrypted and secure
           </div>
         </div>
-
       </div>
     </div>
   );
 };
 
 export default CheckoutPage;
-
-/* ------------------------------------------------
----------------------------------------------------
- BACKEND (REAL PAYMENT)
----------------------------------------------------
-• Stripe PaymentIntent
-• Webhook for confirmation
-• Grant access after payment
-
-✔ Stripe backend (Node)
-✔ SSLCommerz / bKash (Bangladesh)
-✔ Payment success + invoice page
-✔ User purchase history
-*/

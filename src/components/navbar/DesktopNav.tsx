@@ -47,7 +47,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
                       <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                       Live Courses
                     </h4>
-                    <Link to={ROUTES.LIVE_COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
+                    <Link to={ROUTES.COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
                   </div>
 
                   <div className="space-y-3">
@@ -105,7 +105,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
           )}
         </AnimatePresence>
       </div>
-
+      <NavLink to={ROUTES.JOBPLACEMENT} label="Job" />
       <NavLink to={ROUTES.EBOOKS} label="E-Books" />
     </nav>
   );

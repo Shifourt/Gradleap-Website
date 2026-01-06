@@ -1,203 +1,132 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PlayCircle, Users, Clock, Calendar, ArrowRight, Star, Sparkles, Layout } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { MOCK_COURSES, MOCK_LIVE_CLASSES } from '../../utils/constants'; 
-import { ROUTES } from '../../routes/routes';
+import { Search, Sparkles, Filter, ArrowRight, LayoutGrid } from 'lucide-react';
+import { MOCK_COURSES } from '../../utils/constants';
+import CourseCard from '../../components/CourseCard';
 
 const FeaturedCoursesSection = () => {
-  const [activeTab, setActiveTab] = useState('live');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "Coming Soon";
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+  const categories = useMemo(() => {
+    const unique = new Set(MOCK_COURSES.map((c) => c.category));
+    return ['All', ...Array.from(unique)];
+  }, []);
 
-  const coursesToDisplay = activeTab === 'live' ? MOCK_LIVE_CLASSES : MOCK_COURSES;
+  const filteredCourses = MOCK_COURSES.filter((course) => {
+    const matchesCategory = activeCategory === 'All' || course.category === activeCategory;
+    const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   return (
-    <section className="py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute top-1/4 left-0 w-72 h-72 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-0 w-72 h-72 bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
+    <section className="bg-slate-50 dark:bg-slate-950 py-24 px-4 overflow-hidden relative">
+      {/* Decorative Brand Background */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 relative z-10">
+      <div className="max-w-7xl mx-auto relative z-10">
         
-        {/* Header Area */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+        {/* --- Header & Search Bar --- */}
+        <div className="flex flex-col items-center text-center mb-16">
           <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="max-w-xl"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-[0.2em] mb-6 border border-primary/10"
           >
-            <div className="flex items-center gap-2 mb-4">
-              <span className="p-2 bg-primary/10 rounded-lg">
-                <Sparkles className="w-4 h-4 text-primary" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-primary">Curated Learning</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tight">
-              Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">Leap Ahead?</span>
-            </h2>
-            <p className="text-lg text-slate-500 dark:text-slate-400">
-              Pick a path that fits your schedule. From intensive live bootcamps to flexible recorded modules.
-            </p>
+            <Sparkles size={14} /> Knowledge Hub
           </motion.div>
+          
+          <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-10 tracking-tight">
+            Level up your <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
+              Technical Arsenal.
+            </span>
+          </h2>
 
-          {/* Tab Switcher - Now more tactile */}
-          <div className="flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
-            {[
-              { id: 'live', label: 'Live Batches', icon: Users, desc: 'Interactive' },
-              { id: 'recorded', label: 'Recorded', icon: PlayCircle, desc: 'Self-Paced' }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative px-6 py-3 rounded-xl text-sm font-bold transition-all duration-500 ${
-                  activeTab === tab.id ? 'text-white' : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                {activeTab === tab.id && (
-                  <motion.div
-                    layoutId="activeTabGlow"
-                    className="absolute inset-0 bg-primary rounded-xl shadow-lg shadow-primary/20"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                <span className="relative z-10 flex flex-col items-center">
-                   <div className="flex items-center gap-2">
-                     <tab.icon className="w-4 h-4" /> {tab.label}
-                   </div>
-                   <span className={`text-[9px] uppercase tracking-tighter opacity-60 ${activeTab === tab.id ? 'text-white' : 'text-slate-400'}`}>
-                     {tab.desc}
-                   </span>
-                </span>
-              </button>
-            ))}
+          {/* Search "Command Center" */}
+          <div className="relative w-full max-w-2xl group">
+            <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
+            <div className="relative flex items-center bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-full p-2 shadow-2xl focus-within:border-primary transition-all">
+              <div className="pl-6 text-slate-400">
+                <Search size={20} />
+              </div>
+              <input
+                type="text"
+                placeholder="Search for your next career break..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent py-3 px-4 text-slate-900 dark:text-white outline-none font-medium placeholder:text-slate-400"
+              />
+              <div className="hidden md:flex items-center gap-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-l border-slate-200 dark:border-slate-800">
+                <Filter size={14} /> Filter
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Courses Display Grid */}
+        {/* --- Dynamic Categories --- */}
+        <div className="flex flex-wrap justify-center gap-3 mb-16">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`relative px-8 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 border-2
+                ${activeCategory === cat
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105'
+                    : 'bg-white dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:border-primary hover:text-primary'
+                }`}
+            >
+              {cat === 'All' ? '✨ All Courses' : cat}
+            </button>
+          ))}
+        </div>
+
+        {/* --- Courses Grid with Layout Animation --- */}
         <motion.div 
           layout
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          <AnimatePresence mode="popLayout">
-            {coursesToDisplay.slice(0, 2).map((course, index) => (
+          <AnimatePresence mode='popLayout'>
+            {filteredCourses.map((course) => (
               <motion.div
-                key={course.id}
                 layout
-                initial={{ opacity: 0, scale: 0.95 }}
+                key={course.id}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="group flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-all duration-500"
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.3 }}
               >
-                {/* Image Wrap */}
-                <div className="relative h-56 w-full overflow-hidden">
-                  <img 
-                    src={course.image} 
-                    alt={course.title} 
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-60" />
-                  
-                  <div className="absolute top-4 left-4 flex gap-2">
-                    <span className="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white bg-primary/80 backdrop-blur-md rounded-lg">
-                      {course.category}
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center">
-                    <div className="flex items-center gap-1.5 px-2 py-1 bg-black/40 backdrop-blur-md rounded-md text-white text-xs font-bold">
-                      <Star className="w-3.5 h-3.5 text-amber-400 fill-current" />
-                      {course.rating}
-                    </div>
-                    <div className="text-xl font-black text-white">
-                        ${course.price}
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="p-7 flex flex-col flex-grow">
-                  <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mb-3 line-clamp-2 leading-tight group-hover:text-primary transition-colors">
-                    {course.title}
-                  </h3>
-                  
-                  <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 mb-8 leading-relaxed">
-                    {course.description}
-                  </p>
-                  
-                  {/* Meta Details */}
-                  <div className="grid grid-cols-2 gap-4 mb-8">
-                    {activeTab === 'live' ? (
-                      <>
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">Commences</span>
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                             <Calendar className="w-3 h-3" /> {formatDate(course.startTime)}
-                          </span>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">Commitment</span>
-                          <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                             <Clock className="w-3 h-3" /> {course.duration}
-                          </span>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">Duration</span>
-                          <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                             <Clock className="w-3 h-3" /> {course.duration}
-                          </span>
-                        </div>
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">Experience</span>
-                          <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                             <Layout className="w-3 h-3" /> {course.level}
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <Link 
-                    to={activeTab === 'live' ? ROUTES.LIVE_COURSE_DETAILS(course.slug) : ROUTES.COURSE_DETAILS(course.slug)} 
-                    className="mt-auto w-full py-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-black text-xs uppercase tracking-widest group-hover:bg-primary group-hover:text-white transition-all duration-300 flex items-center justify-center gap-2 border border-slate-100 dark:border-slate-700 group-hover:border-primary group-hover:shadow-lg group-hover:shadow-primary/20"
-                  >
-                    View Details <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </div>
+                <CourseCard course={course} />
               </motion.div>
             ))}
-            
-            {/* The "View All" Experience */}
-            <motion.div
-              layout
-              className="relative group"
-            >
-                <Link
-                    to={activeTab === 'live' ? ROUTES.LIVE_COURSES : ROUTES.COURSES}
-                    className="flex flex-col h-full items-center justify-center p-10 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900 hover:border-primary transition-all duration-500 min-h-[450px]"
-                >
-                    <div className="w-20 h-20 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center mb-6 shadow-xl border border-slate-100 dark:border-slate-700 group-hover:scale-110 group-hover:bg-primary transition-all duration-500">
-                        <ArrowRight className="w-8 h-8 text-slate-400 group-hover:text-white transition-colors" />
-                    </div>
-
-                    <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 text-center">
-                        Explore Full <br/> {activeTab === 'live' ? 'Live ' : ''}Catalog
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 text-center max-w-[200px]">
-                        Over 100+ specialized tracks waiting for you.
-                    </p>
-                </Link>
-            </motion.div>
           </AnimatePresence>
         </motion.div>
+
+        {/* --- Empty State --- */}
+        {filteredCourses.length === 0 && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-32"
+          >
+            <div className="bg-slate-100 dark:bg-slate-900 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 rotate-12">
+              <Search size={32} className="text-slate-400" />
+            </div>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2">No Courses Found</h3>
+            <p className="text-slate-500 font-medium">Try searching for something like "React" or "Python"</p>
+          </motion.div>
+        )}
+
+        {/* --- Bottom CTA --- */}
+        <div className="text-center mt-20 pt-10 border-t border-slate-200 dark:border-slate-800/50">
+          <button className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-primary-dark transition-all shadow-xl shadow-primary/25 overflow-hidden">
+            <span className="relative z-10 flex items-center gap-2">
+               View All Courses <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+          </button>
+        </div>
       </div>
     </section>
   );

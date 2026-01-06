@@ -62,7 +62,7 @@ const HeroSection = () => {
             className="text-5xl md:text-7xl lg:text-8xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.1] mb-8"
           >
             Master the code. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-500 to-indigo-600 dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
               Build the future.
             </span>
           </motion.h1>
@@ -98,29 +98,6 @@ const HeroSection = () => {
               <PlayCircle className="w-4 h-4" />
               Free Consultation
             </Link>
-          </motion.div>
-
-          {/* 5. SOCIAL PROOF (New Addition) */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-            className="mt-12 flex items-center gap-4 text-sm text-slate-500 font-medium"
-          >
-            <div className="flex -space-x-3">
-               {/* Placeholders for avatars - use real images if available */}
-               {[1,2,3,4].map(i => (
-                 <div key={i} className={`w-8 h-8 rounded-full border-2 border-white dark:border-slate-950 bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[10px]`}>
-                   U{i}
-                 </div>
-               ))}
-            </div>
-            <div className="flex items-center gap-1">
-              <div className="flex text-amber-400">
-                {[1,2,3,4,5].map(i => <Sparkles key={i} className="w-3 h-3 fill-current" />)}
-              </div>
-              <span className="text-slate-400">from 1,000+ Students</span>
-            </div>
           </motion.div>
 
         </div>

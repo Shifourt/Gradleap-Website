@@ -1,5 +1,12 @@
-import { MOCK_COURSES, MOCK_LIVE_CLASSES } from './constants';
+// courseHelpers.ts
+import { MOCK_COURSES } from './constants';
 
-export const recordedCourses = MOCK_COURSES;
+export const allCourses = MOCK_COURSES;
 
-export const liveCourses = MOCK_LIVE_CLASSES;
+export const recordedCourses = MOCK_COURSES.filter(
+  (course) => !course.isLive
+);
+
+export const liveCourses = MOCK_COURSES.filter(
+  (course) => course.isLive
+);

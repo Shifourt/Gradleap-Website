@@ -33,7 +33,7 @@ const EbookSection = () => {
              </div>
              <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight">
                Master the Craft with <br />
-               <span className="italic font-serif font-light text-slate-500 dark:text-slate-400">Premium E-Books</span>
+               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">Premium E-Books</span>
              </h2>
            </motion.div>
 
@@ -96,9 +96,6 @@ const EbookSection = () => {
               <p className="text-sm text-slate-500">Stay updated with the latest trends in tech and academia.</p>
             </div>
           </div>
-          <button className="text-sm font-black text-primary hover:underline">
-            Request a Topic
-          </button>
         </motion.div>
       </div>
     </section>

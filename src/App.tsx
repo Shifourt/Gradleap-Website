@@ -12,13 +12,11 @@ import ProtectedRoute from '../src/components/ProtectedRoute';
 import Home from '../src/pages/Home';
 import Login from '../src/pages/Login';
 import Register from '../src/pages/Register';
-import Courses from '../src/pages/Courses';
-import LiveCourseDetail from '../src/pages/LiveCourseDetail';
+import CoursesPage from '../src/pages/Courses';
 import CourseDetail from '../src/pages/CourseDetail';
 import EBooks from '../src/pages/E-books';
 import EbookDetail from '../src/pages/EbookDetail';
 import Consultation from '../src/pages/Consultation';
-import LiveCourses from '../src/pages/LiveCourses';
 import Profile from '../src/pages/Dashboard/Profile';
 import CVService from './pages/Career/CVService';
 import CoverLetterService from './pages/Career/CoverLetterService';
@@ -30,6 +28,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import CourseClasses from './pages/Classes/CourseClasses';
 import LiveCourseClasses from './pages/Classes/LiveCourseClasses';
 import DashboardHome from './pages/Dashboard/DashboardHome';
+import JobPlacementsSection from './pages/JobPlacementsSection';
+import StudyAbroadPage from './pages/StudyAbroadPage';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -82,14 +82,15 @@ const App: React.FC = () => {
         {/* GROUP 1: Website Layout (With Navbar & Footer) */}
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
+          <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
+          <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
-          <Route path={ROUTES.COURSES} element={<Courses />} />
+          <Route path={ROUTES.COURSES} element={<CoursesPage />} />
           <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-          <Route path={ROUTES.LIVE_COURSES} element={<LiveCourses title="Live Courses" />} />
           <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
           <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
-          <Route path="/courses/live-courses/:slug" element={<LiveCourseDetail title="Live Course Detail" />} />
+          <Route path="/courses/live-courses/:slug" element={<CourseDetail title="Live Course Detail" />} />
           <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
           <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
           <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
