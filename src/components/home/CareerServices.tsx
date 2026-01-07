@@ -118,7 +118,7 @@ const CareerServices = () => {
                 92%
               </div>
               <div>
-                <h4 className="text-xl font-bold">Placement Success Rate</h4>
+                <h4 className="text-xl bg-slate-100 font-bold">Placement Success Rate</h4>
                 <p className="text-slate-400 text-sm">Students who used our career services secured jobs within 6 months.</p>
               </div>
             </div>

@@ -45,13 +45,18 @@ const HeroSection = () => {
             transition={{ duration: 0.5 }}
             className="mb-8"
           >
-            <span className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-white/40 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold backdrop-blur-md shadow-sm hover:shadow-md transition-all cursor-default">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              v2.0 Now Live: Interactive Python Labs
+            <a 
+            href="https://petrichortechlab.com/"
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 py-2 px-5 rounded-full bg-white/40 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold backdrop-blur-md shadow-sm hover:shadow-md transition-all cursor-pointer"
+          >
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
+            An EdTech Venture by Petrichor Tech Lab
+          </a>
           </motion.div>
 
           {/* 3. HEADLINE (Tighter, bigger, better gradient) */}
@@ -61,9 +66,9 @@ const HeroSection = () => {
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="text-5xl md:text-7xl lg:text-8xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.1] mb-8"
           >
-            Master the code. <br />
+            Leap into the future <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
-              Build the future.
+              with GradLeap.
             </span>
           </motion.h1>
 
