@@ -109,7 +109,7 @@ const Ebooks: React.FC = () => {
           {filteredEbooks.length > 0 ? (
             <motion.div 
               layout
-              className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-10"
+              className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10"
             >
               {filteredEbooks.map((ebook) => (
                 <motion.div
