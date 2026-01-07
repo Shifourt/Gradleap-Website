@@ -114,11 +114,11 @@ const CareerServices = () => {
           
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="flex items-center gap-6">
-              <div className="w-20 h-20 rounded-full border-4 border-primary/30 flex items-center justify-center text-3xl font-black">
+              <div className="w-20 h-20 rounded-full border-4 border-primary/30 flex items-center justify-center text-xl font-black">
                 92%
               </div>
               <div>
-                <h4 className="text-xl bg-slate-100 font-bold">Placement Success Rate</h4>
+                <h4 className="text-xl text-slate-100 font-bold">Placement Success Rate</h4>
                 <p className="text-slate-400 text-sm">Students who used our career services secured jobs within 6 months.</p>
               </div>
             </div>
