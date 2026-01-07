@@ -28,7 +28,7 @@ export const MOCK_COURSES = [
     duration: '12h 30m',
     level: 'Advanced',
     language: 'English',
-    enrolled: true,
+    enrolled: false,
     isLive: false,
     description:
       'Master Django REST Framework by building scalable, secure, and production-ready APIs.',
@@ -113,8 +113,10 @@ export const MOCK_COURSES = [
 ];
 
 export const MOCK_COURSE_CONTENT: Record<string, any> = {
+  // --- RECORDED COURSE ---
   "advanced-django-rest-framework": {
     courseSlug: "advanced-django-rest-framework",
+    isLive: false,
     sections: [
       {
         id: 1,
@@ -141,18 +143,56 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
           },
         ],
       },
+    ],
+  },
+
+  // --- LIVE COURSE 1 (Converted to Section/Lesson format) ---
+  "react-hooks-deep-dive": {
+    courseSlug: "react-hooks-deep-dive",
+    isLive: true,
+    sections: [
       {
-        id: 2,
-        title: "Advanced Serializers",
-        order: 2,
+        id: 1,
+        title: "Live Recorded Sessions",
+        order: 1,
         lessons: [
           {
-            id: 3,
-            title: "Nested Serializers",
-            videoUrl: "https://example.com/video3.mp4",
-            duration: "18:45",
-            isPreview: false,
-            isCompleted: false,
+            id: 1,
+            title: "Session 1: Introduction to Hooks",
+            videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            duration: "1h 10m",
+            recordedAt: "2023-11-15", // Metadata for live sessions
+            order: 1,
+          },
+          {
+            id: 2,
+            title: "Session 2: useEffect Deep Dive",
+            videoUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
+            duration: "50m",
+            recordedAt: "2023-11-16",
+            order: 2,
+          },
+        ],
+      },
+    ],
+  },
+
+  // --- LIVE COURSE 2 ---
+  "system-design-interview-prep": {
+    courseSlug: "system-design-interview-prep",
+    isLive: true,
+    sections: [
+      {
+        id: 1,
+        title: "Live Recorded Sessions",
+        order: 1,
+        lessons: [
+          {
+            id: 1,
+            title: "Session 1: System Design Basics",
+            videoUrl: "https://www.youtube.com/watch?v=3tmd-ClpJxA",
+            duration: "1h 30m",
+            recordedAt: "2023-11-18",
             order: 1,
           },
         ],
@@ -160,44 +200,6 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
     ],
   },
 };
-
-export const MOCK_LIVE_COURSE_CONTENT: Record<string, any> = {
-  "advanced-django-rest-framework": {
-    liveSlug: "React-Hooks-Deep-Dive",
-    title: "React Hooks Deep Dive",
-    sessions: [
-      {
-        id: 1,
-        title: "Session 1: Introduction to Hooks",
-        videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-        duration: "1h 10m",
-        recordedAt: "2023-11-15",
-      },
-      {
-        id: 2,
-        title: "Session 2: useEffect Deep Dive",
-        videoUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
-        duration: "50m",
-        recordedAt: "2023-11-16",
-      },
-    ],
-  },
-
-  "System-Design-Interview-Prep": {
-    liveSlug: "System-Design-Interview-Prep",
-    title: "System Design Interview Prep",
-    sessions: [
-      {
-        id: 1,
-        title: "Session 1: System Design Basics",
-        videoUrl: "https://www.youtube.com/watch?v=3tmd-ClpJxA",
-        duration: "1h 30m",
-        recordedAt: "2023-11-18",
-      },
-    ],
-  },
-};
-
 // Mock Data for Demo Purposes e-books (simulating DB)
 export const MOCK_EBOOKS = [
   {

@@ -112,7 +112,7 @@ const App: React.FC = () => {
                 />
                 <Route
                   path="courses/live-courses/:slug"
-                  element={<LiveCourseClasses />}
+                  element={<CourseClasses title="Course Classes"/>}
                 />
             </Route>
           </Route>

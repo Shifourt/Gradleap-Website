@@ -174,7 +174,6 @@ const CourseDetail: React.FC = () => {
                         <div className="p-8">
                             <div className="flex items-center gap-3 mb-6">
                                 <span className="text-4xl font-extrabold text-slate-900 dark:text-white">${course.price}</span>
-                                <span className="text-xl text-slate-400 line-through decoration-slate-400/50">$99.99</span>
                             </div>
 
                             <Link
