@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
-import { AuthProvider } from '../context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { ROUTES } from '../src/routes/routes';
 
 // Layouts
@@ -26,10 +26,10 @@ import PortfolioService from './pages/Career/PortfolioService';
 import DashboardLayout from './pages/Dashboard/DashboardLayout';
 import CheckoutPage from './pages/CheckoutPage';
 import CourseClasses from './pages/Classes/CourseClasses';
-import LiveCourseClasses from './pages/Classes/LiveCourseClasses';
 import DashboardHome from './pages/Dashboard/DashboardHome';
 import JobPlacementsSection from './pages/JobPlacementsSection';
 import StudyAbroadPage from './pages/StudyAbroadPage';
+import VerifyOtp from './pages/VerifyOTP';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -86,6 +86,7 @@ const App: React.FC = () => {
           <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
+          <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
           <Route path={ROUTES.COURSES} element={<CoursesPage />} />
           <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
           <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />

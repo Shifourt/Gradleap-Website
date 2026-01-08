@@ -1,40 +1,98 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Smartphone, CheckCircle2, Copy, AlertCircle, ArrowRight } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { MOCK_EBOOKS, MOCK_COURSES } from "../utils/constants";
+import { Lock, Smartphone, CheckCircle2, Copy, AlertCircle, ArrowRight, Loader2, BookOpen, Video } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { getCourses } from "../api/courseService";
+import { ebookService } from "../api/ebookService"; // Your new service
 import Bikash from '../assets/bikash.png';
 
 type ProductType = "ebook" | "recorded" | "live";
 
 interface Product {
+  id: number;
   title: string;
-  price: number;
-  image: string;
-  description?: string;
+  price: string;
+  discounted_price: string;
+  thumbnail: string;
+  short_description?: string;
+  course_type?: string;
 }
 
 const CheckoutPage: React.FC = () => {
   const { type, slug } = useParams<{ type: ProductType; slug: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated } = useAuth();
   
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
   const [trxId, setTrxId] = useState("");
   const [userPhone, setUserPhone] = useState("");
 
-  const product: Product | null = useMemo(() => {
-    if (!type || !slug) return null;
-    if (type === "ebook") return MOCK_EBOOKS.find(e => e.slug === slug) || null;
-    if (type === "recorded") return MOCK_COURSES.find(c => c.slug === slug && !c.isLive) || null;
-    if (type === "live") return MOCK_COURSES.find(c => c.slug === slug && c.isLive) || null;
-    return null;
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!slug) return;
+      setLoading(true);
+      try {
+        if (type === "ebook") {
+          // Normalize slug for API call (if needed)
+          const ebook = await ebookService.getEbookBySlug(slug);
+          
+          // MAP EBOOK DATA: Your API likely returns 'thumbnail_url' or 'image'
+          // We normalize it here so the UI 'product' object always has 'thumbnail'
+          setProduct({
+            ...ebook,
+            thumbnail: ebook.thumbnail_url || ebook.image || ebook.thumbnail,
+            // Ensure price is treated as string for the useMemo parseFloat
+            price: ebook.price?.toString(),
+            discounted_price: ebook.discounted_price?.toString() || ebook.price?.toString()
+          });
+        } else {
+          const courses = await getCourses();
+          // Flexible slug matching (handles _ vs -)
+          const normalizedSlug = slug.toLowerCase().replace(/_/g, '-');
+          const found = courses.find((c: any) => 
+            c.slug.toLowerCase().replace(/_/g, '-') === normalizedSlug
+          );
+
+          if (found) {
+            setProduct({
+              ...found,
+              // Map course thumbnail_url to thumbnail if necessary
+              thumbnail: found.thumbnail_url || found.thumbnail
+            });
+          } else {
+            setProduct(null);
+          }
+        }
+      } catch (error) {
+        console.error("Checkout fetch error:", error);
+        setProduct(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, [type, slug]);
 
-  if (!product) return <div className="min-h-screen flex items-center justify-center text-slate-500">Product not found</div>;
+  const pricing = useMemo(() => {
+    if (!product) return { subtotal: 0, tax: 0, total: 0 };
+    const subtotal = parseFloat(product.discounted_price || product.price);
+    const tax = subtotal * 0.05;
+    const total = subtotal + tax;
+    return { subtotal, tax, total };
+  }, [product]);
 
-  const tax = product.price * 0.05;
-  const total = product.price + tax;
+  if (loading) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <Loader2 className="animate-spin text-primary mb-4" size={40} />
+      <p className="text-slate-400 font-black uppercase tracking-widest text-[10px]">Initializing Secure Gateway...</p>
+    </div>
+  );
+
+  if (!product) return <div className="min-h-screen flex items-center justify-center dark:text-white font-bold">Product not found.</div>;
 
   const handlePayment = () => {
     if (!isAuthenticated) {
@@ -42,153 +100,133 @@ const CheckoutPage: React.FC = () => {
       return;
     }
     if (!trxId || !userPhone) {
-      alert("Please provide your bKash number and Transaction ID.");
+      alert("Please enter both bKash Number and TrxID.");
       return;
     }
-    alert("Payment submitted for verification. You will gain access shortly!");
+    alert("Payment details received! Access will be granted after manual verification.");
     navigate("/");
-  };
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    alert("Number copied!");
   };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-6">
       <div className="max-w-6xl mx-auto">
         
-        {/* --- Header --- */}
-        <div className="mb-12">
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter">Checkout</h1>
-          <p className="text-slate-500 font-medium">Complete your enrollment via bKash Secure Payment.</p>
+        <div className="mb-12 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter">Checkout</h1>
+            <p className="text-slate-500 font-medium">Invest in your next big skill.</p>
+          </div>
+          <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+             {type === 'ebook' ? <BookOpen size={16} className="text-primary"/> : <Video size={16} className="text-primary"/>}
+             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{type}</span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
-          {/* --- Left: Order Summary (Spans 7) --- */}
+          {/* --- SUMMARY --- */}
           <div className="lg:col-span-7 space-y-6">
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800 shadow-sm"
             >
-              <h2 className="text-lg font-black text-slate-900 dark:text-white mb-8 uppercase tracking-widest">Order Summary</h2>
-              
-              <div className="flex flex-col sm:flex-row gap-8 pb-8 border-b border-slate-50 dark:border-slate-800">
-                <img src={product.image} alt={product.title} className="w-32 h-40 object-cover rounded-2xl shadow-lg" />
+              <div className="flex flex-col md:flex-row gap-8 pb-8 border-b border-slate-100 dark:border-slate-800">
+                <img src={product.thumbnail} alt="" className="w-32 h-44 object-cover rounded-2xl shadow-2xl" />
                 <div className="flex-1">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-2 block">{type}</span>
-                  <h3 className="text-2xl font-black text-slate-900 dark:text-white leading-tight mb-2">{product.title}</h3>
-                  <p className="text-slate-500 text-sm font-medium leading-relaxed">
-                    {product.description || "Full lifetime access to digital materials and certification."}
-                  </p>
+                  <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 leading-tight">{product.title}</h3>
+                  <p className="text-slate-500 text-sm font-medium mb-6 line-clamp-2">{product.short_description}</p>
+                  <div className="flex items-center gap-4">
+                    <div className="text-xs font-bold text-slate-400 uppercase">Unit Price: <span className="text-slate-900 dark:text-white">${parseFloat(product.price).toFixed(2)}</span></div>
+                  </div>
                 </div>
-                <div className="text-2xl font-black text-slate-900 dark:text-white">${product.price}</div>
               </div>
 
-              <div className="mt-8 space-y-3">
-                <div className="flex justify-between text-slate-500 font-medium">
+              <div className="mt-8 space-y-4">
+                <div className="flex justify-between text-sm font-bold text-slate-500">
                   <span>Subtotal</span>
-                  <span className="text-slate-900 dark:text-white font-bold">${product.price}</span>
+                  <span className="text-slate-900 dark:text-white">৳{pricing.subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-slate-500 font-medium">
-                  <span>Platform Fee (5%)</span>
-                  <span className="text-slate-900 dark:text-white font-bold">${tax.toFixed(2)}</span>
+                <div className="flex justify-between text-sm font-bold text-slate-500">
+                  <span>Processing Fee (5%)</span>
+                  <span className="text-slate-900 dark:text-white">৳{pricing.tax.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between pt-4 border-t border-slate-50 dark:border-slate-800">
-                  <span className="text-xl font-black text-slate-900 dark:text-white">Total Amount</span>
-                  <span className="text-3xl font-black text-primary tracking-tighter">${total.toFixed(2)}</span>
+                <div className="flex justify-between pt-6 border-t border-slate-100 dark:border-slate-800">
+                  <span className="text-xl font-black text-slate-900 dark:text-white">Grand Total</span>
+                  <div className="text-right">
+                    <span className="text-3xl font-black text-primary tracking-tighter">৳{pricing.total.toFixed(2)}</span>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Approx. {pricing.total} BDT</p>
+                  </div>
                 </div>
               </div>
             </motion.div>
 
-            {/* Security Note */}
-            <div className="flex items-center gap-3 px-6 py-4 bg-primary/5 rounded-2xl border border-primary/10">
-              <Lock size={18} className="text-primary" />
-              <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-tight">
-                Your transaction is protected by 256-bit SSL encryption.
-              </p>
+            <div className="p-6 bg-slate-900 dark:bg-white rounded-[2rem] flex items-center gap-4">
+               <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white">
+                  <Lock size={20} />
+               </div>
+               <div>
+                  <h4 className="text-xs font-black text-white dark:text-slate-900 uppercase tracking-widest">Secure Enrollment</h4>
+                  <p className="text-[10px] text-slate-400 font-medium">Access will be added to your account instantly after verification.</p>
+               </div>
             </div>
           </div>
 
-          {/* --- Right: bKash Payment (Spans 5) --- */}
+          {/* --- PAYMENT --- */}
           <div className="lg:col-span-5">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-10 border-2 border-primary/20 shadow-2xl shadow-primary/5"
+              className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-10 border-2 border-primary/20 shadow-2xl"
             >
-              <div className="flex items-center justify-between mb-8">
-                <img
-                  src={Bikash}
-                  alt="GradLeap logo"
-                  className="h-10 w-auto select-none transition-opacity hover:opacity-90 block dark:hidden"
-                  draggable={false}
-                />
-                <div className="flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 text-emerald-500 rounded-full text-[10px] font-black uppercase tracking-widest">
-                  <CheckCircle2 size={12} /> Active
+              <img src={Bikash} alt="bKash" className="h-10 mb-8" />
+              
+              <div className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 mb-8 border border-slate-100 dark:border-slate-800">
+                <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-4">Payment Method: Send Money</p>
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-500">Personal Number:</span>
+                        <div className="flex items-center gap-2">
+                            <b className="text-slate-900 dark:text-white">01711147978</b>
+                            <button onClick={() => {navigator.clipboard.writeText("01711147978"); alert("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
+                        </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-slate-500">Payable BDT:</span>
+                        <b className="text-slate-900 dark:text-white">৳{pricing.total}</b>
+                    </div>
                 </div>
               </div>
 
-              {/* Instructions */}
-              <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-5 mb-8 space-y-4">
-                <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Instructions</p>
-                <ol className="text-sm text-slate-600 dark:text-slate-300 space-y-3 font-medium">
-                  <li className="flex gap-2">
-                    <span className="text-primary font-black">1.</span> 
-                    Go to your bKash app and choose <span className="font-black text-slate-900 dark:text-white">Send Money</span>
-                  </li>
-                  <li className="flex gap-2 items-center justify-between">
-                    <span><span className="text-primary font-black">2.</span> To: <b>880 17 1114 7978</b></span>
-                    <button onClick={() => copyToClipboard("8801711147978")} className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors">
-                      <Copy size={14} className="text-primary" />
-                    </button>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-primary font-black">3.</span> 
-                    Enter Amount: <span className="font-black text-slate-900 dark:text-white">BDT {(total).toFixed(0)}</span>
-                  </li>
-                </ol>
-              </div>
-
-              {/* Inputs */}
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Your bKash Number</label>
-                  <div className="relative">
-                    <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                    <input
-                      type="text"
-                      placeholder="017XXXXXXXX"
-                      value={userPhone}
-                      onChange={(e) => setUserPhone(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white font-bold"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Transaction ID (TrxID)</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Your bKash Number</label>
                   <input
                     type="text"
-                    placeholder="8N7A6D5E..."
-                    value={trxId}
-                    onChange={(e) => setTrxId(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white font-bold placeholder:font-medium"
+                    placeholder="01XXXXXXXXX"
+                    value={userPhone}
+                    onChange={(e) => setUserPhone(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                   />
-                  <p className="flex items-center gap-1 mt-2 text-[10px] text-slate-400 font-bold uppercase tracking-tighter">
-                    <AlertCircle size={12} /> Find this in your bKash SMS or app statement
-                  </p>
                 </div>
 
-                <motion.button
-                  whileTap={{ scale: 0.98 }}
+                <div>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Transaction ID (TrxID)</label>
+                  <input
+                    type="text"
+                    placeholder="Enter TrxID"
+                    value={trxId}
+                    onChange={(e) => setTrxId(e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all uppercase"
+                  />
+                </div>
+
+                <button
                   onClick={handlePayment}
-                  className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:shadow-2xl hover:shadow-primary/20 transition-all mt-4"
+                  className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:bg-slate-900 transition-all flex items-center justify-center gap-2"
                 >
                   Verify Payment <ArrowRight size={16} />
-                </motion.button>
+                </button>
               </div>
             </motion.div>
           </div>

@@ -1,11 +1,10 @@
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Video, BookOpen, Sparkles } from 'lucide-react';
+import { ChevronDown, Video, BookOpen, Sparkles, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
-import DropdownItem from './DropdownItem';
 import ServicesMegaMenu from './ServicesMegaMenu';
-import { recordedCourses, liveCourses } from '../../utils/courseHelpers';
+import CoursesDropdown from './CoursesDropdown';
 
 interface DesktopNavProps {
   active: string | null;
@@ -13,80 +12,19 @@ interface DesktopNavProps {
 }
 
 const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
+  
   return (
     <nav className="hidden md:flex items-center gap-1 p-1 bg-white/50 dark:bg-slate-950/50 rounded-full border border-slate-200 dark:border-slate-800">
       
       {/* --- HOME LINK --- */}
       <NavLink to={ROUTES.HOME} label="Home" />
 
-      {/* --- COURSES DROPDOWN --- */}
-      <div 
-        className="static"
-        onMouseEnter={() => setActive('courses')} 
+      {/* REFACTORED COURSES DROPDOWN */}
+      <CoursesDropdown 
+        isActive={active === 'courses'} 
+        onMouseEnter={() => setActive('courses')}
         onMouseLeave={() => setActive(null)}
-      >
-        <NavButton label="Courses" isActive={active === 'courses'} />
-        
-        <AnimatePresence>
-          {active === 'courses' && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute top-full right-1/4 -translate-x-1/2 w-[720px]
-           bg-white dark:bg-slate-900 backdrop-blur-4xl rounded-3xl
-           border border-slate-200 dark:border-slate-800 overflow-hidden
-           shadow-[0_20px_50px_rgba(0,0,0,0.2)] z-50"
-            >
-              <div className="grid grid-cols-12 divide-x divide-slate-200 dark:divide-slate-800">
-                {/* LIVE COURSES */}
-                <div className="col-span-6 p-8 bg-primary/5">
-                  <div className="flex items-center justify-between mb-6">
-                    <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                      Live Courses
-                    </h4>
-                    <Link to={ROUTES.COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
-                  </div>
-
-                  <div className="space-y-3">
-                    {liveCourses.slice(0, 4).map(course => (
-                      <DropdownItem key={course.id} to={ROUTES.LIVE_COURSE_DETAILS(course.slug)}>
-                        <div className="group flex flex-col">
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">{course.title}</span>
-                          <span className="text-xs text-slate-500 line-clamp-1">Expert-led interactive training</span>
-                        </div>
-                      </DropdownItem>
-                    ))}
-                  </div>
-                </div>
-
-                {/* RECORDED COURSES */}
-                <div className="col-span-6 p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
-                      <BookOpen className="w-4 h-4" />
-                      Recorded Courses
-                    </h4>
-                    <Link to={ROUTES.COURSES} className="text-xs font-medium hover:underline text-slate-500">View All</Link>
-                  </div>
-                  <div className="space-y-3">
-                    {recordedCourses.slice(0, 4).map(course => (
-                      <DropdownItem key={course.id} to={ROUTES.COURSE_DETAILS(course.slug)}>
-                         <div className="group flex flex-col">
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">{course.title}</span>
-                          <span className="text-xs text-slate-500 line-clamp-1">Learn at your own rhythm</span>
-                        </div>
-                      </DropdownItem>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      />
 
       {/* --- SERVICES --- */}
       <div 

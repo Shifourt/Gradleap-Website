@@ -3,10 +3,11 @@ import { ROUTES } from '../../routes/routes';
 import DropdownItem from './DropdownItem';
 import React from 'react';
 
+// Updated interface to match your real backend User object
 interface ProfileDropdownProps {
   user: {
-    firstName: string;
-    lastName: string;
+    username: string;
+    name: string;
     email: string;
   };
   onLogout: () => void;
@@ -26,11 +27,14 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
     >
       {/* User Info */}
       <div className="px-4 py-3 border-b border-default mb-1">
-        <p className="text-sm font-medium text-gray-900 dark:text-slate-100">
-          {user.firstName} {user.lastName}
+        <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">
+          {user.name} 
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-xs text-muted truncate">
           {user.email}
+        </p>
+        <p className="text-[10px] text-primary/70 font-mono mt-1">
+          @{user.username}
         </p>
       </div>
 

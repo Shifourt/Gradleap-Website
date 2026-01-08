@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes/routes';
 import { ChevronDown } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';
 import { useState } from 'react';
 
 const NavAuth = () => {
+  // logout and user now come from your verified AuthContext
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -22,7 +23,6 @@ const NavAuth = () => {
   if (!isAuthenticated) {
     return (
       <div className="hidden md:flex items-center gap-3">
-
         <Link
           to={ROUTES.LOGIN}
           className="px-5 py-3 rounded-xl font-semibold text-sm
@@ -36,14 +36,14 @@ const NavAuth = () => {
         </Link>
 
         <Link
-          to={ROUTES.CONSULTANCY}
+          to={ROUTES.REGISTER} // Updated to Register to start your new flow
           className="px-5 py-3 rounded-xl font-semibold text-sm
                      bg-primary text-white
                      hover:bg-secondary
                      shadow-lg shadow-primary/30
                      transition-all"
         >
-          Free Consultation
+          Join Now
         </Link>
       </div>
     );
@@ -52,6 +52,11 @@ const NavAuth = () => {
   /* ===================== */
   /* 🔐 Logged IN          */
   /* ===================== */
+  
+  // Logic to handle name display from your backend 'name' string
+  const displayName = user?.name || user?.username || 'User';
+  const firstLetter = displayName[0].toUpperCase();
+
   return (
     <div
       className="relative hidden md:flex"
@@ -66,7 +71,7 @@ const NavAuth = () => {
                    transition-all"
       >
         <span className="text-sm font-medium text-muted">
-          {user?.firstName}
+          {displayName}
         </span>
 
         <div
@@ -77,7 +82,7 @@ const NavAuth = () => {
                      border border-white dark:border-slate-900
                      shadow-sm"
         >
-          {user?.firstName?.[0]}
+          {firstLetter}
         </div>
 
         <ChevronDown
@@ -87,8 +92,11 @@ const NavAuth = () => {
         />
       </button>
 
-      {open && (
-        <ProfileDropdown user={user} onLogout={handleLogout} />
+      {/* Since ProfileDropdown now expects the updated User object, 
+          make sure you cast it correctly if TypeScript complains 
+      */}
+      {open && user && (
+        <ProfileDropdown user={user as any} onLogout={handleLogout} />
       )}
     </div>
   );

@@ -3,9 +3,12 @@ import { Link } from "react-router-dom";
 import { ROUTES } from "@/src/routes/routes";
 import NavLogo from '../../components/navbar/NavLogo';
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
+import { useAuth } from '../../hooks/useAuth'; // Import Auth Hook
 
-const DashboardSidebar = ({ activeType, onChange, onClose }) => {
-  const navItemClass = (isActive) => `
+const DashboardSidebar = ({ activeType, onChange, onClose }: any) => {
+  const { user } = useAuth(); // Get real user data
+
+  const navItemClass = (isActive: boolean) => `
     relative w-full px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200 group
     ${isActive 
       ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white font-medium" 
@@ -78,16 +81,25 @@ const DashboardSidebar = ({ activeType, onChange, onClose }) => {
           <span className="text-sm">Back to Website</span>
         </Link>
 
+        {/* Dynamic User Profile Link */}
         <Link
           to="/dashboard/profile"
-          className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all"
+          className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all group"
         >
-          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400">
-            <UserCircle className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 overflow-hidden ring-1 ring-slate-200 dark:ring-slate-700 group-hover:ring-blue-500 transition-all">
+            {user?.photo ? (
+               <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+            ) : (
+               <UserCircle className="w-6 h-6" />
+            )}
           </div>
           <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">John Doe</span>
-            <span className="text-[10px] text-slate-400">Student</span>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">
+                {user?.name || 'Guest User'}
+            </span>
+            <span className="text-[11px] text-slate-400 truncate">
+                @{user?.username || 'student'}
+            </span>
           </div>
         </Link>
       </div>

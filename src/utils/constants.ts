@@ -1,7 +1,7 @@
 import { Course } from "./types";
 
 // API Configuration
-export const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8000/api';
+export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
 
 export const ROUTES = {};
 
@@ -60,7 +60,7 @@ export const MOCK_COURSES = [
     duration: '18h 15m',
     level: 'Intermediate',
     language: 'English',
-    enrolled: true,
+    enrolled: false,
     isLive: false,
     description:
       'Build modern, scalable React applications using React 18 and TypeScript.',
@@ -91,7 +91,7 @@ export const MOCK_COURSES = [
     duration: '24h 00m',
     level: 'Beginner → Advanced',
     language: 'English',
-    enrolled: true,
+    enrolled: false,
     isLive: true,
     startTime: '2025-03-20T10:00:00Z',
     meetLink: 'https://meet.google.com/abc-defg-hij',
@@ -113,7 +113,6 @@ export const MOCK_COURSES = [
 ];
 
 export const MOCK_COURSE_CONTENT: Record<string, any> = {
-  // --- RECORDED COURSE ---
   "advanced-django-rest-framework": {
     courseSlug: "advanced-django-rest-framework",
     isLive: false,
@@ -121,32 +120,12 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
       {
         id: 1,
         title: "Introduction & Setup",
-        order: 1,
         lessons: [
-          {
-            id: 1,
-            title: "Welcome to the Course",
-            videoUrl: "https://www.youtube.com/watch?v=_ydmP4Jalao",
-            duration: "06:30",
-            isPreview: true,
-            isCompleted: false,
-            order: 1,
-          },
-          {
-            id: 2,
-            title: "Environment Setup",
-            videoUrl: "https://www.youtube.com/watch?v=8UTR7QJ8pXU",
-            duration: "12:10",
-            isPreview: false,
-            isCompleted: false,
-            order: 2,
-          },
+          { id: 1, title: "Welcome", videoUrl: "https://www.youtube.com/watch?v=_ydmP4Jalao", duration: "06:30" }
         ],
       },
     ],
   },
-
-  // --- LIVE COURSE 1 (Converted to Section/Lesson format) ---
   "react-hooks-deep-dive": {
     courseSlug: "react-hooks-deep-dive",
     isLive: true,
@@ -154,52 +133,14 @@ export const MOCK_COURSE_CONTENT: Record<string, any> = {
       {
         id: 1,
         title: "Live Recorded Sessions",
-        order: 1,
         lessons: [
-          {
-            id: 1,
-            title: "Session 1: Introduction to Hooks",
-            videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-            duration: "1h 10m",
-            recordedAt: "2023-11-15", // Metadata for live sessions
-            order: 1,
-          },
-          {
-            id: 2,
-            title: "Session 2: useEffect Deep Dive",
-            videoUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
-            duration: "50m",
-            recordedAt: "2023-11-16",
-            order: 2,
-          },
-        ],
-      },
-    ],
-  },
-
-  // --- LIVE COURSE 2 ---
-  "system-design-interview-prep": {
-    courseSlug: "system-design-interview-prep",
-    isLive: true,
-    sections: [
-      {
-        id: 1,
-        title: "Live Recorded Sessions",
-        order: 1,
-        lessons: [
-          {
-            id: 1,
-            title: "Session 1: System Design Basics",
-            videoUrl: "https://www.youtube.com/watch?v=3tmd-ClpJxA",
-            duration: "1h 30m",
-            recordedAt: "2023-11-18",
-            order: 1,
-          },
+          { id: 1, title: "Session 1: Introduction", videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", duration: "1h 10m", recordedAt: "2023-11-15" }
         ],
       },
     ],
   },
 };
+
 // Mock Data for Demo Purposes e-books (simulating DB)
 export const MOCK_EBOOKS = [
   {

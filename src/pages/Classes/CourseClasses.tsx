@@ -12,7 +12,10 @@ import VideoPlayer from "../../components/VideoPlayer";
 
 const CourseClasses = () => {
   const { slug } = useParams<{ slug: string }>();
-  const courseContent = slug ? MOCK_COURSE_CONTENT[slug] : null;
+  const courseContent = React.useMemo(() => {
+    if (!slug) return null;
+    return MOCK_COURSE_CONTENT[slug];
+  }, [slug]);
 
   // State
   const [activeTab, setActiveTab] = useState("overview");
@@ -27,6 +30,7 @@ const CourseClasses = () => {
       if (courseContent.isLive) setActiveTab("info");
     }
   }, [courseContent]);
+  
 
   if (!courseContent) {
     return (
@@ -251,7 +255,7 @@ const CourseClasses = () => {
         <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
             <button className={`w-full flex items-center justify-center gap-2 py-3 ${isLive ? 'bg-slate-900 dark:bg-slate-800' : 'bg-emerald-600'} text-white text-xs font-bold rounded-xl transition`}>
                 {isLive ? <Share2 className="w-4 h-4" /> : <Award className="w-4 h-4" />}
-                {isLive ? "Share Recording" : "Claim Certificate"}
+                {isLive ? "Claim Certificate" : "Claim Certificate"}
             </button>
         </div>
       </div>

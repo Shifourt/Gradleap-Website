@@ -5,7 +5,8 @@ import { ROUTES } from '../routes/routes';
 import NavLogo from '../components/navbar/NavLogo';
 
 const Login: React.FC = () => {
-  const [email, setEmail] = useState('');
+  // Renamed 'email' to 'identifier' since your API supports username OR email
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -15,9 +16,8 @@ const Login: React.FC = () => {
   const location = useLocation();
 
   const redirectTo =
-  (location.state as { redirectTo?: string })?.redirectTo ||
-  ROUTES.HOME;
-
+    (location.state as { redirectTo?: string })?.redirectTo ||
+    ROUTES.HOME;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,10 +25,21 @@ const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      // login now returns an object that might contain { unverified: true }
+      const result = await login(identifier, password);
+
+      if (result?.unverified) {
+        // If unverified, redirect to OTP page and pass the identifier (username/email)
+        navigate('/verify-otp', { state: { username: identifier } });
+        return;
+      }
+
+      // If successful and verified
       navigate(redirectTo, { replace: true });
-    } catch (err) {
-      setError('Invalid email or password. Please try again.');
+    } catch (err: any) {
+      // Improved error message handling
+      const backendMessage = err.response?.data?.detail;
+      setError(typeof backendMessage === 'string' ? backendMessage : 'Invalid credentials. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -62,19 +73,17 @@ const Login: React.FC = () => {
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md -space-y-px">
-
             <div className="mb-4">
-              <label htmlFor="email-address" className="sr-only">Email address</label>
+              <label htmlFor="identifier" className="sr-only">Username or Email</label>
               <input
-                id="email-address"
-                name="email"
-                type="email"
-                autoComplete="email"
+                id="identifier"
+                name="identifier"
+                type="text" // Changed to text to support username/phone
                 required
                 className="input-field"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Username, Phone, or Email"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
               />
             </div>
 
@@ -98,7 +107,6 @@ const Login: React.FC = () => {
             <div className="flex items-center">
               <input
                 id="remember-me"
-                name="remember-me"
                 type="checkbox"
                 className="h-4 w-4 text-primary focus:ring-primary border-default rounded transition-colors"
               />
@@ -108,9 +116,9 @@ const Login: React.FC = () => {
             </div>
 
             <div className="text-sm">
-              <a href="#" className="font-medium text-primary hover:text-secondary transition-colors">
+              <button type="button" className="font-medium text-primary hover:text-secondary transition-colors">
                 Forgot password?
-              </a>
+              </button>
             </div>
           </div>
 

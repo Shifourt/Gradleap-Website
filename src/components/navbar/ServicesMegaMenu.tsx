@@ -8,31 +8,33 @@ import {
   PenTool,
   Library,
   ArrowRight,
-  Sparkles
+  Sparkles,
+  ChevronRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 
 const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
-  // Animation Variants
+  // Animation Variants matched to Courses Dropdown
   const containerVars = {
-    hidden: { opacity: 0, y: 15, scale: 0.98 },
+    hidden: { opacity: 0, y: 15, x: "-50%", scale: 0.95 },
     visible: { 
       opacity: 1, 
       y: 0, 
+      x: "-50%",
       scale: 1,
       transition: { 
-        duration: 0.3, 
-        ease: "easeOut",
-        when: "beforeChildren",
-        staggerChildren: 0.05 
+        type: "spring",
+        damping: 20,
+        stiffness: 100,
+        staggerChildren: 0.03 
       }
     }
   };
 
   const itemVars = {
-    hidden: { opacity: 0, x: -10 },
-    visible: { opacity: 1, x: 0 }
+    hidden: { opacity: 0, y: 5 },
+    visible: { opacity: 1, y: 0 }
   };
 
   return (
@@ -41,16 +43,16 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
       initial="hidden"
       animate="visible"
       exit="hidden"
-      className="absolute top-full right-1/4 -translate-x-1/4 w-[850px]
-                 bg-white/95 dark:bg-slate-950/90 backdrop-blur-2xl
-                 rounded-[2rem] border border-slate-200/50 dark:border-slate-800/50
-                 overflow-hidden shadow-[0_30px_80px_-15px_rgba(0,0,0,0.3)] z-50"
+      className="absolute top-full left-1/2 mt-3 w-[880px]
+                 bg-white dark:bg-slate-900 
+                 rounded-[2.5rem] border border-slate-100 dark:border-slate-800
+                 overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.15)] z-[100]"
     >
-      <div className="grid grid-cols-12 divide-x divide-slate-200/50 dark:divide-slate-800/50">
+      <div className="grid grid-cols-12 divide-x divide-slate-100 dark:divide-slate-800">
 
         {/* 1. ACADEMIC & RESEARCH */}
-        <div className="col-span-4 p-8 bg-slate-50/50 dark:bg-slate-900/30">
-          <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+        <div className="col-span-4 p-8 bg-slate-50/50 dark:bg-slate-800/20">
+          <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-8 flex items-center gap-2">
             <Globe className="w-3.5 h-3.5" />
             Academic Hub
           </h4>
@@ -62,12 +64,12 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
             ].map((item, idx) => (
               <motion.div key={idx} variants={itemVars}>
                 <Link to={item.to} onClick={onClose} className="group block">
-                  <div className="p-4 rounded-2xl bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 group-hover:border-primary/50 group-hover:shadow-lg transition-all duration-300">
-                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors flex items-center justify-between">
+                  <div className="p-5 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 group-hover:border-primary group-hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.05)] transition-all duration-300">
+                    <div className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-primary transition-colors flex items-center justify-between">
                       {item.title}
-                      <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                      <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-primary" />
                     </div>
-                    <div className="text-xs text-slate-500 mt-1">{item.desc}</div>
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tight mt-1">{item.desc}</div>
                   </div>
                 </Link>
               </motion.div>
@@ -75,58 +77,69 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
           </div>
         </div>
 
-        {/* 2. CAREER SUPPORT (STAGGERED LIST) */}
+        {/* 2. CAREER SUPPORT */}
         <div className="col-span-4 p-8">
-          <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-            <Briefcase className="w-3.5 h-3.5" />
+          <h4 className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-[0.2em] mb-8 flex items-center gap-2">
+            <Briefcase className="w-3.5 h-3.5 text-primary" />
             Career Suite
           </h4>
 
-          <ul className="space-y-2">
+          <div className="grid gap-2">
             {[
               { label: 'CV / Resume', to: ROUTES.CV_SERVICE, icon: FileText },
               { label: 'SOP Writing', to: ROUTES.SOP_SERVICE, icon: PenTool },
               { label: 'Video Resume', to: ROUTES.VIDEO_RESUME_SERVICE, icon: Video },
               { label: 'Portfolio Build', to: ROUTES.PORTFOLIO_SERVICE, icon: Library },
             ].map((item, idx) => (
-              <motion.li key={idx} variants={itemVars}>
+              <motion.div key={idx} variants={itemVars}>
                 <Link
                   to={item.to}
                   onClick={onClose}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-primary/5 hover:text-primary transition-all group"
+                  className="flex items-center gap-4 px-4 py-3 rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-primary transition-all group"
                 >
-                  <item.icon className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                    <item.icon className="w-4 h-4" />
+                  </div>
                   {item.label}
                 </Link>
-              </motion.li>
+              </motion.div>
             ))}
-          </ul>
+          </div>
         </div>
 
         {/* 3. PREMIUM CTA SECTION */}
-        <div className="col-span-4 p-8 bg-gradient-to-br from-primary/10 via-transparent to-secondary/5 flex flex-col">
+        <div className="col-span-4 p-8 bg-slate-50/30 dark:bg-slate-800/10 flex flex-col">
           <div className="flex-1">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center mb-6">
-              <Sparkles className="w-5 h-5 text-primary animate-pulse" />
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-8 border border-primary/10">
+              <Sparkles className="w-6 h-6 text-primary animate-pulse" />
             </div>
-            <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+            <h4 className="text-xl font-black text-slate-900 dark:text-white mb-3 tracking-tighter uppercase">
               Expert Mentorship
             </h4>
-            <p className="text-sm text-slate-500 leading-relaxed mb-6">
-              Skip the guesswork. Book a session with industry leaders and map your career.
+            <p className="text-xs font-medium text-slate-500 leading-relaxed mb-8">
+              Skip the guesswork. Book a session with industry leaders and map your global career.
             </p>
+            
+            {/* Added a small feature list */}
+            <div className="space-y-3 mb-8">
+               <div className="flex items-center gap-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                  <div className="w-1 h-1 rounded-full bg-primary" /> 1-on-1 Guidance
+               </div>
+               <div className="flex items-center gap-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                  <div className="w-1 h-1 rounded-full bg-primary" /> Interview Prep
+               </div>
+            </div>
           </div>
 
           <Link
             to={ROUTES.CONSULTANCY}
             onClick={onClose}
-            className="group relative w-full py-4 bg-primary text-white text-center rounded-xl font-bold overflow-hidden transition-all hover:shadow-[0_10px_30px_rgba(var(--primary-rgb),0.3)]"
+            className="group relative w-full py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-center rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] overflow-hidden transition-all hover:bg-primary hover:text-white"
           >
             <span className="relative z-10 flex items-center justify-center gap-2">
               Book a Session
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </Link>
         </div>
       </div>

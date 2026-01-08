@@ -5,6 +5,7 @@ export const ROUTES = {
   JOBPLACEMENT: '/job-placements',
   LOGIN: '/login',
   REGISTER: '/register',
+  VERIFYOTP: '/verify-otp',
   DASHBOARD: '/dashboard',
   MYCOURSES: '/dashboard/courses',
   PROFILE: 'dashboard/profile',
