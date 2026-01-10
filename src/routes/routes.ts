@@ -15,6 +15,7 @@ export const ROUTES = {
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
   CHECKOUT: '/checkout/:type/:slug',
+  ONDEVELOPMENT: '/on-development',
   //Courses
   COURSE_DETAILS: (slug: string) => `/courses/recorded/${slug}`,
   LIVE_COURSE_DETAILS: (slug: string) => `/courses/live-courses/${slug}`,

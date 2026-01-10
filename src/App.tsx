@@ -30,6 +30,7 @@ import DashboardHome from './pages/Dashboard/DashboardHome';
 import JobPlacementsSection from './pages/JobPlacementsSection';
 import StudyAbroadPage from './pages/StudyAbroadPage';
 import VerifyOtp from './pages/VerifyOTP';
+import UnderDevelopment from './pages/UnderDevelopment';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -88,10 +89,10 @@ const App: React.FC = () => {
           <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
           <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
           <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-          <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
+          <Route path={ROUTES.CHECKOUT} element={<UnderDevelopment />} />
           <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
           <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
-          <Route path="/courses/live-courses/:slug" element={<CourseDetail title="Live Course Detail" />} />
+          <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
           <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
           <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
           <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
