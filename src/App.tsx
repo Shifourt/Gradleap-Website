@@ -89,7 +89,7 @@ const App: React.FC = () => {
           <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
           <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
           <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-          <Route path={ROUTES.CHECKOUT} element={<UnderDevelopment />} />
+          <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
           <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
           <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
           <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
@@ -106,8 +106,8 @@ const App: React.FC = () => {
         <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardLayout />}>
-                <Route index element={<DashboardHome />} /> {/* localhost:3000/dashboard */}
-                <Route path="profile" element={<Profile />} /> {/* localhost:3000/dashboard/profile */}
+                <Route index element={<DashboardHome />} />
+                <Route path="profile" element={<Profile />} />
                 <Route
                   path="courses/recorded/:slug"
                   element={<CourseClasses title="Course Classes" />}

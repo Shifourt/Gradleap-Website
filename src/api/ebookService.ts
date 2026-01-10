@@ -16,10 +16,10 @@ export const ebookService = {
   },
 
   // Get single ebook detail by slug
-getEbookBySlug: async (slug: string) => {
-  const response = await axios.get(`${API_URL}/ebooks/`);
-  const ebooks = response.data;
-  const normalizedSlug = slug.toLowerCase().replace(/_/g, '-');
-  return ebooks.find((e: any) => e.slug.toLowerCase().replace(/_/g, '-') === normalizedSlug);
-}
+  getEbookBySlug: async (slug: string) => {
+    const response = await axios.get(`${API_URL}/ebooks/`);
+    const ebooks = response.data;
+    const normalizedSlug = slug.toLowerCase().replace(/_/g, '-');
+    return ebooks.find((e: any) => e.slug.toLowerCase().replace(/_/g, '-') === normalizedSlug);
+  }
 };

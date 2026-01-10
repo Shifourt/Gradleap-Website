@@ -1,31 +1,59 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useState, useMemo } from 'react'; // Added useMemo
+import { Link, useParams, useNavigate } from 'react-router-dom'; // Added useNavigate
 import { 
-  Star, Clock, Globe, PlayCircle, CheckCircle2, 
-  Award, BarChart, Loader2, Share2, ShieldCheck, 
-  User, BookOpen, Zap, Info 
+  Clock, Globe, PlayCircle, CheckCircle2, 
+  Loader2, Share2, ShieldCheck, 
+  User, BookOpen, Zap, Info, BarChart,
+  ArrowRight // Added ArrowRight
 } from 'lucide-react';
-import { getCourses } from '../api/courseService';
+import { getCourseBySlug } from '../api/courseService';
+import { useAuth } from '../context/AuthContext'; // Import useAuth
 
 const CourseDetail: React.FC = () => {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth(); // Get user from AuthContext
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // --- CHECK ENROLLMENT STATUS ---
+  const isEnrolled = useMemo(() => {
+    if (!user || !course) return false;
+    
+    // Check local storage based on your existing checkout logic
+    const purchasedKey = `purchased_${user.username}`;
+    const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
+    
+    // Check if any purchase ID matches the current course ID
+    return purchases.some((p: any) => p.id === course.id);
+  }, [user, course]);
+
+  const getCheckoutUrl = () => {
+    if (!course) return '#';
+    const type = course.course_type === 'LIVE' ? 'live' : 'recorded';
+    return `/checkout/${type}/${course.slug}`;
+  };
   
   useEffect(() => { 
     window.scrollTo(0, 0);
-    getCourses().then(data => {
-      const found = data.find((c: any) => c.slug === slug);
-      setCourse(found);
-      setLoading(false);
-    });
+    if (slug) {
+      setLoading(true);
+      getCourseBySlug(slug)
+        .then(data => {
+          setCourse(data);
+          setLoading(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    }
   }, [slug]);
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950">
       <div className="flex flex-col items-center gap-4">
         <Loader2 className="animate-spin text-primary" size={40} />
-        <span className="text-slate-500 font-black uppercase tracking-widest text-xs">Loading Syllabus...</span>
+        <span className="text-slate-500 font-black uppercase tracking-widest text-xs">Loading Course...</span>
       </div>
     </div>
   );
@@ -36,44 +64,46 @@ const CourseDetail: React.FC = () => {
     </div>
   );
 
-  // Determine course type display based on your data structure
-  const isLive = course.is_featured; // Example logic, update based on your API
-
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
       
       {/* --- HERO HEADER --- */}
-      <div className="bg-slate-900 relative overflow-hidden py-24 md:py-32">
-        {/* Background Decor */}
+      <div className="bg-slate-900 relative overflow-hidden py-20 md:py-28">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -z-0" />
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #475569 1px, transparent 0)', backgroundSize: '40px 40px' }} />
-
+        
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="lg:w-2/3">
-            <div className="flex flex-wrap items-center gap-3 mb-8">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
               <span className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
-                {course.category?.name || "General"}
+                {course.category?.name}
               </span>
-              {course.is_featured && (
-                <span className="px-4 py-1.5 rounded-full bg-amber-500 text-white font-black uppercase text-[10px] tracking-[0.2em] flex items-center gap-1.5">
-                  <Zap size={12} fill="currentColor" /> Featured
+              {course.course_type === 'LIVE' && (
+                <span className="px-4 py-1.5 rounded-full bg-rose-600 text-white font-black uppercase text-[10px] tracking-[0.2em] flex items-center gap-1.5 animate-pulse">
+                  <div className="w-2 h-2 bg-white rounded-full" /> Live Class
                 </span>
               )}
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-black text-white mb-8 tracking-tighter leading-[0.9]">
+            <h1 className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tighter leading-[1.1]">
               {course.title}
             </h1>
+            
+            <p className="text-slate-400 text-lg font-medium mb-8 line-clamp-2 max-w-2xl">
+              {course.short_description}
+            </p>
             
             <div className="flex flex-wrap items-center gap-y-4 gap-x-8 text-sm font-bold text-slate-400">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
                   <User size={14} className="text-primary" />
                 </div>
-                <span className="text-slate-200">Instructor: {course.author || "GradLeap Mentor"}</span>
+                <span className="text-slate-200">Mentor: {course.instructor_name || "GradLeap Expert"}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Globe size={18} className="text-primary"/> English / Bangla
+              <div className="flex items-center gap-2 uppercase tracking-widest text-[11px]">
+                <Globe size={16} className="text-primary"/> {course.language}
+              </div>
+              <div className="flex items-center gap-2 uppercase tracking-widest text-[11px]">
+                <BarChart size={16} className="text-primary"/> {course.level}
               </div>
             </div>
           </div>
@@ -81,53 +111,55 @@ const CourseDetail: React.FC = () => {
       </div>
 
       {/* --- MAIN CONTENT --- */}
-      <div className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           {/* LEFT COLUMN: INFO */}
           <div className="lg:col-span-7 space-y-12">
             
-            {/* Overview Card */}
-            <section className="relative p-10 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] border border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-3 mb-8">
+            {/* Overview / Description */}
+            <section className="prose prose-slate dark:prose-invert max-w-none">
+              <div className="flex items-center gap-3 mb-6">
                 <Info className="text-primary" size={24} />
-                <h2 className="text-3xl font-black dark:text-white tracking-tight leading-none uppercase">Course Blueprint</h2>
+                <h2 className="text-3xl font-black dark:text-white tracking-tight leading-none uppercase m-0">Description</h2>
               </div>
-              <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed font-medium mb-6">
-                Master the world of <span className="text-slate-900 dark:text-white font-bold">{course.title}</span> through our structured curriculum. 
-                Whether you are a beginner or looking to advance your technical stack, this track covers everything from fundamentals to production-grade implementation.
-              </p>
-              
-              {/* Feature Tags */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10">
-                {[
-                  "Hands-on Project Lab", "Lifetime Content Access", 
-                  "Industry Verified Certificate", "Direct Mentor Support"
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800">
-                    <CheckCircle2 size={18} className="text-emerald-500" />
-                    <span className="text-xs font-black uppercase tracking-tight text-slate-700 dark:text-slate-300">{item}</span>
-                  </div>
-                ))}
-              </div>
+              <div 
+                className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed font-medium"
+                dangerouslySetInnerHTML={{ __html: course.description }} 
+              />
             </section>
 
-            {/* Syllabus Preview (Placeholder for high-end look) */}
+            {/* Curriculum */}
             <section>
-              <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter">Curriculum Modules</h3>
+              <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">Syllabus & Curriculum</h3>
               <div className="space-y-4">
-                {[1, 2, 3].map((mod) => (
-                  <div key={mod} className="p-6 bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl flex items-center justify-between group cursor-pointer hover:border-primary transition-all">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all">
-                        <BookOpen size={18} />
+                {course.modules?.map((module: any, idx: number) => (
+                  <div key={module.id} className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl">
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <span className="font-black text-sm">{idx + 1}</span>
                       </div>
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Module 0{mod}</p>
-                        <h4 className="font-bold text-slate-900 dark:text-white">Core Fundamentals & Practical Setup</h4>
+                        <h4 className="font-bold text-lg text-slate-900 dark:text-white leading-tight">
+                          {module.title}
+                        </h4>
+                        <p className="text-sm text-slate-500 mt-1">{module.description}</p>
                       </div>
                     </div>
-                    <PlayCircle size={20} className="text-slate-300 group-hover:text-primary transition-all" />
+                    
+                    <div className="ml-14 space-y-3">
+                      {module.lessons?.map((lesson: any) => (
+                        <div key={lesson.id} className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 group">
+                          <div className="flex items-center gap-3">
+                            <PlayCircle size={16} className="text-slate-400 group-hover:text-primary transition-colors" />
+                            <span className="text-sm font-semibold dark:text-slate-300">{lesson.title}</span>
+                          </div>
+                          {lesson.is_preview && (
+                            <span className="text-[10px] font-black bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded-md uppercase">Free Preview</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -136,65 +168,63 @@ const CourseDetail: React.FC = () => {
 
           {/* RIGHT COLUMN: STICKY PURCHASE CARD */}
           <div className="lg:col-span-5 relative">
-            <div className="sticky top-32 space-y-6">
-              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[3rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.1)]">
-                {/* Thumbnail */}
-                <div className="relative aspect-video">
-                  <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
-                    <div className="w-16 h-16 bg-white/90 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-2xl cursor-pointer hover:scale-110 transition-transform">
+            <div className="sticky top-32">
+              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
+                
+                <div className="relative aspect-video group cursor-pointer" onClick={() => window.open(course.video_preview_url, '_blank')}>
+                  <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center">
+                    <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary shadow-xl">
                       <PlayCircle size={32} fill="currentColor" />
                     </div>
                   </div>
                 </div>
 
-                <div className="p-10">
-                  {/* Pricing */}
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">One-time Investment</span>
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">৳{course.discounted_price}</span>
-                        {course.is_discounted && (
-                          <span className="text-xl text-slate-400 line-through font-bold">৳{course.price}</span>
-                        )}
-                      </div>
+                <div className="p-8">
+                  <div className="flex flex-col mb-8">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2">Total Course Fee</span>
+                    <div className="flex items-center gap-4">
+                      <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+                        ৳{Number(course.discounted_price).toLocaleString()}
+                      </span>
+                      {course.is_discounted && (
+                        <div className="flex flex-col">
+                          <span className="text-lg text-slate-400 line-through font-bold leading-none">৳{Number(course.price).toLocaleString()}</span>
+                          <span className="text-emerald-500 text-[11px] font-black uppercase mt-1">Save {course.discount_percentage}%</span>
+                        </div>
+                      )}
                     </div>
-                    {course.is_discounted && (
-                      <div className="bg-rose-500 text-white px-3 py-1 rounded-lg text-[10px] font-black">-{course.discount_percentage}%</div>
-                    )}
                   </div>
 
-                  {/* CTAs */}
-                  <div className="space-y-4">
+                  {/* --- CONDITIONAL BUTTON RENDERING --- */}
+                  {isEnrolled ? (
                     <Link 
-                      to={`/checkout/recorded/${course.slug}`} 
-                      className="group flex items-center justify-center gap-3 w-full py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-[1.5rem] shadow-xl transition-all hover:bg-primary hover:text-white uppercase tracking-widest text-xs"
+                      to="/dashboard" 
+                      className="flex items-center justify-center gap-3 w-full py-5 bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs"
                     >
-                      Enroll in Course <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                      Continue Learning <ArrowRight size={16} />
                     </Link>
-                    <button className="flex items-center justify-center gap-2 w-full py-4 text-slate-500 font-bold text-xs uppercase tracking-widest hover:text-primary transition-colors">
-                      <Share2 size={16} /> Share Syllabus
-                    </button>
-                  </div>
+                  ) : (
+                    <Link 
+                      to={getCheckoutUrl()} 
+                      className="flex items-center justify-center gap-3 w-full py-5 bg-primary text-white font-black rounded-2xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs"
+                    >
+                      Enroll Now
+                    </Link>
+                  )}
 
-                  {/* Perks Grid */}
-                  <div className="grid grid-cols-2 gap-4 mt-10 pt-10 border-t border-slate-50 dark:border-slate-800">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
-                        <Clock size={14} className="text-primary" /> Lifetime Access
+                  <div className="mt-8 space-y-4">
+                    <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-tight">
+                        <Clock size={16} className="text-primary" /> Lifetime Access
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
-                        <BarChart size={14} className="text-primary" /> Intermediate
-                      </div>
+                      <CheckCircle2 size={16} className="text-emerald-500" />
                     </div>
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
-                        <ShieldCheck size={14} className="text-primary" /> Certificate
+                    <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-slate-800">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-tight">
+                        <ShieldCheck size={16} className="text-primary" /> Certification
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-tight">
-                        <Globe size={14} className="text-primary" /> Bangla
-                      </div>
+                      <CheckCircle2 size={16} className="text-emerald-500" />
                     </div>
                   </div>
                 </div>
@@ -206,10 +236,5 @@ const CourseDetail: React.FC = () => {
     </div>
   );
 };
-
-// Utility Icon for the CTA
-const ArrowRight = ({ size, className }: { size: number, className?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-);
 
 export default CourseDetail;

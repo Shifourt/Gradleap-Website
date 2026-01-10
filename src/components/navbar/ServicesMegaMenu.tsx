@@ -16,22 +16,6 @@ import { ROUTES } from '../../routes/routes';
 
 const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
   // Animation Variants matched to Courses Dropdown
-  const containerVars = {
-    hidden: { opacity: 0, y: 15, x: "-50%", scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      x: "-50%",
-      scale: 1,
-      transition: { 
-        type: "spring",
-        damping: 20,
-        stiffness: 100,
-        staggerChildren: 0.03 
-      }
-    }
-  };
-
   const itemVars = {
     hidden: { opacity: 0, y: 5 },
     visible: { opacity: 1, y: 0 }
@@ -39,11 +23,11 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <motion.div
-      variants={containerVars}
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      className="absolute top-full left-1/2 mt-3 w-[880px]
+      initial={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, x: "-50%", scale: 1 }}
+      exit={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
+      transition={{ type: "spring", damping: 20, stiffness: 100 }}
+      className="absolute top-full left-1/2 w-[880px]
                  bg-white dark:bg-slate-900 
                  rounded-[2.5rem] border border-slate-100 dark:border-slate-800
                  overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.15)] z-[100]"

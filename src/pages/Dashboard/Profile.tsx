@@ -1,420 +1,293 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useAuth } from '../../hooks/useAuth';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext'; // Updated path
 import { 
   User, Mail, Book, Award, Clock, Phone, MapPin, Briefcase, 
-  Camera, X, Facebook, Globe, Save 
+  Camera, X, Facebook, Save, Loader2 
 } from 'lucide-react';
-import { MOCK_COURSES } from '@/src/utils/constants';
+import { getCourses } from '@/src/api/courseService';
 
 const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
-  
-  // Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  
+  // Real Data States
+  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
 
-  // Stats Logic
-  const enrolledCourses = MOCK_COURSES.filter(course => course.enrolled);
-  const liveCourses = enrolledCourses.filter(course => course.isLive);
-  const recordedCourses = enrolledCourses.filter(course => !course.isLive);
+  useEffect(() => {
+    const fetchEnrolledData = async () => {
+      if (!user) return;
+      try {
+        const purchasedKey = `purchased_${user.username}`;
+        const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
+        const enrolledIds = purchases.map((p: any) => p.id);
+
+        const allCourses = await getCourses();
+        const filtered = allCourses.filter((c: any) => enrolledIds.includes(c.id));
+        setEnrolledCourses(filtered);
+      } catch (error) {
+        console.error("Failed to fetch profile courses", error);
+      } finally {
+        setLoadingCourses(false);
+      }
+    };
+    fetchEnrolledData();
+  }, [user]);
+
+  const liveCount = enrolledCourses.filter(c => c.course_type === "LIVE").length;
+  const recordedCount = enrolledCourses.filter(c => c.course_type === "RECORDED").length;
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4">
-      
       {/* ================= HEADER SECTION ================= */}
       <div className="relative mb-24">
-        {/* Cover Photo */}
-        <div className="h-64 w-full bg-slate-200 dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm relative group">
+        <div className="h-64 w-full bg-slate-200 dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-sm relative group">
            {user?.cover_photo ? (
               <img src={user.cover_photo} alt="Cover" className="w-full h-full object-cover" />
            ) : (
-              <div className="w-full h-full bg-gradient-to-r from-blue-600/20 to-purple-600/20" />
+              <div className="w-full h-full bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20" />
            )}
-           {/* Edit Cover Button (Triggers Modal) */}
            <button 
              onClick={() => setIsEditModalOpen(true)}
-             className="absolute top-4 right-4 bg-black/40 hover:bg-black/60 text-white px-4 py-2 rounded-lg text-sm font-medium backdrop-blur-md transition-all flex items-center gap-2 opacity-0 group-hover:opacity-100"
+             className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 text-white px-4 py-2 rounded-xl text-xs font-black uppercase backdrop-blur-md transition-all flex items-center gap-2 opacity-0 group-hover:opacity-100"
            >
-             <Camera className="w-4 h-4" /> Edit Cover
+             <Camera className="w-4 h-4" /> Change Cover
            </button>
         </div>
         
-        {/* Avatar Section */}
         <div className="absolute -bottom-16 left-8 md:left-12 flex items-end">
           <div className="relative group">
-            <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-white dark:border-slate-900 bg-white dark:bg-slate-800 shadow-xl overflow-hidden flex items-center justify-center">
+            <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-white dark:border-slate-950 bg-slate-100 dark:bg-slate-800 shadow-2xl overflow-hidden flex items-center justify-center">
               {user?.photo ? (
                 <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
               ) : (
-                <div className="text-4xl md:text-5xl font-bold text-slate-300 select-none">
+                <div className="text-4xl md:text-5xl font-black text-slate-300 uppercase">
                   {user?.name?.[0] || 'U'}
                 </div>
               )}
             </div>
-            {/* Edit Avatar Button */}
             <button 
               onClick={() => setIsEditModalOpen(true)}
-              className="absolute bottom-2 right-2 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg transition-transform hover:scale-110 border-2 border-white dark:border-slate-900"
+              className="absolute bottom-2 right-2 p-2.5 bg-primary hover:bg-slate-900 text-white rounded-full shadow-lg transition-all border-4 border-white dark:border-slate-950"
             >
               <Camera className="w-4 h-4" />
             </button>
           </div>
           
           <div className="mb-4 ml-6 hidden md:block">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">{user?.name}</h1>
-            <p className="text-slate-500 font-medium">@{user?.username || 'username'}</p>
+            <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">{user?.name}</h1>
+            <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">@{user?.username}</p>
           </div>
         </div>
 
-        {/* Action Buttons (Desktop) */}
         <div className="absolute -bottom-12 right-0 hidden md:flex gap-3">
           <button 
             onClick={() => setIsEditModalOpen(true)}
-            className="btn-primary px-6 py-2.5 shadow-lg shadow-blue-500/20 flex items-center gap-2"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm"
           >
-            <Briefcase className="w-4 h-4" /> Edit Profile
+            <Briefcase className="w-4 h-4 text-primary" /> Edit Profile
           </button>
         </div>
       </div>
 
-      {/* Mobile Title (Visible only on small screens) */}
-      <div className="md:hidden mt-20 mb-8 text-center">
-         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{user?.name}</h1>
-         <p className="text-slate-500">@{user?.username}</p>
-         <button 
-            onClick={() => setIsEditModalOpen(true)}
-            className="btn-primary w-full mt-4 py-2.5"
-          >
-            Edit Profile
-          </button>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* ================= LEFT COLUMN: INFO ================= */}
-        <div className="col-span-1 space-y-6">
-          
-          {/* About Card */}
-          <div className="card p-6 shadow-sm border border-slate-100 dark:border-slate-800">
-            <h3 className="font-bold text-lg mb-4 text-slate-800 dark:text-slate-200 border-b pb-2 border-slate-100 dark:border-slate-700">About</h3>
-            
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* LEFT COLUMN */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800">
+            <h3 className="font-black text-xs uppercase tracking-[0.2em] mb-6 text-primary">Student Bio</h3>
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-medium mb-8">
+              {user?.bio || "No bio added yet. Tell the community about your learning goals!"}
+            </p>
             <div className="space-y-4">
-              {user?.bio && (
-                <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                  {user.bio}
-                </p>
-              )}
-              
-              <div className="space-y-3 pt-2">
-                <InfoRow icon={Briefcase} label="Occupation" value={user?.occupation} />
-                <InfoRow icon={MapPin} label="Location" value={user?.address} />
-                <InfoRow icon={Mail} label="Email" value={user?.email} />
-                <InfoRow icon={Phone} label="Phone" value={user?.username} />
-                {user?.fb && (
-                  <a href={user.fb} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-blue-600 hover:underline">
-                    <Facebook className="w-4 h-4" /> <span className="text-sm font-medium">Facebook Profile</span>
-                  </a>
-                )}
-              </div>
+              <InfoRow icon={Briefcase} label="Occupation" value={user?.occupation} />
+              <InfoRow icon={MapPin} label="Location" value={user?.address} />
+              <InfoRow icon={Mail} label="Email" value={user?.email} />
+              <InfoRow icon={Phone} label="Contact" value={user?.username} />
             </div>
           </div>
-
         </div>
 
-        {/* ================= RIGHT COLUMN: STATS & COURSES ================= */}
-        <div className="col-span-1 lg:col-span-2 space-y-6">
-          
-          {/* Stats Grid */}
+        {/* RIGHT COLUMN */}
+        <div className="lg:col-span-8 space-y-6">
           <div className="grid grid-cols-3 gap-4">
-            <StatCard 
-              icon={Book} 
-              value={enrolledCourses.length} 
-              label="Enrolled" 
-              color="text-blue-500" 
-              bg="bg-blue-50 dark:bg-blue-900/20" 
-            />
-            <StatCard 
-              icon={Clock} 
-              value={`${liveCourses.length * 2}h`} 
-              label="Watch Time" 
-              color="text-orange-500" 
-              bg="bg-orange-50 dark:bg-orange-900/20" 
-            />
-            <StatCard 
-              icon={Award} 
-              value={recordedCourses.length} 
-              label="Certificates" 
-              color="text-emerald-500" 
-              bg="bg-emerald-50 dark:bg-emerald-900/20" 
-            />
+            <StatCard icon={Book} value={enrolledCourses.length} label="Enrolled" color="text-blue-500" bg="bg-blue-50 dark:bg-blue-500/10" />
+            <StatCard icon={Clock} value={liveCount} label="Live Class" color="text-rose-500" bg="bg-rose-50 dark:bg-rose-500/10" />
+            <StatCard icon={Award} value={recordedCount} label="Recorded" color="text-emerald-500" bg="bg-emerald-50 dark:bg-emerald-500/10" />
           </div>
 
-          {/* Course Progress */}
-          <div className="card shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 flex justify-between items-center">
-              <h3 className="font-bold text-slate-800 dark:text-slate-200">Course Progress</h3>
-              <span className="text-xs font-medium px-2 py-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                {enrolledCourses.length} Active
-              </span>
+          <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <div className="px-8 py-6 border-b border-slate-50 dark:border-slate-800 flex justify-between items-center">
+              <h3 className="font-black text-xs uppercase tracking-widest dark:text-white">Recent Learning Progress</h3>
             </div>
             
-            <div className="divide-y divide-slate-100 dark:divide-slate-700">
-              {enrolledCourses.length > 0 ? enrolledCourses.map(course => (
-                <div key={course.id} className="p-5 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="font-medium text-slate-700 dark:text-slate-300 group-hover:text-blue-600 transition-colors">
-                      {course.title}
-                    </span>
-                    <span className="text-xs font-bold text-slate-400">65%</span>
+            <div className="divide-y divide-slate-50 dark:divide-slate-800">
+              {loadingCourses ? (
+                <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+              ) : enrolledCourses.length > 0 ? enrolledCourses.map(course => (
+                <div key={course.id} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="font-bold text-sm text-slate-700 dark:text-slate-200">{course.title}</span>
+                    <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded">65%</span>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                    <div className="bg-blue-600 h-full rounded-full transition-all duration-500" style={{width: '65%'}} />
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div className="bg-primary h-full rounded-full" style={{width: '65%'}} />
                   </div>
                 </div>
               )) : (
-                <div className="p-8 text-center text-slate-500">
-                  No courses enrolled yet.
-                </div>
+                <div className="p-12 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">No active courses</div>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* ================= EDIT MODAL ================= */}
-      {isEditModalOpen && (
-        <EditProfileModal 
-          user={user} 
-          closeModal={() => setIsEditModalOpen(false)} 
-          updateProfile={updateProfile}
-        />
-      )}
-
+      {isEditModalOpen && <EditProfileModal user={user} closeModal={() => setIsEditModalOpen(false)} updateProfile={updateProfile} />}
     </div>
   );
 };
 
-// ================= HELPER COMPONENTS =================
-
-const InfoRow = ({ icon: Icon, label, value }: any) => {
-  if (!value) return null;
-  return (
-    <div className="flex items-start gap-3 text-slate-600 dark:text-slate-400 group">
-      <Icon className="w-4 h-4 mt-1 text-slate-400 group-hover:text-blue-500 transition-colors" />
-      <div>
-        <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">{label}</p>
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{value}</p>
-      </div>
+// HELPER COMPONENTS
+const InfoRow = ({ icon: Icon, label, value }: any) => (
+  <div className="flex items-start gap-4 group">
+    <div className="mt-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 group-hover:text-primary transition-colors">
+      <Icon size={14} />
     </div>
-  );
-};
-
-const StatCard = ({ icon: Icon, value, label, color, bg }: any) => (
-  <div className={`card p-4 flex flex-col items-center justify-center text-center hover:scale-105 transition-transform duration-200 border border-slate-100 dark:border-slate-800`}>
-    <div className={`w-10 h-10 rounded-full ${bg} ${color} flex items-center justify-center mb-2`}>
-      <Icon className="w-5 h-5" />
+    <div>
+      <p className="text-[9px] text-slate-400 uppercase tracking-widest font-black mb-0.5">{label}</p>
+      <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{value || 'Not Provided'}</p>
     </div>
-    <span className="text-2xl font-bold text-slate-800 dark:text-slate-100">{value}</span>
-    <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{label}</span>
   </div>
 );
 
-// ================= EDIT MODAL COMPONENT =================
+const StatCard = ({ icon: Icon, value, label, color, bg }: any) => (
+  <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] flex flex-col items-center justify-center border border-slate-100 dark:border-slate-800 shadow-sm">
+    <div className={`w-12 h-12 rounded-2xl ${bg} ${color} flex items-center justify-center mb-3`}>
+      <Icon size={20} />
+    </div>
+    <span className="text-2xl font-black dark:text-white tracking-tighter">{value}</span>
+    <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-1">{label}</span>
+  </div>
+);
 
+// EDIT MODAL
 const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
   const [isLoading, setIsLoading] = useState(false);
-  
-  // Form State
   const [formData, setFormData] = useState({
     name: user?.name || '',
     occupation: user?.occupation || '',
     address: user?.address || '',
     bio: user?.bio || '',
     fb: user?.fb || '',
-    phone: user?.username || '' // Assuming username acts as phone based on previous code
   });
 
-  // Image Preview State
+  const [files, setFiles] = useState<{ photo: File | null, cover_photo: File | null }>({
+    photo: null,
+    cover_photo: null
+  });
+
   const [previews, setPreviews] = useState({
     photo: user?.photo || null,
     cover_photo: user?.cover_photo || null
   });
 
-  // Handle File Change & Preview
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'photo' | 'cover_photo') => {
     const file = e.target.files?.[0];
     if (file) {
-      // Create local preview URL
-      const objectUrl = URL.createObjectURL(file);
-      setPreviews(prev => ({ ...prev, [field]: objectUrl }));
-      
-      // TODO: Handle actual file object storage here if needed for FormData
-      // setFileState(prev => ({ ...prev, [field]: file }));
+      setFiles(prev => ({ ...prev, [field]: file }));
+      setPreviews(prev => ({ ...prev, [field]: URL.createObjectURL(file) }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    
+    // Create FormData for the API multipart request
+    const data = new FormData();
+    data.append('name', formData.name);
+    data.append('occupation', formData.occupation);
+    data.append('address', formData.address);
+    data.append('bio', formData.bio);
+    if (files.photo) data.append('photo', files.photo);
+    if (files.cover_photo) data.append('cover_photo', files.cover_photo);
+
     try {
-      // Simulate API call
-      await updateProfile(formData); 
-      // If you are sending files, you'd construct a FormData object here
+      await updateProfile(data); // This calls the patch request in AuthContext
       closeModal();
     } catch (error) {
-      console.error(error);
+      alert("Failed to update profile");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
-        
-        {/* Modal Header */}
-        <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-slate-800 dark:text-white">Edit Profile</h2>
-          <button onClick={closeModal} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-            <X className="w-5 h-5 text-slate-500" />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="px-8 py-6 border-b dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+          <h2 className="text-sm font-black uppercase tracking-[0.2em] dark:text-white">Edit Your Profile</h2>
+          <button onClick={closeModal} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all">
+            <X size={20} className="text-slate-500" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-8 overflow-y-auto space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+             <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Profile Photo</label>
+                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden">
+                   {previews.photo ? <img src={previews.photo} className="w-full h-full object-cover" /> : <Camera className="text-slate-300" />}
+                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'photo')} />
+                </div>
+             </div>
+             <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Cover Photo</label>
+                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden">
+                   {previews.cover_photo ? <img src={previews.cover_photo} className="w-full h-full object-cover" /> : <Camera className="text-slate-300" />}
+                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'cover_photo')} />
+                </div>
+             </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InputField label="Full Name" value={formData.name} onChange={v => setFormData({...formData, name: v})} />
+            <InputField label="Occupation" value={formData.occupation} onChange={v => setFormData({...formData, occupation: v})} />
+          </div>
+          <InputField label="Address" value={formData.address} onChange={v => setFormData({...formData, address: v})} />
           
-          {/* Images Section */}
-          <div className="space-y-4">
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Profile Images</label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              
-              {/* Profile Photo Input */}
-              <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer relative">
-                <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'photo')} accept="image/*" />
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-slate-200">
-                  {previews.photo ? <img src={previews.photo} className="w-full h-full object-cover" /> : <User className="w-full h-full p-4 text-slate-400" />}
-                </div>
-                <span className="text-xs font-semibold text-blue-600">Change Avatar</span>
-              </div>
-
-              {/* Cover Photo Input */}
-              <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer relative">
-                <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'cover_photo')} accept="image/*" />
-                <div className="w-full h-16 rounded-lg overflow-hidden bg-slate-200">
-                   {previews.cover_photo && <img src={previews.cover_photo} className="w-full h-full object-cover" />}
-                </div>
-                <span className="text-xs font-semibold text-blue-600">Change Cover</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Personal Info Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-                <input 
-                  type="text" 
-                  value={formData.name} 
-                  onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  placeholder="John Doe"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Occupation</label>
-              <div className="relative">
-                <Briefcase className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-                <input 
-                  type="text" 
-                  value={formData.occupation} 
-                  onChange={e => setFormData({...formData, occupation: e.target.value})}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  placeholder="Software Engineer"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Phone</label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-                <input 
-                  type="text" 
-                  value={formData.phone} 
-                  onChange={e => setFormData({...formData, phone: e.target.value})}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  placeholder="+880 1XXX..."
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Facebook URL</label>
-              <div className="relative">
-                <Facebook className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-                <input 
-                  type="url" 
-                  value={formData.fb} 
-                  onChange={e => setFormData({...formData, fb: e.target.value})}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  placeholder="https://facebook.com/..."
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Address */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Address</label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-3 w-4 h-4 text-slate-400" />
-              <input 
-                type="text" 
-                value={formData.address} 
-                onChange={e => setFormData({...formData, address: e.target.value})}
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                placeholder="City, Country"
-              />
-            </div>
-          </div>
-
-          {/* Bio Field (Big Edit Field) */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Bio</label>
+          <div className="space-y-2">
+            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Bio</label>
             <textarea 
               value={formData.bio} 
               onChange={e => setFormData({...formData, bio: e.target.value})}
-              className="w-full p-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all min-h-[120px]"
-              placeholder="Tell us about yourself..."
+              className="w-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-primary dark:text-white text-sm min-h-[100px]"
             />
-            <p className="text-xs text-right text-slate-400">Max 500 characters</p>
           </div>
 
-        </form>
-
-        {/* Modal Footer */}
-        <div className="sticky bottom-0 bg-white dark:bg-slate-900 px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
           <button 
-            type="button" 
-            onClick={closeModal}
-            className="px-5 py-2.5 rounded-lg text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            Cancel
-          </button>
-          <button 
-            onClick={handleSubmit}
+            type="submit" 
             disabled={isLoading}
-            className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-lg shadow-blue-500/30 flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed transition-transform active:scale-95"
+            className="w-full py-5 bg-primary text-white font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl shadow-primary/20 hover:bg-slate-900 transition-all flex items-center justify-center gap-3"
           >
-            {isLoading ? 'Saving...' : <><Save className="w-4 h-4" /> Save Changes</>}
+            {isLoading ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+            {isLoading ? 'Syncing...' : 'Save Profile Changes'}
           </button>
-        </div>
-
+        </form>
       </div>
     </div>
   );
 };
+
+const InputField = ({ label, value, onChange }: any) => (
+  <div className="space-y-2">
+    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">{label}</label>
+    <input 
+      type="text" 
+      value={value} 
+      onChange={e => onChange(e.target.value)}
+      className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-primary dark:text-white text-sm font-bold"
+    />
+  </div>
+);
 
 export default Profile;

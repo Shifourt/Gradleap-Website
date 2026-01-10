@@ -69,6 +69,14 @@ const DashboardSidebar = ({ activeType, onChange, onClose }: any) => {
           <Video className="w-4.5 h-4.5" /> 
           <span>Live Courses</span>
         </Link>
+        <Link
+        to="/dashboard"
+        onClick={() => onChange("ebook")} // Set type to ebook
+        className={navItemClass(activeType === "ebook")}
+      >
+        <BookOpen className="w-4.5 h-4.5" /> 
+        <span>Purchased E-books</span>
+      </Link>
       </nav>
 
       {/* Footer Section */}

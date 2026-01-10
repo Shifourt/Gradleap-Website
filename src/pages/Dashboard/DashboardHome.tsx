@@ -1,99 +1,57 @@
-import RecordedCourseCard from "@/src/components/MyCourses/RecordedCourseCard";
-import LiveOwnedCourseCard from "@/src/components/MyCourses/LiveOwnedCourseCard";
-import { MOCK_COURSES } from "@/src/utils/constants";
-import { BookOpen, Video, Award } from "lucide-react";
+import CourseList from "@/src/components/dashboard/CourseList";
+import DashboardStats from "@/src/components/dashboard/DashboardStats";
+import { useAuth } from "@/src/context/AuthContext";
+
+import { useEnrolledCourses } from "@/src/hooks/useEnrolledCourses";
+import { Loader2 } from "lucide-react";
 import { useOutletContext } from "react-router-dom";
 
 const DashboardHome = () => {
-  const { activeType } = useOutletContext<{ activeType: "recorded" | "live" }>();
+  const { user } = useAuth();
+  const { activeType } = useOutletContext<{ activeType: "recorded" | "live" | "ebook" }>();
+  
+  const { loading, recordedCourses, liveCourses, enrolledEbooks } = useEnrolledCourses(user);
 
-  // ----------------------------------
-  // Unified course filtering
-  // ----------------------------------
-  const enrolledCourses = MOCK_COURSES.filter(c => c.enrolled);
+  if (loading) return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <Loader2 className="animate-spin text-primary mb-4" size={32} />
+      <p className="text-xs font-black uppercase tracking-widest text-slate-500">Syncing library...</p>
+    </div>
+  );
 
-  const recordedCourses = enrolledCourses.filter(c => !c.isLive);
-  const liveCourses = enrolledCourses.filter(c => c.isLive);
+  // Determine which data to pass to the list
+  const displayData = 
+    activeType === "recorded" ? recordedCourses : 
+    activeType === "live" ? liveCourses : 
+    enrolledEbooks;
 
-  const activeCourses =
-    activeType === "recorded" ? recordedCourses : liveCourses;
+  const titles = {
+    recorded: "Recorded Courses",
+    live: "Live Classes",
+    ebook: "My E-Book Library"
+  };
 
   return (
     <div className="max-w-7xl mx-auto">
-
-      {/* ================= HEADER ================= */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">
-          {activeType === "recorded" ? "Recorded Courses" : "Live Courses"}
+        <h1 className="text-2xl font-black tracking-tight dark:text-white">
+          {titles[activeType]}
         </h1>
-        <p className="text-sm text-muted">
-          Continue your learning journey
+        <p className="text-sm text-slate-500 font-medium">
+          Welcome back, {user?.name}
         </p>
       </div>
 
-      {/* ================= STATS ================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
-        <div className="card p-4 text-center">
-          <BookOpen className="mx-auto mb-2 text-primary" />
-          <p className="text-xl font-bold">{recordedCourses.length}</p>
-          <p className="text-xs text-muted">Recorded</p>
-        </div>
+      <DashboardStats 
+        recordedCount={recordedCourses.length} 
+        liveCount={liveCourses.length} 
+        ebookCount={enrolledEbooks.length}
+      />
 
-        <div className="card p-4 text-center">
-          <Video className="mx-auto mb-2 text-primary" />
-          <p className="text-xl font-bold">{liveCourses.length}</p>
-          <p className="text-xs text-muted">Live</p>
-        </div>
-
-        <div className="card p-4 text-center hidden sm:block">
-          <Award className="mx-auto mb-2 text-primary" />
-          <p className="text-xl font-bold">2</p>
-          <p className="text-xs text-muted">Certificates</p>
-        </div>
-      </div>
-
-      {/* ================= COURSES ================= */}
-      {activeCourses.length === 0 ? (
-        <p className="text-muted">
-          You haven’t enrolled in any {activeType} courses yet.
-        </p>
-      ) : (
-        <>
-          {activeType === "recorded" ? (
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <BookOpen className="w-5 h-5 text-primary" />
-                <h2 className="text-xl font-semibold">Recorded Courses</h2>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recordedCourses.map(course => (
-                  <RecordedCourseCard
-                    key={course.id}
-                    course={course}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : (
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <Video className="w-5 h-5 text-primary" />
-                <h2 className="text-xl font-semibold">Live Courses</h2>
-              </div>
-
-              <div className="space-y-5 max-w-4xl">
-                {liveCourses.map(course => (
-                  <LiveOwnedCourseCard
-                    key={course.id}
-                    live={course}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )}
+      <CourseList 
+        type={activeType} 
+        items={displayData} 
+      />
     </div>
   );
 };

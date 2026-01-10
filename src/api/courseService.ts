@@ -11,6 +11,10 @@ export const getLiveClasses = async (): Promise<any[]> => {
   });
 };
 
+export const getCourseBySlug = async (slug: string): Promise<any> => {
+  return api.get(`/courses/${slug}/`).then(res => res.data);
+};
+
 export const getCourseCategories = async (): Promise<any[]> => {
   return api.get('/course-categories/').then(res => res.data);
 };

@@ -10,7 +10,7 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('auth_token');
   if (token) {
-    // Note: Using 'Token' prefix as per your backend docs
+    // Note: Using 'Token' prefix as per backend docs
     config.headers.Authorization = `Token ${token}`;
   }
   return config;

@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { getCourses } from "../api/courseService";
 import { ebookService } from "../api/ebookService"; // Your new service
 import Bikash from '../assets/bikash.png';
+import api from "../api/axios";
 
 type ProductType = "ebook" | "recorded" | "live";
 
@@ -22,7 +23,8 @@ interface Product {
 const CheckoutPage: React.FC = () => {
   const { type, slug } = useParams<{ type: ProductType; slug: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, enrollInProduct } = useAuth();
+  
   
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,18 +96,69 @@ const CheckoutPage: React.FC = () => {
 
   if (!product) return <div className="min-h-screen flex items-center justify-center dark:text-white font-bold">Product not found.</div>;
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
       return;
     }
+
     if (!trxId || !userPhone) {
       alert("Please enter both bKash Number and TrxID.");
       return;
     }
-    alert("Payment details received! Access will be granted after manual verification.");
-    navigate("/");
+
+    // --- TEST MODE: AUTOMATIC ENROLLMENT ---
+    try {
+      if (product) {
+        // লোকাল স্টোরেজে ডাটা সেভ করা
+        enrollInProduct(product.id, type as string);
+        
+        alert("Test Payment Successful! Redirecting to your dashboard...");
+        
+        // ড্যাশবোর্ডে পাঠিয়ে দেওয়া
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      console.error("Enrollment error:", error);
+      alert("Something went wrong during the test enrollment.");
+    }
   };
+
+/*   const handlePayment = async () => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
+      return;
+    }
+
+    if (!trxId || !userPhone) {
+      alert("Please enter both bKash Number and TrxID.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // 1. Send data to your backend
+      // Adjust the URL to your real API endpoint
+      const response = await api.post('/payments/verify-request/', {
+        product_id: product.id,
+        product_type: type,
+        bkash_number: userPhone,
+        trx_id: trxId,
+        amount_paid: pricing.total,
+      });
+
+      if (response.status === 201 || response.status === 200) {
+        alert("Payment details submitted! Please wait while our team verifies your transaction (usually takes 1-6 hours).");
+        navigate("/dashboard"); 
+      }
+    } catch (error: any) {
+      console.error("Payment submission error:", error);
+      alert(error.response?.data?.message || "Failed to submit payment request.");
+    } finally {
+      setLoading(false);
+    }
+  }; */
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-6">
