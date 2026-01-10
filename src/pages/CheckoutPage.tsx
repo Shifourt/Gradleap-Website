@@ -240,8 +240,8 @@ const CheckoutPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-bold text-slate-500">Personal Number:</span>
                         <div className="flex items-center gap-2">
-                            <b className="text-slate-900 dark:text-white">01711147978</b>
-                            <button onClick={() => {navigator.clipboard.writeText("01711147978"); alert("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
+                            <b className="text-slate-900 dark:text-white"></b>
+                            <button onClick={() => {navigator.clipboard.writeText(""); alert("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
                         </div>
                     </div>
                     <div className="flex items-center justify-between">
