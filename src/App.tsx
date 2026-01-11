@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ROUTES } from '../src/routes/routes';
+import { NotificationProvider } from '../src/components/NotificationContext';
 
 // Layouts
 import Navbar from '../src/components/navbar/Navbar';
@@ -79,47 +80,49 @@ const MainLayout: React.FC = () => {
 const App: React.FC = () => {
   return (
     <AuthProvider>
-      <Routes>
-        {/* GROUP 1: Website Layout (With Navbar & Footer) */}
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<Home />} />
-          <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
-          <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
-          <Route path={ROUTES.LOGIN} element={<Login />} />
-          <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
-          <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
-          <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-          <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-          <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
-          <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
-          <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
-          <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
-          <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
-          <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
-          <Route path={ROUTES.COVER_LETTER_SERVICE} element={<CoverLetterService />} />
-          <Route path={ROUTES.SOP_SERVICE} element={<SOPService />} />
-          <Route path={ROUTES.VIDEO_RESUME_SERVICE} element={<VideoResumeService />} />
-          <Route path={ROUTES.PORTFOLIO_SERVICE} element={<PortfolioService />} />
-        </Route>
+      <NotificationProvider>
+        <Routes>
+          {/* GROUP 1: Website Layout (With Navbar & Footer) */}
+          <Route path="/" element={<MainLayout />}>
+            <Route index element={<Home />} />
+            <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
+            <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
+            <Route path={ROUTES.LOGIN} element={<Login />} />
+            <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
+            <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
+            <Route path={ROUTES.COURSES} element={<CoursesPage />} />
+            <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
+            <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
+            <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
+            <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
+            <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
+            <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
+            <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
+            <Route path={ROUTES.COVER_LETTER_SERVICE} element={<CoverLetterService />} />
+            <Route path={ROUTES.SOP_SERVICE} element={<SOPService />} />
+            <Route path={ROUTES.VIDEO_RESUME_SERVICE} element={<VideoResumeService />} />
+            <Route path={ROUTES.PORTFOLIO_SERVICE} element={<PortfolioService />} />
+          </Route>
 
-        {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}
-        <Route element={<ProtectedRoute />}>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<DashboardLayout />}>
-                <Route index element={<DashboardHome />} />
-                <Route path="profile" element={<Profile />} />
-                <Route
-                  path="courses/recorded/:slug"
-                  element={<CourseClasses title="Course Classes" />}
-                />
-                <Route
-                  path="courses/live-courses/:slug"
-                  element={<CourseClasses title="Course Classes"/>}
-                />
+          {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}
+          <Route element={<ProtectedRoute />}>
+              <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<DashboardLayout />}>
+                  <Route index element={<DashboardHome />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route
+                    path="courses/recorded/:slug"
+                    element={<CourseClasses title="Course Classes" />}
+                  />
+                  <Route
+                    path="courses/live-courses/:slug"
+                    element={<CourseClasses title="Course Classes"/>}
+                  />
+              </Route>
             </Route>
           </Route>
-        </Route>
-      </Routes>
+        </Routes>
+      </NotificationProvider>
     </AuthProvider>
   );
 };

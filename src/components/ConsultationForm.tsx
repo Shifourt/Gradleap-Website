@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Mail, Phone, MessageSquare, Send, ChevronDown } from 'lucide-react';
+import { useNotification } from './NotificationContext';
 
 const ConsultationForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -11,6 +12,7 @@ const ConsultationForm: React.FC = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showNotification } = useNotification();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,7 +22,7 @@ const ConsultationForm: React.FC = () => {
     await new Promise(resolve => setTimeout(resolve, 1500));
     
     console.log("Form Submitted:", formData);
-    alert("Request Received! Our experts will call you within 24 hours.");
+    showNotification("Request Received! Our experts will call you within 24 hours.");
     
     setFormData({ name: '', email: '', phone: '', message: '' });
     setIsSubmitting(false);

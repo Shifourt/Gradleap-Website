@@ -95,7 +95,7 @@ const VerifyOtp: React.FC = () => {
           <p className="text-muted">
             Didn't receive a code? <br />
             <button 
-              onClick={() => alert("Ask the backend dev for the code since SMS is pending!")}
+              onClick={() => alert(" SMS is pending!")}
               className="text-primary font-medium hover:underline mt-2"
             >
               Resend OTP

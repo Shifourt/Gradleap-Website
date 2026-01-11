@@ -67,15 +67,36 @@ const CourseClasses = () => {
         </div>
 
         {/* Video Canvas - Fixed aspect ratio and high priority */}
-        <div className="bg-black relative aspect-video w-full shadow-2xl z-20">
+        <div className="bg-black relative aspect-video w-full shadow-2xl z-20 overflow-hidden">
           {activeLesson ? (
-            <div className="w-full h-full">
-              <VideoPlayer videoUrl={activeLesson.video_url || activeLesson.recording_url || "https://www.youtube.com/watch?v=8cGPwx5kkaw"} />
-            </div>
+            // Check if either URL exists
+            (activeLesson.video_url || activeLesson.recording_url) ? (
+              <div className="w-full h-full">
+                <VideoPlayer 
+                  videoUrl={activeLesson.video_url || activeLesson.recording_url} 
+                />
+              </div>
+            ) : (
+              /* --- FALLBACK: Lesson exists but no Video URL --- */
+              <div className="h-full flex flex-col items-center justify-center bg-slate-900 text-center p-6">
+                <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4">
+                  <Video size={24} className="text-slate-500 opacity-50" />
+                </div>
+                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-200 mb-2">
+                  Class Content Unavailable
+                </h3>
+                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight max-w-[250px] leading-relaxed">
+                  The recording or video for this session hasn't been uploaded yet. Please check back later.
+                </p>
+              </div>
+            )
           ) : (
+            /* --- INITIAL STATE: No lesson selected --- */
             <div className="h-full flex flex-col items-center justify-center text-slate-600 p-4 text-center">
               <PlayCircle size={48} className="opacity-10 mb-4 animate-pulse"/>
-              <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Select a lesson to begin</p>
+              <p className="text-[10px] font-black uppercase tracking-widest opacity-40">
+                Select a lesson from the sidebar to begin
+              </p>
             </div>
           )}
         </div>

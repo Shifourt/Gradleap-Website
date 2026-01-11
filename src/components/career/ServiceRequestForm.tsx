@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { useNotification } from "../NotificationContext";
 
 interface Props {
   serviceType: "cv" | "cover-letter" | "sop" | "video-resume" | "portfolio";
 }
 
 const ServiceRequestForm: React.FC<Props> = ({ serviceType }) => {
+  const { showNotification } = useNotification();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -29,7 +31,7 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType }) => {
     };
 
     console.log("SERVICE REQUEST:", payload);
-    alert("Request submitted! (Check console)");
+    showNotification("Request submitted! (Check console)");
   };
 
   return (

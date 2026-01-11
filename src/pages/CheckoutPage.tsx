@@ -7,6 +7,7 @@ import { getCourses } from "../api/courseService";
 import { ebookService } from "../api/ebookService"; // Your new service
 import Bikash from '../assets/bikash.png';
 import api from "../api/axios";
+import { useNotification } from "../components/NotificationContext";
 
 type ProductType = "ebook" | "recorded" | "live";
 
@@ -24,6 +25,7 @@ const CheckoutPage: React.FC = () => {
   const { type, slug } = useParams<{ type: ProductType; slug: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, enrollInProduct } = useAuth();
+  const { showNotification } = useNotification();
   
   
   const [product, setProduct] = useState<Product | null>(null);
@@ -95,32 +97,28 @@ const CheckoutPage: React.FC = () => {
   );
 
   if (!product) return <div className="min-h-screen flex items-center justify-center dark:text-white font-bold">Product not found.</div>;
-
-  const handlePayment = async () => {
+  const handlePayment = () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
       return;
     }
 
     if (!trxId || !userPhone) {
-      alert("Please enter both bKash Number and TrxID.");
+      showNotification("Please enter both bKash Number and TrxID.", "error");
       return;
     }
 
-    // --- TEST MODE: AUTOMATIC ENROLLMENT ---
     try {
       if (product) {
-        // লোকাল স্টোরেজে ডাটা সেভ করা
         enrollInProduct(product.id, type as string);
         
-        alert("Test Payment Successful! Redirecting to your dashboard...");
+        showNotification("Enrollment Successful! Welcome to the course.", "success");
         
-        // ড্যাশবোর্ডে পাঠিয়ে দেওয়া
-        navigate("/dashboard");
+        // Delay navigation slightly so user can see the success toast
+        setTimeout(() => navigate("/dashboard"), 1500);
       }
     } catch (error) {
-      console.error("Enrollment error:", error);
-      alert("Something went wrong during the test enrollment.");
+      showNotification("Payment verification failed. Please check TrxID.", "error");
     }
   };
 
@@ -131,7 +129,7 @@ const CheckoutPage: React.FC = () => {
     }
 
     if (!trxId || !userPhone) {
-      alert("Please enter both bKash Number and TrxID.");
+      showNotification("Please enter both bKash Number and TrxID.");
       return;
     }
 
@@ -149,12 +147,12 @@ const CheckoutPage: React.FC = () => {
       });
 
       if (response.status === 201 || response.status === 200) {
-        alert("Payment details submitted! Please wait while our team verifies your transaction (usually takes 1-6 hours).");
+        showNotification("Payment details submitted! Please wait while our team verifies your transaction (usually takes 1-6 hours).");
         navigate("/dashboard"); 
       }
     } catch (error: any) {
       console.error("Payment submission error:", error);
-      alert(error.response?.data?.message || "Failed to submit payment request.");
+      showNotification(error.response?.data?.message || "Failed to submit payment request.");
     } finally {
       setLoading(false);
     }
@@ -241,7 +239,7 @@ const CheckoutPage: React.FC = () => {
                         <span className="text-sm font-bold text-slate-500">Personal Number:</span>
                         <div className="flex items-center gap-2">
                             <b className="text-slate-900 dark:text-white"></b>
-                            <button onClick={() => {navigator.clipboard.writeText(""); alert("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
+                            <button onClick={() => {navigator.clipboard.writeText(""); showNotification("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
                         </div>
                     </div>
                     <div className="flex items-center justify-between">
