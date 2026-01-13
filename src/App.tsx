@@ -1,124 +1,116 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
+import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import LoadingBar from 'react-top-loading-bar';
 import { AuthProvider } from './context/AuthContext';
 import { ROUTES } from '../src/routes/routes';
 import { NotificationProvider } from '../src/components/NotificationContext';
 
-// Layouts
+// Layouts & Components (Keep these static as they are small and used everywhere)
 import Navbar from '../src/components/navbar/Navbar';
 import Footer from '../src/components/Footer';
 import ProtectedRoute from '../src/components/ProtectedRoute';
+import LoadingPage from './pages/LoadingPage';
 
-// Pages
-import Home from '../src/pages/Home';
-import Login from '../src/pages/Login';
-import Register from '../src/pages/Register';
-import CoursesPage from '../src/pages/Courses';
-import CourseDetail from '../src/pages/CourseDetail';
-import EBooks from '../src/pages/E-books';
-import EbookDetail from '../src/pages/EbookDetail';
-import Consultation from '../src/pages/Consultation';
-import Profile from '../src/pages/Dashboard/Profile';
-import DashboardLayout from './pages/Dashboard/DashboardLayout';
-import CheckoutPage from './pages/CheckoutPage';
-import CourseClasses from './pages/Classes/CourseClasses';
-import DashboardHome from './pages/Dashboard/DashboardHome';
-import JobPlacementsSection from './pages/JobPlacementsSection';
-import StudyAbroadPage from './pages/StudyAbroadPage';
-import VerifyOtp from './pages/VerifyOTP';
-import ServiceDetail from './pages/Career/ServiceTemplate';
-import ResearchPage from './pages/Career/ResearchPage';
-import Services from './pages/Career/Services';
-import FAQ from './pages/FAQ';
-
-/* -------------------- */
-/* Placeholder Component */
-/* -------------------- */
-const Placeholder = ({ title }: { title: string }) => (
-  <div className="min-h-[60vh] flex items-center justify-center">
-    <div
-      className="text-center p-8 rounded-xl shadow-lg
-                 bg-white dark:bg-slate-900
-                 border border-slate-200 dark:border-slate-800"
-    >
-      <h1 className="text-2xl font-bold mb-2">
-        {title}
-      </h1>
-      <p className="text-slate-600 dark:text-slate-400">
-        This feature is under development.
-      </p>
-    </div>
-  </div>
-);
+// Lazy Load Pages (Code Splitting)
+const Home = lazy(() => import('../src/pages/Home'));
+const Login = lazy(() => import('../src/pages/Login'));
+const Register = lazy(() => import('../src/pages/Register'));
+const CoursesPage = lazy(() => import('../src/pages/Courses'));
+const CourseDetail = lazy(() => import('../src/pages/CourseDetail'));
+const EBooks = lazy(() => import('../src/pages/E-books'));
+const EbookDetail = lazy(() => import('../src/pages/EbookDetail'));
+const Consultation = lazy(() => import('../src/pages/Consultation'));
+const Profile = lazy(() => import('../src/pages/Dashboard/Profile'));
+const DashboardLayout = lazy(() => import('./pages/Dashboard/DashboardLayout'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const CourseClasses = lazy(() => import('./pages/Classes/CourseClasses'));
+const DashboardHome = lazy(() => import('./pages/Dashboard/DashboardHome'));
+const JobPlacementsSection = lazy(() => import('./pages/JobPlacementsSection'));
+const StudyAbroadPage = lazy(() => import('./pages/StudyAbroadPage'));
+const VerifyOtp = lazy(() => import('./pages/VerifyOTP'));
+const ServiceDetail = lazy(() => import('./pages/Career/ServiceTemplate'));
+const ResearchPage = lazy(() => import('./pages/Career/ResearchPage'));
+const Services = lazy(() => import('./pages/Career/Services'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 /* -------------------- */
 /* Main Layout */
 /* -------------------- */
 const MainLayout: React.FC = () => {
   return (
-    <div
-      className="flex min-h-screen flex-col font-sans
-                 bg-slate-50 dark:bg-slate-950
-                 text-slate-900 dark:text-slate-100"
-    >
+    <div className="flex min-h-screen flex-col font-sans bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Navbar />
-
       <main className="flex-grow">
         <Outlet />
       </main>
-
       <Footer />
     </div>
   );
 };
 
 /* -------------------- */
-/* App */
+/* App Component */
 /* -------------------- */
 const App: React.FC = () => {
+  const [progress, setProgress] = useState(0);
+  const location = useLocation();
+
+  // Trigger loading bar on route change
+  useEffect(() => {
+    setProgress(40);
+    const timer = setTimeout(() => setProgress(100), 400);
+    return () => clearTimeout(timer);
+  }, [location]);
+
   return (
     <AuthProvider>
       <NotificationProvider>
-        <Routes>
-          {/* GROUP 1: Website Layout (With Navbar & Footer) */}
-          <Route path="/" element={<MainLayout />}>
-            <Route index element={<Home />} />
-            <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
-            <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
-            <Route path={ROUTES.LOGIN} element={<Login />} />
-            <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
-            <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
-            <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-            <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-            <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
-            <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
-            <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
-            <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
-            <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
-            <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
-            <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
-            <Route path={ROUTES.SERVICES} element={<Services />} />
-            <Route path={ROUTES.FAQ} element={<FAQ />} />
-          </Route>
+        {/* Top Loading Bar for UX feedback */}
+        <LoadingBar
+          color="#3B82F6" // Change this to your primary brand color
+          progress={progress}
+          onLoaderFinished={() => setProgress(0)}
+          height={3}
+        />
 
-          {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}
-          <Route element={<ProtectedRoute />}>
-              <Route element={<ProtectedRoute />}>
-                <Route path="/dashboard" element={<DashboardLayout />}>
-                  <Route index element={<DashboardHome />} />
-                  <Route path="profile" element={<Profile />} />
-                  <Route
-                    path="courses/recorded/:slug"
-                    element={<CourseClasses title="Course Classes" />}
-                  />
-                  <Route
-                    path="courses/live-courses/:slug"
-                    element={<CourseClasses title="Course Classes"/>}
-                  />
+        {/* Suspense handles the loading state while lazy components are fetched */}
+        <Suspense fallback={<LoadingPage />}>
+          <Routes>
+            {/* GROUP 1: Website Layout */}
+            <Route path="/" element={<MainLayout />}>
+              <Route index element={<Home />} />
+              <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
+              <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
+              <Route path={ROUTES.LOGIN} element={<Login />} />
+              <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
+              <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
+              <Route path={ROUTES.COURSES} element={<CoursesPage />} />
+              <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
+              <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
+              <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
+              <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
+              <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
+              <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
+              <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
+              <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
+              <Route path={ROUTES.SERVICES} element={<Services />} />
+              <Route path={ROUTES.FAQ} element={<FAQ />} />
+              <Route path="/loading" element={<LoadingPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+            {/* GROUP 2: Dashboard Layout */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardLayout />}>
+                <Route index element={<DashboardHome />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="courses/recorded/:slug" element={<CourseClasses title="Course Classes" />} />
+                <Route path="courses/live-courses/:slug" element={<CourseClasses title="Course Classes"/>} />
               </Route>
             </Route>
-          </Route>
-        </Routes>
+          </Routes>
+        </Suspense>
       </NotificationProvider>
     </AuthProvider>
   );

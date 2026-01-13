@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Sparkles, Filter, X, SlidersHorizontal, BookOpen, Loader2 } from "lucide-react";
+import { Search, Sparkles, Filter, X, SlidersHorizontal, Loader2 } from "lucide-react";
 import { getCourses } from "../api/courseService";
 import CourseCard from "../components/CourseCard";
+import LoadingPage from "./LoadingPage";
 
 const CoursesPage = () => {
   const [courses, setCourses] = useState<any[]>([]);
@@ -15,10 +16,21 @@ const CoursesPage = () => {
   const searchQuery = searchParams.get("search") || "";
 
   useEffect(() => {
-    getCourses().then(data => {
-      setCourses(data);
-      setLoading(false);
-    });
+    // 1. Create a promise that resolves after 2 seconds
+    const timer = new Promise((resolve) => setTimeout(resolve, 2000));
+    
+    // 2. Run both the API call and the timer simultaneously
+    // Promise.all waits for both to finish
+    setLoading(true);
+    Promise.all([getCourses(), timer])
+      .then(([data]) => {
+        setCourses(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch courses:", err);
+        setLoading(false);
+      });
   }, []);
 
   const categories = useMemo(() => {
@@ -43,10 +55,14 @@ const CoursesPage = () => {
     });
   }, [activeType, activeCategory, searchQuery, courses]);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-950"><Loader2 className="animate-spin text-primary" size={40} /></div>;
+  // This will now show for a minimum of 2 seconds
+  if (loading) {
+    return <LoadingPage />;
+  }
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
+      {/* ... rest of your existing JSX ... */}
       <header className="relative pt-20 pb-16 px-6 overflow-hidden bg-slate-900">
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-6">
@@ -106,9 +122,13 @@ const CoursesPage = () => {
           <main className="flex-1">
             <AnimatePresence mode='wait'>
               {filteredCourses.length > 0 ? (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+                >
                   {filteredCourses.map((course) => <CourseCard key={course.id} course={course} />)}
-                </div>
+                </motion.div>
               ) : (
                 <div className="text-center py-20 dark:text-white font-bold">No courses found matching your criteria.</div>
               )}
