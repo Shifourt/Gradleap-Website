@@ -55,9 +55,9 @@ const FeaturedCoursesSection = () => {
           </motion.div>
           
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-10 tracking-tight">
-            Level up your <br />
+            Transform your <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
-              Technical Arsenal.
+              Ambition into expertise.
             </span>
           </h2>
 
