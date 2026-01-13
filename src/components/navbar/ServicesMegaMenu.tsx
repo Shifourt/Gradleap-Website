@@ -9,7 +9,8 @@ import {
   Library,
   ArrowRight,
   Sparkles,
-  ChevronRight
+  ChevronRight,
+  UserRoundCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 // Adjust path to where routes.ts is located
@@ -70,7 +71,8 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
 
           <div className="grid gap-2">
             {[
-              { label: 'CV / Resume', to: ROUTES.CV_SERVICE, icon: FileText },
+              { label: 'CV / Resume', to: ROUTES.CV_SERVICE, icon: UserRoundCheck },
+              { label: 'Professional Cover Letter', to: ROUTES.COVER_LETTER_SERVICE, icon: FileText },
               { label: 'SOP Writing', to: ROUTES.SOP_SERVICE, icon: PenTool },
               { label: 'Video Resume', to: ROUTES.VIDEO_RESUME_SERVICE, icon: Video },
               { label: 'Portfolio Build', to: ROUTES.PORTFOLIO_SERVICE, icon: Library },

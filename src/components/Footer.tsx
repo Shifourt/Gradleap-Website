@@ -46,9 +46,9 @@ const Footer: React.FC = () => {
             <ul className="space-y-4">
               {[
                 { label: 'Browse Courses', to: ROUTES.COURSES },
-                { label: 'Live Workshops', to: ROUTES.COURSES },
-                { label: 'Research Lab', to: '/research' },
-                { label: 'Study Abroad', to: '/study-abroad' }
+                { label: 'Live Workshops', to: '/courses?type=LIVE' },
+                { label: 'Research Lab', to: ROUTES.RESEARCH },
+                { label: 'Study Abroad', to: ROUTES.STUDY_ABROAD }
               ].map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors flex items-center group">
@@ -65,10 +65,10 @@ const Footer: React.FC = () => {
             <h3 className="font-black text-slate-900 dark:text-white mb-6 text-sm uppercase tracking-wider">Support</h3>
             <ul className="space-y-4">
               {[
-                { label: 'Free Consultation', to: '/consultation' },
-                { label: 'Career Services', to: ROUTES.CAREER_SUPPORT },
-                { label: 'Success Stories', to: '/stories' },
-                { label: 'FAQs', to: '/faq' }
+                { label: 'Free Consultation', to: ROUTES.CONSULTANCY },
+                { label: 'Career Services', to: ROUTES.SERVICES },
+                { label: 'Success Stories', to: ROUTES.JOBPLACEMENT },
+                { label: 'FAQs', to: ROUTES.FAQ }
               ].map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors">

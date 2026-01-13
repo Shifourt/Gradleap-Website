@@ -28,6 +28,8 @@ import StudyAbroadPage from './pages/StudyAbroadPage';
 import VerifyOtp from './pages/VerifyOTP';
 import ServiceDetail from './pages/Career/ServiceTemplate';
 import ResearchPage from './pages/Career/ResearchPage';
+import Services from './pages/Career/Services';
+import FAQ from './pages/FAQ';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -95,6 +97,8 @@ const App: React.FC = () => {
             <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
             <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
             <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
+            <Route path={ROUTES.SERVICES} element={<Services />} />
+            <Route path={ROUTES.FAQ} element={<FAQ />} />
           </Route>
 
           {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}

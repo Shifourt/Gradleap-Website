@@ -16,6 +16,7 @@ export const ROUTES = {
   EBooks: '/dashboard/e-books',
   CHECKOUT: '/checkout/:type/:slug',
   ONDEVELOPMENT: '/on-development',
+  FAQ: "/faq",
   //Courses
   COURSE_DETAILS: (slug: string) => `/courses/recorded/${slug}`,
   LIVE_COURSE_DETAILS: (slug: string) => `/courses/live-courses/${slug}`,
@@ -27,6 +28,7 @@ export const ROUTES = {
   SERVICE_DYNAMIC: '/services/:slug',
 
   // === SPECIFIC SERVICE LINKS (Must match keys in SERVICES_DATA) ===
+  SERVICES: "/services",
   // These are helpers to link to specific pages easily
   CV_SERVICE: "/services/cv",
   COVER_LETTER_SERVICE: "/services/cover-letter",
