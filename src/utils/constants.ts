@@ -327,3 +327,69 @@ export const students = [
     category: "Product Management"
   }
 ];
+
+// --- DUMMY API DATA (Move this to a separate JSON file or fetch from API) ---
+// src/utils/constants.ts
+
+export const SERVICES_DATA: Record<string, any> = {
+  // Key matches URL: /services/cv
+  "cv": {
+    title: "Professional CV Writing Service",
+    subtitle: "Get a recruiter-ready, ATS-optimized CV tailored to your career goals.",
+    description: "Our expert-crafted CVs are designed to pass Applicant Tracking Systems (ATS) and impress hiring managers.",
+    icon: "FileText",
+    features: ["ATS-optimized formatting", "Industry-specific keywords", "Professional layout & structure", "Unlimited revisions"],
+    whoIsItFor: ["Students & fresh graduates", "Job seekers & professionals", "Career switchers"],
+    serviceKey: "cv"
+  },
+  // Key matches URL: /services/cover-letter
+  "cover-letter": {
+    title: "Professional Cover Letter Writing",
+    subtitle: "Compelling, personalized cover letters that make recruiters want to meet you.",
+    description: "A strong cover letter tells your story beyond your CV. We craft tailored cover letters that highlight your strengths.",
+    icon: "Mail",
+    features: ["Job-specific personalization", "Recruiter-friendly structure", "Clear value proposition", "Industry-aligned tone"],
+    whoIsItFor: ["Job applicants", "Career switchers", "International job seekers"],
+    serviceKey: "cover-letter"
+  },
+  // Key matches URL: /services/portfolio
+  "portfolio": {
+    title: "Portfolio Development",
+    subtitle: "Showcase your work professionally and make a strong first impression.",
+    description: "We help you create a clean, structured, and visually appealing portfolio that highlights your strengths.",
+    icon: "Briefcase",
+    features: ["Custom portfolio structure", "Project case study writing", "Modern UI & clean design"],
+    whoIsItFor: ["Developers", "Designers", "Freelancers"],
+    serviceKey: "portfolio",
+    extraGrid: [
+      { icon: "Code", title: "Developer Portfolio", text: "Showcase projects and tech stack." },
+      { icon: "Palette", title: "Design Portfolio", text: "Present visual work and thinking." },
+      { icon: "Layout", title: "General Portfolio", text: "Perfect for any industry." }
+    ]
+  },
+  // Key matches URL: /services/sop
+  "sop": {
+    title: "Statement of Purpose (SOP) Writing",
+    subtitle: "Well-structured, persuasive SOPs that strengthen your applications.",
+    description: "Clearly express your academic journey, goals, and motivation in a professional narrative.",
+    icon: "GraduationCap",
+    features: ["University-specific SOP", "Visa-friendly structure", "Plagiarism-free content"],
+    whoIsItFor: ["Bachelor’s, Master’s, or PhD students", "Scholarship applicants", "Study visa applicants"],
+    serviceKey: "sop"
+  },
+  // Key matches URL: /services/video-resume
+  "video-resume": {
+    title: "Video Resume Creation",
+    subtitle: "Stand out to recruiters with a professional, engaging video resume.",
+    description: "We help you script, structure, and present a polished video resume tailored to your goals.",
+    icon: "Video",
+    features: ["Professional video script", "Guidance on camera presence", "LinkedIn optimization"],
+    whoIsItFor: ["Sales & Marketing pros", "Creative professionals", "Tech leaders"],
+    serviceKey: "video-resume",
+    extraGrid: [
+      { icon: "Camera", title: "Camera Setup", text: "Angles and lighting tips." },
+      { icon: "Mic", title: "Audio Quality", text: "Clear delivery and pace." },
+      { icon: "Video", title: "Presentation", text: "Structured storytelling." }
+    ]
+  }
+};

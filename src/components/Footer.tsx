@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
             <ul className="space-y-4">
               {[
                 { label: 'Browse Courses', to: ROUTES.COURSES },
-                { label: 'Live Workshops', to: ROUTES.LIVE_COURSES },
+                { label: 'Live Workshops', to: ROUTES.COURSES },
                 { label: 'Research Lab', to: '/research' },
                 { label: 'Study Abroad', to: '/study-abroad' }
               ].map((link) => (
@@ -120,7 +120,6 @@ const Footer: React.FC = () => {
               { icon: Instagram, href: "https://www.instagram.com/gradleapbd", label: "Instagram" },
               { icon: Facebook, href: "https://www.facebook.com/share/17dM6AKV4L", label: "Facebook" },
               { icon: Youtube, href: "https://www.youtube.com/@GradLeap2024", label: "YouTube" },
-              { icon: Twitter, href: "https://twitter.com", label: "Twitter" }
             ].map((social) => (
               <motion.a
                 key={social.label}

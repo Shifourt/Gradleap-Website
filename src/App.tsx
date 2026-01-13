@@ -19,11 +19,6 @@ import EBooks from '../src/pages/E-books';
 import EbookDetail from '../src/pages/EbookDetail';
 import Consultation from '../src/pages/Consultation';
 import Profile from '../src/pages/Dashboard/Profile';
-import CVService from './pages/Career/CVService';
-import CoverLetterService from './pages/Career/CoverLetterService';
-import SOPService from './pages/Career/SOPService';
-import VideoResumeService from './pages/Career/VideoResumeService';
-import PortfolioService from './pages/Career/PortfolioService';
 import DashboardLayout from './pages/Dashboard/DashboardLayout';
 import CheckoutPage from './pages/CheckoutPage';
 import CourseClasses from './pages/Classes/CourseClasses';
@@ -31,7 +26,8 @@ import DashboardHome from './pages/Dashboard/DashboardHome';
 import JobPlacementsSection from './pages/JobPlacementsSection';
 import StudyAbroadPage from './pages/StudyAbroadPage';
 import VerifyOtp from './pages/VerifyOTP';
-import UnderDevelopment from './pages/UnderDevelopment';
+import ServiceDetail from './pages/Career/ServiceTemplate';
+import ResearchPage from './pages/Career/ResearchPage';
 
 /* -------------------- */
 /* Placeholder Component */
@@ -97,11 +93,8 @@ const App: React.FC = () => {
             <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
             <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
             <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
-            <Route path={ROUTES.CV_SERVICE} element={<CVService />} />
-            <Route path={ROUTES.COVER_LETTER_SERVICE} element={<CoverLetterService />} />
-            <Route path={ROUTES.SOP_SERVICE} element={<SOPService />} />
-            <Route path={ROUTES.VIDEO_RESUME_SERVICE} element={<VideoResumeService />} />
-            <Route path={ROUTES.PORTFOLIO_SERVICE} element={<PortfolioService />} />
+            <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
+            <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
           </Route>
 
           {/* GROUP 2: Dashboard Layout (No Navbar/Footer + Protected) */}

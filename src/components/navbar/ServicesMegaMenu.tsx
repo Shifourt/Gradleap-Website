@@ -12,21 +12,22 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../routes/routes';
+// Adjust path to where routes.ts is located
+import { ROUTES } from '../../routes/routes'; 
 
 const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
-  // Animation Variants matched to Courses Dropdown
   const itemVars = {
     hidden: { opacity: 0, y: 5 },
     visible: { opacity: 1, y: 0 }
   };
-  const animationDuration = 0.3;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
       animate={{ opacity: 1, y: 0, x: "-50%", scale: 1 }}
       exit={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
-      className="animate-tween absolute top-full left-1/2 w-[880px]
+      transition={{ duration: 0.2 }}
+      className="absolute top-full left-1/2 w-[880px]
                  bg-white dark:bg-slate-900 
                  rounded-[2.5rem] border border-slate-100 dark:border-slate-800
                  overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.15)] z-[100]"
@@ -45,7 +46,7 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
               { title: 'Study Abroad', desc: 'Global education guidance', to: ROUTES.STUDY_ABROAD },
               { title: 'Research Lab', desc: 'Thesis & Paper assistance', to: ROUTES.RESEARCH },
             ].map((item, idx) => (
-              <motion.div key={idx} variants={itemVars}>
+              <motion.div key={idx} variants={itemVars} initial="hidden" animate="visible" transition={{ delay: idx * 0.05 }}>
                 <Link to={item.to} onClick={onClose} className="group block">
                   <div className="p-5 rounded-[1.5rem] bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 group-hover:border-primary group-hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.05)] transition-all duration-300">
                     <div className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-primary transition-colors flex items-center justify-between">
@@ -74,7 +75,7 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
               { label: 'Video Resume', to: ROUTES.VIDEO_RESUME_SERVICE, icon: Video },
               { label: 'Portfolio Build', to: ROUTES.PORTFOLIO_SERVICE, icon: Library },
             ].map((item, idx) => (
-              <motion.div key={idx} variants={itemVars}>
+              <motion.div key={idx} variants={itemVars} initial="hidden" animate="visible" transition={{ delay: idx * 0.05 }}>
                 <Link
                   to={item.to}
                   onClick={onClose}
@@ -103,7 +104,6 @@ const ServicesMegaMenu = ({ onClose }: { onClose: () => void }) => {
               Skip the guesswork. Book a session with industry leaders and map your global career.
             </p>
             
-            {/* Added a small feature list */}
             <div className="space-y-3 mb-8">
                <div className="flex items-center gap-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">
                   <div className="w-1 h-1 rounded-full bg-primary" /> 1-on-1 Guidance
