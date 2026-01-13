@@ -19,6 +19,7 @@ export default {
     animation: {
         'gradient-x': 'gradient-x 3s ease infinite',
         'spin-slow': 'spin 3s linear infinite',
+        'tween': 'tween 3s easeOut',
       },
       keyframes: {
         'gradient-x': {

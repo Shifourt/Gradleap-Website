@@ -55,8 +55,7 @@ const CoursesDropdown: React.FC<CoursesDropdownProps> = ({
             initial={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
             animate={{ opacity: 1, y: 0, x: "-50%", scale: 1 }}
             exit={{ opacity: 0, y: 15, x: "-50%", scale: 0.95 }}
-            transition={{ type: "spring", damping: 20, stiffness: 100 }}
-            className="absolute top-full left-1/2 mt-3 w-[720px] bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.15)] z-[100]"
+            className="animate-tween absolute top-full left-1/2 mt-3 w-[720px] bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.15)] z-[100]"
           >
             <div className="grid grid-cols-12">
               
