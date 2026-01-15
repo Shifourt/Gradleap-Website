@@ -1,30 +1,25 @@
-import React, { useEffect, useState, useMemo } from 'react'; // Added useMemo
-import { Link, useParams, useNavigate } from 'react-router-dom'; // Added useNavigate
+import React, { useEffect, useState, useMemo } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { 
   Clock, Globe, PlayCircle, CheckCircle2, 
-  Loader2, Share2, ShieldCheck, 
+  Loader2, ShieldCheck, 
   User, BookOpen, Zap, Info, BarChart,
-  ArrowRight // Added ArrowRight
+  ArrowRight, GraduationCap, Award, Briefcase
 } from 'lucide-react';
 import { getCourseBySlug } from '../api/courseService';
-import { useAuth } from '../context/AuthContext'; // Import useAuth
+import { useAuth } from '../context/AuthContext';
 
 const CourseDetail: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth(); // Get user from AuthContext
+  const { user } = useAuth();
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // --- CHECK ENROLLMENT STATUS ---
   const isEnrolled = useMemo(() => {
     if (!user || !course) return false;
-    
-    // Check local storage based on your existing checkout logic
     const purchasedKey = `purchased_${user.username}`;
     const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
-    
-    // Check if any purchase ID matches the current course ID
     return purchases.some((p: any) => p.id === course.id);
   }, [user, course]);
 
@@ -43,9 +38,7 @@ const CourseDetail: React.FC = () => {
           setCourse(data);
           setLoading(false);
         })
-        .catch(() => {
-          setLoading(false);
-        });
+        .catch(() => setLoading(false));
     }
   }, [slug]);
 
@@ -88,7 +81,7 @@ const CourseDetail: React.FC = () => {
               {course.title}
             </h1>
             
-            <p className="text-slate-400 text-lg font-medium mb-8 line-clamp-2 max-w-2xl">
+            <p className="text-slate-400 text-lg font-medium mb-8 line-clamp-2 max-w-2xl whitespace-pre-line">
               {course.short_description}
             </p>
             
@@ -97,7 +90,7 @@ const CourseDetail: React.FC = () => {
                 <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
                   <User size={14} className="text-primary" />
                 </div>
-                <span className="text-slate-200">Mentor: {course.instructor_name || "GradLeap Expert"}</span>
+                <span className="text-slate-200">Mentor: {course.instructor_name || "Shahriar Jahan Rafi"}</span>
               </div>
               <div className="flex items-center gap-2 uppercase tracking-widest text-[11px]">
                 <Globe size={16} className="text-primary"/> {course.language}
@@ -110,14 +103,31 @@ const CourseDetail: React.FC = () => {
         </div>
       </div>
 
+      {/* --- HIGHLIGHTS STRIP --- */}
+      <div className="max-w-7xl mx-auto px-6 -mt-12 relative z-20">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { icon: <Briefcase size={20}/>, label: "100% Internship", sub: "Job Assistance" },
+            { icon: <GraduationCap size={20}/>, label: "Higher Ed", sub: "Scholarship Support" },
+            { icon: <Zap size={20}/>, label: "30+ Projects", sub: "Hands-on Learning" },
+            { icon: <Award size={20}/>, label: "Research", sub: "Publication Guide" },
+          ].map((item, i) => (
+            <div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-xl flex flex-col items-center text-center">
+              <div className="text-primary mb-3 bg-primary/10 p-3 rounded-2xl">{item.icon}</div>
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">{item.sub}</p>
+              <h4 className="font-bold text-slate-900 dark:text-white text-sm">{item.label}</h4>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* --- MAIN CONTENT --- */}
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
-          {/* LEFT COLUMN: INFO */}
           <div className="lg:col-span-7 space-y-12">
             
-            {/* Overview / Description */}
+            {/* Description */}
             <section className="prose prose-slate dark:prose-invert max-w-none">
               <div className="flex items-center gap-3 mb-6">
                 <Info className="text-primary" size={24} />
@@ -129,44 +139,47 @@ const CourseDetail: React.FC = () => {
               />
             </section>
 
-            {/* Curriculum */}
-            <section>
-              <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">Syllabus & Curriculum</h3>
-              <div className="space-y-4">
-                {course.modules?.map((module: any, idx: number) => (
-                  <div key={module.id} className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                        <span className="font-black text-sm">{idx + 1}</span>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-lg text-slate-900 dark:text-white leading-tight">
-                          {module.title}
-                        </h4>
-                        <p className="text-sm text-slate-500 mt-1">{module.description}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="ml-14 space-y-3">
-                      {module.lessons?.map((lesson: any) => (
-                        <div key={lesson.id} className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 group">
-                          <div className="flex items-center gap-3">
-                            <PlayCircle size={16} className="text-slate-400 group-hover:text-primary transition-colors" />
-                            <span className="text-sm font-semibold dark:text-slate-300">{lesson.title}</span>
-                          </div>
-                          {lesson.is_preview && (
-                            <span className="text-[10px] font-black bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded-md uppercase">Free Preview</span>
-                          )}
+            {/* CONDITIONAL CURRICULUM: Hidden for LIVE courses */}
+            {course.course_type !== 'LIVE' && (
+              <section>
+                <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">Syllabus & Curriculum</h3>
+                <div className="space-y-4">
+                  {course.modules?.map((module: any, idx: number) => (
+                    <div key={module.id} className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl">
+                      <div className="flex items-start gap-4 mb-4">
+                        <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <span className="font-black text-sm">{idx + 1}</span>
                         </div>
-                      ))}
+                        <div>
+                          <h4 className="font-bold text-lg text-slate-900 dark:text-white leading-tight">{module.title}</h4>
+                          <p className="text-sm text-slate-500 mt-1">{module.description}</p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* MENTOR PROFILE */}
+            <section className="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col md:flex-row gap-8 items-center">
+                <div className="w-32 h-32 rounded-3xl bg-primary/20 flex-shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl">
+                   <img src="https://ui-avatars.com/api/?name=Shahriar+Rafi&background=0D8ABC&color=fff" alt="Mentor" className="w-full h-full object-cover"/>
+                </div>
+                <div>
+                  <h3 className="text-2xl font-black dark:text-white uppercase tracking-tighter">Meet Your Lead Mentor</h3>
+                  <h4 className="text-xl font-bold text-primary mt-1">Shahriar Jahan Rafi</h4>
+                  <p className="text-slate-500 dark:text-slate-400 mt-4 leading-relaxed text-sm">
+                    BSc in CSE | MS in Applied Statistics (JU) | MS in CS (China) | ACMP (IBA, DU). 
+                    7+ years of industry experience, having trained 5,000+ students in AI and Data Science.
+                  </p>
+                </div>
               </div>
             </section>
           </div>
 
-          {/* RIGHT COLUMN: STICKY PURCHASE CARD */}
+          {/* RIGHT COLUMN */}
           <div className="lg:col-span-5 relative">
             <div className="sticky top-32">
               <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
@@ -181,7 +194,7 @@ const CourseDetail: React.FC = () => {
                 </div>
 
                 <div className="p-8">
-                  <div className="flex flex-col mb-8">
+                  <div className="flex flex-col mb-6">
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2">Total Course Fee</span>
                     <div className="flex items-center gap-4">
                       <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
@@ -196,19 +209,29 @@ const CourseDetail: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* --- CONDITIONAL BUTTON RENDERING --- */}
+                  {/* INSTALLMENT BOX */}
+                  {course.course_type === 'LIVE' && (
+                    <div className="mb-8 p-5 bg-primary/5 rounded-3xl border border-primary/10">
+                      <p className="text-[10px] font-black uppercase text-primary mb-3 tracking-widest">Installment Plan</p>
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                          <span>1st Installment (Admission)</span>
+                          <span className="text-slate-900 dark:text-white">৳25,000</span>
+                        </div>
+                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                          <span>2nd Installment (2nd Month)</span>
+                          <span className="text-slate-900 dark:text-white">৳15,000</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {isEnrolled ? (
-                    <Link 
-                      to="/dashboard" 
-                      className="flex items-center justify-center gap-3 w-full py-5 bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs"
-                    >
+                    <Link to="/dashboard" className="flex items-center justify-center gap-3 w-full py-5 bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs">
                       Continue Learning <ArrowRight size={16} />
                     </Link>
                   ) : (
-                    <Link 
-                      to={getCheckoutUrl()} 
-                      className="flex items-center justify-center gap-3 w-full py-5 bg-primary text-white font-black rounded-2xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs"
-                    >
+                    <Link to={getCheckoutUrl()} className="flex items-center justify-center gap-3 w-full py-5 bg-primary text-white font-black rounded-2xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs">
                       Enroll Now
                     </Link>
                   )}
