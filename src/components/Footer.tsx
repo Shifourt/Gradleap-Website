@@ -110,7 +110,17 @@ const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-10 border-t border-slate-200 dark:border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-slate-500 text-xs font-bold uppercase tracking-widest">
-            © {currentYear} <span className="text-primary">GradLeap</span>. Built for the future.
+            <div className="block">© {currentYear} <span className="text-primary">GradLeap</span>. Built for the future.</div>
+            <div className="pt-2">Developed & Maintained By
+            <a 
+              href="https://petrichortechlab.com/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="ml-1 font-medium underline decoration-muted-foreground/30 underline-offset-4 transition-colors text-primary hover:decoration-primary"
+            >
+              Petrichor Tech Lab.
+            </a> 
+            <span className="ml-2">— 880 167 003 6956</span></div>
           </div>
 
           {/* Social Icons with Hover Animation */}
