@@ -94,10 +94,10 @@ const EbookDetail: React.FC = () => {
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-1">Lifetime Access</span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-5xl font-black text-slate-900 dark:text-white">
-                        ${ebook.discounted_price}
+                        ৳{ebook.discounted_price}
                       </span>
                       {ebook.is_discounted && (
-                        <span className="text-xl text-slate-400 line-through font-bold">${ebook.price}</span>
+                        <span className="text-xl text-slate-400 line-through font-bold">৳{ebook.price}</span>
                       )}
                     </div>
                 </div>
@@ -122,7 +122,7 @@ const EbookDetail: React.FC = () => {
                       <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Overview</h2>
                     </div>
                     <p className="text-slate-600 dark:text-slate-300 text-lg leading-relaxed font-medium">
-                        {ebook.description || `Master ${ebook.title} with this comprehensive guide by ${ebook.author}. This technical e-book covers the core fundamentals and advanced strategies to help you excel in your field.`} 
+                        {ebook.description} 
                     </p>
                 </section>
 
