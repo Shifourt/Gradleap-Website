@@ -1,4 +1,5 @@
 import { Course } from "./types";
+import Asif from "../assets/asif.png"
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
@@ -240,91 +241,14 @@ export const JobPlacementcategories = [
 export const students = [
   {
     id: 1,
-    name: "Mainur Rahaman",
+    name: "Asif Mahmud",
     course: "Full Stack Web Development",
     batch: "Batch 8",
-    role: "Intern Laravel Dev",
-    company: "Lilium Infotech",
-    image: "https://i.pravatar.cc/150?u=a042581f4e29026024d",
+    role: "Visual Desginer",
+    company: "Petrichor Tech Lab",
+    image: Asif,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Web & App Development"
-  },
-  {
-    id: 2,
-    name: "Muntasim Nafis",
-    course: "UI/UX Design Career Track",
-    batch: "Batch 44",
-    role: "UI/UX Designer",
-    company: "Spark Tech Agency",
-    image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-    companyLogo: "https://ui-avatars.com/api/?name=S+T&background=fff&color=000",
-    category: "Product Management"
-  },
-  {
-    id: 3,
-    name: "Md Fazlul Karim",
-    course: "UI/UX Design Career Track",
-    batch: "Batch 43",
-    role: "UI/UX Designer",
-    company: "Join Venture AI",
-    image: "https://i.pravatar.cc/150?u=a04258114e29026302d",
-    companyLogo: "https://ui-avatars.com/api/?name=J+V&background=fff&color=000",
-    category: "Product Management"
-  },
-  {
-    id: 4,
-    name: "Abdur Rahman",
-    course: "Data Science Fundamentals",
-    batch: "Batch 32",
-    role: "Data Analyst",
-    company: "Cryption Verse",
-    image: "https://i.pravatar.cc/150?u=a042581f4e290260244",
-    companyLogo: "https://ui-avatars.com/api/?name=C+V&background=fff&color=000",
-    category: "Data Engineering"
-  },
-  {
-    id: 5,
-    name: "Sarah Jenkins",
-    course: "Digital Marketing Pro",
-    batch: "Batch 12",
-    role: "SEO Specialist",
-    company: "MarketHub",
-    image: "https://i.pravatar.cc/150?u=a042581f4e290260249",
-    companyLogo: "https://ui-avatars.com/api/?name=M+H&background=fff&color=000",
-    category: "Business & Marketing"
-  },
-  {
-    id: 6,
-    name: "David Chen",
-    course: "MERN Stack Development",
-    batch: "Batch 15",
-    role: "React Developer",
-    company: "TechFlow",
-    image: "https://i.pravatar.cc/150?u=a042581f4e290260241",
-    companyLogo: "https://ui-avatars.com/api/?name=T+F&background=fff&color=000",
-    category: "Web & App Development"
-  },
-  {
-    id: 7,
-    name: "Emily Davis",
-    course: "Python for Data Science",
-    batch: "Batch 09",
-    role: "Jr. Data Engineer",
-    company: "DataCorp",
-    image: "https://i.pravatar.cc/150?u=a042581f4e290260242",
-    companyLogo: "https://ui-avatars.com/api/?name=D+C&background=fff&color=000",
-    category: "Data Engineering"
-  },
-  {
-    id: 8,
-    name: "Michael Brown",
-    course: "Product Management 101",
-    batch: "Batch 21",
-    role: "Associate PM",
-    company: "InnovateX",
-    image: "https://i.pravatar.cc/150?u=a042581f4e290260243",
-    companyLogo: "https://ui-avatars.com/api/?name=I+X&background=fff&color=000",
-    category: "Product Management"
   }
 ];
 

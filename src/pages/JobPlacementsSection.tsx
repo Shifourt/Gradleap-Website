@@ -94,10 +94,10 @@ const JobPlacementSection = () => {
                     <h3 className="text-lg font-black text-slate-900 dark:text-white mb-1 group-hover:text-primary transition-colors">
                       {student.name}
                     </h3>
-                    <div className="flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-tighter">
+                   {/*  <div className="flex items-center justify-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-tighter">
                       <GraduationCap size={14} className="text-primary" />
                       {student.batch} • {student.category}
-                    </div>
+                    </div> */}
                   </div>
 
                   {/* Company Info Card */}
