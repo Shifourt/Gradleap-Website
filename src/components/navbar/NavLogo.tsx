@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import Logo from '../../assets/1.png';
-import Logo2 from '../../assets/2.png';
+import Logo from '../../assets/GradLeap_Logo.png';
+import Logo2 from '../../assets/Gradleap_logo2.png';
 import { ROUTES } from '../../routes/routes';
 
 const NavLogo = () => {
