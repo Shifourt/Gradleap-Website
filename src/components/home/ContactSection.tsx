@@ -5,7 +5,7 @@ import ConsultationForm from '../ConsultationForm';
 
 const ContactSection = () => {
   return (
-    <section className="py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
+    <section id="contact-section" className="py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
       {/* Subtle Brand Accents */}
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
       
