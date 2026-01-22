@@ -1,5 +1,9 @@
 import { Course } from "./types";
 import Asif from "../assets/asif.png"
+import Mithila from "../assets/Mithila.jpeg"
+import Ramiz from "../assets/ramiz.jpg"
+import Rahul from "../assets/rahul.jpg"
+import Rafi from "../assets/rafi.jpg"
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
@@ -249,7 +253,51 @@ export const students = [
     image: Asif,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Web & App Development"
-  }
+  },
+  {
+    id: 2,
+    name: "Mithila Ghosh",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Product Research & Development",
+    company: "Petrichor Tech Lab",
+    image: Mithila,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
+  {
+    id: 3,
+    name: "Ramiz Wasid Rahman",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Public Relations",
+    company: "GradLeap",
+    image: Ramiz,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
+  {
+    id: 4,
+    name: "Rahul Saha",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Software Engineer",
+    company: "Petrichor Tech Lab",
+    image: Rahul,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
+  {
+    id: 5,
+    name: "Shifat Hossain",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Software Engineer",
+    company: "Petrichor Tech Lab",
+    image: Rafi,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
 ];
 
 // --- DUMMY API DATA (Move this to a separate JSON file or fetch from API) ---
