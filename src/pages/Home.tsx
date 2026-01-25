@@ -8,6 +8,7 @@ import EbookSection from '../components/home/EbookSection';
 import ContactSection from '../components/home/ContactSection';
 // Import the new button
 import FloatingContactBtn from '../components/home/FloatingContactBtn';
+import TrainerSection from '../components/home/TrainerSection';
 
 const Home = () => {
   return (
@@ -15,6 +16,7 @@ const Home = () => {
       <HeroSection />
       <FeaturesSection />
       <FeaturedCoursesSection />
+      <TrainerSection />
       <CareerServices />
       <EbookSection />
       <ContactSection />

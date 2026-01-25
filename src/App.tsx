@@ -32,6 +32,9 @@ const ServiceDetail = lazy(() => import('./pages/Career/ServiceTemplate'));
 const ResearchPage = lazy(() => import('./pages/Career/ResearchPage'));
 const Services = lazy(() => import('./pages/Career/Services'));
 const FAQ = lazy(() => import('./pages/FAQ'));
+const TermsPage = lazy(() => import('./pages/TermsAndConditions'));
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 /* -------------------- */
@@ -96,6 +99,9 @@ const App: React.FC = () => {
               <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
               <Route path={ROUTES.SERVICES} element={<Services />} />
               <Route path={ROUTES.FAQ} element={<FAQ />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/Refund-Policy" element={<RefundPolicy />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/loading" element={<LoadingPage />} />
               <Route path="*" element={<NotFound />} />
             </Route>

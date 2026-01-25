@@ -107,6 +107,35 @@ const Footer: React.FC = () => {
           </div>
         </div>
 
+        {/* 5. LEGAL & POLICIES - MOBILE RESPONSIVE */}
+        <div className="py-8 border-t border-slate-100 dark:border-slate-900/50 mt-10">
+          <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-4 md:gap-8">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+              {[
+                { label: "Cancellation & Refund", to: "/Refund-Policy" },
+                { label: "Privacy Policy", to: "/privacy" },
+                { label: "Terms & Conditions", to: "/terms" },
+              ].map((policy, idx) => (
+                <div key={policy.label} className="flex items-center">
+                  <Link
+                    to={policy.to}
+                    className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-colors duration-300"
+                  >
+                    {policy.label}
+                  </Link>
+                  {/* Visual Dot Separator (Hidden on mobile stack) */}
+                  {idx !== 2 && (
+                    <span className="hidden md:block ml-6 w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-800" />
+                  )}
+                </div>
+              ))}
+            </div>
+            
+            {/* Optional: Simple Trust Badge for Mobile */}
+            <div className="md:hidden w-12 h-px bg-slate-100 dark:bg-slate-900 my-2" />
+          </div>
+        </div>
+
         {/* Bottom Bar */}
         <div className="pt-10 border-t border-slate-200 dark:border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="text-slate-500 text-xs font-bold uppercase tracking-widest">
@@ -144,11 +173,6 @@ const Footer: React.FC = () => {
                 <social.icon className="w-5 h-5" />
               </motion.a>
             ))}
-          </div>
-
-          <div className="flex gap-6 text-xs font-bold text-slate-400 uppercase tracking-tighter">
-            <Link to="/privacy" className="hover:text-primary">Privacy</Link>
-            <Link to="/terms" className="hover:text-primary">Terms</Link>
           </div>
         </div>
       </div>

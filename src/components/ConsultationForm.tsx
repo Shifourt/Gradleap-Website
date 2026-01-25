@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { User, Mail, Phone, MessageSquare, Send, ChevronDown } from 'lucide-react';
+import { User, Mail, Phone, MessageSquare, Send } from 'lucide-react';
 import { useNotification } from './NotificationContext';
+import axios from 'axios'; // Import axios
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const ConsultationForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -18,14 +21,22 @@ const ConsultationForm: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate API Call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    console.log("Form Submitted:", formData);
-    showNotification("Request Received! Our experts will call you within 24 hours.");
-    
-    setFormData({ name: '', email: '', phone: '', message: '' });
-    setIsSubmitting(false);
+    try {
+      // Real API Call
+      const response = await axios.post(`${API_URL}/consultation-request/`, formData);
+      
+      if (response.status === 201 || response.status === 200) {
+        showNotification("Request Received! Our experts will call you within 24 hours.");
+        // Clear form on success
+        setFormData({ name: '', email: '', phone: '', message: '' });
+      }
+    } catch (error: any) {
+      console.error("Consultation Error:", error);
+      const errorMessage = error.response?.data?.message || "Something went wrong. Please try again.";
+      showNotification(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -34,7 +45,6 @@ const ConsultationForm: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      
       {/* Name Input */}
       <div className="relative group">
         <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1 block">Full Name</label>
@@ -81,7 +91,7 @@ const ConsultationForm: React.FC = () => {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              placeholder="+880"
+              placeholder="017XXXXXXXX"
               className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-slate-900 dark:text-white placeholder:text-slate-400 font-medium"
             />
           </div>
@@ -121,10 +131,6 @@ const ConsultationForm: React.FC = () => {
           )}
         </span>
       </motion.button>
-
-      <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-4">
-        🔒 Your data is encrypted and secure
-      </p>
     </form>
   );
 };

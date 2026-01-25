@@ -1,9 +1,15 @@
 import { Course } from "./types";
+//Job placements
 import Asif from "../assets/asif.png"
 import Mithila from "../assets/Mithila.jpeg"
 import Ramiz from "../assets/ramiz.jpg"
 import Rahul from "../assets/rahul.jpg"
 import Rafi from "../assets/rafi.jpg"
+import Prince from "../assets/prince.jpeg"
+//Mentors
+import Farzana from "../assets/Farzana Karim.jpeg"
+import Sady from "../assets/Sady Sarowar.jpeg"
+import Shahriar from "../assets/Shahriar Jahan Rafi.jpeg"
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
@@ -15,9 +21,6 @@ export const BRAND_COLORS = {
   primary: '#119E71',
   secondary: '#0a7f5a',
 };
-
-// Mock Data for Demo Purposes courses (simulating DB)
-// constants.ts
 
 export const MOCK_COURSES = [
   // ================= RECORDED COURSES =================
@@ -298,10 +301,18 @@ export const students = [
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Web & App Development"
   },
+  {
+    id: 6,
+    name: "Prince Babu",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Social Media Manager",
+    company: "GradLeap",
+    image: Prince,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Web & App Development"
+  },
 ];
-
-// --- DUMMY API DATA (Move this to a separate JSON file or fetch from API) ---
-// src/utils/constants.ts
 
 export const SERVICES_DATA: Record<string, any> = {
   // Key matches URL: /services/cv
@@ -365,3 +376,46 @@ export const SERVICES_DATA: Record<string, any> = {
     ]
   }
 };
+
+export const TRAINERS = [
+  {
+    id: 1,
+    name: "Shahriar Jahan Rafi",
+    image: Shahriar,
+    role: "Lead Mentor & Career Consultant",
+    qualifications:
+      "BSc in CSE | MS in Applied Statistics & Data Science (JU) | MS in Computer Science & Technology (Chd, China) | ACMP (IBA, DU)",
+    details:
+      "Founder & CEO at Petrichor Tech Lab. Lead Mentor & Career Consultant at GradLeap with 8+ years of industry experience. Trained over 10,000 learners in programming, AI, and emerging technologies.",
+  },
+  {
+    id: 2,
+    name: "Farzana Karim Hridi",
+    image: Farzana,
+    role: "Lecturer in English | ELT Expert & Phonics Specialist",
+    qualifications:
+      "MA in ELT (University of Dhaka), BA (Hons) in English",
+    details:
+      "Researcher and Curriculum & Assessment Designer. Faculty at CIML and Cambrian School & College. Language Instructor at GradLeap, specializing in ELT and Phonics education.",
+  },
+  {
+    id: 3,
+    name: "Sady Sarowar",
+    image: Sady,
+    role: "Mentor | Marketing & ICT Taskforce",
+    qualifications:
+      "Background in Audit, Governance, and Student Leadership",
+    details:
+      "Co-Auditor (Inspection Team) and former Chairman of Marketing & ICT Taskforce at Bangladesh Students’ Rights Movement. Experienced in organizational leadership and compliance.",
+  },
+  {
+    id: 4,
+    name: "Prince Moulik",
+    image: Prince,
+    role: "Mentor | Digital Marketing & Media Communication",
+    qualifications:
+      "MSS, BSS in Mass Communication | Digital Marketing & Graphics Design (NSDA, Level-4)",
+    details:
+      "Mentor specializing in digital marketing strategy, branding, and visual communication. Experienced in media communication, content design, and practical marketing execution.",
+  }
+];

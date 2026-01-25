@@ -51,7 +51,7 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Email Inquiry</p>
-                  <p className="text-slate-900 dark:text-white font-bold">contact@gradleap.org</p>
+                  <p className="text-slate-900 dark:text-white font-bold">gradleapbd@gmail.com</p>
                 </div>
               </div>
 
