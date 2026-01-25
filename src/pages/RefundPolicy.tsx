@@ -77,7 +77,7 @@ const RefundPolicy = () => {
             {/* Steps Section */}
             <section className="bg-slate-900 dark:bg-primary/5 rounded-[3rem] p-10 md:p-16 text-white relative overflow-hidden">
                 <div className="relative z-10">
-                    <h2 className="text-3xl md:text-4xl font-black mb-12 tracking-tighter">How to Request <span className="text-primary italic">Effectively</span></h2>
+                    <h2 className="text-3xl md:text-4xl font-black text-white mb-12 tracking-tighter">How to Request <span className="text-primary italic">Effectively</span></h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                         <div className="space-y-8">
                             {[
@@ -88,7 +88,7 @@ const RefundPolicy = () => {
                                 <div key={i} className="flex gap-6 group">
                                     <span className="text-4xl font-black text-white/10 group-hover:text-primary/40 transition-colors tracking-tighter">{item.step}</span>
                                     <div>
-                                        <h4 className="font-black uppercase tracking-widest text-sm mb-2">{item.title}</h4>
+                                        <h4 className="font-black uppercase tracking-widest text-white text-sm mb-2">{item.title}</h4>
                                         <p className="text-slate-400 text-sm leading-relaxed font-medium">{item.text}</p>
                                     </div>
                                 </div>
