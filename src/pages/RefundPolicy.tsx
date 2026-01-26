@@ -30,7 +30,7 @@ const RefundPolicy = () => {
             <RefreshCcw size={12} className="animate-spin-slow" /> Consumer Protection
           </motion.div>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter mb-6 leading-none">
-            Cancellation & <br /><span className="text-primary italic">Refunds.</span>
+            Cancellation & <br /><span className="text-primary">Refunds.</span>
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium max-w-2xl mx-auto text-lg leading-relaxed">
             We value your trust. Our policy is designed to be fair, transparent, and aligned with your learning journey at GradLeap.
@@ -66,7 +66,7 @@ const RefundPolicy = () => {
             <section>
                 <div className="flex items-center gap-4 mb-8">
                     <HelpCircle className="text-primary" size={28} />
-                    <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight italic uppercase">What is a Refund?</h2>
+                    <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">What is a Refund?</h2>
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 leading-[1.8] text-lg">
                     A refund may be granted when a learner is unable to access the program due to <span className="text-slate-900 dark:text-white font-bold underline decoration-primary/30">technical issues</span>, 
@@ -77,7 +77,7 @@ const RefundPolicy = () => {
             {/* Steps Section */}
             <section className="bg-slate-900 dark:bg-primary/5 rounded-[3rem] p-10 md:p-16 text-white relative overflow-hidden">
                 <div className="relative z-10">
-                    <h2 className="text-3xl md:text-4xl font-black text-white mb-12 tracking-tighter">How to Request <span className="text-primary italic">Effectively</span></h2>
+                    <h2 className="text-3xl md:text-4xl font-black text-white mb-12 tracking-tighter">How to Request <span className="text-primary">Effectively</span></h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                         <div className="space-y-8">
                             {[
@@ -96,7 +96,7 @@ const RefundPolicy = () => {
                         </div>
                         <div className="bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/10 flex flex-col justify-center">
                             <AlertCircle className="text-primary mb-4" size={32} />
-                            <p className="text-sm font-medium leading-relaxed italic text-slate-300">
+                            <p className="text-sm font-medium leading-relaxed text-slate-300">
                                 "Requests are only considered valid if initiated via phone call. Email support serves as a follow-up, but the 48-hour window is tracked via call logs."
                             </p>
                         </div>
@@ -155,7 +155,7 @@ const RefundPolicy = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                     <div>
                         <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tighter">
-                            The Lockdown <br /><span className="text-primary italic">Process.</span>
+                            The Lockdown <br /><span className="text-primary">Process.</span>
                         </h2>
                         <div className="flex gap-4 items-start bg-slate-50 dark:bg-slate-900 p-6 rounded-3xl">
                             <FileLock size={40} className="text-primary shrink-0" />

@@ -40,7 +40,7 @@ const PrivacyPolicy = () => {
             <ShieldCheck size={12} /> Privacy Standard v2.0
           </motion.div>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter mb-4 leading-none">
-            Privacy <span className="text-primary italic">Policy.</span>
+            Privacy <span className="text-primary">Policy.</span>
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium uppercase text-[10px] tracking-[0.2em]">
             Last Updated: {lastUpdated} • GradLeap Legal Department

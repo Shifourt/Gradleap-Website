@@ -88,7 +88,7 @@ const TrainersSection = () => {
                <Sparkles size={12} /> The Faculty
             </div>
             <h2 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter leading-none">
-              Meet the <span className="text-primary italic">Masters.</span>
+              Meet the <span className="text-primary">Masters.</span>
             </h2>
             <p className="mt-6 text-slate-500 dark:text-slate-400 text-lg font-medium max-w-lg">
               Expert mentorship from university lecturers, industry leaders, and global researchers.

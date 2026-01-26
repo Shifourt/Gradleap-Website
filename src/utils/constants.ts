@@ -1,15 +1,15 @@
 import { Course } from "./types";
 //Job placements
-import Asif from "../assets/asif.png"
-import Mithila from "../assets/Mithila.jpeg"
-import Ramiz from "../assets/ramiz.jpg"
-import Rahul from "../assets/rahul.jpg"
-import Rafi from "../assets/rafi.jpg"
-import Prince from "../assets/prince.jpeg"
+import Asif from "../assets/humans/asif.png"
+import Mithila from "../assets/humans/Mithila.jpeg"
+import Ramiz from "../assets/humans/ramiz.jpg"
+import Rahul from "../assets/humans/rahul.jpg"
+import Rafi from "../assets/humans/rafi.jpg"
+import Prince from "../assets/humans/prince.jpeg"
 //Mentors
-import Farzana from "../assets/Farzana Karim.jpeg"
-import Sady from "../assets/Sady Sarowar.jpeg"
-import Shahriar from "../assets/Shahriar Jahan Rafi.jpeg"
+import Farzana from "../assets/humans/Farzana Karim.jpeg"
+import Sady from "../assets/humans/Sady Sarowar.jpeg"
+import Shahriar from "../assets/humans/Shahriar Jahan Rafi.jpeg"
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
@@ -402,11 +402,11 @@ export const TRAINERS = [
     id: 3,
     name: "Sady Sarowar",
     image: Sady,
-    role: "Mentor | Marketing & ICT Taskforce",
+    role: "Co-ordinator | Presentation Team",
     qualifications:
-      "Background in Audit, Governance, and Student Leadership",
+      "Public Relations, Marketing, and ICT Coordination",
     details:
-      "Co-Auditor (Inspection Team) and former Chairman of Marketing & ICT Taskforce at Bangladesh Students’ Rights Movement. Experienced in organizational leadership and compliance.",
+      "Co-ordinator of the Presentation Team under the PR, Marketing & ICT Taskforce of Bangladesh Scouts, Rover Region. Actively involved in communication strategy, digital coordination, and presentation management."
   },
   {
     id: 4,

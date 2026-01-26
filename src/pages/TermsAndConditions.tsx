@@ -43,7 +43,7 @@ const TermsPage: React.FC = () => {
             <ShieldCheck size={12} /> Compliance & Legal
           </motion.div>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter mb-4">
-            Terms of <span className="text-primary italic">Service.</span>
+            Terms of <span className="text-primary">Service.</span>
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium uppercase text-[10px] tracking-[0.2em]">
             Last Updated: {lastUpdated} • GradLeap Official Documentation
