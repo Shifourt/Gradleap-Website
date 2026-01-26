@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Star, ArrowRight, BarChart, Video, PlayCircle, Globe, User } from "lucide-react";
+import { ArrowRight, BarChart, Video, PlayCircle, Globe, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 

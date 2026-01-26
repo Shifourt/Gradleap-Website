@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 // Assuming you'll add VERIFY_OTP to your routes
 const VERIFY_OTP_ROUTE = '/verify-otp'; 

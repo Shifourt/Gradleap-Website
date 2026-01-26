@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext'; // Updated path
 import { 
-  User, Mail, Book, Award, Clock, Phone, MapPin, Briefcase, 
-  Camera, X, Facebook, Save, Loader2 
+  Mail, Book, Award, Clock, Phone, MapPin, Briefcase, 
+  Camera, X, Save, Loader2 
 } from 'lucide-react';
 import { getCourses } from '@/src/api/courseService';
 

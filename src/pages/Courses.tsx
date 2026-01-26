@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Sparkles, Filter, X, SlidersHorizontal, Loader2 } from "lucide-react";
+import { Search, Sparkles, Filter, X, SlidersHorizontal } from "lucide-react";
 import { getCourses } from "../api/courseService";
 import CourseCard from "../components/CourseCard";
 import LoadingPage from "./LoadingPage";

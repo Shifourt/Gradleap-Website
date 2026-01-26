@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Star } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 
 const EbookCard = ({ title, slug, category, author, thumbnail_url, price, discounted_price, is_discounted }: any) => {
   return (

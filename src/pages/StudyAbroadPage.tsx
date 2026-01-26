@@ -1,8 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
-  CheckCircle, ArrowRight, Star, Globe, 
-  MapPin, GraduationCap, ShieldCheck, 
+  Globe, ShieldCheck, 
   Zap, Compass, Languages, Plane 
 } from 'lucide-react';
 import { ROUTES } from '../routes/routes';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Calendar, Zap, Star } from 'lucide-react';
+import { ShieldCheck, Calendar, Zap } from 'lucide-react';
 import ConsultationForm from '../components/ConsultationForm';
 import NavLogo from '../components/navbar/NavLogo';
 

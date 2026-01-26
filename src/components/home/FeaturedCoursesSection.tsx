@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Sparkles, Filter, ArrowRight, Loader2 } from 'lucide-react';
+import { Search, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 import { getCourses } from '../../api/courseService'; // Updated to use your API
 import CourseCard from '../../components/CourseCard';
 import { Link } from 'react-router-dom';

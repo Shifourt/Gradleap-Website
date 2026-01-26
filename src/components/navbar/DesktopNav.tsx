@@ -1,6 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Video, BookOpen, Sparkles, Loader2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import ServicesMegaMenu from './ServicesMegaMenu';

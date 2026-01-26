@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, Clock, Video, PlayCircle, ArrowRight, User, ExternalLink } from "lucide-react";
+import { Calendar, Clock, Video, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../routes/routes";
 

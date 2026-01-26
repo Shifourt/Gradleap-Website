@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Download, ExternalLink, FileText } from 'lucide-react';
+import { BookOpen, Download, FileText } from 'lucide-react';
 
 const EbookOwnedCard = ({ ebook }: any) => {
   return (

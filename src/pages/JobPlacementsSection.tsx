@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, GraduationCap, Building2, Quote, ExternalLink } from 'lucide-react';
+import { Briefcase, Building2, Quote, ExternalLink } from 'lucide-react';
 import { students, JobPlacementcategories } from '../utils/constants';
 
 

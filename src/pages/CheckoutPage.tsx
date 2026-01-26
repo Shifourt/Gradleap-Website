@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Smartphone, CheckCircle2, Copy, AlertCircle, ArrowRight, Loader2, BookOpen, Video } from "lucide-react";
+import { Lock, Copy, ArrowRight, Loader2, BookOpen, Video } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getCourses } from "../api/courseService";
 import { ebookService } from "../api/ebookService"; // Your new service

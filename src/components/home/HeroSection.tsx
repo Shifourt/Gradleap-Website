@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, CheckCircle2, PlayCircle } from 'lucide-react';
+import { ArrowRight, PlayCircle } from 'lucide-react';
 import { ROUTES } from '../../routes/routes';
 import FloatingCode from '../FloatingCode';
 import FloatingParticles from '../FloatingParticles';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, GraduationCap, Award, Linkedin, Twitter, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, GraduationCap, Award, Sparkles } from "lucide-react";
 import { TRAINERS } from "@/src/utils/constants";
 
 // --- 1. Single Card Component (Refined for Elite Look) ---

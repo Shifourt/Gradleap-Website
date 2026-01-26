@@ -3,14 +3,12 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Facebook,
-  Twitter,
   Instagram,
   Linkedin,
   Youtube,
   Mail,
   MapPin,
   Phone,
-  Send,
   ArrowUpRight
 } from 'lucide-react';
 import { ROUTES } from '../routes/routes';
