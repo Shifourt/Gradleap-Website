@@ -71,7 +71,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
             {/* Courses */}
             <MobileAccordion title="Courses" icon={GraduationCap}>
               <Link
-                to={ROUTES.LIVE_COURSES}
+                to={ROUTES.COURSES}
                 onClick={closeAll}
                 className="
                   block pl-11 pr-4 py-2.5 text-sm
@@ -152,6 +152,20 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                 </div>
               </div>
             </MobileAccordion>
+
+            {/* Jobs */}
+            <Link
+              to={ROUTES.JOBPLACEMENT}
+              onClick={closeAll}
+              className="
+                block px-4 py-3 rounded-lg
+                text-base font-medium
+                text-slate-900 dark:text-slate-100
+                hover:bg-slate-50 dark:hover:bg-slate-800
+              "
+            >
+              Jobs
+            </Link>
 
             {/* E-Books */}
             <Link
