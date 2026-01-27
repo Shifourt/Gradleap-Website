@@ -66,7 +66,8 @@ const Footer: React.FC = () => {
                 { label: 'Free Consultation', to: ROUTES.CONSULTANCY },
                 { label: 'Career Services', to: ROUTES.SERVICES },
                 { label: 'Success Stories', to: ROUTES.JOBPLACEMENT },
-                { label: 'FAQs', to: ROUTES.FAQ }
+                { label: 'FAQs', to: ROUTES.FAQ },
+                {label: 'About Us', to: '/about' },
               ].map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors">

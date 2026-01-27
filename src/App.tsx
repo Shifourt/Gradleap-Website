@@ -32,6 +32,7 @@ const ServiceDetail = lazy(() => import('./pages/Career/ServiceTemplate'));
 const ResearchPage = lazy(() => import('./pages/Career/ResearchPage'));
 const Services = lazy(() => import('./pages/Career/Services'));
 const FAQ = lazy(() => import('./pages/FAQ'));
+const AboutUs = lazy(() => import('./pages/AboutUs'));
 const TermsPage = lazy(() => import('./pages/TermsAndConditions'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
@@ -100,6 +101,7 @@ const App: React.FC = () => {
               <Route path={ROUTES.SERVICES} element={<Services />} />
               <Route path={ROUTES.FAQ} element={<FAQ />} />
               <Route path="/terms" element={<TermsPage />} />
+              <Route path="/about" element={<AboutUs />} />
               <Route path="/Refund-Policy" element={<RefundPolicy />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/loading" element={<LoadingPage />} />

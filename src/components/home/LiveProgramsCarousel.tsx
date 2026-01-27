@@ -61,7 +61,7 @@ const LiveProgramsCarousel = () => {
             <Zap size={14} /> Live In Action
           </motion.div>
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter mb-6 leading-none">
-            Inside the <span className="text-primary italic">Cohorts.</span>
+            Inside the <span className="text-primary">Cohorts.</span>
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-lg font-medium leading-relaxed">
             Witness the energy and rigorous debates of our live sessions. 

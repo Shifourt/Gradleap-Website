@@ -431,26 +431,7 @@ export const TRAINERS = [
   }
 ];
 
-export const Galleryimages = [
-    {
-      url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80",
-      size: "col-span-2 row-span-2"
-    },
-    {
-      url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80",
-      size: "col-span-1 row-span-1"
-    },
-    {
-      url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80",
-      size: "col-span-1 row-span-2"
-    },
-    {
-      url: "https://images.unsplash.com/photo-1523240715639-99a8088fb9a9?auto=format&fit=crop&q=80",
-      size: "col-span-1 row-span-1"
-    }
-];
-
-// Image Sets
+// Image Sets for gallerysection home
 export const rowOneImages = [
   gallery1,
   gallery2,
