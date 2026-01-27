@@ -10,6 +10,17 @@ import Prince from "../assets/humans/prince.jpeg"
 import Farzana from "../assets/humans/Farzana Karim.jpeg"
 import Sady from "../assets/humans/Sady Sarowar.jpeg"
 import Shahriar from "../assets/humans/Shahriar Jahan Rafi.jpeg"
+//Gallery
+import gallery1 from "../assets/gallery/1.jpeg"
+import gallery2 from "../assets/gallery/2.jpeg"
+import gallery3 from "../assets/gallery/3.jpg"
+import gallery4 from "../assets/gallery/4.jpeg"
+import gallery5 from "../assets/gallery/5.jpeg"
+import gallery6 from "../assets/gallery/1.jpeg"
+import gallery7 from "../assets/gallery/7.jpg"
+import gallery8 from "../assets/gallery/8.jpg"
+import gallery9 from "../assets/gallery/9.jpg"
+import gallery10 from "../assets/gallery/10.jpg"
 
 // API Configuration
 export const API_BASE_URL = (import.meta as any).env?.API_URL || 'http://localhost:8000/api';
@@ -418,4 +429,40 @@ export const TRAINERS = [
     details:
       "Mentor specializing in digital marketing strategy, branding, and visual communication. Experienced in media communication, content design, and practical marketing execution.",
   }
+];
+
+export const Galleryimages = [
+    {
+      url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80",
+      size: "col-span-2 row-span-2"
+    },
+    {
+      url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80",
+      size: "col-span-1 row-span-1"
+    },
+    {
+      url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80",
+      size: "col-span-1 row-span-2"
+    },
+    {
+      url: "https://images.unsplash.com/photo-1523240715639-99a8088fb9a9?auto=format&fit=crop&q=80",
+      size: "col-span-1 row-span-1"
+    }
+];
+
+// Image Sets
+export const rowOneImages = [
+  gallery1,
+  gallery2,
+  gallery3,
+  gallery4,
+  gallery5,
+];
+
+export const rowTwoImages = [
+  gallery6,
+  gallery7,
+  gallery8,
+  gallery9,
+  gallery10,
 ];
