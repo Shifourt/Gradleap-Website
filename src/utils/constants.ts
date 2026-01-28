@@ -434,7 +434,7 @@ export const TRAINERS = [
     id: 5,
     name: "Ramen Kumar Das",
     image: ramen,
-    role: "Lead Instructor | NLP, Machine Learning & Deep Learning",
+    role: "Mentor | NLP, Machine Learning & Deep Learning",
     qualifications:
       "M.Sc. Eng. in Information Security (Ongoing, BUET) | MIT (Jahangirnagar University) | B.Sc. in ICE (PUST)",
     details:
