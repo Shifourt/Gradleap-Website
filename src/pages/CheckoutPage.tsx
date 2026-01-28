@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Lock, Copy, ArrowRight, Loader2, BookOpen, Video } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -182,6 +182,7 @@ const CheckoutPage: React.FC = () => {
               animate={{ opacity: 1, x: 0 }}
               className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800 shadow-sm"
             >
+              {/* Product Info Section */}
               <div className="flex flex-col md:flex-row gap-8 pb-8 border-b border-slate-100 dark:border-slate-800">
                 <img src={product.thumbnail} alt="" className="w-32 h-44 object-cover rounded-2xl shadow-2xl" />
                 <div className="flex-1">
@@ -193,6 +194,7 @@ const CheckoutPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Pricing Breakdown */}
               <div className="mt-8 space-y-4">
                 <div className="flex justify-between text-sm font-bold text-slate-500">
                   <span>Subtotal</span>
@@ -212,14 +214,41 @@ const CheckoutPage: React.FC = () => {
               </div>
             </motion.div>
 
-            <div className="p-6 bg-slate-900 dark:bg-white rounded-[2rem] flex items-center gap-4">
-               <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white">
+            {/* --- NEW TRUST FOOTER SECTION --- */}
+            <div className="space-y-6">
+              {/* Secure Badge */}
+              <div className="p-6 bg-slate-900 dark:bg-white rounded-[2rem] flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white shrink-0">
                   <Lock size={20} />
-               </div>
-               <div>
+                </div>
+                <div>
                   <h4 className="text-xs font-black text-white dark:text-slate-900 uppercase tracking-widest">Secure Enrollment</h4>
-                  <p className="text-[10px] text-slate-400 font-medium">Access will be added to your account instantly after verification.</p>
-               </div>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed">
+                    Access will be added to your account instantly after payment verification.
+                  </p>
+                </div>
+              </div>
+
+              {/* Policy Links: Styled as a clean Footer Row */}
+              <div className="px-6 flex flex-wrap items-center justify-center md:justify-start gap-y-3">
+                {[
+                  { label: "Cancellation & Refund", to: "/Refund-Policy" },
+                  { label: "Privacy Policy", to: "/privacy" },
+                  { label: "Terms & Conditions", to: "/terms" },
+                ].map((policy, idx) => (
+                  <React.Fragment key={policy.label}>
+                    <Link
+                      to={policy.to}
+                      className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-colors duration-300"
+                    >
+                      {policy.label}
+                    </Link>
+                    {idx !== 2 && (
+                      <span className="mx-4 w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-800" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           </div>
 
