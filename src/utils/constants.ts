@@ -9,6 +9,7 @@ import Prince from "../assets/humans/prince.jpeg"
 //Mentors
 import Farzana from "../assets/humans/Farzana Karim.jpeg"
 import Sady from "../assets/humans/Sady Sarowar.jpeg"
+import ramen from "../assets/humans/RAMEN-KUMAR-DAS.jpeg"
 import Shahriar from "../assets/humans/Shahriar Jahan Rafi.jpeg"
 //Gallery
 import gallery1 from "../assets/gallery/1.jpeg"
@@ -428,7 +429,17 @@ export const TRAINERS = [
       "MSS, BSS in Mass Communication | Digital Marketing & Graphics Design (NSDA, Level-4)",
     details:
       "Mentor specializing in digital marketing strategy, branding, and visual communication. Experienced in media communication, content design, and practical marketing execution.",
-  }
+  },
+{
+    id: 5,
+    name: "Ramen Kumar Das",
+    image: ramen,
+    role: "Lead Instructor | NLP, Machine Learning & Deep Learning",
+    qualifications:
+      "M.Sc. Eng. in Information Security (Ongoing, BUET) | MIT (Jahangirnagar University) | B.Sc. in ICE (PUST)",
+    details:
+      "A researcher and educator specializing in Artificial Intelligence and Information Security. He leads advanced courses in Natural Language Processing (NLP), Machine Learning, and Deep Learning.",
+  },
 ];
 
 // Image Sets for gallerysection home
@@ -439,7 +450,6 @@ export const rowOneImages = [
   gallery4,
   gallery5,
 ];
-
 export const rowTwoImages = [
   gallery6,
   gallery7,

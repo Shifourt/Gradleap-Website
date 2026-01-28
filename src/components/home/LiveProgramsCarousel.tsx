@@ -1,20 +1,18 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {rowOneImages, rowTwoImages} from "@/src/utils/constants"
+import { rowOneImages, rowTwoImages } from "@/src/utils/constants";
 import { ArrowRight, Zap } from 'lucide-react';
 
 const LiveProgramsCarousel = () => {
 
-  // The Smooth Track Component
   const MarqueeTrack = ({ images, duration }: { images: string[], duration: number }) => {
-    // We duplicate the array 4 times to ensure no gaps on wide screens
-    // The animation moves from -50% to 0% to create an infinite RIGHT movement effect
+    // Quadruple the images for a seamless loop on any screen width
     const seamlessList = [...images, ...images, ...images, ...images];
 
     return (
       <div className="flex overflow-hidden mb-8 group">
         <motion.div
-          className="flex gap-6 pr-6" // pr-6 adds gap at end of list
+          className="flex gap-6 pr-6"
           initial={{ x: "-50%" }}
           animate={{ x: "0%" }}
           transition={{
@@ -23,22 +21,26 @@ const LiveProgramsCarousel = () => {
             repeat: Infinity,
             repeatType: "loop",
           }}
-          // Optional: Pause on hover if you want users to look at details
-          // style={{ width: "max-content" }} 
         >
           {seamlessList.map((src, i) => (
             <div
               key={i}
-              className="relative w-[280px] h-[180px] md:w-[400px] md:h-[260px] rounded-2xl overflow-hidden shrink-0 transition-all duration-700 hover:scale-[1.02] cursor-pointer"
+              className="relative w-[280px] h-[180px] md:w-[400px] md:h-[260px] rounded-[2rem] overflow-hidden shrink-0 cursor-pointer shadow-sm hover:shadow-2xl hover:shadow-primary/20 transition-all duration-500 group/card"
             >
-              {/* Image: Grayscale by default, color on hover */}
+              {/* Image: Full color from start, scales and brightens on hover */}
               <img 
                 src={src} 
                 alt="Live Program" 
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 ease-in-out" 
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110 group-hover/card:brightness-110" 
               />
-              {/* Overlay: Subtle darkening that vanishes on hover */}
-              <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-500" />
+              
+              {/* Overlay: A soft gradient that only appears on hover to add depth */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 flex items-end p-6">
+                 <p className="text-white text-xs font-black uppercase tracking-[0.2em]">We Grow Together</p>
+              </div>
+
+              {/* Border Glow: Subtle border that highlights the card on hover */}
+              <div className="absolute inset-0 border-2 border-primary/0 group-hover/card:border-primary/40 rounded-[2rem] transition-colors duration-500" />
             </div>
           ))}
         </motion.div>
@@ -85,10 +87,6 @@ const LiveProgramsCarousel = () => {
         <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-white dark:from-slate-950 to-transparent z-10 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-white dark:from-slate-950 to-transparent z-10 pointer-events-none" />
 
-        {/* Row 1: Duration 60s (Slower)
-            Row 2: Duration 80s (Even Slower & Smoother)
-            Direction: Moving RIGHT (handled by x: -50% -> 0%)
-        */}
         <MarqueeTrack images={rowOneImages} duration={60} />
         <MarqueeTrack images={rowTwoImages} duration={80} />
 
