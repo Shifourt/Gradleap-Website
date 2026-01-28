@@ -27,23 +27,17 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
           
           {/* 1. Brand & Newsletter Area (Spans 4 columns) */}
-          <div className="lg:col-span-4 space-y-8">
+          <div className="lg:col-span-4 space-y-2">
             <Link to={ROUTES.HOME} className="inline-block hover:opacity-80 transition-opacity">
               <NavLogo />
             </Link>
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 opacity-30 tracking-wider">
+              Trade License: TRAD/DNCC/027276/2025
+            </p>
             <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm font-medium">
               Empowering the next generation of tech leaders with advanced
               courses, research opportunities, and global career support.
             </p>
-            {/* Added Trade License here with professional styling */}
-            <div className="flex flex-col gap-1 border-l border-slate-200 dark:border-slate-800 pl-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
-                Official Certification
-              </p>
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-300 tracking-wider">
-                Trade License: TRAD/DNCC/027276/2025
-              </p>
-            </div>
           </div>
 
           {/* 2. Platform Links (Spans 2 columns) */}
