@@ -1,7 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import * as LucideIcons from "lucide-react";
+import { 
+  ArrowRight, 
+  Layers,
+} from 'lucide-react';
 import { SERVICES_DATA } from "../../utils/constants";
 
 const Services: React.FC = () => {
@@ -29,7 +32,7 @@ const Services: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-8 border border-primary/20"
           >
-            <LucideIcons.Layers size={14} className="text-primary" />
+            <Layers size={14} className="text-primary" />
             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">
               Our Expertise
             </span>
@@ -61,7 +64,6 @@ const Services: React.FC = () => {
         {/* SERVICES GRID */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, idx) => {
-            const IconComponent = (LucideIcons as any)[service.icon] || LucideIcons.Briefcase;
             
             return (
               <motion.div
@@ -79,9 +81,6 @@ const Services: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                   <div className="relative z-10">
-                    <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center mb-8 text-primary shadow-sm group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-500">
-                      <IconComponent size={28} />
-                    </div>
 
                     <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
                       {service.title}
@@ -93,7 +92,7 @@ const Services: React.FC = () => {
 
                     <div className="mt-auto flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest group-hover:gap-4 transition-all">
                       Explore Service 
-                      <LucideIcons.ArrowRight size={16} />
+                      <ArrowRight size={16} />
                     </div>
                   </div>
 

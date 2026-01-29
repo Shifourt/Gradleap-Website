@@ -3,8 +3,8 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { 
   Clock, Globe, PlayCircle, CheckCircle2, 
   Loader2, ShieldCheck, 
-  User, Zap, Info, BarChart,
-  ArrowRight, GraduationCap, Award, Briefcase
+  User, Info, BarChart,
+  ArrowRight
 } from 'lucide-react';
 import { getCourseBySlug } from '../api/courseService';
 import { useAuth } from '../context/AuthContext';

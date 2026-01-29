@@ -326,61 +326,58 @@ export const students = [
   },
 ];
 
+// utils/constants.ts (or wherever you keep this)
+
 export const SERVICES_DATA: Record<string, any> = {
-  // Key matches URL: /services/cv
   "cv": {
-    title: "Professional CV Writing Service",
+    title: "Professional CV Writing",
     subtitle: "Get a recruiter-ready, ATS-optimized CV tailored to your career goals.",
     description: "Our expert-crafted CVs are designed to pass Applicant Tracking Systems (ATS) and impress hiring managers.",
-    icon: "FileText",
     features: ["ATS-optimized formatting", "Industry-specific keywords", "Professional layout & structure", "Unlimited revisions"],
     whoIsItFor: ["Students & fresh graduates", "Job seekers & professionals", "Career switchers"],
-    serviceKey: "cv"
+    serviceKey: "cv",
+    image: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?q=80&w=2070&auto=format&fit=crop"
   },
-  // Key matches URL: /services/cover-letter
   "cover-letter": {
-    title: "Professional Cover Letter Writing",
+    title: "Cover Letter Writing",
     subtitle: "Compelling, personalized cover letters that make recruiters want to meet you.",
     description: "A strong cover letter tells your story beyond your CV. We craft tailored cover letters that highlight your strengths.",
-    icon: "Mail",
     features: ["Job-specific personalization", "Recruiter-friendly structure", "Clear value proposition", "Industry-aligned tone"],
     whoIsItFor: ["Job applicants", "Career switchers", "International job seekers"],
-    serviceKey: "cover-letter"
+    serviceKey: "cover-letter",
+    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop"
   },
-  // Key matches URL: /services/portfolio
   "portfolio": {
     title: "Portfolio Development",
     subtitle: "Showcase your work professionally and make a strong first impression.",
     description: "We help you create a clean, structured, and visually appealing portfolio that highlights your strengths.",
-    icon: "Briefcase",
     features: ["Custom portfolio structure", "Project case study writing", "Modern UI & clean design"],
     whoIsItFor: ["Developers", "Designers", "Freelancers"],
     serviceKey: "portfolio",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop",
     extraGrid: [
       { icon: "Code", title: "Developer Portfolio", text: "Showcase projects and tech stack." },
       { icon: "Palette", title: "Design Portfolio", text: "Present visual work and thinking." },
       { icon: "Layout", title: "General Portfolio", text: "Perfect for any industry." }
     ]
   },
-  // Key matches URL: /services/sop
   "sop": {
-    title: "Statement of Purpose (SOP) Writing",
+    title: "Statement of Purpose",
     subtitle: "Well-structured, persuasive SOPs that strengthen your applications.",
     description: "Clearly express your academic journey, goals, and motivation in a professional narrative.",
-    icon: "GraduationCap",
     features: ["University-specific SOP", "Visa-friendly structure", "Plagiarism-free content"],
     whoIsItFor: ["Bachelor’s, Master’s, or PhD students", "Scholarship applicants", "Study visa applicants"],
-    serviceKey: "sop"
+    serviceKey: "sop",
+    image: "https://images.unsplash.com/photo-1456324854829-258c2583b9a5?q=80&w=2070&auto=format&fit=crop"
   },
-  // Key matches URL: /services/video-resume
   "video-resume": {
     title: "Video Resume Creation",
     subtitle: "Stand out to recruiters with a professional, engaging video resume.",
     description: "We help you script, structure, and present a polished video resume tailored to your goals.",
-    icon: "Video",
     features: ["Professional video script", "Guidance on camera presence", "LinkedIn optimization"],
     whoIsItFor: ["Sales & Marketing pros", "Creative professionals", "Tech leaders"],
     serviceKey: "video-resume",
+    image: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=2071&auto=format&fit=crop",
     extraGrid: [
       { icon: "Camera", title: "Camera Setup", text: "Angles and lighting tips." },
       { icon: "Mic", title: "Audio Quality", text: "Clear delivery and pace." },
