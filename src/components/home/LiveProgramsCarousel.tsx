@@ -49,7 +49,7 @@ const LiveProgramsCarousel = () => {
   };
 
   return (
-    <section className="py-24 bg-white dark:bg-slate-950 relative overflow-hidden">
+    <section className="py-24 relative overflow-hidden">
       
       {/* --- HEADER --- */}
       <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row items-end justify-between gap-8 relative z-20">

@@ -18,7 +18,7 @@ const EbookSection = () => {
   }, []);
 
   return (
-    <section className="py-24 bg-slate-50 dark:bg-slate-950/50 relative overflow-hidden">
+    <section className="py-24 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-16 text-center md:text-left gap-8">

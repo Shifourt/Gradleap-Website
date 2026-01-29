@@ -103,24 +103,6 @@ const CourseDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* --- HIGHLIGHTS STRIP --- */}
-      <div className="max-w-7xl mx-auto px-6 -mt-12 relative z-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { icon: <Briefcase size={20}/>, label: "100% Internship", sub: "Job Assistance" },
-            { icon: <GraduationCap size={20}/>, label: "Higher Ed", sub: "Scholarship Support" },
-            { icon: <Zap size={20}/>, label: "30+ Projects", sub: "Hands-on Learning" },
-            { icon: <Award size={20}/>, label: "Research", sub: "Publication Guide" },
-          ].map((item, i) => (
-            <div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-xl flex flex-col items-center text-center">
-              <div className="text-primary mb-3 bg-primary/10 p-3 rounded-2xl">{item.icon}</div>
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">{item.sub}</p>
-              <h4 className="font-bold text-slate-900 dark:text-white text-sm">{item.label}</h4>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* --- MAIN CONTENT --- */}
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -208,23 +190,6 @@ const CourseDetail: React.FC = () => {
                       )}
                     </div>
                   </div>
-
-                  {/* INSTALLMENT BOX */}
-                  {course.course_type === 'LIVE' && (
-                    <div className="mb-8 p-5 bg-primary/5 rounded-3xl border border-primary/10">
-                      <p className="text-[10px] font-black uppercase text-primary mb-3 tracking-widest">Installment Plan</p>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
-                          <span>1st Installment (Admission)</span>
-                          <span className="text-slate-900 dark:text-white">৳25,000</span>
-                        </div>
-                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
-                          <span>2nd Installment (2nd Month)</span>
-                          <span className="text-slate-900 dark:text-white">৳15,000</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
 
                   {isEnrolled ? (
                     <Link to="/dashboard" className="flex items-center justify-center gap-3 w-full py-5 bg-emerald-500 text-white font-black rounded-2xl shadow-lg shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs">

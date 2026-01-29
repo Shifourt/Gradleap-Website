@@ -7,24 +7,38 @@ import CareerServices from '../components/home/CareerServices';
 import EbookSection from '../components/home/EbookSection';
 import ContactSection from '../components/home/ContactSection';
 import LiveProgramsCarousel from '../components/home/LiveProgramsCarousel';
-// Import the new button
 import FloatingContactBtn from '../components/home/FloatingContactBtn';
 import TrainerSection from '../components/home/TrainerSection';
+// Import the new background
+import NeuralCircuitBackground from '../components/home/NeuralCircuitBackground';
 
 const Home = () => {
   return (
-    <div className="overflow-x-hidden bg-slate-50 dark:bg-slate-950 relative">
-      <HeroSection />
-      <FeaturesSection />
-      <FeaturedCoursesSection />
-      <TrainerSection />
-      <CareerServices />
-      <EbookSection />
-      <LiveProgramsCarousel />
-      <ContactSection />
+    // Removed "overflow-x-hidden" here to avoid conflict with sticky scrolling, 
+    // handle overflow on the body or specific sections if needed.
+    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       
-      {/* Add the Floating Button Here */}
-      <FloatingContactBtn />
+      {/* 1. THE GLOBAL ALIVE ELEMENT */}
+      {/* This sits behind everything with Z-Index 0 */}
+      <NeuralCircuitBackground />
+
+      {/* 2. PAGE CONTENT */}
+      {/* z-10 ensures text/buttons are clickable and above the canvas */}
+      <div className="relative z-10">
+        <HeroSection />
+        <FeaturesSection />
+        <FeaturedCoursesSection />
+        <TrainerSection />
+        <CareerServices />
+        <EbookSection />
+        <LiveProgramsCarousel />
+        <ContactSection />
+      </div>
+      
+      {/* Floating Elements (highest z-index) */}
+      <div className="relative z-50">
+        <FloatingContactBtn />
+      </div>
     </div>
   );
 };

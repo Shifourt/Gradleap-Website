@@ -63,7 +63,7 @@ const TrainersSection = () => {
   const duplicatedTrainers = [...TRAINERS, ...TRAINERS, ...TRAINERS, ...TRAINERS];
 
   return (
-    <section className="py-24 bg-slate-50 dark:bg-[#020617] relative overflow-hidden">
+    <section className="py-24 relative overflow-hidden">
       
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 mb-16 relative z-20">
