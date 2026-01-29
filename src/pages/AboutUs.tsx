@@ -10,11 +10,13 @@ import {
   BookOpen,
   MapPin
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../routes/routes';
 
 const AboutUs = () => {
 
   const stats = [
-    { label: "Learners", value: "5,000+", icon: <Users /> },
+    { label: "Learners", value: "10,000+", icon: <Users /> },
     { label: "Global Mentors", value: "20+", icon: <Globe /> },
     { label: "projects", value: "25+", icon: <BookOpen /> },
     { label: "Success Rate", value: "94.34%", icon: <TrendingUp /> },
@@ -155,12 +157,12 @@ const AboutUs = () => {
               Join the next cohort of GradLeap scholars. The application window is currently open.
             </p>
             <div className="flex flex-col md:flex-row gap-4 justify-center">
-              <button className="px-8 py-4 bg-white text-slate-900 rounded-full font-black uppercase text-xs tracking-widest hover:bg-slate-200 transition-colors">
+              <Link to={ROUTES.COURSES} className="px-8 py-4 bg-white text-slate-900 rounded-full font-black uppercase text-xs tracking-widest hover:bg-slate-200 transition-colors">
                 Explore Programs
-              </button>
-              <button className="px-8 py-4 bg-transparent border border-white/30 text-white rounded-full font-black uppercase text-xs tracking-widest hover:bg-white/10 transition-colors flex items-center justify-center gap-2">
+              </Link>
+              <Link to={ROUTES.CONSULTANCY} className="px-8 py-4 bg-transparent border border-white/30 text-white rounded-full font-black uppercase text-xs tracking-widest hover:bg-white/10 transition-colors flex items-center justify-center gap-2">
                 Contact Us <ArrowRight size={16} />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
