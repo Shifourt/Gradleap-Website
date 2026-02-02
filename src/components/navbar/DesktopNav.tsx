@@ -44,7 +44,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
         </AnimatePresence>
       </div>
       <NavLink to={ROUTES.JOBPLACEMENT} label="Job" />
-      <NavLink to={ROUTES.EBOOKS} label="E-Books" />
+      <NavLink to={ROUTES.EBOOKS} label="Books" />
     </nav>
   );
 };

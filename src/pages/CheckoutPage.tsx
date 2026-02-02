@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Copy, ArrowRight, Loader2, BookOpen, Video } from "lucide-react";
+import { Lock, Copy, ArrowRight, Loader2, BookOpen, Video, Box } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getCourses } from "../api/courseService";
-import { ebookService } from "../api/ebookService"; // Your new service
+import { ebookService } from "../api/ebookService"; 
 import Bikash from '../assets/bikash.png';
-import api from "../api/axios";
 import { useNotification } from "../components/NotificationContext";
 
+// Update Types to include product_type
 type ProductType = "ebook" | "recorded" | "live";
 
 interface Product {
@@ -19,6 +19,7 @@ interface Product {
   thumbnail: string;
   short_description?: string;
   course_type?: string;
+  product_type?: "DIGITAL" | "PHYSICAL";
 }
 
 const CheckoutPage: React.FC = () => {
@@ -26,7 +27,6 @@ const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, enrollInProduct } = useAuth();
   const { showNotification } = useNotification();
-  
   
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,21 +40,21 @@ const CheckoutPage: React.FC = () => {
       setLoading(true);
       try {
         if (type === "ebook") {
-          // Normalize slug for API call (if needed)
           const ebook = await ebookService.getEbookBySlug(slug);
           
-          // MAP EBOOK DATA: Your API likely returns 'thumbnail_url' or 'image'
-          // We normalize it here so the UI 'product' object always has 'thumbnail'
-          setProduct({
-            ...ebook,
-            thumbnail: ebook.thumbnail_url || ebook.image || ebook.thumbnail,
-            // Ensure price is treated as string for the useMemo parseFloat
-            price: ebook.price?.toString(),
-            discounted_price: ebook.discounted_price?.toString() || ebook.price?.toString()
-          });
+          if (ebook) {
+              setProduct({
+                ...ebook,
+                // Handle different thumbnail key names from different APIs
+                thumbnail: ebook.thumbnail || ebook.thumbnail_url || ebook.image,
+                price: ebook.price?.toString(),
+                discounted_price: ebook.discounted_price?.toString() || ebook.price?.toString()
+              });
+          } else {
+             setProduct(null);
+          }
         } else {
           const courses = await getCourses();
-          // Flexible slug matching (handles _ vs -)
           const normalizedSlug = slug.toLowerCase().replace(/_/g, '-');
           const found = courses.find((c: any) => 
             c.slug.toLowerCase().replace(/_/g, '-') === normalizedSlug
@@ -63,7 +63,6 @@ const CheckoutPage: React.FC = () => {
           if (found) {
             setProduct({
               ...found,
-              // Map course thumbnail_url to thumbnail if necessary
               thumbnail: found.thumbnail_url || found.thumbnail
             });
           } else {
@@ -84,7 +83,7 @@ const CheckoutPage: React.FC = () => {
   const pricing = useMemo(() => {
     if (!product) return { subtotal: 0, tax: 0, total: 0 };
     const subtotal = parseFloat(product.discounted_price || product.price);
-    const tax = subtotal * 0.05;
+    const tax = subtotal * 0.05; // 5% Processing fee
     const total = subtotal + tax;
     return { subtotal, tax, total };
   }, [product]);
@@ -97,6 +96,7 @@ const CheckoutPage: React.FC = () => {
   );
 
   if (!product) return <div className="min-h-screen flex items-center justify-center dark:text-white font-bold">Product not found.</div>;
+
   const handlePayment = () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
@@ -111,52 +111,13 @@ const CheckoutPage: React.FC = () => {
     try {
       if (product) {
         enrollInProduct(product.id, type as string);
-        
-        showNotification("Enrollment Successful! Welcome to the course.", "success");
-        
-        // Delay navigation slightly so user can see the success toast
+        showNotification("Enrollment Successful! Welcome.", "success");
         setTimeout(() => navigate("/dashboard"), 1500);
       }
     } catch (error) {
       showNotification("Payment verification failed. Please check TrxID.", "error");
     }
   };
-
-/*   const handlePayment = async () => {
-    if (!isAuthenticated) {
-      navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
-      return;
-    }
-
-    if (!trxId || !userPhone) {
-      showNotification("Please enter both bKash Number and TrxID.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      // 1. Send data to your backend
-      // Adjust the URL to your real API endpoint
-      const response = await api.post('/payments/verify-request/', {
-        product_id: product.id,
-        product_type: type,
-        bkash_number: userPhone,
-        trx_id: trxId,
-        amount_paid: pricing.total,
-      });
-
-      if (response.status === 201 || response.status === 200) {
-        showNotification("Payment details submitted! Please wait while our team verifies your transaction (usually takes 1-6 hours).");
-        navigate("/dashboard"); 
-      }
-    } catch (error: any) {
-      console.error("Payment submission error:", error);
-      showNotification(error.response?.data?.message || "Failed to submit payment request.");
-    } finally {
-      setLoading(false);
-    }
-  }; */
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-6">
@@ -184,12 +145,19 @@ const CheckoutPage: React.FC = () => {
             >
               {/* Product Info Section */}
               <div className="flex flex-col md:flex-row gap-8 pb-8 border-b border-slate-100 dark:border-slate-800">
-                <img src={product.thumbnail} alt="" className="w-32 h-44 object-cover rounded-2xl shadow-2xl" />
+                <img src={product.thumbnail || "https://placehold.co/100"} alt="" className="w-32 h-44 object-cover rounded-2xl shadow-2xl" />
                 <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                        {product.product_type && (
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${product.product_type === 'PHYSICAL' ? 'bg-blue-100 text-blue-600' : 'bg-purple-100 text-purple-600'}`}>
+                                {product.product_type}
+                            </span>
+                        )}
+                    </div>
                   <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 leading-tight">{product.title}</h3>
                   <p className="text-slate-500 text-sm font-medium mb-6 line-clamp-2">{product.short_description}</p>
                   <div className="flex items-center gap-4">
-                    <div className="text-xs font-bold text-slate-400 uppercase">Unit Price: <span className="text-slate-900 dark:text-white">${parseFloat(product.price).toFixed(2)}</span></div>
+                    <div className="text-xs font-bold text-slate-400 uppercase">Unit Price: <span className="text-slate-900 dark:text-white">৳{parseFloat(product.price).toFixed(2)}</span></div>
                   </div>
                 </div>
               </div>
@@ -204,6 +172,14 @@ const CheckoutPage: React.FC = () => {
                   <span>Processing Fee (5%)</span>
                   <span className="text-slate-900 dark:text-white">৳{pricing.tax.toFixed(2)}</span>
                 </div>
+                {/* Delivery Fee Notice for Physical Products */}
+                {product.product_type === 'PHYSICAL' && (
+                    <div className="flex items-center gap-2 text-xs text-blue-500 font-bold bg-blue-50 p-2 rounded-lg">
+                        <Box size={14} />
+                        Shipping fees may apply separately or upon delivery.
+                    </div>
+                )}
+
                 <div className="flex justify-between pt-6 border-t border-slate-100 dark:border-slate-800">
                   <span className="text-xl font-black text-slate-900 dark:text-white">Grand Total</span>
                   <div className="text-right">
@@ -214,9 +190,8 @@ const CheckoutPage: React.FC = () => {
               </div>
             </motion.div>
 
-            {/* --- NEW TRUST FOOTER SECTION --- */}
+            {/* --- TRUST FOOTER SECTION --- */}
             <div className="space-y-6">
-              {/* Secure Badge */}
               <div className="p-6 bg-slate-900 dark:bg-white rounded-[2rem] flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white shrink-0">
                   <Lock size={20} />
@@ -224,12 +199,13 @@ const CheckoutPage: React.FC = () => {
                 <div>
                   <h4 className="text-xs font-black text-white dark:text-slate-900 uppercase tracking-widest">Secure Enrollment</h4>
                   <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed">
-                    Access will be added to your account instantly after payment verification.
+                    {product.product_type === 'PHYSICAL' 
+                        ? "Order will be processed immediately after payment." 
+                        : "Access will be added to your account instantly after payment."}
                   </p>
                 </div>
               </div>
 
-              {/* Policy Links: Styled as a clean Footer Row */}
               <div className="px-6 flex flex-wrap items-center justify-center md:justify-start gap-y-3">
                 {[
                   { label: "Cancellation & Refund", to: "/Refund-Policy" },
@@ -252,7 +228,7 @@ const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* --- PAYMENT --- */}
+          {/* --- PAYMENT FORM --- */}
           <div className="lg:col-span-5">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -267,13 +243,13 @@ const CheckoutPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-bold text-slate-500">Personal Number:</span>
                         <div className="flex items-center gap-2">
-                            <b className="text-slate-900 dark:text-white"></b>
-                            <button onClick={() => {navigator.clipboard.writeText(""); showNotification("Copied!")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
+                            <b className="text-slate-900 dark:text-white">01XXXXXXXXX</b>
+                            <button onClick={() => {navigator.clipboard.writeText("01XXXXXXXXX"); showNotification("Copied!", "success")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
                         </div>
                     </div>
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-bold text-slate-500">Payable BDT:</span>
-                        <b className="text-slate-900 dark:text-white">৳{pricing.total}</b>
+                        <b className="text-slate-900 dark:text-white">৳{pricing.total.toFixed(2)}</b>
                     </div>
                 </div>
               </div>

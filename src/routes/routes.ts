@@ -10,7 +10,7 @@ export const ROUTES = {
   MYCOURSES: '/dashboard/courses',
   PROFILE: 'dashboard/profile',
   COURSES: '/courses',
-  EBOOKS: '/ebooks',
+  EBOOKS: '/books',
   EbookDetail: '/ebooks/:slug',
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
