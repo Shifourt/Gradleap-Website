@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react'; // Added useEffect
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, ArrowRight, CreditCard } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
@@ -8,9 +8,22 @@ const CartSidebar = () => {
   const { isOpen, setIsOpen, cart, removeFromCart, getTotal } = useCartStore();
   const navigate = useNavigate();
 
-  const handleCheckout = (item: any) => {
+  // --- PREVENT SCROLL LOGIC ---
+  useEffect(() => {
+    if (isOpen) {
+      // Save the current overflow style and set to hidden
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = 'hidden';
+      
+      // Cleanup function to restore scroll when sidebar closes or component unmounts
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
+  const handleCheckout = () => {
     setIsOpen(false);
-    // Navigates to your existing checkout route: /checkout/:type/:slug
     navigate(`/checkout`);
   };
 
@@ -18,12 +31,14 @@ const CartSidebar = () => {
     <AnimatePresence>
       {isOpen && (
         <>
+          {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsOpen(false)}
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999]"
           />
 
+          {/* Sidebar Panel */}
           <motion.div 
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
@@ -45,7 +60,7 @@ const CartSidebar = () => {
               </button>
             </div>
 
-            {/* Items */}
+            {/* Items List */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {cart.map((item) => (
                 <div key={`${item.product_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
@@ -62,7 +77,7 @@ const CartSidebar = () => {
                       <Trash2 size={16} />
                     </button>
                     <button 
-                      onClick={() => handleCheckout(item)}
+                      onClick={() => handleCheckout()}
                       className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:text-primary transition-all"
                     >
                       <ArrowRight size={14} />
@@ -72,9 +87,11 @@ const CartSidebar = () => {
               ))}
 
               {cart.length === 0 && (
-                <div className="h-full flex flex-col items-center justify-center opacity-20 py-20">
-                  <ShoppingBag size={64} />
-                  <p className="font-bold mt-4">Your cart is empty</p>
+                <div className="h-full flex flex-col items-center justify-center py-20">
+                  <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-200 dark:text-slate-800 mb-4">
+                    <ShoppingBag size={40} />
+                  </div>
+                  <p className="font-bold text-slate-400">Your cart is empty</p>
                 </div>
               )}
             </div>
@@ -94,17 +111,12 @@ const CartSidebar = () => {
                   * Digital products are delivered instantly. Physical books may take 2-3 business days for processing.
                 </p>
 
-                <div className="grid grid-cols-1 gap-3">
-                    <button 
-                      onClick={() => {
-                        // Logic to proceed with the first item or a bulk checkout if your backend supports it
-                        handleCheckout(cart[0]);
-                      }}
-                      className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
-                    >
-                      Checkout Now <CreditCard size={18} />
-                    </button>
-                </div>
+                <button 
+                  onClick={handleCheckout}
+                  className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
+                >
+                  Checkout Now <CreditCard size={18} />
+                </button>
               </div>
             )}
           </motion.div>
