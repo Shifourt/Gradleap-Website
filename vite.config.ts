@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
           filename: 'stats.html' 
         })
       ],
+      base: '/',
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
