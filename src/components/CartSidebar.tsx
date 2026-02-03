@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom'; // 1. Import createPortal
+import React, { useEffect } from 'react'; // Added useEffect
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, ArrowRight, CreditCard } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
@@ -9,10 +8,14 @@ const CartSidebar = () => {
   const { isOpen, setIsOpen, cart, removeFromCart, getTotal } = useCartStore();
   const navigate = useNavigate();
 
+  // --- PREVENT SCROLL LOGIC ---
   useEffect(() => {
     if (isOpen) {
+      // Save the current overflow style and set to hidden
       const originalStyle = window.getComputedStyle(document.body).overflow;
       document.body.style.overflow = 'hidden';
+      
+      // Cleanup function to restore scroll when sidebar closes or component unmounts
       return () => {
         document.body.style.overflow = originalStyle;
       };
@@ -24,23 +27,22 @@ const CartSidebar = () => {
     navigate(`/checkout`);
   };
 
-  // 2. Wrap the entire return in createPortal
-  return createPortal(
+  return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop - High z-index */}
+          {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setIsOpen(false)}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9998]"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999]"
           />
 
-          {/* Sidebar Panel - Highest z-index */}
+          {/* Sidebar Panel */}
           <motion.div 
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-950 shadow-2xl z-[9999] flex flex-col"
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-950 shadow-2xl z-[1000] flex flex-col"
           >
             {/* Header */}
             <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-950 sticky top-0 z-10">
@@ -94,7 +96,7 @@ const CartSidebar = () => {
               )}
             </div>
 
-            {/* Footer Area inside Sidebar */}
+            {/* Footer */}
             {cart.length > 0 && (
               <div className="p-8 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950">
                 <div className="flex justify-between items-end mb-6">
@@ -104,6 +106,11 @@ const CartSidebar = () => {
                     <p className="text-[10px] font-bold text-slate-400 uppercase">Excluding taxes & fees</p>
                   </div>
                 </div>
+                
+                <p className="text-[10px] text-slate-400 mb-6 leading-relaxed">
+                  * Digital products are delivered instantly. Physical books may take 2-3 business days for processing.
+                </p>
+
                 <button 
                   onClick={handleCheckout}
                   className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
@@ -115,8 +122,7 @@ const CartSidebar = () => {
           </motion.div>
         </>
       )}
-    </AnimatePresence>,
-    document.body // 3. Target the body
+    </AnimatePresence>
   );
 };
 
