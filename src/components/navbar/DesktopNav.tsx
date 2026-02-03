@@ -30,7 +30,6 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
                 ${active === 'explore' ? 'text-blue-600' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}
             `}
         >
-            <Sparkles size={14} className={active === 'explore' ? 'text-blue-500' : 'opacity-40 group-hover:opacity-100'} />
             Explore
             <ChevronDown 
               className={`w-3.5 h-3.5 transition-transform duration-300 ${active === 'explore' ? 'rotate-180 text-blue-600' : 'opacity-40'}`} 
