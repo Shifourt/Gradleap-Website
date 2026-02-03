@@ -1,4 +1,7 @@
+// src/components/navbar/search/SearchOverlay.tsx
+
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -19,14 +22,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
   const [bookResults, setBookResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // --- Helper: Generate Course URL based on Type ---
-  const getCourseUrl = (course: any) => {
-    const isLive = course.course_type === "LIVE";
-    return isLive 
-      ? `/courses/live/${course.slug}` 
-      : `/courses/recorded/${course.slug}`;
-  };
-
+  // --- Search Logic ---
   useEffect(() => {
     if (!query) {
       setCourseResults([]);
@@ -36,24 +32,19 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
 
     const timer = setTimeout(() => {
       setLoading(true);
-      
-      Promise.all([
-        getCourses(),
-        ebookService.getAllEbooks()
-      ])
+      Promise.all([getCourses(), ebookService.getAllEbooks()])
         .then(([courses, books]) => {
+          // Simple client-side filtering (replace with API search if available)
           const filteredCourses = courses.filter((c: any) => 
             c.title.toLowerCase().includes(query.toLowerCase())
           );
-          
           const filteredBooks = books.filter((b: any) => 
             b.title.toLowerCase().includes(query.toLowerCase())
           );
-          
           setCourseResults(filteredCourses.slice(0, 5));
           setBookResults(filteredBooks.slice(0, 5));
         })
-        .catch(err => console.error("Global search error:", err))
+        .catch(err => console.error("Search error:", err))
         .finally(() => setLoading(false));
     }, 300);
 
@@ -62,140 +53,162 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
 
   const hasResults = courseResults.length > 0 || bookResults.length > 0;
 
-  return (
+  // --- Helper to generate course URL ---
+  const getCourseUrl = (course: any) => 
+    course.course_type === "LIVE" 
+      ? `/courses/live/${course.slug}` 
+      : `/courses/recorded/${course.slug}`;
+
+  // --- Render ---
+  const overlayContent = (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
+          {/* BACKDROP 
+            Z-Index Fix: z-40 puts it BELOW the Navbar (z-50) 
+            so the navbar remains interactive.
+          */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9998]"
+            className="fixed inset-0 top-[0px] bg-slate-900/20 backdrop-blur-[2px] z-[40]"
           />
 
-          {/* Search Panel */}
+          {/* RESULTS PANEL 
+            Positioned fixed, just below the navbar height (~80px).
+            Z-Index matches backdrop or slightly higher, but still below navbar if needed.
+          */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-[80px] left-0 right-0 mx-auto w-[calc(100%-2rem)] max-w-4xl bg-white dark:bg-slate-950 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 z-[9999] overflow-hidden max-h-[80vh] overflow-y-auto"
+            exit={{ opacity: 0, y: -10 }}
+            className="fixed top-[84px] left-0 right-0 mx-auto w-[95%] max-w-4xl z-[45]"
           >
-            <div className="p-6">
-              {query.length > 0 ? (
-                <div className="space-y-6">
-                   
-                   {/* --- COURSES SECTION --- */}
-                   {courseResults.length > 0 && (
-                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-600 mb-3 flex items-center gap-2">
-                          <GraduationCap className="w-3.5 h-3.5" /> Featured Courses
-                        </h3>
-                        <div className="space-y-1">
-                          {courseResults.map(course => (
-                            <ResultItem 
-                              key={course.id} 
-                              to={getCourseUrl(course)} 
-                              title={course.title} 
-                              type={course.course_type === "LIVE" ? "Live Course" : "Recorded Masterclass"}
-                              onClose={onClose} 
-                            />
-                          ))}
-                        </div>
-                     </div>
-                   )}
+            <div className="bg-white dark:bg-slate-950 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[80vh] overflow-y-auto">
+              <div className="p-6">
+                
+                {/* STATE: HAS QUERY */}
+                {query.length > 0 ? (
+                  <div className="space-y-6">
+                     {/* Courses Section */}
+                     {courseResults.length > 0 && (
+                       <div>
+                          <SectionHeader icon={<GraduationCap />} label="Featured Courses" color="text-blue-600" />
+                          <div className="space-y-1">
+                            {courseResults.map(course => (
+                              <ResultItem 
+                                key={course.id} 
+                                to={getCourseUrl(course)} 
+                                title={course.title} 
+                                badge={course.course_type === "LIVE" ? "Live" : "Recorded"} 
+                                onClose={onClose} 
+                              />
+                            ))}
+                          </div>
+                       </div>
+                     )}
 
-                   {/* --- BOOKS SECTION --- */}
-                   {bookResults.length > 0 && (
-                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-600 mb-3 flex items-center gap-2">
-                          <BookOpen className="w-3.5 h-3.5" /> Books & Resources
-                        </h3>
-                        <div className="space-y-1">
-                          {bookResults.map(book => (
-                            <ResultItem 
-                              key={book.id} 
-                              to={`/ebooks/${book.slug}`} 
-                              title={book.title} 
-                              type="Digital E-Book"
-                              onClose={onClose} 
-                            />
-                          ))}
-                        </div>
-                     </div>
-                   )}
+                     {/* Books Section */}
+                     {bookResults.length > 0 && (
+                       <div>
+                          <SectionHeader icon={<BookOpen />} label="Books & Resources" color="text-emerald-600" />
+                          <div className="space-y-1">
+                            {bookResults.map(book => (
+                              <ResultItem 
+                                key={book.id} 
+                                to={`/ebooks/${book.slug}`} 
+                                title={book.title} 
+                                badge="E-Book" 
+                                onClose={onClose} 
+                              />
+                            ))}
+                          </div>
+                       </div>
+                     )}
 
-                   {!loading && !hasResults && (
-                     <div className="py-12 text-center">
-                        <Search className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                        <p className="text-sm text-slate-500 font-medium">No matches found for "{query}"</p>
-                        <p className="text-xs text-slate-400">Try checking your spelling or use different keywords.</p>
-                     </div>
-                   )}
-                </div>
-              ) : (
-                /* --- IDLE STATE --- */
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                  <div>
-                    <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
-                      <TrendingUp className="w-3 h-3" /> Popular Right Now
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {TRENDING_TAGS.map(tag => (
-                        <button 
-                          key={tag} 
-                          className="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-blue-600 hover:text-white transition-all duration-200"
-                        >
-                          {tag}
-                        </button>
-                      ))}
-                    </div>
+                     {/* No Results */}
+                     {!loading && !hasResults && (
+                       <div className="py-12 text-center">
+                          <Search className="w-10 h-10 text-slate-200 mx-auto mb-3" />
+                          <p className="text-slate-500 font-medium">No matches found for "{query}"</p>
+                       </div>
+                     )}
                   </div>
+                ) : (
                   
-                  <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
-                    <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Quick Links</h3>
-                    <div className="space-y-3">
-                        <QuickLink to={ROUTES.COURSES} label="Browse all Courses" />
-                        <QuickLink to={ROUTES.EBOOKS} label="View Library" />
-                        <QuickLink to={ROUTES.CONSULTANCY} label="Talk to an Expert" />
+                  /* STATE: EMPTY QUERY (Suggestions) */
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div>
+                      <SectionHeader icon={<TrendingUp />} label="Popular Right Now" color="text-slate-400" />
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {TRENDING_TAGS.map(tag => (
+                          <button key={tag} className="px-3 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-lg hover:bg-blue-600 hover:text-white transition-all">
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-xl border border-slate-100 dark:border-slate-800">
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Quick Links</h3>
+                      <div className="space-y-3">
+                          <QuickLink to={ROUTES.COURSES} label="Browse all Courses" onClose={onClose} />
+                          <QuickLink to={ROUTES.EBOOKS} label="View Library" onClose={onClose} />
+                          <QuickLink to={ROUTES.CONSULTANCY} label="Talk to an Expert" onClose={onClose} />
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </motion.div>
         </>
       )}
     </AnimatePresence>
   );
+
+  return createPortal(overlayContent, document.body);
 };
 
-// --- Sub-Components (Keep within same file for simplicity) ---
+// --- Subcomponents for Cleaner JSX ---
 
-const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, type: string, onClose: () => void }) => (
+const SectionHeader = ({ icon, label, color }: any) => (
+  <h3 className={`text-[10px] font-black uppercase tracking-widest mb-3 flex items-center gap-2 ${color}`}>
+    {React.cloneElement(icon, { className: "w-3.5 h-3.5" })} {label}
+  </h3>
+);
+
+const ResultItem = ({ to, title, badge, onClose }: any) => (
   <Link 
     to={to} 
     onClick={onClose} 
-    className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl group transition-all"
+    className="flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-lg group transition-all"
   >
     <div className="flex items-center gap-3">
-      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-colors">
-        <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600" />
+      <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20 transition-colors">
+        <Search className="w-4 h-4" />
       </div>
       <div>
-        <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-blue-600 transition-colors">
+        <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 group-hover:text-blue-600 transition-colors">
           {title}
         </span>
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{type}</p>
+        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+          {badge}
+        </span>
       </div>
     </div>
-    <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-blue-600" />
+    <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-blue-600" />
   </Link>
 );
 
-const QuickLink = ({ to, label }: { to: string, label: string }) => (
-  <Link to={to} className="flex items-center justify-between text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors">
+const QuickLink = ({ to, label, onClose }: any) => (
+  <Link 
+    to={to} 
+    onClick={onClose}
+    className="flex items-center justify-between text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors"
+  >
     {label} <ArrowRight className="w-3 h-3" />
   </Link>
 );
