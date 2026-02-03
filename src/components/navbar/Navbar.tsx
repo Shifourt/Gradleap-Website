@@ -2,12 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
+import { ShoppingCart } from 'lucide-react'; // Added
+import { motion, AnimatePresence } from 'framer-motion'; // Added
 
 import NavLogo from './NavLogo';
 import DesktopNav from './DesktopNav';
 import MobileNav from './MobileNav';
 import ThemeToggle from './ThemeToggle';
 import NavAuth from './NavAuth';
+import CartSidebar from '../CartSidebar'; // Import your new sidebar
+import { useCartStore } from '../../store/useCartStore'; // Import Zustand store
 
 const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -16,6 +20,10 @@ const Navbar = () => {
   const [active, setActive] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+
+  // Zustand Cart State
+  const setIsOpen = useCartStore((state) => state.setIsOpen);
+  const cart = useCartStore((state) => state.cart);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -47,12 +55,10 @@ const Navbar = () => {
 
           {/* --- LEFT SIDE: Logo + Explore + Search --- */}
           <div className="flex items-center gap-6">
-            {/* Logo */}
             <div className="flex-shrink-0">
               <NavLogo />
             </div>
 
-            {/* Desktop Nav (Explore, Search, Links) moved here */}
             <div className="hidden lg:block">
               <DesktopNav active={active} setActive={setActive} />
             </div>
@@ -69,9 +75,31 @@ const Navbar = () => {
             {/* Divider */}
             <div className="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-700" />
 
-            {/* Theme & Mobile Menu */}
-            <div className="flex items-center gap-2">
+            {/* Actions: Cart, Theme & Mobile Menu */}
+            <div className="flex items-center gap-2 lg:gap-3">
+              
+              {/* --- CART TRIGGER BUTTON --- */}
+              <button 
+                onClick={() => setIsOpen(true)}
+                className="relative p-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-all active:scale-90 group"
+              >
+                <ShoppingCart size={20} strokeWidth={2.5} />
+                <AnimatePresence>
+                  {cart.length > 0 && (
+                    <motion.span 
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                      className="absolute top-1.5 right-1.5 bg-primary text-white text-[9px] font-black w-4 h-4 flex items-center justify-center rounded-full border-2 border-white dark:border-slate-950 shadow-sm"
+                    >
+                      {cart.length}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
+
               <ThemeToggle />
+              
               <MobileNav
                 open={mobileOpen}
                 setOpen={setMobileOpen}
@@ -84,6 +112,9 @@ const Navbar = () => {
 
         </div>
       </div>
+
+      {/* --- CART SIDEBAR COMPONENT --- */}
+      <CartSidebar />
     </nav>
   );
 };

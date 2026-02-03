@@ -4,18 +4,32 @@ import {
   Clock, Globe, PlayCircle, CheckCircle2, 
   Loader2, ShieldCheck, 
   User, Info, BarChart,
-  ArrowRight
+  ArrowRight, ShoppingCart, Check
 } from 'lucide-react';
 import { getCourseBySlug } from '../api/courseService';
 import { useAuth } from '../context/AuthContext';
+import { useCartStore } from '../store/useCartStore'; // Added
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CourseDetail: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  
+  // Zustand Store
+  const addToCart = useCartStore((state) => state.addToCart);
+  const cart = useCartStore((state) => state.cart);
+  const setIsOpen = useCartStore((state) => state.setIsOpen);
+
   const [course, setCourse] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  // Check if already in cart
+  const isItemInCart = useMemo(() => {
+    return cart.some((item) => item.slug === slug && (item.product_type === 'recorded' || item.product_type === 'live'));
+  }, [cart, slug]);
+
+  // Check enrollment (Using your existing logic)
   const isEnrolled = useMemo(() => {
     if (!user || !course) return false;
     const purchasedKey = `purchased_${user.username}`;
@@ -23,10 +37,26 @@ const CourseDetail: React.FC = () => {
     return purchases.some((p: any) => p.id === course.id);
   }, [user, course]);
 
-  const getCheckoutUrl = () => {
-    if (!course) return '#';
+  const handleAddToCart = () => {
+    if (!course) return;
     const type = course.course_type === 'LIVE' ? 'live' : 'recorded';
-    return `/checkout/${type}/${course.slug}`;
+    
+    addToCart({
+      id: course.id,
+      title: course.title,
+      slug: course.slug,
+      price: course.price,
+      discounted_price: course.discounted_price,
+      thumbnail: course.thumbnail_url || course.thumbnail,
+      product_type: type as any,
+      quantity: 1
+    });
+    setIsOpen(true);
+  };
+
+  const handleBuyNow = () => {
+    if (!isItemInCart) handleAddToCart();
+    navigate('/checkout');
   };
   
   useEffect(() => { 
@@ -43,17 +73,18 @@ const CourseDetail: React.FC = () => {
   }, [slug]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950">
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-6">
       <div className="flex flex-col items-center gap-4">
         <Loader2 className="animate-spin text-primary" size={40} />
-        <span className="text-slate-500 font-black uppercase tracking-widest text-xs">Loading Course...</span>
+        <span className="text-slate-500 font-black uppercase tracking-widest text-[10px]">Syncing Course Data...</span>
       </div>
     </div>
   );
 
   if (!course) return (
-    <div className="min-h-screen flex items-center justify-center dark:bg-slate-950 dark:text-white font-black text-2xl uppercase tracking-tighter">
-      Course not found
+    <div className="min-h-screen flex flex-col items-center justify-center dark:bg-slate-950 px-6">
+      <h2 className="text-white font-black text-2xl uppercase tracking-tighter mb-4">Course not found</h2>
+      <Link to="/" className="text-primary font-bold uppercase text-xs tracking-widest">Return Home</Link>
     </div>
   );
 
@@ -65,7 +96,11 @@ const CourseDetail: React.FC = () => {
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -z-0" />
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="lg:w-2/3">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="lg:w-2/3"
+          >
             <div className="flex flex-wrap items-center gap-3 mb-6">
               <span className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
                 {course.category?.name}
@@ -99,7 +134,7 @@ const CourseDetail: React.FC = () => {
                 <BarChart size={16} className="text-primary"/> {course.level}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -109,7 +144,6 @@ const CourseDetail: React.FC = () => {
           
           <div className="lg:col-span-7 space-y-12">
             
-            {/* Description */}
             <section className="prose prose-slate dark:prose-invert max-w-none">
               <div className="flex items-center gap-3 mb-6">
                 <Info className="text-primary" size={24} />
@@ -121,7 +155,6 @@ const CourseDetail: React.FC = () => {
               />
             </section>
 
-            {/* CONDITIONAL CURRICULUM: Hidden for LIVE courses */}
             {course.course_type !== 'LIVE' && (
               <section>
                 <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">Syllabus & Curriculum</h3>
@@ -143,7 +176,6 @@ const CourseDetail: React.FC = () => {
               </section>
             )}
 
-            {/* MENTOR PROFILE */}
             <section className="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800">
               <div className="flex flex-col md:flex-row gap-8 items-center">
                 <div className="w-32 h-32 rounded-3xl bg-primary/20 flex-shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl">
@@ -196,20 +228,40 @@ const CourseDetail: React.FC = () => {
                       Continue Learning <ArrowRight size={16} />
                     </Link>
                   ) : (
-                    <Link to={getCheckoutUrl()} className="flex items-center justify-center gap-3 w-full py-5 bg-primary text-white font-black rounded-2xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs">
-                      Enroll Now
-                    </Link>
+                    <div className="space-y-3">
+                      <div className="flex gap-2">
+                        {/* ADD TO CART */}
+                        <button 
+                          onClick={handleAddToCart}
+                          className={`flex items-center justify-center gap-2 p-5 rounded-2xl transition-all uppercase tracking-widest text-[10px] font-black border-2
+                            ${isItemInCart 
+                              ? "bg-emerald-500 border-emerald-500 text-white" 
+                              : "bg-transparent border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white hover:border-primary hover:text-primary"
+                            }`}
+                        >
+                          {isItemInCart ? <Check size={18} /> : <ShoppingCart size={18} />}
+                        </button>
+
+                        {/* ENROLL NOW / BUY NOW */}
+                        <button 
+                          onClick={handleBuyNow}
+                          className="flex-1 flex items-center justify-center gap-3 py-5 bg-primary text-white font-black rounded-2xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98] uppercase tracking-widest text-xs"
+                        >
+                          Enroll Now <ArrowRight size={16} />
+                        </button>
+                      </div>
+                    </div>
                   )}
 
                   <div className="mt-8 space-y-4">
                     <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-slate-800">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-tight">
+                      <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                         <Clock size={16} className="text-primary" /> Lifetime Access
                       </div>
                       <CheckCircle2 size={16} className="text-emerald-500" />
                     </div>
                     <div className="flex items-center justify-between py-3 border-b border-slate-50 dark:border-slate-800">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-tight">
+                      <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                         <ShieldCheck size={16} className="text-primary" /> Certification
                       </div>
                       <CheckCircle2 size={16} className="text-emerald-500" />

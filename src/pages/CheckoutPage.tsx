@@ -1,105 +1,50 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Copy, ArrowRight, Loader2, BookOpen, Video, Box } from "lucide-react";
+import { Lock, Copy, ArrowRight, ShoppingBag, Trash2, Box, CreditCard, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { getCourses } from "../api/courseService";
-import { ebookService } from "../api/ebookService"; 
 import Bikash from '../assets/bikash.png';
 import { useNotification } from "../components/NotificationContext";
-
-// Update Types to include product_type
-type ProductType = "ebook" | "recorded" | "live";
-
-interface Product {
-  id: number;
-  title: string;
-  price: string;
-  discounted_price: string;
-  thumbnail: string;
-  short_description?: string;
-  course_type?: string;
-  product_type?: "DIGITAL" | "PHYSICAL";
-}
+import { useCartStore } from "../store/useCartStore";
 
 const CheckoutPage: React.FC = () => {
-  const { type, slug } = useParams<{ type: ProductType; slug: string }>();
   const navigate = useNavigate();
   const { isAuthenticated, enrollInProduct } = useAuth();
   const { showNotification } = useNotification();
   
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Get Cart Data
+  const { cart, removeFromCart, getTotal, clearCart } = useCartStore();
+  
   const [trxId, setTrxId] = useState("");
   const [userPhone, setUserPhone] = useState("");
-
-
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!slug) return;
-      setLoading(true);
-      try {
-        if (type === "ebook") {
-          const ebook = await ebookService.getEbookBySlug(slug);
-          
-          if (ebook) {
-              setProduct({
-                ...ebook,
-                // Handle different thumbnail key names from different APIs
-                thumbnail: ebook.thumbnail || ebook.thumbnail_url || ebook.image,
-                price: ebook.price?.toString(),
-                discounted_price: ebook.discounted_price?.toString() || ebook.price?.toString()
-              });
-          } else {
-             setProduct(null);
-          }
-        } else {
-          const courses = await getCourses();
-          const normalizedSlug = slug.toLowerCase().replace(/_/g, '-');
-          const found = courses.find((c: any) => 
-            c.slug.toLowerCase().replace(/_/g, '-') === normalizedSlug
-          );
-
-          if (found) {
-            setProduct({
-              ...found,
-              thumbnail: found.thumbnail_url || found.thumbnail
-            });
-          } else {
-            setProduct(null);
-          }
-        }
-      } catch (error) {
-        console.error("Checkout fetch error:", error);
-        setProduct(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [type, slug]);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const pricing = useMemo(() => {
-    if (!product) return { subtotal: 0, tax: 0, total: 0 };
-    const subtotal = parseFloat(product.discounted_price || product.price);
-    const tax = subtotal * 0.05; // 5% Processing fee
-    const total = subtotal + tax;
-    return { subtotal, tax, total };
-  }, [product]);
+    const subtotal = getTotal();
+    const fee = subtotal * 0.05; // 5% Processing fee
+    const total = subtotal + fee;
+    return { subtotal, fee, total };
+  }, [cart, getTotal]);
 
-  if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
-      <Loader2 className="animate-spin text-primary mb-4" size={40} />
-      <p className="text-slate-400 font-black uppercase tracking-widest text-[10px]">Initializing Secure Gateway...</p>
-    </div>
-  );
+  // Redirect if cart is empty
+  if (cart.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-6">
+        <div className="w-20 h-20 bg-slate-100 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-400 mb-6">
+          <ShoppingBag size={40} />
+        </div>
+        <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Your cart is empty</h2>
+        <p className="text-slate-500 mb-8 text-center max-w-xs">Looks like you haven't added any courses or books to your cart yet.</p>
+        <Link to="/" className="bg-primary text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg">
+          Browse Products
+        </Link>
+      </div>
+    );
+  }
 
-  if (!product) return <div className="min-h-screen flex items-center justify-center dark:text-white font-bold">Product not found.</div>;
-
-  const handlePayment = () => {
+  const handlePayment = async () => {
     if (!isAuthenticated) {
-      navigate("/login", { state: { redirectTo: `/checkout/${type}/${slug}` } });
+      navigate("/login", { state: { redirectTo: `/checkout` } });
       return;
     }
 
@@ -108,184 +53,178 @@ const CheckoutPage: React.FC = () => {
       return;
     }
 
+    setIsProcessing(true);
     try {
-      if (product) {
-        enrollInProduct(product.id, type as string);
-        showNotification("Enrollment Successful! Welcome.", "success");
-        setTimeout(() => navigate("/dashboard"), 1500);
-      }
+      // Loop through all items in cart and enroll
+      const enrollmentPromises = cart.map(item => enrollInProduct(item.id, item.product_type));
+      await Promise.all(enrollmentPromises);
+
+      showNotification("All items enrolled successfully!", "success");
+      clearCart(); // Clean up cart after success
+      setTimeout(() => navigate("/dashboard"), 1500);
     } catch (error) {
       showNotification("Payment verification failed. Please check TrxID.", "error");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-6">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-4 md:px-6">
       <div className="max-w-6xl mx-auto">
         
-        <div className="mb-12 flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter">Checkout</h1>
-            <p className="text-slate-500 font-medium">Invest in your next big skill.</p>
-          </div>
-          <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-             {type === 'ebook' ? <BookOpen size={16} className="text-primary"/> : <Video size={16} className="text-primary"/>}
-             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{type}</span>
-          </div>
+        {/* Header */}
+        <div className="mb-12">
+          <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+            Finalize <span className="text-primary">Order.</span>
+          </h1>
+          <p className="text-slate-500 font-medium mt-2">You are enrolling in {cart.length} items.</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* --- SUMMARY --- */}
-          <div className="lg:col-span-7 space-y-6">
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800 shadow-sm"
-            >
-              {/* Product Info Section */}
-              <div className="flex flex-col md:flex-row gap-8 pb-8 border-b border-slate-100 dark:border-slate-800">
-                <img src={product.thumbnail || "https://placehold.co/100"} alt="" className="w-32 h-44 object-cover rounded-2xl shadow-2xl" />
-                <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                        {product.product_type && (
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${product.product_type === 'PHYSICAL' ? 'bg-blue-100 text-blue-600' : 'bg-purple-100 text-purple-600'}`}>
-                                {product.product_type}
-                            </span>
-                        )}
+          {/* --- LEFT SIDE: CART ITEMS LIST --- */}
+          <div className="lg:col-span-7 space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-400 mb-8 flex items-center gap-2">
+                <ShoppingBag size={16} /> Order Summary
+              </h3>
+
+              <div className="space-y-6">
+                {cart.map((item) => (
+                  <motion.div 
+                    layout
+                    key={`${item.product_type}-${item.id}`}
+                    className="flex gap-4 md:gap-6 pb-6 border-b border-slate-50 dark:border-slate-800 last:border-0 group"
+                  >
+                    <img src={item.thumbnail} alt="" className="w-20 h-28 md:w-24 md:h-32 object-cover rounded-xl shadow-md" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-tighter ${item.product_type === 'ebook' ? 'bg-blue-100 text-blue-600' : 'bg-purple-100 text-purple-600'}`}>
+                              {item.product_type}
+                          </span>
+                          <h4 className="text-lg font-bold text-slate-900 dark:text-white mt-1 leading-tight truncate">{item.title}</h4>
+                        </div>
+                        <button 
+                          onClick={() => removeFromCart(item.id, item.product_type)}
+                          className="p-2 text-slate-300 hover:text-red-500 transition-colors"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-xl font-black text-slate-900 dark:text-white">৳{item.discounted_price}</span>
+                      </div>
                     </div>
-                  <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2 leading-tight">{product.title}</h3>
-                  <p className="text-slate-500 text-sm font-medium mb-6 line-clamp-2">{product.short_description}</p>
-                  <div className="flex items-center gap-4">
-                    <div className="text-xs font-bold text-slate-400 uppercase">Unit Price: <span className="text-slate-900 dark:text-white">৳{parseFloat(product.price).toFixed(2)}</span></div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Pricing Breakdown */}
-              <div className="mt-8 space-y-4">
-                <div className="flex justify-between text-sm font-bold text-slate-500">
-                  <span>Subtotal</span>
-                  <span className="text-slate-900 dark:text-white">৳{pricing.subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-sm font-bold text-slate-500">
-                  <span>Processing Fee (5%)</span>
-                  <span className="text-slate-900 dark:text-white">৳{pricing.tax.toFixed(2)}</span>
-                </div>
-                {/* Delivery Fee Notice for Physical Products */}
-                {product.product_type === 'PHYSICAL' && (
-                    <div className="flex items-center gap-2 text-xs text-blue-500 font-bold bg-blue-50 p-2 rounded-lg">
-                        <Box size={14} />
-                        Shipping fees may apply separately or upon delivery.
-                    </div>
-                )}
-
-                <div className="flex justify-between pt-6 border-t border-slate-100 dark:border-slate-800">
-                  <span className="text-xl font-black text-slate-900 dark:text-white">Grand Total</span>
-                  <div className="text-right">
-                    <span className="text-3xl font-black text-primary tracking-tighter">৳{pricing.total.toFixed(2)}</span>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Approx. {pricing.total} BDT</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* --- TRUST FOOTER SECTION --- */}
-            <div className="space-y-6">
-              <div className="p-6 bg-slate-900 dark:bg-white rounded-[2rem] flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white shrink-0">
-                  <Lock size={20} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-black text-white dark:text-slate-900 uppercase tracking-widest">Secure Enrollment</h4>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium leading-relaxed">
-                    {product.product_type === 'PHYSICAL' 
-                        ? "Order will be processed immediately after payment." 
-                        : "Access will be added to your account instantly after payment."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-6 flex flex-wrap items-center justify-center md:justify-start gap-y-3">
-                {[
-                  { label: "Cancellation & Refund", to: "/Refund-Policy" },
-                  { label: "Privacy Policy", to: "/privacy" },
-                  { label: "Terms & Conditions", to: "/terms" },
-                ].map((policy, idx) => (
-                  <React.Fragment key={policy.label}>
-                    <Link
-                      to={policy.to}
-                      className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-colors duration-300"
-                    >
-                      {policy.label}
-                    </Link>
-                    {idx !== 2 && (
-                      <span className="mx-4 w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-800" />
-                    )}
-                  </React.Fragment>
+                  </motion.div>
                 ))}
               </div>
             </div>
-          </div>
 
-          {/* --- PAYMENT FORM --- */}
-          <div className="lg:col-span-5">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-10 border-2 border-primary/20 shadow-2xl"
-            >
-              <img src={Bikash} alt="bKash" className="h-10 mb-8" />
-              
-              <div className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 mb-8 border border-slate-100 dark:border-slate-800">
-                <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-4">Payment Method: Send Money</p>
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-500">Personal Number:</span>
-                        <div className="flex items-center gap-2">
-                            <b className="text-slate-900 dark:text-white">01XXXXXXXXX</b>
-                            <button onClick={() => {navigator.clipboard.writeText("01XXXXXXXXX"); showNotification("Copied!", "success")}} className="text-primary p-1 hover:bg-primary/10 rounded-md transition-all"><Copy size={14}/></button>
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-slate-500">Payable BDT:</span>
-                        <b className="text-slate-900 dark:text-white">৳{pricing.total.toFixed(2)}</b>
+            {/* Support Info */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-6 bg-blue-500/5 rounded-3xl border border-blue-500/10 flex items-start gap-4">
+                    <ShieldCheck className="text-blue-500 shrink-0" size={24} />
+                    <div>
+                        <h4 className="text-xs font-black uppercase text-blue-600 mb-1">Instant Access</h4>
+                        <p className="text-[10px] text-blue-500/80 font-medium">All digital materials are unlocked immediately after manual verification.</p>
                     </div>
                 </div>
+                <div className="p-6 bg-slate-900 rounded-3xl flex items-start gap-4 text-white">
+                    <Lock className="text-primary shrink-0" size={24} />
+                    <div>
+                        <h4 className="text-xs font-black uppercase text-slate-400 mb-1">Encrypted Payment</h4>
+                        <p className="text-[10px] text-slate-500 font-medium">Your transaction is secured with end-to-end encryption.</p>
+                    </div>
+                </div>
+            </div>
+          </div>
+
+          {/* --- RIGHT SIDE: PAYMENT FORM (Sticky) --- */}
+          <div className="lg:col-span-5 sticky top-28">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-10 border-2 border-primary/20 shadow-2xl relative overflow-hidden"
+            >
+              {/* bKash Header */}
+              <div className="flex items-center justify-between mb-8">
+                <img src={Bikash} alt="bKash" className="h-8" />
+                <div className="text-right">
+                  <span className="text-[10px] font-black uppercase text-slate-400 block tracking-widest">Payable Amount</span>
+                  <span className="text-2xl font-black text-primary">৳{pricing.total.toFixed(2)}</span>
+                </div>
+              </div>
+              
+              {/* Payment Instructions */}
+              <div className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 mb-8 border border-slate-100 dark:border-slate-800">
+                <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-4">Manual Payment Guide</p>
+                <ul className="space-y-3">
+                    <li className="flex items-center justify-between text-sm">
+                        <span className="text-slate-500 font-medium">1. Method:</span>
+                        <span className="font-bold text-slate-900 dark:text-white">Send Money</span>
+                    </li>
+                    <li className="flex items-center justify-between text-sm">
+                        <span className="text-slate-500 font-medium">2. To Number:</span>
+                        <div className="flex items-center gap-2">
+                            <span className="font-black text-slate-900 dark:text-white">01XXXXXXXXX</span>
+                            <button onClick={() => {navigator.clipboard.writeText("01XXXXXXXXX"); showNotification("Copied Number!", "success")}} className="p-1 hover:bg-primary/10 rounded-md text-primary transition-all">
+                                <Copy size={14}/>
+                            </button>
+                        </div>
+                    </li>
+                </ul>
               </div>
 
+              {/* Input Form */}
               <div className="space-y-6">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Your bKash Number</label>
+                <div className="group">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block group-focus-within:text-primary transition-colors">Your bKash Number</label>
                   <input
                     type="text"
                     placeholder="01XXXXXXXXX"
                     value={userPhone}
                     onChange={(e) => setUserPhone(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                   />
                 </div>
 
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block">Transaction ID (TrxID)</label>
+                <div className="group">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-2 block group-focus-within:text-primary transition-colors">Transaction ID (TrxID)</label>
                   <input
                     type="text"
-                    placeholder="Enter TrxID"
+                    placeholder="8N7X2... (from SMS)"
                     value={trxId}
                     onChange={(e) => setTrxId(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all uppercase"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 px-6 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-slate-900 dark:text-white font-bold transition-all uppercase"
                   />
                 </div>
 
-                <button
-                  onClick={handlePayment}
-                  className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:bg-slate-900 transition-all flex items-center justify-center gap-2"
-                >
-                  Verify Payment <ArrowRight size={16} />
-                </button>
+                <div className="pt-4">
+                    <div className="flex justify-between text-xs font-bold text-slate-400 mb-2 px-2">
+                        <span>Fee included</span>
+                        <span>৳{pricing.fee.toFixed(2)}</span>
+                    </div>
+                    <button
+                      disabled={isProcessing}
+                      onClick={handlePayment}
+                      className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3"
+                    >
+                      {isProcessing ? "Verifying..." : "Confirm Payment"} 
+                      <CreditCard size={18} />
+                    </button>
+                </div>
               </div>
             </motion.div>
+            
+            {/* Policies */}
+            <div className="mt-8 px-4 flex flex-wrap gap-x-6 gap-y-2 justify-center">
+                <Link to="/Refund-Policy" className="text-[9px] font-black uppercase text-slate-400 hover:text-primary transition-colors">Refund Policy</Link>
+                <Link to="/terms" className="text-[9px] font-black uppercase text-slate-400 hover:text-primary transition-colors">Terms of Service</Link>
+            </div>
           </div>
+
         </div>
       </div>
     </div>

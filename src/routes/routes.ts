@@ -14,7 +14,7 @@ export const ROUTES = {
   EbookDetail: '/ebooks/:slug',
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
-  CHECKOUT: '/checkout/:type/:slug',
+  CHECKOUT: '/checkout',
   ONDEVELOPMENT: '/on-development',
   FAQ: "/faq",
   //Courses
