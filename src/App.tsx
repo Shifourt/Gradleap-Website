@@ -16,7 +16,7 @@ const Home = lazy(() => import('../src/pages/Home'));
 const Login = lazy(() => import('../src/pages/Login'));
 const Register = lazy(() => import('../src/pages/Register'));
 const CoursesPage = lazy(() => import('../src/pages/Courses'));
-const CourseDetail = lazy(() => import('../src/pages/CourseDetail'));
+const CourseDetail = lazy(() => import('../src/pages/courseDetail/CourseDetail'));
 const EBooks = lazy(() => import('../src/pages/E-books'));
 const EbookDetail = lazy(() => import('../src/pages/EbookDetail'));
 const Consultation = lazy(() => import('../src/pages/Consultation'));

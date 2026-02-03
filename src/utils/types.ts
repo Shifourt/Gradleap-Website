@@ -1,3 +1,5 @@
+// types.ts
+
 export interface RegisterData {
   firstName: string;
   lastName: string;
@@ -5,58 +7,104 @@ export interface RegisterData {
   password: string;
 }
 
-export interface CourseCardProps {
+// --- API DATA TYPES ---
+
+export interface Category {
   id: number;
+  name: string;
   slug: string;
-  title: string;
-  instructor: string;
-  price: number;
-  rating: number;
-  image: string;
-  duration: string;
-  category: string;
+  description?: string;
 }
 
-export interface LiveClass {
+export interface Lesson {
   id: number;
-  slug: string;
   title: string;
-  instructor: string;
-  price: number;
-  rating: number;
-  image: string; 
-  category: string;
-  duration: string;
-  level: string;
-  language: string;
-  enrolled: boolean;
-  startTime?: string; 
-  meetLink?: string;
+  slug: string;
+  lesson_type: 'VIDEO' | 'QUIZ' | 'TEXT';
+  is_preview: boolean;
+  order: number;
+}
+
+export interface Module {
+  id: number;
+  title: string;
+  order: number;
   description: string;
-  whatYouWillLearn: string[];
-  curriculum: { title: string; lessons: number }[];
-  lastUpdated: string;
+  lessons: Lesson[];
+}
+
+export interface LiveSession {
+  id: number;
+  title: string;
+  date: string;       // Format: "YYYY-MM-DD"
+  start_time: string; // Format: "HH:MM:SS"
+  end_time: string;   // Format: "HH:MM:SS"
+  is_completed: boolean;
+}
+
+export interface Batch {
+  id: number;
+  batch_name: string;
+  slug: string;
+  start_date: string;
+  end_date: string;
+  enrollment_start_date: string;
+  enrollment_end_date: string;
+  max_students: number;
+  price: string;            // API sends decimal as string
+  discounted_price: string; // API sends decimal as string
+  is_discounted: boolean;
+  live_sessions: LiveSession[];
 }
 
 export interface Course {
   id: number;
-  slug: string;
   title: string;
-  instructor: string;
-  price: number;
-  rating: number;
-  image: string;
-  category: string;
-  duration: string;
-  level: string;
+  slug: string;
+  category: Category;
+  instructor_name: string;
+  
+  // Content
+  description: string;       // HTML content
+  short_description: string;
+  
+  // Media
+  thumbnail: string;
+  cover_image: string;
+  video_preview_url?: string | null;
+  
+  // Metadata
+  level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | string;
+  course_type: 'LIVE' | 'RECORDED';
   language: string;
-  enrolled: boolean;
-  isLive: boolean;
-  meetLink?: string;
-  startTime?: string;
-  description: string;
-  whatYouWillLearn: string[];
-  curriculum: { title: string; lessons: number }[];
-  lastUpdated: string;
+  
+  // Pricing (API returns strings for decimals)
+  price: string;
+  discounted_price: string;
+  is_discounted: boolean;
+  discount_percentage: string;
+  
+  // Status
+  is_active: boolean;
+  is_featured: boolean;
+  created_at: string;
+  updated_at: string;
+
+  // Conditional Data based on course_type
+  modules?: Module[]; // Present if course_type is 'RECORDED'
+  batches?: Batch[];  // Present if course_type is 'LIVE'
 }
 
+// Optional: If you still need a simplified prop type for Cards
+export interface CourseCardProps {
+  id: number;
+  slug: string;
+  title: string;
+  instructor_name: string;
+  thumbnail: string;
+  price: string;
+  discounted_price: string;
+  category: string;
+  course_type: 'LIVE' | 'RECORDED';
+  is_discounted: boolean;
+}
