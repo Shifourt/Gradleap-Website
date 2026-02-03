@@ -36,7 +36,7 @@ const Home = () => {
       </div>
       
       {/* Floating Elements (highest z-index) */}
-      <div className="relative z-30">
+      <div className="relative z-20">
         <FloatingContactBtn />
       </div>
     </div>
