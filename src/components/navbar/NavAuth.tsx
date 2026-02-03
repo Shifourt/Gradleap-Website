@@ -39,7 +39,7 @@ const NavAuth = () => {
           to={ROUTES.REGISTER} // Updated to Register to start your new flow
           className="px-5 py-3 rounded-xl font-semibold text-sm
                      bg-primary text-white
-                     hover:bg-secondary
+                     hover:bg-emerald-600
                      shadow-lg shadow-primary/30
                      transition-all"
         >

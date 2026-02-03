@@ -15,9 +15,32 @@ const Navbar = () => {
 
   const [active, setActive] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  
   const navRef = useRef<HTMLDivElement>(null);
 
-  /* Close dropdowns when clicking outside */
+  // 1. Handle "Hide on Scroll" Logic
+  useEffect(() => {
+    const controlNavbar = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        // Scrolling down & passed a threshold
+        setIsVisible(false);
+      } else {
+        // Scrolling up
+        setIsVisible(true);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', controlNavbar);
+    return () => window.removeEventListener('scroll', controlNavbar);
+  }, [lastScrollY]);
+
+  // 2. Handle Click Outside (Existing Logic)
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
@@ -36,39 +59,40 @@ const Navbar = () => {
   return (
     <nav
       ref={navRef}
-      className="
-        sticky top-0 z-50
-        bg-white/90 dark:bg-slate-950/80
-        border-b border-default
-        transition-colors
-      "
+      className={`
+        sticky top-0 z-50 py-2
+        bg-white dark:bg-slate-950
+        border-b border-slate-200 dark:border-slate-800
+        transition-all duration-300 ease-in-out
+        ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}
+      `}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-
-          {/* LEFT */}
-          <NavLogo />
-
-          {/* RIGHT */}
-          <div className="flex items-center gap-4">
-
-            {/* Desktop Menu */}
-            <div className="hidden lg:flex items-center gap-4">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center gap-6">
+            <div className="flex-shrink-0">
+              <NavLogo />
+            </div>
+            <div className="hidden lg:block">
               <DesktopNav active={active} setActive={setActive} />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden lg:flex items-center gap-3">
               <NavAuth />
             </div>
-
-            {/* Theme Toggle */}
-            <ThemeToggle />
-
-            {/* Mobile Menu */}
-            <MobileNav
-              open={mobileOpen}
-              setOpen={setMobileOpen}
-              user={user}
-              isAuthenticated={isAuthenticated}
-              onLogout={handleLogout}
-            />
+            <div className="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-700" />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <MobileNav
+                open={mobileOpen}
+                setOpen={setMobileOpen}
+                user={user}
+                isAuthenticated={isAuthenticated}
+                onLogout={handleLogout}
+              />
+            </div>
           </div>
         </div>
       </div>
