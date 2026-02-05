@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getCourses } from '../../../api/courseService';
-import { ebookService } from '../../../api/ebookService'; 
+import { getCourses } from '../../api/courseService';
+import { ebookService } from '../../api/ebookService'; 
 import { ROUTES } from '@/src/routes/routes';
 
 interface SearchOverlayProps {

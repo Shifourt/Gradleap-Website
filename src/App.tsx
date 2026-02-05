@@ -10,6 +10,7 @@ import Navbar from '../src/components/navbar/Navbar';
 import Footer from '../src/components/Footer';
 import ProtectedRoute from '../src/components/ProtectedRoute';
 import LoadingPage from './pages/LoadingPage';
+import MobileSearchFAB from './components/search/MobileSearchFAB';
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Home'));
@@ -48,6 +49,8 @@ const MainLayout: React.FC = () => {
       <main className="flex-grow">
         <Outlet />
       </main>
+      {/* Add the Mobile Search Component here */}
+      <MobileSearchFAB />
       <Footer />
     </div>
   );

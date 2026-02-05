@@ -20,7 +20,7 @@ const Home = () => {
       
       {/* 1. THE GLOBAL ALIVE ELEMENT */}
       {/* This sits behind everything with Z-Index 0 */}
-      <NeuralCircuitBackground />
+      {/* <NeuralCircuitBackground /> */}
 
       {/* 2. PAGE CONTENT */}
       {/* z-10 ensures text/buttons are clickable and above the canvas */}

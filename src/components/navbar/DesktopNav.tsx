@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import ExploreMegaMenu from './ExploreMegaMenu';
 // Make sure this path points to where you saved the SearchBar file
-import SearchBar from './search/SearchBar';
+import SearchBar from '../search/SearchBar';
 
 interface DesktopNavProps {
   active: string | null;

@@ -5,7 +5,6 @@ export const getCourses = async (): Promise<any[]> => {
 };
 
 export const getLiveClasses = async (): Promise<any[]> => {
-  // Assuming live classes come from the same endpoint filtered or a specific one
   return api.get('/courses/').then(res => {
     return res.data.filter((c: any) => c.course_type === 'LIVE');
   });

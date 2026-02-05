@@ -7,7 +7,7 @@ const TrainerCard = ({ trainer }: { trainer: any }) => (
   <motion.div 
     whileHover={{ y: -10 }} 
     whileTap={{ cursor: "grabbing" }}
-    className="h-full min-h-[420px] w-[300px] md:w-[400px] bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col overflow-hidden group shrink-0 select-none relative hover:z-50"
+    className="h-full min-h-[420px] w-[300px] md:w-[400px] rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl transition-all duration-500 flex flex-col overflow-hidden group shrink-0 select-none relative hover:z-50"
   >
     {/* Image Area */}
     <div className="relative h-52 md:h-60 overflow-hidden bg-slate-100 dark:bg-slate-800 pointer-events-none">
