@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
-// 1. Import useLocation
-import { Link, useLocation } from 'react-router-dom'; 
+import { Link } from 'react-router-dom';
 import { getCourses } from '../../api/courseService';
 import { ebookService } from '../../api/ebookService'; 
 import { ROUTES } from '@/src/routes/routes';
@@ -19,17 +18,8 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
   const [courseResults, setCourseResults] = useState<any[]>([]);
   const [bookResults, setBookResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  
-  // 2. Initialize location
-  const location = useLocation();
 
-  // 3. Effect to close overlay on route change
-  useEffect(() => {
-    if (isOpen) {
-      onClose();
-    }
-  }, [location.pathname]); // Fires whenever the path changes
-
+  // Helper: Generate Course URL
   const getCourseUrl = (course: any) => {
     const isLive = course.course_type === "LIVE";
     return isLive 
@@ -37,6 +27,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
       : `/courses/recorded/${course.slug}`;
   };
 
+  // Search Logic
   useEffect(() => {
     if (!query) {
       setCourseResults([]);
@@ -46,20 +37,14 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
 
     const timer = setTimeout(() => {
       setLoading(true);
-      
-      Promise.all([
-        getCourses(),
-        ebookService.getAllEbooks()
-      ])
+      Promise.all([getCourses(), ebookService.getAllEbooks()])
         .then(([courses, books]) => {
           const filteredCourses = courses.filter((c: any) => 
             c.title.toLowerCase().includes(query.toLowerCase())
           );
-          
           const filteredBooks = books.filter((b: any) => 
             b.title.toLowerCase().includes(query.toLowerCase())
           );
-          
           setCourseResults(filteredCourses.slice(0, 5));
           setBookResults(filteredBooks.slice(0, 5));
         })
@@ -76,6 +61,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
     <AnimatePresence>
       {isOpen && (
         <>
+          {/* Backdrop - Click to close */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -84,6 +70,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9998]"
           />
 
+          {/* Search Panel */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -95,7 +82,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                 <div className="space-y-6">
                    {courseResults.length > 0 && (
                      <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-600 mb-3 flex items-center gap-2">
+                        <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-3 flex items-center gap-2">
                           <GraduationCap className="w-3.5 h-3.5" /> Featured Courses
                         </h3>
                         <div className="space-y-1">
@@ -114,7 +101,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
 
                    {bookResults.length > 0 && (
                      <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-600 mb-3 flex items-center gap-2">
+                        <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-3 flex items-center gap-2">
                           <BookOpen className="w-3.5 h-3.5" /> Books & Resources
                         </h3>
                         <div className="space-y-1">
@@ -135,7 +122,6 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                      <div className="py-12 text-center">
                         <Search className="w-8 h-8 text-slate-300 mx-auto mb-3" />
                         <p className="text-sm text-slate-500 font-medium">No matches found for "{query}"</p>
-                        <p className="text-xs text-slate-400">Try checking your spelling or use different keywords.</p>
                      </div>
                    )}
                 </div>
@@ -149,6 +135,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                       {TRENDING_TAGS.map(tag => (
                         <button 
                           key={tag} 
+                          onClick={() => { /* You can add logic to set query to the tag here if you want */ }}
                           className="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-blue-600 hover:text-white transition-all duration-200"
                         >
                           {tag}
@@ -160,7 +147,6 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                   <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Quick Links</h3>
                     <div className="space-y-3">
-                        {/* 4. Pass onClose to QuickLinks */}
                         <QuickLink to={ROUTES.COURSES} label="Browse all Courses" onClose={onClose} />
                         <QuickLink to={ROUTES.EBOOKS} label="View Library" onClose={onClose} />
                         <QuickLink to={ROUTES.CONSULTANCY} label="Talk to an Expert" onClose={onClose} />
@@ -176,8 +162,6 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
   );
 };
 
-// --- Sub-Components ---
-
 const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, type: string, onClose: () => void }) => (
   <Link 
     to={to} 
@@ -185,7 +169,7 @@ const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, t
     className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl group transition-all"
   >
     <div className="flex items-center gap-3">
-      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-colors">
+      <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
         <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600" />
       </div>
       <div>
@@ -199,11 +183,10 @@ const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, t
   </Link>
 );
 
-// 5. Added onClose to QuickLink props
 const QuickLink = ({ to, label, onClose }: { to: string, label: string, onClose: () => void }) => (
   <Link 
     to={to} 
-    onClick={onClose} // 6. Trigger onClose here
+    onClick={onClose}
     className="flex items-center justify-between text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors"
   >
     {label} <ArrowRight className="w-3 h-3" />
