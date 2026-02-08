@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCourses } from '../../api/courseService';
-import { ebookService } from '../../api/ebookService'; 
+import { bookService } from '../../api/bookService'; 
 import { ROUTES } from '@/src/routes/routes';
 
 interface SearchOverlayProps {
@@ -37,7 +37,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
 
     const timer = setTimeout(() => {
       setLoading(true);
-      Promise.all([getCourses(), ebookService.getAllEbooks()])
+      Promise.all([getCourses(), bookService.getAllBooks()])
         .then(([courses, books]) => {
           const filteredCourses = courses.filter((c: any) => 
             c.title.toLowerCase().includes(query.toLowerCase())

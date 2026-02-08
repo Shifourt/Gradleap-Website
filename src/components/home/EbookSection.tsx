@@ -3,16 +3,16 @@ import { motion } from 'framer-motion';
 import { ArrowRight, BookMarked, Sparkles, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
-import EbookCard from '../EbookCard';
-import { ebookService } from '../../api/ebookService';
+import BookCard from '../BookCard';
+import { bookService } from '../../api/bookService';
 
 const EbookSection = () => {
-  const [featuredEbooks, setFeaturedEbooks] = useState<any[]>([]);
+  const [featuredBooks, setFeaturedBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    ebookService.getAllEbooks()
-      .then(data => setFeaturedEbooks(data.slice(0, 3)))
+    bookService.getAllBooks()
+      .then(data => setFeaturedBooks(data.slice(0, 3)))
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, []);
@@ -40,8 +40,8 @@ const EbookSection = () => {
           <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" /></div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {featuredEbooks.map((ebook) => (
-              <EbookCard key={ebook.id} {...ebook} />
+            {featuredBooks.map((book) => (
+              <BookCard key={book.id} {...book} />
             ))}
           </div>
         )}

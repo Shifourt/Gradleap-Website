@@ -18,8 +18,8 @@ const Login = lazy(() => import('../src/pages/Login'));
 const Register = lazy(() => import('../src/pages/Register'));
 const CoursesPage = lazy(() => import('../src/pages/Courses'));
 const CourseDetail = lazy(() => import('../src/pages/courseDetail/CourseDetail'));
-const EBooks = lazy(() => import('../src/pages/E-books'));
-const EbookDetail = lazy(() => import('../src/pages/EbookDetail'));
+const Books = lazy(() => import('../src/pages/books'));
+const BookDetail = lazy(() => import('../src/pages/BookDetail'));
 const Consultation = lazy(() => import('../src/pages/Consultation'));
 const Profile = lazy(() => import('../src/pages/Dashboard/Profile'));
 const DashboardLayout = lazy(() => import('./pages/Dashboard/DashboardLayout'));
@@ -97,8 +97,8 @@ const App: React.FC = () => {
               <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
               <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
               <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
-              <Route path={ROUTES.EBOOKS} element={<EBooks title="E-books" />} />
-              <Route path={ROUTES.EbookDetail} element={<EbookDetail title="EbookDetail" />} />
+              <Route path={ROUTES.EBOOKS} element={<Books title="books" />} />
+              <Route path={ROUTES.EbookDetail} element={<BookDetail title="EbookDetail" />} />
               <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
               <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
               <Route path={ROUTES.SERVICES} element={<Services />} />
