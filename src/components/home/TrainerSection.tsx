@@ -37,7 +37,7 @@ const TrainerCard = ({ trainer }: { trainer: any }) => (
     <div className="w-full pt-4 border-t border-slate-50 dark:border-slate-800 space-y-2">
       <div className="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
         <Mail size={12} className="text-primary" />
-        <span className="text-[11px] font-medium truncate">{trainer.email}</span>
+        {/* <span className="text-[11px] font-medium truncate">{trainer.email}</span> */}
       </div>
     </div>
   </div>
