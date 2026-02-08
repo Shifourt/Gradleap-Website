@@ -1,7 +1,7 @@
 // src/hooks/useEnrolledCourses.ts
 import { useState, useEffect, useMemo } from "react";
 import { getCourses, getCourseBySlug } from "../api/courseService";
-import { ebookService } from "../api/ebookService"; // Ensure this path is correct
+import { bookService } from "../api/bookService"; // Ensure this path is correct
 
 export const useEnrolledCourses = (user: any) => {
   const [allEnrolledCourses, setAllEnrolledCourses] = useState<any[]>([]);
@@ -31,7 +31,7 @@ export const useEnrolledCourses = (user: any) => {
         setAllEnrolledCourses(detailedCourses);
 
         // --- FETCH EBOOKS ---
-        const allEbooks = await ebookService.getAllEbooks();
+        const allEbooks = await bookService.getAllBooks();
         const myEbooks = allEbooks.filter((eb: any) => ebookIds.includes(eb.id));
         setEnrolledEbooks(myEbooks);
 
