@@ -18,6 +18,9 @@ const PaymentVerification: React.FC = () => {
     const verifyPayment = async () => {
       // 1. Vacuum up ALL parameters from the URL (including tran_id and val_id)
       const params = Object.fromEntries(searchParams.entries());
+      if (params.val_id && typeof params.val_id === 'string') {
+        params.val_id = params.val_id.replace(/[\[\]'"]/g, '');
+      }
 
       try {
         // 2. Send both tran_id and val_id to the backend
@@ -42,7 +45,7 @@ const PaymentVerification: React.FC = () => {
       }
     };
 
-    // 3. ✅ FIXED: Now officially checks for 'val_id' as a valid trigger for SSLCommerz
+    // 3.'val_id' as a valid trigger for SSLCommerz
     if (searchParams.has('tran_id') || searchParams.has('val_id') || searchParams.has('invoice_number')) {
       verifyPayment();
     } else {
