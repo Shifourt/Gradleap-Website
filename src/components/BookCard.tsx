@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ShoppingCart, Box, Smartphone, Check, XCircle } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
+import { SmartImage } from './SmartImage'; // Adjust path as necessary
 
 const BookCard = ({ 
   id, 
@@ -21,12 +22,10 @@ const BookCard = ({
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  const setIsOpen = useCartStore((state) => state.setIsOpen); // To open sidebar on add
+  const setIsOpen = useCartStore((state) => state.setIsOpen); 
   const navigate = useNavigate();
 
-  // Check if this item is in cart (matching ID and Type)
   const isItemInCart = cart.some((item) => item.id === id && item.product_type === product_type);
-
   const imageSrc = thumbnail || thumbnail_url;
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -57,9 +56,11 @@ const BookCard = ({
     >
       {/* Image Section */}
       <div className="block relative aspect-[3/4] overflow-hidden bg-slate-100 dark:bg-slate-950">
-        <img 
+        {/* ENFORCED CONDITION: SmartImage checks for 100KB limit */}
+        <SmartImage 
           src={imageSrc} 
           alt={title} 
+          maxSizeKB={100}
           className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 
             ${!is_in_stock ? "opacity-50 grayscale" : ""}`} 
         />
@@ -91,7 +92,6 @@ const BookCard = ({
       <div className="p-6 flex flex-col flex-grow">
         <div className="flex justify-between items-start mb-1">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{author}</p>
-            {/* Show stock count only for Physical items that are in stock */}
             {product_type === 'PHYSICAL' && is_in_stock && stock > 0 && (
                 <span className="text-[9px] font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-md uppercase tracking-tight">
                     {stock} left

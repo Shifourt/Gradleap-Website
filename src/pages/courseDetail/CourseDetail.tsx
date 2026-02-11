@@ -13,6 +13,7 @@ import CourseHeader from './CourseHeader';
 import CourseSidebar from './CourseSidebar';
 import RecordedCurriculum from './RecordedCurriculum';
 import LiveBatchSchedule from './LiveBatchSchedule';
+import { SmartImage } from '../../components/SmartImage';
 
 // Types
 import { Course } from '@/src/utils/types';
@@ -22,7 +23,6 @@ const CourseDetail: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   
-  // Zustand Store
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
   const setIsOpen = useCartStore((state) => state.setIsOpen);
@@ -30,12 +30,10 @@ const CourseDetail: React.FC = () => {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if already in cart
   const isItemInCart = useMemo(() => {
     return cart.some((item) => item.slug === slug && (item.product_type === 'recorded' || item.product_type === 'live'));
   }, [cart, slug]);
 
-  // Check enrollment
   const isEnrolled = useMemo(() => {
     if (!user || !course) return false;
     const purchasedKey = `purchased_${user.username}`;
@@ -53,7 +51,7 @@ const CourseDetail: React.FC = () => {
       slug: course.slug,
       price: course.price,
       discounted_price: course.discounted_price,
-      thumbnail: course.thumbnail || course.cover_image, // Fallback logic
+      thumbnail: course.thumbnail || course.cover_image,
       product_type: type as any,
       quantity: 1
     });
@@ -100,14 +98,11 @@ const CourseDetail: React.FC = () => {
       {/* 1. Header Section */}
       <CourseHeader course={course} />
 
-      {/* 2. Main Content Grid */}
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
-          {/* LEFT COLUMN: Info & Curriculum */}
           <div className="lg:col-span-7 space-y-12">
             
-            {/* Description */}
             <section className="prose prose-slate dark:prose-invert max-w-none">
               <div className="flex items-center gap-3 mb-6">
                 <Info className="text-primary" size={24} />
@@ -121,18 +116,23 @@ const CourseDetail: React.FC = () => {
               />
             </section>
 
-            {/* DYNAMIC SECTION: Live vs Recorded */}
             {course.course_type === 'LIVE' ? (
               <LiveBatchSchedule course={course} />
             ) : (
               <RecordedCurriculum course={course} />
             )}
 
-            {/* Instructor Info */}
+            {/* Instructor Info Section Updated */}
             <section className="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800">
               <div className="flex flex-col md:flex-row gap-8 items-center">
                 <div className="w-32 h-32 rounded-3xl bg-primary/20 flex-shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl">
-                   <img src={`https://ui-avatars.com/api/?name=${course.instructor_name}&background=0D8ABC&color=fff`} alt="Mentor" className="w-full h-full object-cover"/>
+                   {/* ENFORCED CONDITION: SmartImage with 100KB limit for Avatars */}
+                   <SmartImage 
+                      src={`https://ui-avatars.com/api/?name=${course.instructor_name}&background=0D8ABC&color=fff`} 
+                      alt="Mentor" 
+                      maxSizeKB={100}
+                      className="w-full h-full object-cover"
+                   />
                 </div>
                 <div>
                   <h3 className="text-2xl font-black dark:text-white uppercase tracking-tighter">Meet Your Lead Mentor</h3>
@@ -145,7 +145,6 @@ const CourseDetail: React.FC = () => {
             </section>
           </div>
 
-          {/* RIGHT COLUMN: Sidebar */}
           <div className="lg:col-span-5 relative">
             <CourseSidebar 
               course={course}
@@ -155,7 +154,6 @@ const CourseDetail: React.FC = () => {
               handleBuyNow={handleBuyNow}
             />
           </div>
-
         </div>
       </div>
     </div>

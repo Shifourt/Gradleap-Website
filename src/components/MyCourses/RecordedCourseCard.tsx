@@ -2,14 +2,17 @@ import React from "react";
 import { ArrowRight, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../routes/routes";
+import { SmartImage } from "../SmartImage"; // Adjust path based on your folder structure
 
 const RecordedCourseCard = ({ course }: any) => {
   return (
     <div className="card overflow-hidden hover:shadow-lg transition">
-
-      <img
+      
+      {/* ENFORCED CONDITION: SmartImage with 100KB limit */}
+      <SmartImage
         src={course.image}
         alt={course.title}
+        maxSizeKB={100}
         className="h-40 w-full object-cover"
       />
 

@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowRight, BarChart, Video, PlayCircle, Globe, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { SmartImage } from "./SmartImage"; // Ensure the path matches your project structure
 
 const CourseCard = ({ course }: { course: any }) => {
   const isLive = course.course_type === "LIVE" || course.course_type === "RECORDED" ? course.course_type === "LIVE" : false;
@@ -15,11 +16,14 @@ const CourseCard = ({ course }: { course: any }) => {
       className="group flex flex-col h-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-100 dark:border-slate-800/50 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] transition-all duration-500"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
-        <img
+        {/* ENFORCED CONDITION: SmartImage with global 100KB limit */}
+        <SmartImage
           src={course.thumbnail}
           alt={course.title}
+          maxSizeKB={100}
           className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
         />
+        
         <div className="absolute top-4 left-4 flex gap-2">
           <span className="px-3 py-1.5 text-[10px] font-black tracking-widest text-white bg-black/40 backdrop-blur-md rounded-xl uppercase border border-white/20">
             {course.category?.name}

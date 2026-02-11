@@ -2,6 +2,7 @@ import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from "rollup-plugin-visualizer";
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
@@ -13,6 +14,13 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [
         react(), 
+        ViteImageOptimizer({
+          // Global condition: Aggressively compress to try and hit low sizes
+          png: { quality: 70 },
+          jpeg: { quality: 70 },
+          webp: { lossless: true },
+          // You can also log files that remain too big
+        }),
         visualizer({ 
           open: true, 
           gzipSize: true,

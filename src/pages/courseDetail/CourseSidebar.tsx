@@ -1,4 +1,3 @@
-// components/CourseSidebar.tsx
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
@@ -6,6 +5,7 @@ import {
   Clock, CheckCircle2, ShieldCheck 
 } from 'lucide-react';
 import { Course } from '@/src/utils/types';
+import { SmartImage } from '../../components/SmartImage'; // Adjust path as needed
 
 interface CourseSidebarProps {
   course: Course;
@@ -24,19 +24,21 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
     <div className="sticky top-32">
       <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] overflow-hidden shadow-2xl">
         
-        {/* Thumbnail Preview */}
+        {/* Thumbnail Preview with Global 100KB Condition */}
         <div 
-          className="relative aspect-video group cursor-pointer" 
+          className="relative aspect-video group cursor-pointer overflow-hidden" 
           onClick={() => course.video_preview_url && window.open(course.video_preview_url, '_blank')}
         >
-          <img 
+          <SmartImage 
             src={course.thumbnail} 
             alt={course.title} 
+            maxSizeKB={100}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
           />
+          
           {course.video_preview_url && (
-            <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary shadow-xl">
+            <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center transition-opacity group-hover:bg-slate-900/50">
+              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-primary shadow-xl transform transition-transform group-hover:scale-110">
                 <PlayCircle size={32} fill="currentColor" />
               </div>
             </div>

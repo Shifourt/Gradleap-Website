@@ -2,14 +2,14 @@ import React from "react";
 import { Calendar, Clock, Video, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../routes/routes";
+import { SmartImage } from "../SmartImage"; // Adjust the path to where your SmartImage is saved
 
 const LiveOwnedCourseCard = ({ live }: any) => {
-  // ১. আপনার JSON-এ ফিল্ডটির নাম 'live_sessions', 'sessions' নয়
+  // ১. আপনার JSON-এ ফিল্ডটির নাম 'live_sessions', 'sessions' নয়
   const activeBatch = live.batches?.[0];
   const liveSessions = activeBatch?.live_sessions || [];
   
-  // ২. আপনার দেওয়া JSON রেসপন্সে কোনো 'link' বা 'meeting_link' ফিল্ড নেই। 
-  // তবে অ্যাডমিন প্যানেলে যেহেতু আছে, তাই এটি 'meeting_link' হওয়ার সম্ভাবনা ১০০%।
+  // ২. আপনার দেওয়া JSON রেসপন্সে কোনো 'link' বা 'meeting_link' ফিল্ড নেই। 
   const sessionWithLink = liveSessions.find((s: any) => s.meeting_link || s.link);
   const displaySession = sessionWithLink || liveSessions[0];
 
@@ -28,7 +28,13 @@ const LiveOwnedCourseCard = ({ live }: any) => {
       <div className="flex flex-col lg:flex-row gap-8">
         {/* --- Image Container --- */}
         <div className="relative shrink-0">
-          <img src={live.thumbnail} alt={live.title} className="w-full lg:w-64 h-40 object-cover rounded-2xl shadow-lg" />
+          {/* ENFORCED CONDITION: SmartImage with 100KB limit */}
+          <SmartImage 
+            src={live.thumbnail} 
+            alt={live.title} 
+            maxSizeKB={100}
+            className="w-full lg:w-64 h-40 object-cover rounded-2xl shadow-lg" 
+          />
         </div>
 
         {/* --- Content Area --- */}

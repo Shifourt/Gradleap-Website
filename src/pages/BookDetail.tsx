@@ -8,6 +8,7 @@ import {
 import { bookService } from "../api/bookService";
 import { useCartStore } from "../store/useCartStore";
 import { motion } from 'framer-motion';
+import { SmartImage } from "../components/SmartImage"; // Adjust path as needed
 
 const BookDetail: React.FC = () => {
   const { slug } = useParams();
@@ -19,7 +20,6 @@ const BookDetail: React.FC = () => {
   const cart = useCartStore((state) => state.cart);
   const setIsOpen = useCartStore((state) => state.setIsOpen);
 
-  // Check if item is in cart
   const isItemInCart = cart.some(
     (item) => item.slug === slug && item.product_type === book?.product_type
   );
@@ -89,9 +89,11 @@ const BookDetail: React.FC = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="aspect-[3/4] rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group"
               >
-                <img 
+                {/* ENFORCED CONDITION: SmartImage with 100KB limit */}
+                <SmartImage 
                   src={book.thumbnail || book.cover_image || 'https://placehold.co/400x600?text=No+Cover'} 
                   alt={book.title} 
+                  maxSizeKB={100}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
                 />
               </motion.div>
@@ -101,23 +103,22 @@ const BookDetail: React.FC = () => {
                  {[
                    { 
                      label: 'Format', 
-                     value: book.product_type || 'Standard', // Fallback added
+                     value: book.product_type || 'Standard', 
                      icon: book.product_type === 'DIGITAL' ? <Download size={14}/> : <Truck size={14}/> 
                    },
                    { 
                      label: 'Pages', 
-                     // FIX: If book.pages is null/undefined, show 'N/A' instead of 'undefined Pages'
                      value: book.pages ? `${book.pages} Pages` : 'N/A', 
                      icon: <BookOpen size={14}/> 
                    },
                    { 
                      label: 'Language', 
-                     value: book.language || 'English', // Fallback added
+                     value: book.language || 'English', 
                      icon: <Globe size={14}/> 
                    },
                    { 
                      label: 'ISBN', 
-                     value: book.isbn || 'N/A', // Fallback added
+                     value: book.isbn || 'N/A', 
                      icon: <Hash size={14}/> 
                    }
                  ].map((spec, i) => (
@@ -217,7 +218,6 @@ const BookDetail: React.FC = () => {
                         </div>
                         <div 
                           className="text-slate-600 dark:text-slate-300 text-lg leading-relaxed font-medium prose dark:prose-invert max-w-none"
-                          // Fallback if description is empty
                           dangerouslySetInnerHTML={{ __html: book.description || "<p>No description available.</p>" }} 
                         />
                     </section>

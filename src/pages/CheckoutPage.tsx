@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import Bikash from '../assets/bikash.png';
 import { useNotification } from "../components/NotificationContext";
 import { useCartStore } from "../store/useCartStore";
+import { SmartImage } from "../components/SmartImage";
 
 const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
@@ -97,7 +98,7 @@ const CheckoutPage: React.FC = () => {
                     key={`${item.product_type}-${item.id}`}
                     className="flex gap-4 md:gap-6 pb-6 border-b border-slate-50 dark:border-slate-800 last:border-0 group"
                   >
-                    <img src={item.thumbnail} alt="" className="w-20 h-28 md:w-24 md:h-32 object-cover rounded-xl shadow-md" />
+                    <SmartImage src={item.thumbnail} alt="" className="w-20 h-28 md:w-24 md:h-32 object-cover rounded-xl shadow-md" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, ArrowRight, CreditCard } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useNavigate } from 'react-router-dom';
+import { SmartImage } from './SmartImage';
 
 const CartSidebar = () => {
   const { isOpen, setIsOpen, cart, removeFromCart, getTotal } = useCartStore();
@@ -64,7 +65,7 @@ const CartSidebar = () => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {cart.map((item) => (
                 <div key={`${item.product_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
-                  <img src={item.thumbnail} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+                  <SmartImage src={item.thumbnail} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
                   <div className="flex-1 min-w-0">
                     <span className="text-[9px] font-black text-primary uppercase tracking-tighter bg-primary/5 px-2 py-0.5 rounded-md">
                       {item.product_type}
