@@ -5,71 +5,58 @@ import { useCartStore } from '../store/useCartStore';
 import api from '../api/axios';
 
 const PaymentVerification: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams(); // To catch any URL parameters from the gateway
   
-  const [verificationStatus, setVerificationStatus] = useState<'loading' | 'success' | 'failed'>('loading');
-  const [errorMessage, setErrorMessage] = useState('');
+  // States matching the backend dev's logic flow
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<'success' | 'failed' | null>(null);
 
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
-    const verifyTransaction = async () => {
-      // 1. Get the order ID we saved right before sending them to the gateway
-      const pendingOrderId = localStorage.getItem('pending_order_id');
-      
-      if (!pendingOrderId) {
-        setVerificationStatus('failed');
-        setErrorMessage("No pending order found in your browser session.");
-        return;
-      }
+    const verifyPayment = async () => {
+      // 1. Capture ALL parameters from the URL automatically
+      const params = Object.fromEntries(searchParams.entries());
 
       try {
-        /* ⚠️ BACKEND DEV INTEGRATION POINT ⚠️
-          Change this URL to whatever the backend developer provides.
-          Example: await api.post('/payment-verify/', { order_id: pendingOrderId });
-          Or using the previous documentation: await api.get(`/order/orders/${pendingOrderId}/`);
-        */
-        const res = await api.get(`/order/orders/${pendingOrderId}/`);
-        
-        // Let's assume the backend returns the order with a status of 'COMPLETED'
-        if (res.data.status === 'COMPLETED' || res.data.payment_info?.status === 'success') {
-          // ✅ Payment Success! Wipe the cart and clean up local storage
+        // 2. Call the new Verify API
+        const res = await api.post('/order/orders/verify_payment/', params);
+
+        if (res.data.status === 'success') {
+          // ✅ Clear cart, then REDIRECT to success page
           await clearCart();
           localStorage.removeItem('pending_order_id');
-          setVerificationStatus('success');
-        } else if (res.data.status === 'FAILED' || res.data.status === 'CANCELLED') {
-          // ❌ Payment Failed or Cancelled
-          setVerificationStatus('failed');
-          setErrorMessage("The transaction was declined or cancelled.");
+          navigate(`/order-success?id=${params.id}`); 
         } else {
-          // ⏳ Still Pending (Sometimes gateways take a few seconds to ping the server)
-          // You could implement a retry loop here, but for now we will mark it failed or ask them to refresh.
-          setVerificationStatus('failed');
-          setErrorMessage("Payment is still processing. Please check your dashboard in a few minutes.");
+          // ❌ REDIRECT to failed page
+          navigate(`/order-failed?id=${params.id}`);
         }
-
-      } catch (error: any) {
+      } catch (error) {
         console.error("Verification Error:", error);
-        setVerificationStatus('failed');
-        setErrorMessage(error.response?.data?.message || "Failed to contact the verification server.");
+        // ❌ REDIRECT to failed page on crash
+        navigate('/order-failed');
+      } finally {
+        setLoading(false);
       }
     };
 
-    // Small timeout to ensure the backend webhook had time to process the payment
-    const timer = setTimeout(() => {
-      verifyTransaction();
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, [clearCart]);
+    // 3. Exact trigger condition provided by your backend developer
+    if (searchParams.has('tran_id') || searchParams.has('invoice_number')) {
+      verifyPayment();
+    } else {
+      // If URL doesn't have the required params, stop loading and fail
+      setLoading(false);
+      setStatus('failed');
+    }
+  }, [searchParams, clearCart]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 border border-slate-100 dark:border-slate-800 shadow-2xl text-center relative overflow-hidden">
         
         {/* LOADING STATE */}
-        {verificationStatus === 'loading' && (
+        {loading && (
           <div className="flex flex-col items-center animate-in fade-in duration-500">
             <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6 relative">
               <Loader2 className="animate-spin text-primary absolute" size={40} />
@@ -84,7 +71,7 @@ const PaymentVerification: React.FC = () => {
         )}
 
         {/* SUCCESS STATE */}
-        {verificationStatus === 'success' && (
+        {!loading && status === 'success' && (
           <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
             <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
               <CheckCircle2 className="text-emerald-500" size={48} />
@@ -105,7 +92,7 @@ const PaymentVerification: React.FC = () => {
         )}
 
         {/* FAILED STATE */}
-        {verificationStatus === 'failed' && (
+        {!loading && status === 'failed' && (
           <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
             <div className="w-24 h-24 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
               <XCircle className="text-red-500" size={48} />
@@ -114,15 +101,9 @@ const PaymentVerification: React.FC = () => {
               Verification Failed
             </h2>
             <p className="text-slate-500 text-sm font-medium mb-8">
-              {errorMessage}
+              We couldn't verify this transaction or it was declined by the gateway.
             </p>
             <div className="flex flex-col w-full gap-3">
-              <button 
-                onClick={() => window.location.reload()}
-                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
-              >
-                <RefreshCcw size={16} /> Try Verifying Again
-              </button>
               <button 
                 onClick={() => navigate('/checkout')}
                 className="w-full bg-primary text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
