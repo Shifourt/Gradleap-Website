@@ -22,6 +22,7 @@ const CheckoutPage: React.FC = () => {
   const [country, setCountry] = useState("Bangladesh");
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Payment Gateway State
   const [selectedGateway, setSelectedGateway] = useState<'paystation' | 'sslcommerz'>('paystation');
 
   const pricing = useMemo(() => {
@@ -46,7 +47,7 @@ const CheckoutPage: React.FC = () => {
     );
   }
 
-const handlePayment = async () => {
+  const handlePayment = async () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { redirectTo: `/checkout` } });
       return;
@@ -66,28 +67,29 @@ const handlePayment = async () => {
         shipping_postcode: postcode,
         shipping_country: country,
         shipping_phone: userPhone,
-        // If you are using the radio buttons we made earlier, change this to: selectedGateway
-        payment_method: "paystation" 
+        // ✅ FIXED: Dynamically sends 'paystation' or 'sslcommerz' based on user selection
+        payment_method: selectedGateway 
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
 
+      // Extract the payment info block from the response
       const paymentInfo = res.data.payment_info || {};
       
-      // ✅ FIXED: Safely grabs the exact 'payment_url' your backend actually sends
-      const redirectUrl = paymentInfo.payment_url || paymentInfo.GatewayPageURL;
+      // Using the documentation-standard 'GatewayPageURL' with a fallback
+      const redirectUrl = paymentInfo.GatewayPageURL || paymentInfo.payment_url;
 
       if (redirectUrl) {
-        // ✅ CRITICAL: Save the exact order ID so the Success Page can verify it later
+        // CRITICAL: Save the Order ID for the final status verification step
         if (res.data.id) {
-          localStorage.setItem('pending_order_id', res.data.id.toString()); 
+          localStorage.setItem('pending_order_id', res.data.id.toString());
         }
         
-        // ✅ Send the user directly to the Paystation Gateway!
+        // Redirect user to the selected Gateway
         window.location.href = redirectUrl;
       } else {
-        console.error("Missing redirect URL in response:", res.data);
-        showNotification("Payment initiated, but no redirect link was provided by the server.", "error");
+        console.error("Missing GatewayPageURL in response:", res.data);
+        showNotification("Checkout initialized, but no redirect link was found.", "error");
       }
     } catch (error: any) {
       console.error("Checkout crash:", error);
@@ -138,7 +140,7 @@ const handlePayment = async () => {
             <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border-2 border-primary/20 shadow-2xl">
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-black tracking-tight text-xl">
-                  <CreditCard className="text-primary" /> Paystation
+                  <CreditCard className="text-primary" /> Checkout
                 </div>
                 <div className="text-right">
                   <span className="text-2xl font-black text-primary">৳{pricing.total.toFixed(2)}</span>
@@ -212,6 +214,7 @@ const handlePayment = async () => {
                     className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
                   />
                 </div>
+                
                 {/* --- PAYMENT GATEWAY SELECTION --- */}
                 <div className="mt-8 mb-6">
                   <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4">
@@ -277,7 +280,11 @@ const handlePayment = async () => {
                     onClick={handlePayment}
                     className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
                   >
-                    {isProcessing ? "Redirecting..." : "Proceed to Paystation"} 
+                    {/* ✅ FIXED: Button dynamically tells user where they are going */}
+                    {isProcessing 
+                      ? "Redirecting..." 
+                      : `Proceed to ${selectedGateway === 'sslcommerz' ? 'SSLCommerz' : 'Paystation'}`
+                    } 
                     <CreditCard size={18} />
                   </button>
                   <p className="text-[9px] text-center text-slate-400 mt-4 uppercase font-bold">Secure SSL Encrypted Transaction</p>
