@@ -8,46 +8,49 @@ const PaymentVerification: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   
-  // States matching the backend dev's logic flow
+  // Single-page states (No extra URLs needed!)
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<'success' | 'failed' | null>(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
     const verifyPayment = async () => {
-      // 1. Capture ALL parameters from the URL automatically
+      // 1. Capture ALL parameters from the gateway URL automatically
       const params = Object.fromEntries(searchParams.entries());
 
       try {
-        // 2. Call the new Verify API
+        // 2. Send those exact parameters to the backend's verify endpoint
         const res = await api.post('/order/orders/verify_payment/', params);
 
         if (res.data.status === 'success') {
-          // ✅ Clear cart, then REDIRECT to success page
+          // ✅ Success: Clear cart and magically change the UI on this exact same page
           await clearCart();
           localStorage.removeItem('pending_order_id');
-          navigate(`/order-success?id=${params.id}`); 
+          setStatus('success');
         } else {
-          // ❌ REDIRECT to failed page
-          navigate(`/order-failed?id=${params.id}`);
+          // ❌ Failure: Change UI to show the error
+          setStatus('failed');
+          setErrorMessage(res.data.message || "The transaction was declined or failed.");
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Verification Error:", error);
-        // ❌ REDIRECT to failed page on crash
-        navigate('/order-failed');
+        setStatus('failed');
+        setErrorMessage(error.response?.data?.message || "Failed to contact the verification server.");
       } finally {
         setLoading(false);
       }
     };
 
     // 3. Exact trigger condition provided by your backend developer
-    if (searchParams.has('tran_id') || searchParams.has('invoice_number')) {
+    if (searchParams.has('tran_id') || searchParams.has('invoice_number') || searchParams.has('status')) {
       verifyPayment();
     } else {
-      // If URL doesn't have the required params, stop loading and fail
+      // If URL doesn't have the required params, stop loading and fail immediately
       setLoading(false);
       setStatus('failed');
+      setErrorMessage("No valid payment information found in the URL.");
     }
   }, [searchParams, clearCart]);
 
@@ -55,7 +58,7 @@ const PaymentVerification: React.FC = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 border border-slate-100 dark:border-slate-800 shadow-2xl text-center relative overflow-hidden">
         
-        {/* LOADING STATE */}
+        {/* ⏳ LOADING STATE */}
         {loading && (
           <div className="flex flex-col items-center animate-in fade-in duration-500">
             <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6 relative">
@@ -70,7 +73,7 @@ const PaymentVerification: React.FC = () => {
           </div>
         )}
 
-        {/* SUCCESS STATE */}
+        {/* ✅ SUCCESS STATE */}
         {!loading && status === 'success' && (
           <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
             <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
@@ -91,7 +94,7 @@ const PaymentVerification: React.FC = () => {
           </div>
         )}
 
-        {/* FAILED STATE */}
+        {/* ❌ FAILED STATE */}
         {!loading && status === 'failed' && (
           <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
             <div className="w-24 h-24 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
@@ -101,9 +104,15 @@ const PaymentVerification: React.FC = () => {
               Verification Failed
             </h2>
             <p className="text-slate-500 text-sm font-medium mb-8">
-              We couldn't verify this transaction or it was declined by the gateway.
+              {errorMessage}
             </p>
             <div className="flex flex-col w-full gap-3">
+              <button 
+                onClick={() => window.location.reload()}
+                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
+              >
+                <RefreshCcw size={16} /> Try Verifying Again
+              </button>
               <button 
                 onClick={() => navigate('/checkout')}
                 className="w-full bg-primary text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
