@@ -1,52 +1,41 @@
-// src/hooks/useEnrolledCourses.ts
-import { useState, useEffect, useMemo } from "react";
-import { getCourses, getCourseBySlug } from "../api/courseService";
-import { bookService } from "../api/bookService"; // Ensure this path is correct
+import { useState, useEffect } from "react";
+import api from "@/src/api/axios";
 
 export const useEnrolledCourses = (user: any) => {
-  const [allEnrolledCourses, setAllEnrolledCourses] = useState<any[]>([]);
+  const [recordedCourses, setRecordedCourses] = useState<any[]>([]);
+  const [liveCourses, setLiveCourses] = useState<any[]>([]);
   const [enrolledEbooks, setEnrolledEbooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchEverything = async () => {
+    const fetchUserLibrary = async () => {
       if (!user) return;
       setLoading(true);
+      
       try {
-        const purchasedKey = `purchased_${user.username}`;
-        const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
-        
-        // Filter IDs by type from your local storage structure
-        const courseIds = purchases.filter((p: any) => p.type === 'recorded' || p.type === 'live').map((p: any) => p.id);
-        const ebookIds = purchases.filter((p: any) => p.type === 'ebook').map((p: any) => p.id);
+        const [coursesRes, batchesRes, booksRes] = await Promise.all([
+          api.get('/my-courses/'),
+          api.get('/my-batches/'),
+          api.get('/my-books/')
+        ]);
 
-        // --- FETCH COURSES ---
-        const allCourses = await getCourses();
-        const myCourseSummaries = allCourses.filter((c: any) => courseIds.includes(c.id));
-        const detailedCourses = await Promise.all(
-          myCourseSummaries.map(async (c: any) => {
-            try { return await getCourseBySlug(c.slug); } catch { return c; }
-          })
-        );
-        setAllEnrolledCourses(detailedCourses);
+        // Log these to your console (F12) to see exactly what the backend sends!
+        console.log("Courses API Response:", coursesRes.data);
 
-        // --- FETCH EBOOKS ---
-        const allEbooks = await bookService.getAllBooks();
-        const myEbooks = allEbooks.filter((eb: any) => ebookIds.includes(eb.id));
-        setEnrolledEbooks(myEbooks);
+        // Robust check: Use .results if it exists, otherwise use .data, otherwise empty array
+        setRecordedCourses(coursesRes.data.results || (Array.isArray(coursesRes.data) ? coursesRes.data : []));
+        setLiveCourses(batchesRes.data.results || (Array.isArray(batchesRes.data) ? batchesRes.data : []));
+        setEnrolledEbooks(booksRes.data.results || (Array.isArray(booksRes.data) ? booksRes.data : []));
 
       } catch (error) {
-        console.error("Error fetching dashboard data:", error);
+        console.error("Fetch Error:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchEverything();
+    fetchUserLibrary();
   }, [user]);
-
-  const recordedCourses = useMemo(() => allEnrolledCourses.filter(c => c.course_type === "RECORDED"), [allEnrolledCourses]);
-  const liveCourses = useMemo(() => allEnrolledCourses.filter(c => c.course_type === "LIVE"), [allEnrolledCourses]);
 
   return { loading, recordedCourses, liveCourses, enrolledEbooks };
 };

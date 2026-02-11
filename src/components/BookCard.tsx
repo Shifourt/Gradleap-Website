@@ -22,27 +22,31 @@ const BookCard = ({
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  const setIsOpen = useCartStore((state) => state.setIsOpen); 
+  // Safely extract setIsOpen
+  const setIsOpen = useCartStore((state: any) => state.setIsOpen); 
   const navigate = useNavigate();
 
-  const isItemInCart = cart.some((item) => item.id === id && item.product_type === product_type);
+  // FIXED: Safely check against the backend's exact cart item structure
+  const isItemInCart = Array.isArray(cart) && cart.some(
+    (item) => item.item_id === id && item.item_type === 'BOOK'
+  );
+  
   const imageSrc = thumbnail || thumbnail_url;
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault(); 
     e.stopPropagation(); 
     
-    addToCart({
-      id,
-      title,
-      slug,
-      price,
-      discounted_price,
-      thumbnail: imageSrc,
-      product_type: product_type,
-      quantity: 1
-    });
-    setIsOpen(true);
+    // FIXED: Only pass the ID and 'EBOOK' to match the store's expected parameters
+    try {
+      await addToCart(id, 'EBOOK');
+      
+      if (typeof setIsOpen === 'function') {
+        setIsOpen(true);
+      }
+    } catch (error) {
+      console.error("Failed to add to cart from card:", error);
+    }
   };
 
   const handleCardClick = () => {
@@ -109,7 +113,7 @@ const BookCard = ({
               <span className="text-[10px] text-slate-400 line-through font-bold">৳{Math.round(price)}</span>
             )}
             <span className="text-xl font-black text-slate-900 dark:text-white">
-              ৳{Math.round(discounted_price)}
+              ৳{Math.round(discounted_price || price || 0)}
             </span>
           </div>
           
@@ -117,7 +121,7 @@ const BookCard = ({
             onClick={handleAddToCart}
             disabled={isItemInCart || !is_in_stock}
             className={`
-              w-10 h-10 rounded-xl transition-all shadow-lg flex items-center justify-center
+              w-10 h-10 rounded-xl transition-all shadow-lg flex items-center justify-center z-10
               ${!is_in_stock 
                 ? "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
                 : isItemInCart 

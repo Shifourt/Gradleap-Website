@@ -19,7 +19,6 @@ interface AuthContextType {
   login: (username: string, password: string) => Promise<{ unverified?: boolean }>;
   logout: () => void;
   updateProfile: (data: any) => Promise<void>; // use any or a specific Profile interface
-  enrollInProduct: (productId: number, type: string) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,18 +26,6 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const enrollInProduct = (productId: number, type: string) => {
-  const purchasedKey = `purchased_${user?.username || 'guest'}`;
-  const currentPurchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
-  
-  const newItem = { id: productId, type, purchaseDate: new Date().toISOString() };
-  
-  // duplicate check
-  if (!currentPurchases.some((item: any) => item.id === productId && item.type === type)) {
-    const updatedPurchases = [...currentPurchases, newItem];
-    localStorage.setItem(purchasedKey, JSON.stringify(updatedPurchases));
-    }
-  };
 
   useEffect(() => {
     const validateToken = async () => {
@@ -117,7 +104,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     <AuthContext.Provider value={{ 
       user, loading, isAuthenticated: !!user, 
       register, verifyOtp, login, logout, updateProfile,
-      enrollInProduct
     }}>
       {children}
     </AuthContext.Provider>

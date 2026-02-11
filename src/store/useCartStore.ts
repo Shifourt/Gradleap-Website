@@ -1,58 +1,116 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-
-export type ProductType = 'ebook' | 'recorded' | 'live';
+import api from '@/src/api/axios';
 
 interface CartItem {
   id: number;
-  title: string;
-  price: string;
-  discounted_price: string;
-  thumbnail: string;
-  product_type: ProductType;
-  quantity: number;
-  slug: string;
+  item_type: string;
+  item_id: number;
+  item_details: {
+    title: string;
+    price: string;
+    discounted_price: string;
+    thumbnail: string;
+  };
 }
 
 interface CartStore {
-  isOpen: boolean;
   cart: CartItem[];
-  setIsOpen: (open: boolean) => void;
-  addToCart: (item: CartItem) => void;
-  removeFromCart: (id: number, type: ProductType) => void;
-  clearCart: () => void;
+  isOpen: boolean;                                     // <-- Added state type
+  setIsOpen: (open: boolean) => void;                  // <-- Added setter type
+  fetchCart: () => Promise<void>;
+  addToCart: (productId: any, type: string) => Promise<void>;
+  removeFromCart: (cartItemId: number) => Promise<void>;
+  clearCart: () => Promise<void>;
   getTotal: () => number;
 }
 
-export const useCartStore = create<CartStore>()(
-  persist(
-    (set, get) => ({
-      isOpen: false,
-      cart: [],
-      setIsOpen: (open) => set({ isOpen: open }),
+const ensureArray = (data: any) => {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.results)) return data.results;
+  return [];
+};
+
+export const useCartStore = create<CartStore>((set, get) => ({
+  cart: [],
+  isOpen: false,                                       // <-- Added initial state
+  setIsOpen: (open: boolean) => set({ isOpen: open }), // <-- Added actual function
+
+  fetchCart: async () => {
+    try {
+      const res = await api.get('/order/cart/');
+      set({ cart: ensureArray(res.data) });
+    } catch (error) {
+      set({ cart: [] });
+    }
+  },
+
+  addToCart: async (productId, type) => {
+    const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' : 
+                      type.toUpperCase() === 'EBOOK' ? 'BOOK' : 'BATCH';
+    
+    const item_id = parseInt(productId, 10);
+
+    // Prevent duplicates if frontend already knows about it
+    const currentCart = get().cart;
+    const exists = currentCart.some(i => i.item_id === item_id && i.item_type === item_type);
+    if (exists) {
+      console.warn("Item already in cart (Frontend check)");
+      return;
+    }
+
+    try {
+      const payload = { item_type, item_id };
+      await api.post('/order/cart/', payload);
       
-      addToCart: (item) => {
-        const currentCart = get().cart;
-        const exists = currentCart.find(i => i.id === item.id && i.product_type === item.product_type);
-        
-        if (!exists) {
-          set({ cart: [...currentCart, item], isOpen: true });
-        } else {
-          // Items like E-books/Courses usually don't need quantity > 1
-          set({ isOpen: true }); 
+      // Success! Fetch the new cart.
+      const res = await api.get('/order/cart/');
+      set({ cart: ensureArray(res.data) });
+      
+    } catch (error: any) {
+      // THE FIX: If the backend says "Already in cart", force a sync anyway!
+      if (error.response?.status === 400) {
+        console.warn("Backend says item is already in cart. Syncing state...");
+        try {
+          const syncRes = await api.get('/order/cart/');
+          set({ cart: ensureArray(syncRes.data) });
+        } catch (syncError) {
+          console.error("Failed to sync cart", syncError);
         }
-      },
-
-      removeFromCart: (id, type) => set((state) => ({
-        cart: state.cart.filter(i => !(i.id === id && i.product_type === type))
-      })),
-
-      clearCart: () => set({ cart: [] }),
-
-      getTotal: () => {
-        return get().cart.reduce((sum, item) => sum + parseFloat(item.discounted_price), 0);
+      } else {
+        console.error("Backend Error Detail:", error.response?.data);
+        throw error;
       }
-    }),
-    { name: 'user-cart-storage' } // Persists cart in LocalStorage
-  )
-);
+    }
+  },
+
+  removeFromCart: async (cartItemId) => {
+    try {
+      await api.delete(`/order/cart/${cartItemId}/`);
+      const res = await api.get('/order/cart/');
+      set({ cart: ensureArray(res.data) });
+    } catch (error) {
+      console.error("Remove failed", error);
+    }
+  },
+
+  clearCart: async () => {
+    try {
+      await api.delete('/order/cart/clear/');
+      set({ cart: [] });
+    } catch (error) {
+      console.error("Clear cart failed", error);
+    }
+  },
+
+  getTotal: () => {
+    const items = get().cart || [];
+    return items.reduce((sum, item) => {
+      const discounted = item.item_details?.discounted_price;
+      const regular = item.item_details?.price;
+      const activePrice = (discounted !== null && discounted !== undefined && discounted !== "") 
+        ? discounted 
+        : regular;
+      return sum + parseFloat(activePrice || "0");
+    }, 0);
+  }
+}));

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'; // Added useEffect
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, ArrowRight, CreditCard } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
@@ -6,17 +6,16 @@ import { useNavigate } from 'react-router-dom';
 import { SmartImage } from './SmartImage';
 
 const CartSidebar = () => {
-  const { isOpen, setIsOpen, cart, removeFromCart, getTotal } = useCartStore();
+  // FIXED: Extracted clearCart from the store
+  const { isOpen, setIsOpen, cart, removeFromCart, clearCart, getTotal } = useCartStore() as any;
   const navigate = useNavigate();
 
   // --- PREVENT SCROLL LOGIC ---
   useEffect(() => {
     if (isOpen) {
-      // Save the current overflow style and set to hidden
       const originalStyle = window.getComputedStyle(document.body).overflow;
       document.body.style.overflow = 'hidden';
       
-      // Cleanup function to restore scroll when sidebar closes or component unmounts
       return () => {
         document.body.style.overflow = originalStyle;
       };
@@ -24,7 +23,7 @@ const CartSidebar = () => {
   }, [isOpen]);
 
   const handleCheckout = () => {
-    setIsOpen(false);
+    if (typeof setIsOpen === 'function') setIsOpen(false);
     navigate(`/checkout`);
   };
 
@@ -35,7 +34,7 @@ const CartSidebar = () => {
           {/* Backdrop */}
           <motion.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setIsOpen(false)}
+            onClick={() => typeof setIsOpen === 'function' && setIsOpen(false)}
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999]"
           />
 
@@ -53,41 +52,70 @@ const CartSidebar = () => {
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">Shopping Cart</h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{cart.length} items added</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                      {Array.isArray(cart) ? cart.length : 0} items added
+                    </p>
+                    
+                    {/* ADDED: Clear All Button */}
+                    {Array.isArray(cart) && cart.length > 0 && (
+                      <>
+                        <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                        <button 
+                          onClick={() => clearCart()}
+                          className="text-[10px] font-black text-red-500 hover:text-red-600 uppercase tracking-widest transition-colors flex items-center gap-1"
+                        >
+                          Clear All
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+              <button 
+                onClick={() => typeof setIsOpen === 'function' && setIsOpen(false)} 
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              >
                 <X size={20} />
               </button>
             </div>
 
             {/* Items List */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {cart.map((item) => (
-                <div key={`${item.product_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
-                  <SmartImage src={item.thumbnail} alt="" className="w-16 h-20 object-cover rounded-lg shadow-sm" />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-[9px] font-black text-primary uppercase tracking-tighter bg-primary/5 px-2 py-0.5 rounded-md">
-                      {item.product_type}
-                    </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">{item.title}</h4>
-                    <p className="text-sm font-black text-slate-900 dark:text-white mt-2">৳{item.discounted_price}</p>
-                  </div>
-                  <div className="flex flex-col justify-between items-end">
-                    <button onClick={() => removeFromCart(item.id, item.product_type)} className="text-slate-300 hover:text-red-500 transition-colors">
-                      <Trash2 size={16} />
-                    </button>
-                    <button 
-                      onClick={() => handleCheckout()}
-                      className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:text-primary transition-all"
-                    >
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
+              {Array.isArray(cart) && cart.map((item) => {
+                const details = item.item_details || {};
+                const displayPrice = details.discounted_price || details.price || "0";
 
-              {cart.length === 0 && (
+                return (
+                  <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
+                    <SmartImage src={details.thumbnail} alt={details.title} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[9px] font-black text-primary uppercase tracking-tighter bg-primary/5 px-2 py-0.5 rounded-md">
+                        {item.item_type}
+                      </span>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">
+                        {details.title || "Unknown Item"}
+                      </h4>
+                      <p className="text-sm font-black text-slate-900 dark:text-white mt-2">
+                        ৳{parseFloat(displayPrice).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex flex-col justify-between items-end">
+                      <button onClick={() => removeFromCart(item.id)} className="text-slate-300 hover:text-red-500 transition-colors">
+                        <Trash2 size={16} />
+                      </button>
+                      <button 
+                        onClick={() => handleCheckout()}
+                        className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:text-primary transition-all"
+                      >
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {(!cart || cart.length === 0) && (
                 <div className="h-full flex flex-col items-center justify-center py-20">
                   <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-200 dark:text-slate-800 mb-4">
                     <ShoppingBag size={40} />
@@ -98,7 +126,7 @@ const CartSidebar = () => {
             </div>
 
             {/* Footer */}
-            {cart.length > 0 && (
+            {cart && cart.length > 0 && (
               <div className="p-8 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950">
                 <div className="flex justify-between items-end mb-6">
                   <span className="text-sm font-bold text-slate-400 uppercase">Subtotal</span>

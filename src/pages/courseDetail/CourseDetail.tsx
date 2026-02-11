@@ -1,4 +1,3 @@
-// CourseDetail.tsx
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Loader2, Info } from 'lucide-react';
@@ -7,6 +6,8 @@ import { Loader2, Info } from 'lucide-react';
 import { getCourseBySlug } from '../../api/courseService';
 import { useAuth } from '../../context/AuthContext';
 import { useCartStore } from '../../store/useCartStore';
+// ✅ IMPORT YOUR NEW HOOK HERE (Adjust the path to where you saved it)
+import { useEnrolledCourses } from '../../hooks/useEnrolledCourses'; 
 
 // Components
 import CourseHeader from './CourseHeader';
@@ -25,41 +26,51 @@ const CourseDetail: React.FC = () => {
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  const setIsOpen = useCartStore((state) => state.setIsOpen);
+  const setIsOpen = useCartStore((state: any) => state.setIsOpen);
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const isItemInCart = useMemo(() => {
-    return cart.some((item) => item.slug === slug && (item.product_type === 'recorded' || item.product_type === 'live'));
-  }, [cart, slug]);
+  // ✅ FETCH ACTUAL BACKEND ENROLLMENTS
+  const { recordedCourses, liveCourses, loading: enrollLoading } = useEnrolledCourses(user);
 
+  const isItemInCart = useMemo(() => {
+    if (!course || !Array.isArray(cart)) return false;
+    const expectedType = course.course_type === 'LIVE' ? 'BATCH' : 'COURSE';
+    return cart.some((item) => item.item_id === course.id && item.item_type === expectedType);
+  }, [cart, course]);
+
+  // ✅ FIXED: Check real backend arrays instead of fake LocalStorage
   const isEnrolled = useMemo(() => {
     if (!user || !course) return false;
-    const purchasedKey = `purchased_${user.username}`;
-    const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
-    return purchases.some((p: any) => p.id === course.id);
-  }, [user, course]);
-
-  const handleAddToCart = () => {
-    if (!course) return;
-    const type = course.course_type === 'LIVE' ? 'live' : 'recorded';
     
-    addToCart({
-      id: course.id,
-      title: course.title,
-      slug: course.slug,
-      price: course.price,
-      discounted_price: course.discounted_price,
-      thumbnail: course.thumbnail || course.cover_image,
-      product_type: type as any,
-      quantity: 1
-    });
-    setIsOpen(true);
+    // Safely check both possible backend return structures (flat objects vs nested relations)
+    const inRecorded = recordedCourses.some((item: any) => item.id === course.id || item.course?.id === course.id);
+    const inLive = liveCourses.some((item: any) => item.id === course.id || item.course?.id === course.id || item.batch?.course?.id === course.id);
+    
+    return inRecorded || inLive;
+  }, [user, course, recordedCourses, liveCourses]);
+
+  const handleAddToCart = async () => {
+    if (!course) return;
+    
+    const type = course.course_type === 'LIVE' ? 'BATCH' : 'RECORDED';
+    
+    try {
+      await addToCart(course.id, type);
+      
+      if (typeof setIsOpen === 'function') {
+        setIsOpen(true);
+      }
+    } catch (error) {
+      console.error("Failed to add course to cart", error);
+    }
   };
 
-  const handleBuyNow = () => {
-    if (!isItemInCart) handleAddToCart();
+  const handleBuyNow = async () => {
+    if (!isEnrolled && !isItemInCart) {
+      await handleAddToCart();
+    }
     navigate('/checkout');
   };
   
@@ -95,7 +106,6 @@ const CourseDetail: React.FC = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
       
-      {/* 1. Header Section */}
       <CourseHeader course={course} />
 
       <div className="max-w-7xl mx-auto px-6 py-16">
@@ -122,11 +132,9 @@ const CourseDetail: React.FC = () => {
               <RecordedCurriculum course={course} />
             )}
 
-            {/* Instructor Info Section Updated */}
             <section className="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800">
               <div className="flex flex-col md:flex-row gap-8 items-center">
                 <div className="w-32 h-32 rounded-3xl bg-primary/20 flex-shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl">
-                   {/* ENFORCED CONDITION: SmartImage with 100KB limit for Avatars */}
                    <SmartImage 
                       src={`https://ui-avatars.com/api/?name=${course.instructor_name}&background=0D8ABC&color=fff`} 
                       alt="Mentor" 
@@ -146,6 +154,7 @@ const CourseDetail: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5 relative">
+            {/* Sidebar remains unchanged, it just receives the corrected boolean */}
             <CourseSidebar 
               course={course}
               isEnrolled={isEnrolled}

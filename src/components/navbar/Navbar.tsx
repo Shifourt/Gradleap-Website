@@ -24,6 +24,13 @@ const Navbar = () => {
   // Zustand Cart State
   const setIsOpen = useCartStore((state) => state.setIsOpen);
   const cart = useCartStore((state) => state.cart);
+  const fetchCart = useCartStore((state) => state.fetchCart);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCart();
+    }
+  }, [isAuthenticated, fetchCart]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {

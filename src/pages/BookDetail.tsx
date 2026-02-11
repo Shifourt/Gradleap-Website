@@ -8,7 +8,7 @@ import {
 import { bookService } from "../api/bookService";
 import { useCartStore } from "../store/useCartStore";
 import { motion } from 'framer-motion';
-import { SmartImage } from "../components/SmartImage"; // Adjust path as needed
+import { SmartImage } from "../components/SmartImage"; 
 
 const BookDetail: React.FC = () => {
   const { slug } = useParams();
@@ -18,10 +18,13 @@ const BookDetail: React.FC = () => {
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  const setIsOpen = useCartStore((state) => state.setIsOpen);
+  
+  // Safely extract setIsOpen if it exists in your store, otherwise it will be undefined
+  const setIsOpen = useCartStore((state: any) => state.setIsOpen);
 
-  const isItemInCart = cart.some(
-    (item) => item.slug === slug && item.product_type === book?.product_type
+  // ✅ ADDED ARRAY CHECK: Safely check if cart is an array before calling .some()
+  const isItemInCart = Array.isArray(cart) && cart.some(
+    (item) => item.item_id === book?.id && item.item_type === 'BOOK'
   );
 
   useEffect(() => { 
@@ -42,23 +45,25 @@ const BookDetail: React.FC = () => {
     fetchBook();
   }, [slug]);
 
-  const handleAddToCart = () => {
+  // FIX 2: Only pass the ID and the 'EBOOK' string as required by useCartStore
+  const handleAddToCart = async () => {
     if (!book) return;
-    addToCart({
-      id: book.id,
-      title: book.title,
-      slug: book.slug,
-      price: book.price,
-      discounted_price: book.discounted_price,
-      thumbnail: book.thumbnail || book.cover_image,
-      product_type: book.product_type,
-      quantity: 1
-    });
-    setIsOpen(true);
+    
+    try {
+      await addToCart(book.id, 'EBOOK');
+      
+      if (typeof setIsOpen === 'function') {
+        setIsOpen(true);
+      }
+    } catch (error) {
+      console.error("Failed to add to cart:", error);
+    }
   };
 
-  const handleBuyNow = () => {
-    if (!isItemInCart) handleAddToCart();
+  const handleBuyNow = async () => {
+    if (!isItemInCart) {
+      await handleAddToCart();
+    }
     navigate('/checkout');
   };
 
@@ -89,7 +94,6 @@ const BookDetail: React.FC = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="aspect-[3/4] rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group"
               >
-                {/* ENFORCED CONDITION: SmartImage with 100KB limit */}
                 <SmartImage 
                   src={book.thumbnail || book.cover_image || 'https://placehold.co/400x600?text=No+Cover'} 
                   alt={book.title} 
@@ -150,11 +154,11 @@ const BookDetail: React.FC = () => {
                 </div>
 
                 <h1 className="text-4xl lg:text-7xl font-black text-slate-900 dark:text-white mb-6 leading-[1] tracking-tighter capitalize">
-                {book.title}
+                  {book.title}
                 </h1>
                 
                 <p className="text-xl text-slate-500 dark:text-slate-400 mb-10 italic">
-                Authored by <span className="text-slate-900 dark:text-white font-bold not-italic underline decoration-primary/30 underline-offset-4">{book.author}</span>
+                  Authored by <span className="text-slate-900 dark:text-white font-bold not-italic underline decoration-primary/30 underline-offset-4">{book.author}</span>
                 </p>
 
                 {/* Pricing Card */}
@@ -170,9 +174,9 @@ const BookDetail: React.FC = () => {
                             </span>
                             <div className="flex items-center gap-3">
                               <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
-                                  ৳{book.discounted_price ? parseFloat(book.discounted_price).toLocaleString() : "0"}
+                                  ৳{book.discounted_price ? parseFloat(book.discounted_price).toLocaleString() : parseFloat(book.price || "0").toLocaleString()}
                               </span>
-                              {book.is_discounted && (
+                              {book.is_discounted && book.price && (
                                   <span className="text-xl text-slate-400 line-through font-bold">৳{parseFloat(book.price).toLocaleString()}</span>
                               )}
                             </div>
