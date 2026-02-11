@@ -1,37 +1,25 @@
-import CourseList from "@/src/components/dashboard/CourseList";
 import DashboardStats from "@/src/components/dashboard/DashboardStats";
 import { useAuth } from "@/src/context/AuthContext";
-
 import { useEnrolledCourses } from "@/src/hooks/useEnrolledCourses";
-import { Loader2 } from "lucide-react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Loader2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const DashboardHome = () => {
   const { user } = useAuth();
-  const { activeType } = useOutletContext<{ activeType: "recorded" | "live" | "ebook" }>();
-  
   const { loading, recordedCourses, liveCourses, enrolledEbooks } = useEnrolledCourses(user);
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-20">
       <Loader2 className="animate-spin text-primary mb-4" size={32} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Retrieving your library...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Loading Dashboard...</p>
     </div>
   );
-
-  // Source selection based on the sidebar click
-  const displayData = 
-    activeType === "recorded" ? recordedCourses : 
-    activeType === "live" ? liveCourses : 
-    enrolledEbooks;
 
   return (
     <div className="max-w-7xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-black tracking-tight dark:text-white capitalize">
-          {activeType === 'ebook' ? 'My Library' : `${activeType} Area`}
-        </h1>
-        <p className="text-slate-500 font-medium">Manage your learning and resources.</p>
+        <h1 className="text-3xl font-black tracking-tight dark:text-white">Welcome back, {user?.name?.split(' ')[0]} 👋</h1>
+        <p className="text-slate-500 font-medium">Here is your learning overview.</p>
       </div>
 
       <DashboardStats 
@@ -40,15 +28,19 @@ const DashboardHome = () => {
         ebookCount={enrolledEbooks.length}
       />
 
-      {/* If API returns 0 items for this category */}
-      {displayData.length === 0 ? (
-        <div className="py-20 text-center bg-white dark:bg-slate-900 rounded-[3rem] border border-dashed border-slate-200 dark:border-slate-800">
-           <p className="text-xs font-black uppercase tracking-widest text-slate-400">Nothing here yet.</p>
-           <Link to="/courses" className="text-primary text-[10px] font-black uppercase mt-2 block hover:underline">Browse Catalog</Link>
+      {/* Quick Actions / Recent (Optional Placeholder) */}
+      <div className="mt-8 bg-primary/5 rounded-3xl p-8 border border-primary/10">
+        <h3 className="text-xl font-bold text-primary mb-2">Ready to learn?</h3>
+        <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md">Jump back into your courses or explore your library.</p>
+        <div className="flex gap-4">
+            <Link to="/dashboard/courses" className="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 hover:scale-105 transition-transform flex items-center gap-2">
+                Go to Courses <ArrowRight size={16}/>
+            </Link>
+            <Link to="/dashboard/library" className="px-6 py-3 bg-white dark:bg-slate-900 text-slate-700 dark:text-white rounded-xl font-bold text-sm shadow-sm border border-slate-200 dark:border-slate-800 hover:border-primary transition-colors">
+                View Library
+            </Link>
         </div>
-      ) : (
-        <CourseList type={activeType} items={displayData} />
-      )}
+      </div>
     </div>
   );
 };

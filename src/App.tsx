@@ -11,6 +11,8 @@ import Footer from '../src/components/Footer';
 import ProtectedRoute from '../src/components/ProtectedRoute';
 import LoadingPage from './pages/LoadingPage';
 import MobileSearchFAB from './components/search/MobileSearchFAB';
+import MyLibrary from './pages/Dashboard/MyLibrary';
+import MyCourses from './pages/Dashboard/MyCourses';
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Home'));
@@ -118,8 +120,8 @@ const App: React.FC = () => {
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<DashboardHome />} />
                 <Route path="profile" element={<Profile />} />
-                <Route path="courses/recorded/:slug" element={<CourseClasses title="Course Classes" />} />
-                <Route path="courses/live-courses/:slug" element={<CourseClasses title="Course Classes"/>} />
+                <Route path="courses" element={<MyCourses />} />
+                <Route path="library" element={<MyLibrary />} />
               </Route>
             </Route>
           </Routes>

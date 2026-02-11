@@ -1,46 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext'; // Updated path
+import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses'; // ✅ Use the real hook
 import { 
   Mail, Book, Award, Clock, Phone, MapPin, Briefcase, 
   Camera, X, Save, Loader2 
 } from 'lucide-react';
-import { getCourses } from '@/src/api/courseService';
 
 const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   
-  // Real Data States
-  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
-  const [loadingCourses, setLoadingCourses] = useState(true);
+  // ✅ REAL DATA: Fetch enrolled courses directly from the API
+  const { loading, recordedCourses, liveCourses } = useEnrolledCourses(user);
 
-  useEffect(() => {
-    const fetchEnrolledData = async () => {
-      if (!user) return;
-      try {
-        const purchasedKey = `purchased_${user.username}`;
-        const purchases = JSON.parse(localStorage.getItem(purchasedKey) || '[]');
-        const enrolledIds = purchases.map((p: any) => p.id);
+  // Calculate real stats
+  const liveCount = liveCourses.length;
+  const recordedCount = recordedCourses.length;
+  const totalEnrolled = liveCount + recordedCount;
 
-        const allCourses = await getCourses();
-        const filtered = allCourses.filter((c: any) => enrolledIds.includes(c.id));
-        setEnrolledCourses(filtered);
-      } catch (error) {
-        console.error("Failed to fetch profile courses", error);
-      } finally {
-        setLoadingCourses(false);
-      }
-    };
-    fetchEnrolledData();
-  }, [user]);
-
-  const liveCount = enrolledCourses.filter(c => c.course_type === "LIVE").length;
-  const recordedCount = enrolledCourses.filter(c => c.course_type === "RECORDED").length;
+  // Combine lists for the "Recent Progress" view
+  const allEnrolledItems = [...liveCourses, ...recordedCourses];
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4">
       {/* ================= HEADER SECTION ================= */}
       <div className="relative mb-24">
+        {/* Cover Photo */}
         <div className="h-64 w-full bg-slate-200 dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-sm relative group">
            {user?.cover_photo ? (
               <img src={user.cover_photo} alt="Cover" className="w-full h-full object-cover" />
@@ -55,6 +40,7 @@ const Profile: React.FC = () => {
            </button>
         </div>
         
+        {/* Profile Picture Area */}
         <div className="absolute -bottom-16 left-8 md:left-12 flex items-end">
           <div className="relative group">
             <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-white dark:border-slate-950 bg-slate-100 dark:bg-slate-800 shadow-2xl overflow-hidden flex items-center justify-center">
@@ -91,7 +77,7 @@ const Profile: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* LEFT COLUMN */}
+        {/* LEFT COLUMN: Bio & Info */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800">
             <h3 className="font-black text-xs uppercase tracking-[0.2em] mb-6 text-primary">Student Bio</h3>
@@ -107,10 +93,10 @@ const Profile: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN */}
+        {/* RIGHT COLUMN: Stats & Progress */}
         <div className="lg:col-span-8 space-y-6">
           <div className="grid grid-cols-3 gap-4">
-            <StatCard icon={Book} value={enrolledCourses.length} label="Enrolled" color="text-blue-500" bg="bg-blue-50 dark:bg-blue-500/10" />
+            <StatCard icon={Book} value={totalEnrolled} label="Enrolled" color="text-blue-500" bg="bg-blue-50 dark:bg-blue-500/10" />
             <StatCard icon={Clock} value={liveCount} label="Live Class" color="text-rose-500" bg="bg-rose-50 dark:bg-rose-500/10" />
             <StatCard icon={Award} value={recordedCount} label="Recorded" color="text-emerald-500" bg="bg-emerald-50 dark:bg-emerald-500/10" />
           </div>
@@ -121,32 +107,44 @@ const Profile: React.FC = () => {
             </div>
             
             <div className="divide-y divide-slate-50 dark:divide-slate-800">
-              {loadingCourses ? (
+              {loading ? (
                 <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
-              ) : enrolledCourses.length > 0 ? enrolledCourses.map(course => (
-                <div key={course.id} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="font-bold text-sm text-slate-700 dark:text-slate-200">{course.title}</span>
-                    <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded">65%</span>
+              ) : allEnrolledItems.length > 0 ? (
+                allEnrolledItems.map((course: any) => (
+                  <div key={`${course.id}-${course.slug}`} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="font-bold text-sm text-slate-700 dark:text-slate-200">{course.title}</span>
+                      <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded">65%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                      {/* Placeholder progress - in a real app, you'd fetch per-user progress here */}
+                      <div className="bg-primary h-full rounded-full" style={{width: '65%'}} />
+                    </div>
                   </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-primary h-full rounded-full" style={{width: '65%'}} />
-                  </div>
+                ))
+              ) : (
+                <div className="p-12 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">
+                  No active courses found.
                 </div>
-              )) : (
-                <div className="p-12 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">No active courses</div>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {isEditModalOpen && <EditProfileModal user={user} closeModal={() => setIsEditModalOpen(false)} updateProfile={updateProfile} />}
+      {isEditModalOpen && (
+        <EditProfileModal 
+          user={user} 
+          closeModal={() => setIsEditModalOpen(false)} 
+          updateProfile={updateProfile} 
+        />
+      )}
     </div>
   );
 };
 
-// HELPER COMPONENTS
+// --- HELPER COMPONENTS ---
+
 const InfoRow = ({ icon: Icon, label, value }: any) => (
   <div className="flex items-start gap-4 group">
     <div className="mt-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 group-hover:text-primary transition-colors">
@@ -169,7 +167,8 @@ const StatCard = ({ icon: Icon, value, label, color, bg }: any) => (
   </div>
 );
 
-// EDIT MODAL
+// --- EDIT MODAL ---
+
 const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -177,7 +176,6 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
     occupation: user?.occupation || '',
     address: user?.address || '',
     bio: user?.bio || '',
-    fb: user?.fb || '',
   });
 
   const [files, setFiles] = useState<{ photo: File | null, cover_photo: File | null }>({
@@ -212,10 +210,11 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
     if (files.cover_photo) data.append('cover_photo', files.cover_photo);
 
     try {
-      await updateProfile(data); // This calls the patch request in AuthContext
+      await updateProfile(data);
       closeModal();
     } catch (error) {
-      alert("Failed to update profile");
+      console.error("Profile update failed", error);
+      alert("Failed to update profile. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -233,34 +232,36 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
 
         <form onSubmit={handleSubmit} className="p-8 overflow-y-auto space-y-6">
           <div className="grid grid-cols-2 gap-4">
+             {/* Profile Photo Input */}
              <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Profile Photo</label>
-                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden">
-                   {previews.photo ? <img src={previews.photo} className="w-full h-full object-cover" /> : <Camera className="text-slate-300" />}
-                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'photo')} />
+                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden group hover:border-primary transition-colors">
+                   {previews.photo ? <img src={previews.photo} className="w-full h-full object-cover" alt="Preview" /> : <Camera className="text-slate-300" />}
+                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'photo')} accept="image/*" />
                 </div>
              </div>
+             {/* Cover Photo Input */}
              <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Cover Photo</label>
-                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden">
-                   {previews.cover_photo ? <img src={previews.cover_photo} className="w-full h-full object-cover" /> : <Camera className="text-slate-300" />}
-                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'cover_photo')} />
+                <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden group hover:border-primary transition-colors">
+                   {previews.cover_photo ? <img src={previews.cover_photo} className="w-full h-full object-cover" alt="Preview" /> : <Camera className="text-slate-300" />}
+                   <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'cover_photo')} accept="image/*" />
                 </div>
              </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InputField label="Full Name" value={formData.name} onChange={v => setFormData({...formData, name: v})} />
-            <InputField label="Occupation" value={formData.occupation} onChange={v => setFormData({...formData, occupation: v})} />
+            <InputField label="Full Name" value={formData.name} onChange={(v: any) => setFormData({...formData, name: v})} />
+            <InputField label="Occupation" value={formData.occupation} onChange={(v: any) => setFormData({...formData, occupation: v})} />
           </div>
-          <InputField label="Address" value={formData.address} onChange={v => setFormData({...formData, address: v})} />
+          <InputField label="Address" value={formData.address} onChange={(v: any) => setFormData({...formData, address: v})} />
           
           <div className="space-y-2">
             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Bio</label>
             <textarea 
               value={formData.bio} 
               onChange={e => setFormData({...formData, bio: e.target.value})}
-              className="w-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-primary dark:text-white text-sm min-h-[100px]"
+              className="w-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-primary dark:text-white text-sm min-h-[100px] font-bold"
             />
           </div>
 
