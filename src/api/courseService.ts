@@ -1,7 +1,7 @@
 import api from './axios';
 
 export const getCourses = async (): Promise<any[]> => {
-  return api.get('/courses/').then(res => res.data);
+  return api.get('/courses/').then(res => res.data.results);
 };
 
 export const getLiveClasses = async (): Promise<any[]> => {
