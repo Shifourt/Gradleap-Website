@@ -83,7 +83,7 @@ const PaymentVerification: React.FC = () => {
               Payment Successful!
             </h2>
             <p className="text-slate-500 text-sm font-medium mb-8">
-              Welcome aboard. Your transaction was completed and your content is now unlocked.
+              Welcome aboard. Your transaction was completed and your content is now unlocked!
             </p>
             <button 
               onClick={() => navigate('/dashboard')}
