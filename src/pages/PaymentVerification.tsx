@@ -8,7 +8,6 @@ const PaymentVerification: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   
-  // Single-page states (No extra URLs needed!)
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<'success' | 'failed' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -17,20 +16,20 @@ const PaymentVerification: React.FC = () => {
 
   useEffect(() => {
     const verifyPayment = async () => {
-      // 1. Capture ALL parameters from the gateway URL automatically
+      // 1. Vacuum up ALL parameters from the URL (including tran_id and val_id)
       const params = Object.fromEntries(searchParams.entries());
 
       try {
-        // 2. Send those exact parameters to the backend's verify endpoint
+        // 2. Send both tran_id and val_id to the backend
         const res = await api.post('/order/orders/verify_payment/', params);
 
         if (res.data.status === 'success') {
-          // ✅ Success: Clear cart and magically change the UI on this exact same page
+          // ✅ Success!
           await clearCart();
           localStorage.removeItem('pending_order_id');
           setStatus('success');
         } else {
-          // ❌ Failure: Change UI to show the error
+          // ❌ Failure
           setStatus('failed');
           setErrorMessage(res.data.message || "The transaction was declined or failed.");
         }
@@ -43,11 +42,10 @@ const PaymentVerification: React.FC = () => {
       }
     };
 
-    // 3. Exact trigger condition provided by your backend developer
-    if (searchParams.has('tran_id') || searchParams.has('invoice_number') || searchParams.has('status')) {
+    // 3. ✅ FIXED: Now officially checks for 'val_id' as a valid trigger for SSLCommerz
+    if (searchParams.has('tran_id') || searchParams.has('val_id') || searchParams.has('invoice_number')) {
       verifyPayment();
     } else {
-      // If URL doesn't have the required params, stop loading and fail immediately
       setLoading(false);
       setStatus('failed');
       setErrorMessage("No valid payment information found in the URL.");
@@ -83,7 +81,7 @@ const PaymentVerification: React.FC = () => {
               Payment Successful!
             </h2>
             <p className="text-slate-500 text-sm font-medium mb-8">
-              Welcome aboard. Your transaction was completed and your content is now unlocked!
+              Welcome aboard. Your transaction was completed and your content is now unlocked.
             </p>
             <button 
               onClick={() => navigate('/dashboard')}
