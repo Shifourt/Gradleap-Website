@@ -37,6 +37,7 @@ const AboutUs = lazy(() => import('./pages/AboutUs'));
 const TermsPage = lazy(() => import('./pages/TermsAndConditions'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const PaymentVerification = lazy(() => import('./pages/PaymentVerification'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 /* -------------------- */
@@ -107,6 +108,7 @@ const App: React.FC = () => {
               <Route path="/about" element={<AboutUs />} />
               <Route path="/Refund-Policy" element={<RefundPolicy />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/order-verify" element={<PaymentVerification />} />
               <Route path="/loading" element={<LoadingPage />} />
               <Route path="*" element={<NotFound />} />
             </Route>
