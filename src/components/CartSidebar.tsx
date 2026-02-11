@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingBag, Trash2, ArrowRight, CreditCard } from 'lucide-react';
+import { X, ShoppingBag, Trash2, ArrowRight, CreditCard, Users } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useNavigate } from 'react-router-dom';
 import { SmartImage } from './SmartImage';
@@ -21,6 +21,7 @@ const CartSidebar = () => {
       };
     }
   }, [isOpen]);
+  console.log("🔍 REAL CART DATA FROM BACKEND:", cart);
 
   const handleCheckout = () => {
     if (typeof setIsOpen === 'function') setIsOpen(false);
@@ -83,18 +84,33 @@ const CartSidebar = () => {
             {/* Items List */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {Array.isArray(cart) && cart.map((item) => {
+                
                 const details = item.item_details || {};
-                const displayPrice = details.discounted_price || details.price || "0";
+                
+                // ✅ FIXED: Mapping based on your real console output
+                const displayTitle = details.course_title || details.title || details.batch_name || "Unknown Item";
+                
+                // ✅ FIXED: Backend isn't sending a thumbnail for batches, using a fallback
+                const displayThumbnail = details.thumbnail || details.cover_image || details.course?.thumbnail;
+                
+                // ✅ FIXED: Using final_price or price from your console log
+                const displayPrice = details.final_price || details.discounted_price || details.price || "0";
 
                 return (
                   <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
-                    <SmartImage src={details.thumbnail} alt={details.title} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+                    <SmartImage src={displayThumbnail} alt={displayTitle} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
                     <div className="flex-1 min-w-0">
                       <span className="text-[9px] font-black text-primary uppercase tracking-tighter bg-primary/5 px-2 py-0.5 rounded-md">
                         {item.item_type}
                       </span>
+                      {/* ✅ NEW: Batch Name Section */}
+                        {details.batch_name && (
+                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight flex items-center gap-1">
+                            <Users size={10} /> {details.batch_name}
+                          </span>
+                        )}
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">
-                        {details.title || "Unknown Item"}
+                        {displayTitle}
                       </h4>
                       <p className="text-sm font-black text-slate-900 dark:text-white mt-2">
                         ৳{parseFloat(displayPrice).toLocaleString()}

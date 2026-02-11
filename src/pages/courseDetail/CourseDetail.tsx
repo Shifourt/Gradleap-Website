@@ -6,7 +6,6 @@ import { Loader2, Info } from 'lucide-react';
 import { getCourseBySlug } from '../../api/courseService';
 import { useAuth } from '../../context/AuthContext';
 import { useCartStore } from '../../store/useCartStore';
-// ✅ IMPORT YOUR NEW HOOK HERE (Adjust the path to where you saved it)
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses'; 
 
 // Components
@@ -22,7 +21,8 @@ import { Course } from '@/src/utils/types';
 const CourseDetail: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  // We strictly need isAuthenticated to prevent false positive enrollments
+  const { user, isAuthenticated } = useAuth(); 
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
@@ -30,38 +30,49 @@ const CourseDetail: React.FC = () => {
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
+  
+  //State to track which batch the user wants to join
+  const [selectedBatch, setSelectedBatch] = useState<any>(null);
 
-  // ✅ FETCH ACTUAL BACKEND ENROLLMENTS
-  const { recordedCourses, liveCourses, loading: enrollLoading } = useEnrolledCourses(user);
+  const { recordedCourses, liveCourses } = useEnrolledCourses(user);
 
+  //Accurately checks if the specific Batch (or Course) is in the cart
   const isItemInCart = useMemo(() => {
     if (!course || !Array.isArray(cart)) return false;
-    const expectedType = course.course_type === 'LIVE' ? 'BATCH' : 'COURSE';
-    return cart.some((item) => item.item_id === course.id && item.item_type === expectedType);
-  }, [cart, course]);
+    
+    if (course.course_type === 'LIVE') {
+      if (!selectedBatch) return false;
+      return cart.some((item) => item.item_id === selectedBatch.id && item.item_type === 'BATCH');
+    } else {
+      return cart.some((item) => item.item_id === course.id && item.item_type === 'COURSE');
+    }
+  }, [cart, course, selectedBatch]);
 
-  // ✅ FIXED: Check real backend arrays instead of fake LocalStorage
+  //Ultra-strict enrollment check
   const isEnrolled = useMemo(() => {
-    if (!user || !course) return false;
+    if (!isAuthenticated || !user || !course) return false;
     
-    // Safely check both possible backend return structures (flat objects vs nested relations)
-    const inRecorded = recordedCourses.some((item: any) => item.id === course.id || item.course?.id === course.id);
-    const inLive = liveCourses.some((item: any) => item.id === course.id || item.course?.id === course.id || item.batch?.course?.id === course.id);
-    
-    return inRecorded || inLive;
-  }, [user, course, recordedCourses, liveCourses]);
+    if (course.course_type === 'RECORDED') {
+      return recordedCourses.some((item: any) => item.id === course.id || item.course?.id === course.id);
+    } else {
+      // For live courses, check if they own the specific selected batch, or any batch in the course
+      return liveCourses.some((item: any) => item.id === course.id || item.course?.id === course.id || item.batch?.course?.id === course.id);
+    }
+  }, [isAuthenticated, user, course, recordedCourses, liveCourses]);
 
+  // ✅ FIXED: Sends the exact ID required based on what the user is buying
   const handleAddToCart = async () => {
     if (!course) return;
     
-    const type = course.course_type === 'LIVE' ? 'BATCH' : 'RECORDED';
-    
     try {
-      await addToCart(course.id, type);
-      
-      if (typeof setIsOpen === 'function') {
-        setIsOpen(true);
+      if (course.course_type === 'LIVE') {
+        if (!selectedBatch) return; // Prevent adding if no batch is selected
+        await addToCart(selectedBatch.id, 'BATCH');
+      } else {
+        await addToCart(course.id, 'RECORDED'); // Store maps this to 'COURSE'
       }
+      
+      if (typeof setIsOpen === 'function') setIsOpen(true);
     } catch (error) {
       console.error("Failed to add course to cart", error);
     }
@@ -81,6 +92,12 @@ const CourseDetail: React.FC = () => {
       getCourseBySlug(slug)
         .then(data => {
           setCourse(data);
+          
+          // ✅ NEW: Automatically select the first batch if it's a Live course
+          if (data.course_type === 'LIVE' && data.batches && data.batches.length > 0) {
+            setSelectedBatch(data.batches[0]);
+          }
+          
           setLoading(false);
         })
         .catch(() => setLoading(false));
@@ -105,14 +122,12 @@ const CourseDetail: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
-      
       <CourseHeader course={course} />
 
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           
           <div className="lg:col-span-7 space-y-12">
-            
             <section className="prose prose-slate dark:prose-invert max-w-none">
               <div className="flex items-center gap-3 mb-6">
                 <Info className="text-primary" size={24} />
@@ -154,13 +169,15 @@ const CourseDetail: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5 relative">
-            {/* Sidebar remains unchanged, it just receives the corrected boolean */}
+            {/* ✅ NEW: Pass the batch state down to the Sidebar */}
             <CourseSidebar 
               course={course}
               isEnrolled={isEnrolled}
               isItemInCart={isItemInCart}
               handleAddToCart={handleAddToCart}
               handleBuyNow={handleBuyNow}
+              selectedBatch={selectedBatch}
+              setSelectedBatch={setSelectedBatch}
             />
           </div>
         </div>
