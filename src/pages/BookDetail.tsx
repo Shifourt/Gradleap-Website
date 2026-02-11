@@ -46,15 +46,20 @@ const BookDetail: React.FC = () => {
   }, [slug]);
 
   // FIX 2: Only pass the ID and the 'EBOOK' string as required by useCartStore
-  const handleAddToCart = async () => {
+const handleAddToCart = async () => {
     if (!book) return;
     
+    // ✅ Pass fallback details
+    const fallbackDetails = {
+      title: book.title,
+      thumbnail: book.thumbnail || book.cover_image,
+      price: book.price,
+      discounted_price: book.discounted_price
+    };
+
     try {
-      await addToCart(book.id, 'EBOOK');
-      
-      if (typeof setIsOpen === 'function') {
-        setIsOpen(true);
-      }
+      await addToCart(book.id, 'EBOOK', fallbackDetails);
+      if (typeof setIsOpen === 'function') setIsOpen(true);
     } catch (error) {
       console.error("Failed to add to cart:", error);
     }

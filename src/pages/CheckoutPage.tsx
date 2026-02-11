@@ -22,6 +22,8 @@ const CheckoutPage: React.FC = () => {
   const [country, setCountry] = useState("Bangladesh");
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const [selectedGateway, setSelectedGateway] = useState<'paystation' | 'sslcommerz'>('paystation');
+
   const pricing = useMemo(() => {
     const subtotal = getTotal();
     const fee = subtotal * 0.05; // 5% Processing fee
@@ -44,7 +46,7 @@ const CheckoutPage: React.FC = () => {
     );
   }
 
-  const handlePayment = async () => {
+const handlePayment = async () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { redirectTo: `/checkout` } });
       return;
@@ -64,17 +66,39 @@ const CheckoutPage: React.FC = () => {
         shipping_postcode: postcode,
         shipping_country: country,
         shipping_phone: userPhone,
+        // If you added the selectedGateway state from the previous step, use it here:
+        // payment_method: selectedGateway 
         payment_method: "paystation" 
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
 
-      if (res.data.payment_info?.status === "success") {
-        window.location.href = res.data.payment_info.GatewayPageURL;
+      // 🔥 DEBUG: This will show us EXACTLY what the backend is sending
+      console.log("🔥 RAW BACKEND PAYMENT RESPONSE:", res.data);
+
+      const paymentInfo = res.data.payment_info || {};
+      
+      // ✅ AGGRESSIVE FALLBACK: Look for the URL under every common backend naming convention
+      const redirectUrl = paymentInfo.GatewayPageURL 
+                       || paymentInfo.url 
+                       || res.data.payment_url 
+                       || res.data.url 
+                       || res.data.redirect_url;
+
+      if (redirectUrl) {
+        // ✅ CRITICAL: Save the order ID so the Success Page can verify it later
+        if (res.data.id) {
+          localStorage.setItem('pending_order_id', res.data.id); 
+        }
+        
+        // ✅ Send the user to the gateway
+        window.location.href = redirectUrl;
       } else {
-        showNotification("Payment gateway unavailable. Try again later.", "error");
+        console.error("Missing redirect URL in response:", res.data);
+        showNotification("Payment initiated, but no redirect link was provided by the server. Check console.", "error");
       }
     } catch (error: any) {
+      console.error("Checkout crash:", error);
       showNotification(error.response?.data?.message || "Checkout failed", "error");
     } finally {
       setIsProcessing(false);
@@ -195,6 +219,64 @@ const CheckoutPage: React.FC = () => {
                     onChange={(e) => setCountry(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
                   />
+                </div>
+                {/* --- PAYMENT GATEWAY SELECTION --- */}
+                <div className="mt-8 mb-6">
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4">
+                    Select Payment Method
+                  </h3>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Paystation Option */}
+                    <label 
+                      className={`
+                        relative flex items-center p-4 cursor-pointer rounded-2xl border-2 transition-all duration-200
+                        ${selectedGateway === 'paystation' 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary/30'}
+                      `}
+                    >
+                      <input 
+                        type="radio" 
+                        name="payment_gateway" 
+                        value="paystation" 
+                        checked={selectedGateway === 'paystation'} 
+                        onChange={(e) => setSelectedGateway(e.target.value as 'paystation' | 'sslcommerz')}
+                        className="sr-only" 
+                      />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3
+                        ${selectedGateway === 'paystation' ? 'border-primary' : 'border-slate-300 dark:border-slate-600'}`}
+                      >
+                        {selectedGateway === 'paystation' && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      </div>
+                      <span className="font-bold text-slate-900 dark:text-white">Paystation</span>
+                    </label>
+
+                    {/* SSLCommerz Option */}
+                    <label 
+                      className={`
+                        relative flex items-center p-4 cursor-pointer rounded-2xl border-2 transition-all duration-200
+                        ${selectedGateway === 'sslcommerz' 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary/30'}
+                      `}
+                    >
+                      <input 
+                        type="radio" 
+                        name="payment_gateway" 
+                        value="sslcommerz" 
+                        checked={selectedGateway === 'sslcommerz'} 
+                        onChange={(e) => setSelectedGateway(e.target.value as 'paystation' | 'sslcommerz')}
+                        className="sr-only" 
+                      />
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3
+                        ${selectedGateway === 'sslcommerz' ? 'border-primary' : 'border-slate-300 dark:border-slate-600'}`}
+                      >
+                        {selectedGateway === 'sslcommerz' && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      </div>
+                      <span className="font-bold text-slate-900 dark:text-white">SSLCommerz</span>
+                    </label>
+                  </div>
                 </div>
 
                 <div className="pt-4">

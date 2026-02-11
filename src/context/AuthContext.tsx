@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
+import { useCartStore } from '../store/useCartStore';
 import api from '@/src/api/axios';
 
 interface User {
@@ -65,6 +66,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
+    useCartStore.getState().syncCart();
   };
 
   const login = async (username: string, password: string) => {
@@ -74,6 +76,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem('auth_token', token);
       localStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
+      useCartStore.getState().syncCart();
       return {};
     } catch (error: any) {
       if (error.response?.data?.detail?.is_active === false) {

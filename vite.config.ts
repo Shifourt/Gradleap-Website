@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
         minify: 'terser',
         terserOptions: {
           compress: {
-            drop_console: true, // removes console.logs in production
+            drop_console: false, // removes console.logs in production
             drop_debugger: true
           }
         },

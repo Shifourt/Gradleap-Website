@@ -61,17 +61,25 @@ const CourseDetail: React.FC = () => {
   }, [isAuthenticated, user, course, recordedCourses, liveCourses]);
 
   // ✅ FIXED: Sends the exact ID required based on what the user is buying
-  const handleAddToCart = async () => {
+const handleAddToCart = async () => {
     if (!course) return;
+    const type = course.course_type === 'LIVE' ? 'BATCH' : 'RECORDED';
     
+    // ✅ Pass fallback details so guest users can see what they added!
+    const fallbackDetails = {
+      title: course.title,
+      thumbnail: course.thumbnail,
+      price: course.price,
+      discounted_price: course.discounted_price,
+      batch_name: selectedBatch ? (selectedBatch.batch_name || selectedBatch.name) : undefined,
+      final_price: selectedBatch ? (selectedBatch.discounted_price || selectedBatch.price) : course.discounted_price
+    };
+
     try {
-      if (course.course_type === 'LIVE') {
-        if (!selectedBatch) return; // Prevent adding if no batch is selected
-        await addToCart(selectedBatch.id, 'BATCH');
-      } else {
-        await addToCart(course.id, 'RECORDED'); // Store maps this to 'COURSE'
-      }
-      
+      const idToUse = course.course_type === 'LIVE' ? selectedBatch?.id : course.id;
+      if (!idToUse) return;
+
+      await addToCart(idToUse, type, fallbackDetails);
       if (typeof setIsOpen === 'function') setIsOpen(true);
     } catch (error) {
       console.error("Failed to add course to cart", error);
