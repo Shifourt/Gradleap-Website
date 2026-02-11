@@ -66,36 +66,28 @@ const handlePayment = async () => {
         shipping_postcode: postcode,
         shipping_country: country,
         shipping_phone: userPhone,
-        // If you added the selectedGateway state from the previous step, use it here:
-        // payment_method: selectedGateway 
+        // If you are using the radio buttons we made earlier, change this to: selectedGateway
         payment_method: "paystation" 
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
 
-      // 🔥 DEBUG: This will show us EXACTLY what the backend is sending
-      console.log("🔥 RAW BACKEND PAYMENT RESPONSE:", res.data);
-
       const paymentInfo = res.data.payment_info || {};
       
-      // ✅ AGGRESSIVE FALLBACK: Look for the URL under every common backend naming convention
-      const redirectUrl = paymentInfo.GatewayPageURL 
-                       || paymentInfo.url 
-                       || res.data.payment_url 
-                       || res.data.url 
-                       || res.data.redirect_url;
+      // ✅ FIXED: Safely grabs the exact 'payment_url' your backend actually sends
+      const redirectUrl = paymentInfo.payment_url || paymentInfo.GatewayPageURL;
 
       if (redirectUrl) {
-        // ✅ CRITICAL: Save the order ID so the Success Page can verify it later
+        // ✅ CRITICAL: Save the exact order ID so the Success Page can verify it later
         if (res.data.id) {
-          localStorage.setItem('pending_order_id', res.data.id); 
+          localStorage.setItem('pending_order_id', res.data.id.toString()); 
         }
         
-        // ✅ Send the user to the gateway
+        // ✅ Send the user directly to the Paystation Gateway!
         window.location.href = redirectUrl;
       } else {
         console.error("Missing redirect URL in response:", res.data);
-        showNotification("Payment initiated, but no redirect link was provided by the server. Check console.", "error");
+        showNotification("Payment initiated, but no redirect link was provided by the server.", "error");
       }
     } catch (error: any) {
       console.error("Checkout crash:", error);
