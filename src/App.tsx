@@ -26,7 +26,7 @@ const Consultation = lazy(() => import('../src/pages/Consultation'));
 const Profile = lazy(() => import('../src/pages/Dashboard/Profile'));
 const DashboardLayout = lazy(() => import('./pages/Dashboard/DashboardLayout'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
-const CourseClasses = lazy(() => import('./pages/Classes/CourseClasses'));
+const CourseClasses = lazy(() => import('./pages/PersonalContent/CourseClasses'));
 const DashboardHome = lazy(() => import('./pages/Dashboard/DashboardHome'));
 const JobPlacementsSection = lazy(() => import('./pages/JobPlacementsSection'));
 const StudyAbroadPage = lazy(() => import('./pages/StudyAbroadPage'));
