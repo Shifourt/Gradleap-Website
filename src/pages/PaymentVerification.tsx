@@ -16,6 +16,15 @@ const PaymentVerification: React.FC = () => {
 
   useEffect(() => {
     const verifyPayment = async () => {
+    const urlStatus = searchParams.get('status')?.toUpperCase();
+    const urlError = searchParams.get('error');
+
+    if (urlStatus === 'FAILED' || urlStatus === 'CANCELLED' || urlError) {
+      setStatus('failed');
+      setErrorMessage("Payment was cancelled or failed at the gateway.");
+      setLoading(false);
+      return;
+    }
       // 1. Vacuum up ALL parameters from the URL (including tran_id and val_id)
       const params = Object.fromEntries(searchParams.entries());
       if (params.val_id && typeof params.val_id === 'string') {

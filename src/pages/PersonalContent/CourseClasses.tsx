@@ -68,6 +68,8 @@ const CourseClasses = () => {
     const fetchContent = async () => {
       setLoadingContent(true);
       setLessonContent(null); // Clear previous content while loading
+      // 🔍 DEBUG: Check if this ID matches what is in your database
+    console.log("👉 Requesting Lesson ID:", activeLessonId);
       
       try {
         // Use the secure API we built earlier

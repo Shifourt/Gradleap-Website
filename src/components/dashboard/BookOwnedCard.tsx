@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, Download, Truck, FileText, Loader2 } from 'lucide-react';
+import { BookOpen, Download, Truck, FileText, CheckCircle, Package, Clock } from 'lucide-react';
 import PDFReader from '@/src/pages/Dashboard/PDFReader';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL; 
@@ -9,7 +9,12 @@ const BookOwnedCard = ({ book }: any) => {
   const enrollmentId = book.id; 
   const bookDetails = book.book || book;
 
-  // 2. CHECK DIGITAL STATUS
+  // 2. PHYSICAL STATUS EXTRACTION (The Fix)
+  // The status lives on the enrollment (root object), not the book product
+  const shippingStatus = book.shipping_status || "Processing"; 
+  const trackingNumber = book.tracking_number; // Get tracking number if available
+
+  // 3. CHECK DIGITAL STATUS
   const isDigital = 
     bookDetails.product_type === 'DIGITAL' || 
     bookDetails.is_digital === true ||
@@ -17,34 +22,39 @@ const BookOwnedCard = ({ book }: any) => {
 
   const [showReader, setShowReader] = useState(false);
 
-  // 🚀 CHUNK CONFIGURATION
-  // This object tells the PDF engine: "Use this token for EVERY chunk you request"
+  // Reader Config (Digital Only)
   const getReaderConfig = () => {
-    const token = localStorage.getItem('auth_token'); // Ensure this matches where you save your login token
+    const token = localStorage.getItem('auth_token'); 
     return {
       url: `${API_BASE_URL}/my-books/${enrollmentId}/read/`,
-      httpHeaders: {
-        'Authorization': `Token ${token}`, 
-      },
+      httpHeaders: { 'Authorization': `Token ${token}` },
       withCredentials: true,
-      // Optional: If your API sends file size, adding it helps the reader know the total size
-      // length: bookDetails.file_size, 
     };
   };
 
   const handleRead = () => {
-    // If a direct public preview link exists, use it
     if (bookDetails.preview_url && !bookDetails.file_url) {
       window.open(bookDetails.preview_url, '_blank');
     } else {
-      // Open the Reader IMMEDIATELY (no waiting for download)
       setShowReader(true);
     }
   };
 
+  // Helper: Status Colors & Icons
+  const getStatusStyle = (status: string) => {
+    const s = status.toLowerCase();
+    if (s === 'delivered' || s === 'completed') return { color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-500/10', icon: CheckCircle };
+    if (s === 'shipped') return { color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-500/10', icon: Truck };
+    return { color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-500/10', icon: Clock };
+  };
+
+  const statusStyle = getStatusStyle(shippingStatus);
+  const StatusIcon = statusStyle.icon;
+
   return (
     <>
       <div className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] p-5 transition-all duration-500 hover:shadow-xl flex flex-col h-full">
+        
         {/* --- CARD CONTENT --- */}
         <div className="flex gap-5 mb-4">
           <div className="relative shrink-0 w-24 h-36">
@@ -53,8 +63,9 @@ const BookOwnedCard = ({ book }: any) => {
               alt={bookDetails.title} 
               className="w-full h-full object-cover rounded-xl shadow-md bg-slate-200 dark:bg-slate-800"
             />
+            {/* Badge: Shows Digital icon or Physical Package icon */}
             <div className={`absolute -top-2 -right-2 p-1.5 rounded-lg shadow-lg text-white ${isDigital ? 'bg-amber-500' : 'bg-slate-700'}`}>
-              {isDigital ? <BookOpen size={12} /> : <Truck size={12} />}
+              {isDigital ? <BookOpen size={12} /> : <Package size={12} />}
             </div>
           </div>
           <div className="flex-1 min-w-0">
@@ -80,12 +91,25 @@ const BookOwnedCard = ({ book }: any) => {
                 </button>
             </div>
           ) : (
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
-                  <span className="flex items-center gap-2"><Truck size={14}/> Status:</span>
-                  <span className={`uppercase tracking-wider ${bookDetails.shipping_status === 'DELIVERED' ? 'text-emerald-500' : 'text-amber-500'}`}>
-                    {bookDetails.shipping_status || "Processing"}
-                  </span>
-              </div>
+             // 📦 PHYSICAL BOOK STATUS DISPLAY
+             <div className={`flex flex-col gap-2 p-3 rounded-xl ${statusStyle.bg}`}>
+                <div className="flex items-center justify-between">
+                    <span className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${statusStyle.color}`}>
+                        <StatusIcon size={14} /> 
+                        {shippingStatus}
+                    </span>
+                </div>
+                
+                {/* Show Tracking Number if Shipped/Delivered */}
+                {trackingNumber && (
+                    <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-700/50">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">Track:</span>
+                        <span className="text-[10px] font-mono text-slate-600 dark:text-slate-300 select-all">
+                            {trackingNumber}
+                        </span>
+                    </div>
+                )}
+             </div>
           )}
         </div>
       </div>
@@ -93,7 +117,7 @@ const BookOwnedCard = ({ book }: any) => {
       {/* --- READER MODAL --- */}
       {showReader && (
         <PDFReader 
-          file={getReaderConfig()} // We pass the config object, not just a string
+          file={getReaderConfig()} 
           title={bookDetails.title} 
           onClose={() => setShowReader(false)} 
         />

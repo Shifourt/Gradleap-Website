@@ -93,16 +93,16 @@ const App: React.FC = () => {
               <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
               <Route path={ROUTES.STUDY_ABROAD} element={<StudyAbroadPage />} />
               <Route path={ROUTES.LOGIN} element={<Login />} />
-              <Route path={ROUTES.REGISTER} element={<Register title="Register" />} />
-              <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp title="Register" />} />
+              <Route path={ROUTES.REGISTER} element={<Register />} />
+              <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp />} />
               <Route path={ROUTES.COURSES} element={<CoursesPage />} />
               <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-              <Route path={ROUTES.CONSULTANCY} element={<Consultation title="Free Consultation" />} />
-              <Route path="/courses/recorded/:slug" element={<CourseDetail title="Course Details" />} />
-              <Route path="/courses/live/:slug" element={<CourseDetail title="Live Course Detail" />} />
-              <Route path={ROUTES.EBOOKS} element={<Books title="books" />} />
-              <Route path={ROUTES.EbookDetail} element={<BookDetail title="EbookDetail" />} />
-              <Route path={ROUTES.RESEARCH} element={<ResearchPage title="EbookDetail" />} />
+              <Route path={ROUTES.CONSULTANCY} element={<Consultation />} />
+              <Route path="/courses/recorded/:slug" element={<CourseDetail />} />
+              <Route path="/courses/live/:slug" element={<CourseDetail />} />
+              <Route path={ROUTES.EBOOKS} element={<Books />} />
+              <Route path={ROUTES.EbookDetail} element={<BookDetail />} />
+              <Route path={ROUTES.RESEARCH} element={<ResearchPage />} />
               <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
               <Route path={ROUTES.SERVICES} element={<Services />} />
               <Route path={ROUTES.FAQ} element={<FAQ />} />
@@ -120,7 +120,12 @@ const App: React.FC = () => {
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<DashboardHome />} />
                 <Route path="profile" element={<Profile />} />
+                
+                {/* 1. The List of All Courses */}
                 <Route path="courses" element={<MyCourses />} />
+                {/* The ":slug" part tells React to capture the course name from the URL */}
+                <Route path="courses/live-courses/:slug" element={<CourseClasses />} />
+
                 <Route path="library" element={<MyLibrary />} />
               </Route>
             </Route>
