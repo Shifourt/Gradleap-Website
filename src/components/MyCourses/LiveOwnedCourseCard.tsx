@@ -1,55 +1,79 @@
-import React, { useState } from "react";
-import { Calendar, Video, PlayCircle, Loader2, AlertCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { PlayCircle, Video, Calendar, Loader2, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ROUTES } from "../../routes/routes"; 
 import { SmartImage } from "../SmartImage"; 
-import { getLiveSessionDetails } from "../../api/contentService";
+import { getLiveSessionDetails } from "../../api/contentService"; // 👈 Import API
 
 const LiveOwnedCourseCard = ({ live }: any) => {
-  const [loadingJoin, setLoadingJoin] = useState(false);
+  const [joinLink, setJoinLink] = useState<string | null>(null);
+  const [loadingLink, setLoadingLink] = useState(false);
 
-  // 🛡️ DATA UNPACKER: Finds the data no matter how deep it is nested
   const batch = live.batch || live.course || live; 
   
-  // Extract fields safely
-  const title = batch.slug || live.title || "Untitled Batch";
+  // UNPACK DATA
+  const title = batch.slug || batch.title || batch.slug || live.title || "Untitled Batch";
   const thumbnail = batch.thumbnail || batch.image || live.thumbnail || "/placeholder.jpg";
-  
-  // Robust Slug Check (Critical for the 404 error)
-  const courseSlug = batch.slug || batch.batch_slug || live.slug || live.id; 
+  const courseSlug = batch.course?.slug || batch.slug || batch.batch_slug;
+  const batchId = batch.id || live.id; 
 
-  // Session Logic
+  // FIND ACTIVE SESSION
   const liveSessions = batch.live_sessions || live.live_sessions || [];
-  const upcomingSession = liveSessions.find((s: any) => !s.is_completed) || liveSessions[0];
-
-  const handleJoinClass = async () => {
-    if (!upcomingSession?.id) return;
-    setLoadingJoin(true);
+  const now = new Date();
+  
+  const checkIsLive = (session: any) => {
+    if (!session?.date || !session?.start_time || !session?.end_time) return false;
     try {
-      const details = await getLiveSessionDetails(upcomingSession.id);
-      if (details.meeting_link) window.open(details.meeting_link, '_blank');
-      else alert("Class link is not active yet.");
-    } catch (error) {
-      alert("Could not join session. Please try again.");
-    } finally {
-      setLoadingJoin(false);
-    }
+      const start = new Date(`${session.date}T${session.start_time}`);
+      const end = new Date(`${session.date}T${session.end_time}`);
+      return now >= start && now <= end;
+    } catch (e) { return false; }
   };
 
-  return (
-    <div className="group flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden hover:shadow-lg transition-all h-full">
+  let targetSession = liveSessions.find((s: any) => checkIsLive(s));
+  const isLiveNow = !!targetSession;
+
+  if (!targetSession) {
+    targetSession = liveSessions.find((s: any) => {
+      const start = new Date(`${s.date}T${s.start_time}`);
+      return start > now && !s.is_completed;
+    });
+  }
+  
+  const displaySession = targetSession || liveSessions[0];
+
+  // 🚀 THE FIX: FETCH THE HIDDEN LINK
+  useEffect(() => {
+    // Only fetch if we have a session AND (it's live now OR starts soon)
+    if (displaySession?.id) {
+      const fetchLink = async () => {
+        setLoadingLink(true);
+        try {
+          // 🔍 This calls /live-sessions/:id/ to get the actual meeting_link
+          const details = await getLiveSessionDetails(displaySession.id);
+          if (details.meeting_link) {
+            setJoinLink(details.meeting_link);
+          }
+        } catch (error) {
+          console.error("Failed to fetch meeting link", error);
+        } finally {
+          setLoadingLink(false);
+        }
+      };
       
-      {/* Thumbnail Area */}
-      <div className="relative h-40 w-full bg-slate-200 dark:bg-slate-800">
-        <SmartImage
-          src={thumbnail}
-          alt={title}
-          className="h-full w-full object-cover"
-        />
-        {upcomingSession && (
-          <div className="absolute top-2 right-2 bg-red-600 text-white text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded shadow-lg flex items-center gap-1 animate-pulse">
-            <Video size={10} /> LIVE
-          </div>
+      fetchLink();
+    }
+  }, [displaySession?.id]);
+
+  return (
+    <div className={`group flex flex-col bg-white dark:bg-slate-900 border rounded-2xl overflow-hidden hover:shadow-lg transition-all h-full ${isLiveNow ? 'border-rose-500 shadow-rose-500/20' : 'border-slate-100 dark:border-slate-800'}`}>
+      
+      {/* THUMBNAIL */}
+      <div className="relative h-40 w-full bg-slate-200">
+        <SmartImage src={thumbnail} alt={title} className="h-full w-full object-cover" />
+        {isLiveNow && (
+           <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-rose-600 text-white text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-md shadow-sm animate-pulse">
+             <span className="w-1.5 h-1.5 rounded-full bg-white" /> Live Now
+           </div>
         )}
       </div>
 
@@ -57,37 +81,52 @@ const LiveOwnedCourseCard = ({ live }: any) => {
         <h3 className="font-bold text-slate-900 dark:text-white mb-1 line-clamp-2 leading-tight">
           {title}
         </h3>
-        <p className="text-xs text-slate-500 font-medium mb-4">
-           {batch.batch_code || "Batch 01"}
+        <p className="text-xs text-slate-500 font-bold mb-4">
+           {batch.batch_code || "Enrolled Batch"}
         </p>
 
-        {/* Schedule Info */}
+        {/* TIME */}
         <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wide mb-6 mt-auto">
           <Calendar className="w-3.5 h-3.5 text-primary" />
-          <span className="truncate">
-             {upcomingSession 
-               ? `${upcomingSession.date || 'Today'} • ${upcomingSession.start_time || 'TBA'}` 
+          <span className={`${isLiveNow ? 'text-rose-600' : ''}`}>
+             {displaySession 
+               ? `${displaySession.date} • ${displaySession.start_time?.slice(0,5)}` 
                : "No Upcoming Class"}
           </span>
         </div>
 
-        {/* Buttons */}
         <div className="flex flex-col gap-3">
-          <button
-            onClick={handleJoinClass}
-            disabled={loadingJoin || !upcomingSession}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all
-              ${!upcomingSession 
-                ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' 
-                : 'bg-rose-600 text-white hover:bg-rose-700 shadow-lg shadow-rose-500/20'}`}
-          >
-            {loadingJoin ? <Loader2 size={14} className="animate-spin" /> : <Video size={14} />}
-            {loadingJoin ? 'Connecting...' : 'Join Class Now'}
-          </button>
+          
+          {/* 🚀 SMART JOIN BUTTON */}
+          {isLiveNow ? (
+             loadingLink ? (
+                <button disabled className="w-full flex items-center justify-center gap-2 py-3 bg-rose-50 text-rose-400 rounded-xl font-bold text-[10px] uppercase tracking-widest">
+                  <Loader2 size={14} className="animate-spin" /> Getting Link...
+                </button>
+             ) : joinLink ? (
+                <a
+                  href={joinLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full flex items-center justify-center gap-2 py-3 bg-rose-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-rose-700 transition-all shadow-lg shadow-rose-500/30"
+                >
+                  <Video size={16} className="animate-pulse" /> Join Live Class
+                </a>
+             ) : (
+                <button disabled className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-xl font-bold text-[10px] uppercase tracking-widest cursor-not-allowed border border-rose-200">
+                  <AlertCircle size={14} className="text-rose-500" /> Link Pending
+                </button>
+             )
+          ) : (
+            <button disabled className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-xl font-bold text-[10px] uppercase tracking-widest cursor-not-allowed">
+              <Video size={14} /> Class Not Live
+            </button>
+          )}
 
+          {/* WATCH RECORDINGS */}
           <Link
-            to={`/dashboard/courses/${courseSlug}`}
-            className="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+            to={`/dashboard/live-recordings/${courseSlug}/${batchId}`} 
+            className="w-full flex items-center justify-center gap-2 py-2.5 bg-white border border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
           >
             <PlayCircle size={14} className="text-primary" /> Watch Recordings
           </Link>

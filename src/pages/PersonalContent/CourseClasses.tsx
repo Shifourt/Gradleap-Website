@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { 
   PlayCircle, ChevronDown, ChevronUp, Loader2, Video,
-  Layers, X, ArrowRight, HelpCircle, FileText, Download,
+  Layers, X, HelpCircle, FileText, Download,
   Lock, Menu
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";

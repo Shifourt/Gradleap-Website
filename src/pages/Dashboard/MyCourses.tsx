@@ -49,7 +49,6 @@ const MyCourses = () => {
         {showLive && liveCourses.length > 0 && (
             <div>
                 {filter === 'all' && <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Live Batches</h3>}
-                {/* ✅ UPDATED: Now uses the same grid layout as recorded courses */}
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {liveCourses.map((course: any) => (
                         <LiveOwnedCourseCard key={course.id} live={course} />

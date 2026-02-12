@@ -24,12 +24,12 @@ export const useEnrolledCourses = (user: any) => {
       try {
         // 1. Fetch Recorded Courses
         const courseRes = await api.get("/my-courses/");
-        // console.log("📦 Recorded Raw:", courseRes.data); 
+        console.log("📦 Recorded Raw:", courseRes.data); 
         setRecordedCourses(safeExtract(courseRes.data));
 
         // 2. Fetch Live Batches
         const batchRes = await api.get("/my-batches/");
-        // console.log("📹 Batches Raw:", batchRes.data);
+        console.log("📹 Batches Raw:", batchRes.data);
         setLiveCourses(safeExtract(batchRes.data));
 
         // 3. Fetch Books

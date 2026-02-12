@@ -13,6 +13,7 @@ import LoadingPage from './pages/LoadingPage';
 import MobileSearchFAB from './components/search/MobileSearchFAB';
 import MyLibrary from './pages/Dashboard/MyLibrary';
 import MyCourses from './pages/Dashboard/MyCourses';
+import LiveRecordingClasses from './pages/PersonalContent/LiveRecordingClasses';
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Home'));
@@ -125,6 +126,7 @@ const App: React.FC = () => {
                 <Route path="courses" element={<MyCourses />} />
                 {/* The ":slug" part tells React to capture the course name from the URL */}
                 <Route path="courses/:slug" element={<CourseClasses />} />
+                <Route path="/dashboard/live-recordings/:courseSlug/:batchId" element={<LiveRecordingClasses />} />
 
                 <Route path="library" element={<MyLibrary />} />
               </Route>
