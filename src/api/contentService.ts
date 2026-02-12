@@ -5,14 +5,13 @@ export interface LessonContent {
   id: number;
   title: string;
   slug: string;
-  // Backend often sends lowercase or mixed case, so we type loosely but expect specific strings
   lesson_type: 'VIDEO' | 'DOCUMENT' | 'QUIZ' | 'video' | 'document' | 'quiz';
   video_url?: string | null;
   video_duration?: string;
   document_file?: string | null;
-  content?: string; // HTML Description
+  content?: string;
   order: number;
-  is_locked?: boolean; // Future proofing for locking logic
+  is_locked?: boolean;
 }
 
 export interface LiveSessionDetails {
@@ -28,13 +27,17 @@ export interface LiveSessionDetails {
 }
 
 // --- HELPER: GET HEADERS ---
-// We use this to ensure the token is ALWAYS attached, preventing 403 errors.
 const getAuthHeaders = () => {
   const token = localStorage.getItem('auth_token');
+  
+  // 🔍 DEBUG: Check if token exists
   if (!token) {
-    console.warn("⚠️ No auth token found in localStorage. Request may fail.");
+    console.warn("⚠️ [ContentService] No auth token found! This request will likely fail (403).");
     return {};
+  } else {
+    // console.log("🔐 [ContentService] Token found, attaching to request...");
   }
+
   return {
     'Authorization': `Token ${token}`,
   };
@@ -44,47 +47,63 @@ const getAuthHeaders = () => {
 
 /**
  * 1. GET SECURE LESSON CONTENT
- * Fetches video URLs or document links.
- * 🛡️ FIX: Manually attaches token to bypass 403 errors.
  */
 export const getLessonDetails = async (lessonId: number | string): Promise<LessonContent> => {
+  console.log(`🔄 [ContentService] Requesting Lesson ID: ${lessonId}`);
+
   try {
     const response = await api.get(`/lessons/${lessonId}/`, {
-      headers: getAuthHeaders(), // Force auth header
+      headers: getAuthHeaders(),
     });
+
+    // 🔍 X-RAY LOGS: This reveals exactly what the server gave us
+    console.group(`✅ [ContentService] Lesson ${lessonId} Loaded`);
+    console.log("Title:", response.data.title);
+    console.log("Type:", response.data.lesson_type);
+    console.log("Video URL:", response.data.video_url || "❌ NULL/UNDEFINED");
+    console.log("Full Object:", response.data);
+    console.groupEnd();
+
     return response.data;
-  } catch (error) {
-    console.error(`Failed to fetch lesson ${lessonId}:`, error);
+  } catch (error: any) {
+    console.error(`❌ [ContentService] Failed to fetch lesson ${lessonId}`, error);
+    
+    if (error.response?.status === 403) {
+      console.warn("🔒 PERMISSION DENIED: You are likely not enrolled in the course that contains this lesson.");
+    }
+    
     throw error;
   }
 };
 
 /**
  * 2. GET LIVE SESSION JOIN LINK
- * Fetches the Zoom/Meet link.
  */
 export const getLiveSessionDetails = async (sessionId: number | string): Promise<LiveSessionDetails> => {
+  console.log(`🔄 [ContentService] Requesting Live Session ID: ${sessionId}`);
+
   try {
     const response = await api.get(`/live-sessions/${sessionId}/`, {
       headers: getAuthHeaders(),
     });
+
+    console.log("✅ [ContentService] Live Session Data:", response.data);
     return response.data;
   } catch (error) {
-    console.error(`Failed to fetch session ${sessionId}:`, error);
+    console.error(`❌ [ContentService] Failed to fetch session ${sessionId}`, error);
     throw error;
   }
 };
 
 /**
- * 3. GET BOOK READER CONFIG (For Streaming)
- * 🚀 NEW: Use this for your PDFReader. It returns the config object directly.
- * This prevents you from downloading the whole file at once (saving RAM).
+ * 3. GET BOOK READER CONFIG
  */
 export const getBookReaderConfig = (enrollmentId: number | string) => {
   const token = localStorage.getItem('auth_token');
-  // We construct the URL manually because the PDF Reader needs a string, not an axios promise
-  const baseURL = import.meta.env.VITE_API_URL || 'https://lms.foritbd.com/api/v1';
+  const baseURL = import.meta.env.VITE_API_URL;
   
+  console.log(`📖 [ContentService] Generating Book Config for Enrollment: ${enrollmentId}`);
+
   return {
     url: `${baseURL}/my-books/${enrollmentId}/read/`,
     httpHeaders: {
@@ -95,18 +114,19 @@ export const getBookReaderConfig = (enrollmentId: number | string) => {
 };
 
 /**
- * 4. DOWNLOAD BOOK (Legacy / Offline Support)
- * Fetches the PDF as a Blob. Only use this for "Download" buttons, not for reading.
- * ⚠️ WARNING: Large files will consume memory.
+ * 4. DOWNLOAD BOOK
  */
 export const downloadBookPdf = async (enrollmentId: number | string, title: string) => {
+  console.log(`⬇️ [ContentService] Starting Download for: ${title}`);
+
   try {
     const response = await api.get(`/my-books/${enrollmentId}/read/`, {
       headers: getAuthHeaders(),
-      responseType: 'blob', // Important for binary files
+      responseType: 'blob',
     });
 
-    // Create a temporary link to trigger the browser download
+    console.log("✅ [ContentService] Blob received, size:", response.data.size);
+
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
     link.href = url;
@@ -114,13 +134,12 @@ export const downloadBookPdf = async (enrollmentId: number | string, title: stri
     document.body.appendChild(link);
     link.click();
     
-    // Cleanup: Remove the link and revoke the object URL to free memory
     link.parentNode?.removeChild(link);
     window.URL.revokeObjectURL(url);
     
     return true;
   } catch (error) {
-    console.error("Failed to download PDF", error);
+    console.error("❌ [ContentService] Download Failed", error);
     throw error;
   }
 };

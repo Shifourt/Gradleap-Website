@@ -124,7 +124,7 @@ const App: React.FC = () => {
                 {/* 1. The List of All Courses */}
                 <Route path="courses" element={<MyCourses />} />
                 {/* The ":slug" part tells React to capture the course name from the URL */}
-                <Route path="courses/live-courses/:slug" element={<CourseClasses />} />
+                <Route path="courses/:slug" element={<CourseClasses />} />
 
                 <Route path="library" element={<MyLibrary />} />
               </Route>

@@ -1,6 +1,14 @@
 import { useState, useEffect } from "react";
 import api from "../api/axios";
 
+// Helper to safely extract arrays from any API response structure
+const safeExtract = (data: any) => {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.results)) return data.results;
+  if (data && Array.isArray(data.data)) return data.data;
+  return [];
+};
+
 export const useEnrolledCourses = (user: any) => {
   const [recordedCourses, setRecordedCourses] = useState<any[]>([]);
   const [liveCourses, setLiveCourses] = useState<any[]>([]);
@@ -12,42 +20,25 @@ export const useEnrolledCourses = (user: any) => {
 
     const fetchData = async () => {
       setLoading(true);
-      console.log("🔄 STARTING LIBRARY SYNC...");
-
-      // 1. Fetch Recorded Courses
+      
       try {
-        const res = await api.get("/my-courses/");
-        console.log("📦 Courses API Response:", res.data);
-        setRecordedCourses(res.data.results || []);
-      } catch (error) {
-        console.error("❌ Failed to fetch Courses:", error);
-      }
+        // 1. Fetch Recorded Courses
+        const courseRes = await api.get("/my-courses/");
+        // console.log("📦 Recorded Raw:", courseRes.data); 
+        setRecordedCourses(safeExtract(courseRes.data));
 
-      // 2. Fetch Live Batches
-      try {
-        const res = await api.get("/my-batches/");
-        console.log("📹 Batches API Response:", res.data);
-        setLiveCourses(res.data.results || []);
-      } catch (error) {
-        console.error("❌ Failed to fetch Batches:", error);
-      }
+        // 2. Fetch Live Batches
+        const batchRes = await api.get("/my-batches/");
+        // console.log("📹 Batches Raw:", batchRes.data);
+        setLiveCourses(safeExtract(batchRes.data));
 
-      // 3. Fetch Books (The Critical Part)
-      try {
-        // We log the exact endpoint we are hitting
-        console.log("📚 Fetching Books from: /my-books/");
-        const res = await api.get("/my-books/");
-        
-        console.log("📚 Books API RAW Data:", res.data);
-
-        // Safety Check: Ensure we don't save 'undefined' or empty objects
-        const validBooks = (res.data.results || []).filter((item: any) => item && item.id);
-        
-        console.log("✅ Validated Books List:", validBooks);
-        setEnrolledEbooks(validBooks);
+        // 3. Fetch Books
+        const bookRes = await api.get("/my-books/");
+        // console.log("📚 Books Raw:", bookRes.data);
+        setEnrolledEbooks(safeExtract(bookRes.data));
 
       } catch (error) {
-        console.error("❌ Failed to fetch Books:", error);
+        console.error("❌ Data Sync Error:", error);
       } finally {
         setLoading(false);
       }

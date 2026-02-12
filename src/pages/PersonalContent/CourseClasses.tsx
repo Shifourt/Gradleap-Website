@@ -128,25 +128,25 @@ const CourseClasses = () => {
         </div>
 
         {/* --- MAIN VIDEO/CONTENT AREA --- */}
-        <div className="w-full aspect-video bg-black relative shadow-2xl z-20 flex items-center justify-center overflow-hidden">
-          {loadingContent ? (
-            <div className="text-center">
-              <Loader2 className="animate-spin text-primary mx-auto mb-4" size={32} />
-              <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest"> decrypting stream...</p>
+<div className="w-full aspect-video bg-black relative shadow-2xl z-20 flex items-center justify-center overflow-hidden">
+  
+  {loadingContent ? (
+    <div className="text-center">
+      <Loader2 className="animate-spin text-primary mx-auto mb-4" size={32} />
+      <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest"> decrypting stream...</p>
+    </div>
+  ) : lessonContent ? (
+      <>
+        {lessonContent.lesson_type === 'VIDEO' && (
+          lessonContent.video_url ? (
+            <VideoPlayer videoUrl={lessonContent.video_url} />
+          ) : (
+            <div className="text-center p-8">
+              <Lock size={32} className="text-slate-600 mx-auto mb-4" />
+              <p className="text-slate-400 font-bold">Content Locked</p>
             </div>
-          ) : lessonContent ? (
-             // RENDER BASED ON TYPE
-             <>
-               {lessonContent.lesson_type === 'VIDEO' && (
-                  lessonContent.video_url ? (
-                    <VideoPlayer videoUrl={lessonContent.video_url} />
-                  ) : (
-                    <div className="text-center p-8">
-                      <Lock size={32} className="text-slate-600 mx-auto mb-4" />
-                      <p className="text-slate-400 font-bold">Content Locked or Unavailable</p>
-                    </div>
-                  )
-               )}
+          )
+        )}
 
                {lessonContent.lesson_type === 'DOCUMENT' && (
                  <div className="text-center p-10">

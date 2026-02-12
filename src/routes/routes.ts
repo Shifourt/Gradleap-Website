@@ -21,8 +21,8 @@ export const ROUTES = {
   COURSE_DETAILS: (slug: string) => `/courses/recorded/${slug}`,
   LIVE_COURSE_DETAILS: (slug: string) => `/courses/live-courses/${slug}`,
   //My Course
-  COURSE_VIDEOS: (slug: string) => `/dashboard/courses/recorded/${slug}`,
-  LIVE_COURSE_VIDEOS: (slug: string) => `/dashboard/courses/live-courses/${slug}`,
+  COURSE_VIDEOS: (slug: string) => `/dashboard/courses/${slug}`,
+  LIVE_COURSE_VIDEOS: (slug: string) => `/dashboard/courses/${slug}`,
 
   // This tells React Router: "Anything after /services/ is a parameter"
   SERVICE_DYNAMIC: '/services/:slug',
