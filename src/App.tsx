@@ -14,6 +14,8 @@ import MobileSearchFAB from './components/search/MobileSearchFAB';
 import MyLibrary from './pages/Dashboard/MyLibrary';
 import MyCourses from './pages/Dashboard/MyCourses';
 import LiveRecordingClasses from './pages/PersonalContent/LiveRecordingClasses';
+import TicketChat from './pages/Support/TicketChat';
+import SupportDashboard from './pages/Support/SupportDashboard';
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Home'));
@@ -129,6 +131,8 @@ const App: React.FC = () => {
                 <Route path="/dashboard/live-recordings/:courseSlug/:batchId" element={<LiveRecordingClasses />} />
 
                 <Route path="library" element={<MyLibrary />} />
+                <Route path="/dashboard/support" element={<SupportDashboard />} />
+                <Route path="/dashboard/support/:id" element={<TicketChat />} />
               </Route>
             </Route>
           </Routes>

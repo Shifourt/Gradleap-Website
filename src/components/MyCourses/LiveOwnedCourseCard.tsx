@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { PlayCircle, Video, Calendar, Loader2, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SmartImage } from "../SmartImage"; 
-import { getLiveSessionDetails } from "../../api/contentService"; // 👈 Import API
+import { getLiveSessionDetails } from "../../api/contentService";
 
 const LiveOwnedCourseCard = ({ live }: any) => {
   const [joinLink, setJoinLink] = useState<string | null>(null);

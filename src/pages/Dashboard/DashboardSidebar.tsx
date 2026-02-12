@@ -1,5 +1,6 @@
-import { BookOpen, Home, ChevronLeft, UserCircle, LayoutDashboard, Library } from "lucide-react"; 
+import { BookOpen, Home, ChevronLeft, UserCircle, LayoutDashboard, Library, LifeBuoy } from "lucide-react"; 
 import { Link, useLocation } from "react-router-dom";
+// ... (keep your other imports same)
 import NavLogo from '../../components/navbar/NavLogo';
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
 import { useAuth } from '../../hooks/useAuth';
@@ -8,7 +9,7 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
   const { user } = useAuth();
   const location = useLocation();
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => location.pathname.startsWith(path);
 
   const navItemClass = (active: boolean) => `
     relative w-full px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200 group
@@ -43,7 +44,7 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
       <nav className="flex-grow px-4 space-y-1 mt-2">
         <div className="text-[11px] font-semibold text-slate-400 dark:text-slate-600 uppercase tracking-wider mb-2 px-2">Menu</div>
         
-        <Link to="/dashboard" className={navItemClass(isActive('/dashboard'))}>
+        <Link to="/dashboard" className={navItemClass(location.pathname === '/dashboard')}>
           <LayoutDashboard className="w-4.5 h-4.5" /> 
           <span>Overview</span>
         </Link>
@@ -56,6 +57,12 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
         <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
           <Library className="w-4.5 h-4.5" /> 
           <span>My Books</span>
+        </Link>
+
+        {/* 🚀 NEW SUPPORT LINK */}
+        <Link to="/dashboard/support" className={navItemClass(isActive('/dashboard/support'))}>
+          <LifeBuoy className="w-4.5 h-4.5" /> 
+          <span>Support Tickets</span>
         </Link>
       </nav>
 
