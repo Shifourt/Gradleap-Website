@@ -3,7 +3,7 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, Loader2, Save } from 'lucide-react';
 
 // 🚀 PERFORMANCE: Point to the local worker file (Ensure this file is in your public/ folder)
-pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
 // 🚀 STYLES: Essential for correct rendering
 import 'react-pdf/dist/Page/AnnotationLayer.css';
