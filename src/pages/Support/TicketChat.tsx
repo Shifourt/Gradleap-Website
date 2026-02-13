@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Loader2, Send, Paperclip, ArrowLeft, User, Shield } from 'lucide-react';
+import { Loader2, Send, Paperclip, ArrowLeft, Shield, User } from 'lucide-react';
 import { getTicketDetails, replyToTicket, Ticket } from '../../api/supportService';
+import { useAuth } from '../../hooks/useAuth'; 
 
 const TicketChat = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth(); 
+  
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
   
@@ -19,6 +22,10 @@ const TicketChat = () => {
     try {
       if(!id) return;
       const data = await getTicketDetails(id);
+      
+      // 🔍 DEBUG 1: Log the full ticket object
+      console.log("🎫 Full Ticket Data:", data);
+      
       setTicket(data);
     } catch (error) {
       console.error("Error fetching ticket", error);
@@ -32,7 +39,6 @@ const TicketChat = () => {
   }, [id]);
 
   useEffect(() => {
-    // Auto-scroll to bottom of chat
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [ticket?.messages]);
 
@@ -45,7 +51,7 @@ const TicketChat = () => {
       await replyToTicket(id, replyMsg, file);
       setReplyMsg('');
       setFile(null);
-      fetchDetails(); // Refresh chat
+      fetchDetails(); 
     } catch (error) {
       alert("Failed to send message");
     } finally {
@@ -77,28 +83,56 @@ const TicketChat = () => {
 
       {/* CHAT AREA */}
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
-        {ticket.messages?.map((msg) => {
-          const isStudent = msg.sender_role === 'STUDENT';
+        {ticket.messages?.map((msg, index) => {
+          
+          // 🔍 DEBUG 2: Check each message individually
+          console.group(`📨 Debugging Message #${index + 1}`);
+          console.log("Full Object:", msg);
+          console.log("Sender Role (Raw):", msg.sender_role);
+          
+          // Case-insensitive check
+          const isStudent = msg.sender_role?.toUpperCase() === 'STUDENT' || msg.sender_name === user?.name;
+          /* console.log("Is Student? (Calculated):", isStudent);
+          console.groupEnd(); */
+          
           return (
             <div key={msg.id} className={`flex gap-3 ${isStudent ? 'flex-row-reverse' : 'flex-row'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isStudent ? 'bg-primary text-white' : 'bg-slate-200 text-slate-600'}`}>
-                {isStudent ? <User size={14} /> : <Shield size={14} />}
+              
+              {/* AVATAR */}
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden ring-2 ring-white dark:ring-slate-900 shadow-sm ${isStudent ? 'bg-slate-100' : 'bg-slate-200 text-slate-600'}`}>
+                {isStudent ? (
+                   user?.photo ? (
+                     <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                   ) : (
+                     <span className="text-xs font-bold text-primary">{user?.name?.charAt(0) || <User size={14} />}</span>
+                   )
+                ) : (
+                   <Shield size={14} />
+                )}
               </div>
+
+              {/* MESSAGE BUBBLE */}
               <div className={`max-w-[80%] ${isStudent ? 'items-end' : 'items-start'} flex flex-col`}>
-                <div className={`p-4 rounded-2xl text-sm ${
+                
+                <span className={`text-[10px] font-bold text-slate-400 mb-1 px-1 ${isStudent ? 'text-right' : 'text-left'}`}>
+                  {isStudent ? (user?.name || msg.sender_name) : "Support Staff"}
+                </span>
+
+                <div className={`p-4 rounded-2xl text-sm shadow-sm ${
                   isStudent 
                     ? 'bg-primary text-white rounded-tr-none' 
-                    : 'bg-white dark:bg-slate-900 border dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-tl-none shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-tl-none'
                 }`}>
-                  <p>{msg.message}</p>
+                  <p className="whitespace-pre-wrap">{msg.message}</p>
                   {msg.attachment && (
-                    <a href={msg.attachment} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-2 p-2 bg-black/10 rounded-lg text-xs hover:bg-black/20 transition-colors">
+                    <a href={msg.attachment} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-2 p-2 bg-black/10 rounded-lg text-xs hover:bg-black/20 transition-colors backdrop-blur-sm">
                       <Paperclip size={12} /> Attachment
                     </a>
                   )}
                 </div>
-                <span className="text-[10px] text-slate-400 mt-1 px-1">
-                   {new Date(msg.created_at).toLocaleString()}
+                
+                <span className="text-[9px] text-slate-300 dark:text-slate-600 mt-1 px-1 font-medium">
+                   {new Date(msg.created_at).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}
                 </span>
               </div>
             </div>
@@ -111,14 +145,14 @@ const TicketChat = () => {
       {ticket.status !== 'CLOSED' ? (
         <div className="p-4 bg-white dark:bg-slate-900 border-t dark:border-slate-800">
           <form onSubmit={handleSend} className="max-w-4xl mx-auto relative flex items-center gap-2">
-            <label className={`p-3 rounded-full cursor-pointer transition-colors ${file ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400 hover:text-primary'}`}>
+            <label className={`p-3 rounded-full cursor-pointer transition-colors ${file ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-primary'}`}>
               <Paperclip size={20} />
               <input type="file" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} />
             </label>
             
             <input 
               type="text" 
-              className="flex-1 bg-slate-100 dark:bg-slate-800 border-none outline-none rounded-xl px-4 py-3 dark:text-white"
+              className="flex-1 bg-slate-100 dark:bg-slate-800 border-none outline-none rounded-xl px-4 py-3 dark:text-white placeholder:text-slate-400"
               placeholder="Type your reply..."
               value={replyMsg}
               onChange={e => setReplyMsg(e.target.value)}
@@ -127,16 +161,18 @@ const TicketChat = () => {
             <button 
               type="submit" 
               disabled={sending || (!replyMsg && !file)}
-              className="p-3 bg-primary text-white rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="p-3 bg-primary text-white rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-primary/20"
             >
               {sending ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
             </button>
           </form>
-          {file && <p className="text-[10px] text-emerald-600 font-bold mt-2 ml-12">Attached: {file.name}</p>}
+          {file && <p className="text-[10px] text-emerald-600 font-bold mt-2 ml-12 animate-in fade-in slide-in-from-bottom-1">Attached: {file.name}</p>}
         </div>
       ) : (
-        <div className="p-4 bg-slate-100 text-center text-slate-500 font-bold text-xs uppercase tracking-widest">
-          This ticket is closed
+        <div className="p-4 bg-slate-50 dark:bg-slate-950 text-center border-t dark:border-slate-800">
+           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 font-bold text-xs uppercase tracking-widest">
+              <Shield size={12} /> Ticket Closed
+           </span>
         </div>
       )}
     </div>
