@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
@@ -12,41 +12,63 @@ const PaymentVerification: React.FC = () => {
   const [status, setStatus] = useState<'success' | 'failed' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Ref to ensure verifying runs only once (React 18 double-mount protection)
+  const hasVerified = useRef(false);
+
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
     const verifyPayment = async () => {
-    const urlStatus = searchParams.get('status')?.toUpperCase();
-    const urlError = searchParams.get('error');
+      if (hasVerified.current) return;
+      hasVerified.current = true;
 
-    if (urlStatus === 'FAILED' || urlStatus === 'CANCELLED' || urlError) {
-      setStatus('failed');
-      setErrorMessage("Payment was cancelled or failed at the gateway.");
-      setLoading(false);
-      return;
-    }
-      // 1. Vacuum up ALL parameters from the URL (including tran_id and val_id)
+      const urlStatus = searchParams.get('status')?.toUpperCase();
+      const urlError = searchParams.get('error');
+
+      // 1. Fail fast if the Gateway explicitly says "FAILED" in the URL
+      if (urlStatus === 'FAILED' || urlStatus === 'CANCELLED' || urlError) {
+        setStatus('failed');
+        setErrorMessage("Payment was cancelled or failed at the gateway.");
+        setLoading(false);
+        return;
+      }
+
+      // 2. Vacuum up ALL parameters from the URL (including tran_id and val_id)
       const params = Object.fromEntries(searchParams.entries());
+      
+      // Clean up val_id if it comes with brackets/quotes (common SSLCommerz issue)
       if (params.val_id && typeof params.val_id === 'string') {
         params.val_id = params.val_id.replace(/[\[\]'"]/g, '');
       }
 
       try {
-        // 2. Send both tran_id and val_id to the backend
+        console.group("🔐 PAYMENT VERIFICATION DEBUG");
+        console.log("📡 Sending Params to Backend:", params);
+
+        // 3. Send verification data to backend
         const res = await api.post('/order/orders/verify_payment/', params);
 
+        console.log("📩 Backend Response:", res.data);
+
         if (res.data.status === 'success') {
+          console.log("✅ VERIFICATION SUCCESS: Backend accepted the payment.");
           // ✅ Success!
           await clearCart();
           localStorage.removeItem('pending_order_id');
           setStatus('success');
         } else {
+          console.error("❌ VERIFICATION FAILED: Backend rejected the payment.");
           // ❌ Failure
           setStatus('failed');
           setErrorMessage(res.data.message || "The transaction was declined or failed.");
         }
+        console.groupEnd();
+
       } catch (error: any) {
-        console.error("Verification Error:", error);
+        console.group("🔐 PAYMENT VERIFICATION DEBUG");
+        console.error("🔥 API Error:", error);
+        console.groupEnd();
+
         setStatus('failed');
         setErrorMessage(error.response?.data?.message || "Failed to contact the verification server.");
       } finally {
@@ -54,13 +76,16 @@ const PaymentVerification: React.FC = () => {
       }
     };
 
-    // 3.'val_id' as a valid trigger for SSLCommerz
+    // 4. Trigger logic only if we have relevant params
     if (searchParams.has('tran_id') || searchParams.has('val_id') || searchParams.has('invoice_number')) {
       verifyPayment();
     } else {
-      setLoading(false);
-      setStatus('failed');
-      setErrorMessage("No valid payment information found in the URL.");
+      // If user just navigates here manually without params
+      if (!hasVerified.current) {
+        setLoading(false);
+        setStatus('failed');
+        setErrorMessage("No valid payment information found in the URL.");
+      }
     }
   }, [searchParams, clearCart]);
 
@@ -78,7 +103,7 @@ const PaymentVerification: React.FC = () => {
               Verifying Payment...
             </h2>
             <p className="text-slate-500 text-sm font-medium">
-              Please do not close this window or click back. We are confirming your transaction with the gateway.
+              Please do not close this window. We are confirming your transaction with the bank.
             </p>
           </div>
         )}
