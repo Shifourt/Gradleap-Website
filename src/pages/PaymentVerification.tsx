@@ -1,20 +1,20 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw } from 'lucide-react';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw, LogIn } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import api from '../api/axios';
 
 const PaymentVerification: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<'success' | 'failed' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isAuthError, setIsAuthError] = useState(false);
 
-  // Ref to ensure verifying runs only once (React 18 double-mount protection)
   const hasVerified = useRef(false);
-
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ const PaymentVerification: React.FC = () => {
       const urlStatus = searchParams.get('status')?.toUpperCase();
       const urlError = searchParams.get('error');
 
-      // 1. Fail fast if the Gateway explicitly says "FAILED" in the URL
+      // 1. Fail fast if Gateway says FAILED
       if (urlStatus === 'FAILED' || urlStatus === 'CANCELLED' || urlError) {
         setStatus('failed');
         setErrorMessage("Payment was cancelled or failed at the gateway.");
@@ -33,58 +33,65 @@ const PaymentVerification: React.FC = () => {
         return;
       }
 
-      // 2. Vacuum up ALL parameters from the URL (including tran_id and val_id)
       const params = Object.fromEntries(searchParams.entries());
-      
-      // Clean up val_id if it comes with brackets/quotes (common SSLCommerz issue)
       if (params.val_id && typeof params.val_id === 'string') {
         params.val_id = params.val_id.replace(/[\[\]'"]/g, '');
       }
 
+      // 🛑 SMART SAFETY CHECK
+      // 1. Identify if it is Paystation (Starts with PS-)
+      const isPaystation = params.tran_id?.startsWith('PS-') || params.invoice_number?.startsWith('PS-');
+
+      // 2. If it is NOT Paystation, and MISSING val_id -> Block it (It's a broken SSLCommerz attempt)
+      if (!isPaystation && !params.val_id) {
+         console.warn("🔒 Security Block: Non-Paystation transaction missing val_id");
+         setStatus('failed');
+         setErrorMessage("Security Check Failed: No Validation ID.");
+         setLoading(false);
+         return;
+      }
+
+      // 3. If it IS Paystation, we have to trust the backend (for now)
+      
       try {
         console.group("🔐 PAYMENT VERIFICATION DEBUG");
-        console.log("📡 Sending Params to Backend:", params);
+        console.log("📡 Sending Params:", params);
 
-        // 3. Send verification data to backend
         const res = await api.post('/order/orders/verify_payment/', params);
-
         console.log("📩 Backend Response:", res.data);
 
         if (res.data.status === 'success') {
-          console.log("✅ VERIFICATION SUCCESS: Backend accepted the payment.");
-          // ✅ Success!
           await clearCart();
           localStorage.removeItem('pending_order_id');
           setStatus('success');
         } else {
-          console.error("❌ VERIFICATION FAILED: Backend rejected the payment.");
-          // ❌ Failure
           setStatus('failed');
-          setErrorMessage(res.data.message || "The transaction was declined or failed.");
+          setErrorMessage(res.data.message || "The transaction was declined.");
         }
         console.groupEnd();
 
       } catch (error: any) {
-        console.group("🔐 PAYMENT VERIFICATION DEBUG");
-        console.error("🔥 API Error:", error);
-        console.groupEnd();
-
+        console.error("🔥 Verification Error:", error);
         setStatus('failed');
-        setErrorMessage(error.response?.data?.message || "Failed to contact the verification server.");
+        
+        if (error.response?.status === 401) {
+            setIsAuthError(true);
+            setErrorMessage("Session expired. Please log in to finish.");
+        } else {
+            setErrorMessage(error.response?.data?.message || "Verification server error.");
+        }
       } finally {
         setLoading(false);
       }
     };
 
-    // 4. Trigger logic only if we have relevant params
     if (searchParams.has('tran_id') || searchParams.has('val_id') || searchParams.has('invoice_number')) {
       verifyPayment();
     } else {
-      // If user just navigates here manually without params
       if (!hasVerified.current) {
         setLoading(false);
         setStatus('failed');
-        setErrorMessage("No valid payment information found in the URL.");
+        setErrorMessage("No valid payment information found.");
       }
     }
   }, [searchParams, clearCart]);
@@ -93,71 +100,53 @@ const PaymentVerification: React.FC = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6">
       <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 border border-slate-100 dark:border-slate-800 shadow-2xl text-center relative overflow-hidden">
         
-        {/* ⏳ LOADING STATE */}
         {loading && (
-          <div className="flex flex-col items-center animate-in fade-in duration-500">
-            <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6 relative">
-              <Loader2 className="animate-spin text-primary absolute" size={40} />
-            </div>
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter mb-2">
-              Verifying Payment...
-            </h2>
-            <p className="text-slate-500 text-sm font-medium">
-              Please do not close this window. We are confirming your transaction with the bank.
-            </p>
+          <div className="flex flex-col items-center">
+            <Loader2 className="animate-spin text-primary mb-6" size={40} />
+            <h2 className="text-2xl font-black dark:text-white mb-2">Verifying Payment...</h2>
+            <p className="text-slate-500 text-sm">Do not close this window.</p>
           </div>
         )}
 
-        {/* ✅ SUCCESS STATE */}
         {!loading && status === 'success' && (
-          <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
-            <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mb-6">
-              <CheckCircle2 className="text-emerald-500" size={48} />
-            </div>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter mb-2">
-              Payment Successful!
-            </h2>
-            <p className="text-slate-500 text-sm font-medium mb-8">
-              Welcome aboard. Your transaction was completed and your content is now unlocked.
-            </p>
-            <button 
-              onClick={() => navigate('/dashboard')}
-              className="w-full bg-emerald-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
-            >
+          <div className="flex flex-col items-center animate-in zoom-in-95">
+            <CheckCircle2 className="text-emerald-500 mb-6" size={48} />
+            <h2 className="text-3xl font-black dark:text-white mb-2">Payment Successful!</h2>
+            <button onClick={() => navigate('/dashboard')} className="w-full mt-6 bg-emerald-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2">
               Go to Dashboard <ArrowRight size={16} />
             </button>
           </div>
         )}
 
-        {/* ❌ FAILED STATE */}
         {!loading && status === 'failed' && (
-          <div className="flex flex-col items-center animate-in zoom-in-95 duration-500">
-            <div className="w-24 h-24 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
-              <XCircle className="text-red-500" size={48} />
-            </div>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter mb-2">
-              Verification Failed
-            </h2>
-            <p className="text-slate-500 text-sm font-medium mb-8">
-              {errorMessage}
-            </p>
+          <div className="flex flex-col items-center animate-in zoom-in-95">
+            <XCircle className="text-red-500 mb-6" size={48} />
+            <h2 className="text-3xl font-black dark:text-white mb-2">Verification Failed</h2>
+            <p className="text-slate-500 text-sm font-medium mb-8">{errorMessage}</p>
+            
             <div className="flex flex-col w-full gap-3">
-              <button 
-                onClick={() => window.location.reload()}
-                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
-              >
-                <RefreshCcw size={16} /> Try Verifying Again
-              </button>
-              <button 
-                onClick={() => navigate('/checkout')}
-                className="w-full bg-primary text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
-              >
-                Return to Checkout <ArrowRight size={16} />
+              {isAuthError ? (
+                  <button 
+                    onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}
+                    className="w-full bg-primary text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 transition-all flex items-center justify-center gap-2"
+                  >
+                    <LogIn size={16} /> Log In & Retry
+                  </button>
+              ) : (
+                  <button 
+                    onClick={() => window.location.reload()}
+                    className="w-full bg-slate-100 dark:bg-slate-800 dark:text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2"
+                  >
+                    <RefreshCcw size={16} /> Retry Verification
+                  </button>
+              )}
+              
+              <button onClick={() => navigate('/checkout')} className="w-full bg-slate-100 dark:bg-slate-800 dark:text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest">
+                Return to Checkout
               </button>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );
