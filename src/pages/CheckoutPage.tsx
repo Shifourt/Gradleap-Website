@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ShoppingBag, Trash2, CreditCard, MapPin, Phone, Building2, Mailbox, Globe } from "lucide-react";
+import { 
+  ShoppingBag, Trash2, CreditCard, MapPin, Phone, Building2, 
+  Mailbox, Globe, Radio, PlayCircle, Book 
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNotification } from "../components/NotificationContext";
 import { useCartStore } from "../store/useCartStore";
@@ -31,6 +34,36 @@ const CheckoutPage: React.FC = () => {
     const total = subtotal + fee;
     return { subtotal, fee, total };
   }, [cart, getTotal]);
+
+  // Group items by type for the divided sections
+  const groupedCart = useMemo(() => {
+    return [
+      {
+        id: 'live',
+        title: 'Live Batches',
+        icon: <Radio size={18} className="text-red-500" />,
+        items: cart.filter(item => item.item_type === 'BATCH')
+      },
+      {
+        id: 'recorded',
+        title: 'Recorded Courses',
+        icon: <PlayCircle size={18} className="text-blue-500" />,
+        items: cart.filter(item => item.item_type === 'COURSE')
+      },
+      {
+        id: 'books',
+        title: 'E-Books',
+        icon: <Book size={18} className="text-green-500" />,
+        items: cart.filter(item => item.item_type === 'BOOK')
+      },
+      {
+        id: 'others',
+        title: 'Other Items',
+        icon: <ShoppingBag size={18} className="text-slate-500" />,
+        items: cart.filter(item => !['BATCH', 'COURSE', 'BOOK'].includes(item.item_type))
+      }
+    ].filter(group => group.items.length > 0); // Only keep groups that have items
+  }, [cart]);
 
   if (cart.length === 0) {
     return (
@@ -67,32 +100,23 @@ const CheckoutPage: React.FC = () => {
         shipping_postcode: postcode,
         shipping_country: country,
         shipping_phone: userPhone,
-        // ✅ FIXED: Dynamically sends 'paystation' or 'sslcommerz' based on user selection
         payment_method: selectedGateway 
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
 
-      // Extract the payment info block from the response
       const paymentInfo = res.data.payment_info || {};
-      
-      // Using the documentation-standard 'GatewayPageURL' with a fallback
       const redirectUrl = paymentInfo.GatewayPageURL || paymentInfo.payment_url;
 
       if (redirectUrl) {
-        // CRITICAL: Save the Order ID for the final status verification step
         if (res.data.id) {
           localStorage.setItem('pending_order_id', res.data.id.toString());
         }
-        
-        // Redirect user to the selected Gateway
         window.location.href = redirectUrl;
       } else {
-        console.error("Missing GatewayPageURL in response:", res.data);
         showNotification("Checkout initialized, but no redirect link was found.", "error");
       }
     } catch (error: any) {
-      console.error("Checkout crash:", error);
       showNotification(error.response?.data?.message || "Checkout failed", "error");
     } finally {
       setIsProcessing(false);
@@ -112,22 +136,62 @@ const CheckoutPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* CART ITEMS */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-6">
             <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 md:p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
-              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-400 mb-8 flex items-center gap-2">
+              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center gap-2">
                 <ShoppingBag size={16} /> Order Summary
               </h3>
 
-              <div className="space-y-6">
-                {cart.map((item) => (
-                  <div key={`${item.item_type}-${item.id}`} className="flex gap-4 md:gap-6 pb-6 border-b border-slate-50 dark:border-slate-800 last:border-0">
-                    <SmartImage src={item.item_details?.thumbnail} alt="" className="w-20 h-24 object-cover rounded-xl" />
-                    <div className="flex-1">
-                      <div className="flex justify-between">
-                        <h4 className="font-bold text-slate-900 dark:text-white">{item.item_details?.title}</h4>
-                        <button onClick={() => removeFromCart(item.id)} className="text-slate-300 hover:text-red-500"><Trash2 size={18} /></button>
+              {/* RENDER DIVIDED SECTIONS */}
+              <div className="space-y-8">
+                {groupedCart.map((group, groupIndex) => (
+                  <div key={group.id} className={`${groupIndex !== 0 ? 'pt-8 border-t border-slate-100 dark:border-slate-800' : ''}`}>
+                    <div className="flex items-center gap-2 mb-6">
+                      {group.icon}
+                      <h4 className="text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-widest">
+                        {group.title}
+                      </h4>
+                      <div className="ml-2 bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        {group.items.length}
                       </div>
-                      <p className="text-primary font-black mt-2">৳{item.item_details?.discounted_price || item.item_details?.price}</p>
+                    </div>
+
+                    <div className="space-y-6">
+                      {group.items.map((item) => {
+                        const displayTitle = item.item_type === 'BATCH' 
+                          ? `${item.item_details?.course_title || 'Live Course'} - ${item.item_details?.batch_name || ''}`
+                          : item.item_details?.title || "Untitled Item";
+                        
+                        const displayPrice = item.item_details?.final_price 
+                          ?? item.item_details?.discounted_price 
+                          ?? item.item_details?.price 
+                          ?? '0.00';
+
+                        return (
+                          <div key={`${item.item_type}-${item.id}`} className="flex gap-4 md:gap-6 bg-slate-50/50 dark:bg-slate-800/20 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/50 transition-all hover:border-primary/20 hover:bg-white dark:hover:bg-slate-900">
+                            <SmartImage 
+                              src={item.item_details?.thumbnail || item.item_details?.image} 
+                              alt="" 
+                              className="w-16 h-20 md:w-20 md:h-24 object-cover rounded-xl shadow-sm" 
+                            />
+                            <div className="flex-1 flex flex-col justify-center">
+                              <div className="flex justify-between items-start gap-4">
+                                <h4 className="font-bold text-slate-900 dark:text-white leading-tight">
+                                  {displayTitle}
+                                </h4>
+                                <button 
+                                  onClick={() => removeFromCart(item.id)} 
+                                  className="text-slate-300 hover:text-red-500 transition-colors mt-1 p-1"
+                                  title="Remove from cart"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                              <p className="text-primary font-black mt-3">৳{displayPrice}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -157,7 +221,7 @@ const CheckoutPage: React.FC = () => {
                     placeholder="017XXXXXXXX"
                     value={userPhone}
                     onChange={(e) => setUserPhone(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                   />
                 </div>
 
@@ -170,7 +234,7 @@ const CheckoutPage: React.FC = () => {
                     placeholder="House, Road, Area"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                   />
                 </div>
 
@@ -184,7 +248,7 @@ const CheckoutPage: React.FC = () => {
                       placeholder="City"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
+                      className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                     />
                   </div>
 
@@ -197,7 +261,7 @@ const CheckoutPage: React.FC = () => {
                       placeholder="Postcode"
                       value={postcode}
                       onChange={(e) => setPostcode(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
+                      className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                     />
                   </div>
                 </div>
@@ -211,7 +275,7 @@ const CheckoutPage: React.FC = () => {
                     placeholder="Country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold"
+                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
                   />
                 </div>
                 
@@ -222,7 +286,6 @@ const CheckoutPage: React.FC = () => {
                   </h3>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Paystation Option */}
                     <label 
                       className={`
                         relative flex items-center p-4 cursor-pointer rounded-2xl border-2 transition-all duration-200
@@ -247,7 +310,6 @@ const CheckoutPage: React.FC = () => {
                       <span className="font-bold text-slate-900 dark:text-white">Paystation</span>
                     </label>
 
-                    {/* SSLCommerz Option */}
                     <label 
                       className={`
                         relative flex items-center p-4 cursor-pointer rounded-2xl border-2 transition-all duration-200
@@ -280,7 +342,6 @@ const CheckoutPage: React.FC = () => {
                     onClick={handlePayment}
                     className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
                   >
-                    {/* ✅ FIXED: Button dynamically tells user where they are going */}
                     {isProcessing 
                       ? "Redirecting..." 
                       : `Proceed to ${selectedGateway === 'sslcommerz' ? 'SSLCommerz' : 'Paystation'}`

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { Loader2, Video, PlayCircle, Layers, ExternalLink, Play } from "lucide-react";
+import { Loader2, Video, PlayCircle, Layers,} from "lucide-react";
 
 // API Services
 import { getCourseBySlug } from "../../api/courseService";

@@ -11,7 +11,7 @@ interface CartItem {
 interface CartStore {
   cart: CartItem[];
   isOpen: boolean;
-  isLoading: boolean; // ✅ NEW: To show spinners during sync
+  isLoading: boolean;
   setIsOpen: (open: boolean) => void;
   fetchCart: () => Promise<void>;
   addToCart: (productId: any, type: string, fallbackDetails?: any) => Promise<void>;
@@ -45,9 +45,24 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
     set({ isLoading: true });
     try {
+      console.group("🛒 [useCartStore] Fetching Cart");
       const res = await api.get('/order/cart/');
-      set({ cart: ensureArray(res.data) });
+      console.log("Raw Response Data:", res.data);
+      
+      const extractedCart = ensureArray(res.data);
+      console.log("Extracted Cart Array:", extractedCart);
+
+      // Check specifically for BATCH / Live Courses
+      extractedCart.forEach(item => {
+        if (!item.item_details) {
+          console.warn(`⚠️ [useCartStore] Missing 'item_details' for item_type: ${item.item_type} (ID: ${item.item_id})`);
+        }
+      });
+      console.groupEnd();
+
+      set({ cart: extractedCart });
     } catch (error) {
+      console.error("❌ [useCartStore] Fetch error:", error);
       set({ cart: [] });
     } finally {
       set({ isLoading: false });
@@ -55,20 +70,19 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
 
   addToCart: async (productId, type, fallbackDetails = {}) => {
-    // Normalize types to match backend expectations
     const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' : 
                       type.toUpperCase() === 'EBOOK' ? 'BOOK' : 'BATCH';
     const item_id = parseInt(productId, 10);
 
+    console.log(`➕ [useCartStore] Attempting to add ${item_type} (ID: ${item_id}) to cart`);
+
     const currentCart = get().cart;
     
-    // Prevent duplicates locally first
     if (currentCart.some(i => i.item_id === item_id && i.item_type === item_type)) {
-      set({ isOpen: true }); // Open cart if they try to add duplicate
+      set({ isOpen: true });
       return;
     }
 
-    // 🔴 GUEST MODE
     if (!localStorage.getItem('auth_token')) {
       const newGuestItem = {
         id: `guest_${Date.now()}`,
@@ -82,16 +96,18 @@ export const useCartStore = create<CartStore>((set, get) => ({
       return;
     }
 
-    // 🟢 AUTHENTICATED MODE
-    // Optimistically add to UI (optional) or just wait for server
     set({ isLoading: true });
     try {
       await api.post('/order/cart/', { item_type, item_id });
       const res = await api.get('/order/cart/');
-      set({ cart: ensureArray(res.data), isOpen: true });
+      
+      const newCart = ensureArray(res.data);
+      console.log(`✅ [useCartStore] Successfully added. New Cart:`, newCart);
+      
+      set({ cart: newCart, isOpen: true });
     } catch (error: any) {
+      console.error(`❌ [useCartStore] Add to cart failed:`, error.response?.data || error);
       if (error.response?.status === 400) {
-        // Even if duplicate on server, refresh to be sure
         const syncRes = await api.get('/order/cart/');
         set({ cart: ensureArray(syncRes.data), isOpen: true });
       }
@@ -101,31 +117,27 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
 
   removeFromCart: async (cartItemId) => {
-    // ⚡ OPTIMISTIC UPDATE: Remove instantly from UI
     const previousCart = get().cart;
     const newCart = previousCart.filter(i => i.id !== cartItemId);
     
-    set({ cart: newCart }); // Update UI immediately
+    set({ cart: newCart }); 
     
-    // Update Local Storage if Guest
     if (!localStorage.getItem('auth_token')) {
       localStorage.setItem('guest_cart', JSON.stringify(newCart));
       return;
     }
 
-    // If Authenticated, send request in background
     try {
       await api.delete(`/order/cart/${cartItemId}/`);
-      // No need to fetch again if delete succeeded, we already updated the UI!
+      console.log(`🗑️ [useCartStore] Successfully removed item ID: ${cartItemId}`);
     } catch (error) {
-      // Revert if failed
-      console.error("Remove failed, reverting...", error);
+      console.error("❌ [useCartStore] Remove failed, reverting...", error);
       set({ cart: previousCart });
     }
   },
 
   clearCart: async () => {
-    set({ cart: [] }); // Clear UI immediately
+    set({ cart: [] }); 
     
     if (!localStorage.getItem('auth_token')) {
       localStorage.removeItem('guest_cart');
@@ -135,7 +147,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
     try {
       await api.delete('/order/cart/clear/');
     } catch (error) {
-      console.error("Clear cart failed", error);
+      console.error("❌ [useCartStore] Clear cart failed", error);
     }
   },
 
@@ -149,8 +161,6 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
 
     set({ isLoading: true });
-
-    // ⚡ FAST SYNC: Send all items in parallel
     try {
       await Promise.allSettled(
         guestCart.map(item => 
@@ -165,7 +175,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       const res = await api.get('/order/cart/');
       set({ cart: ensureArray(res.data) });
     } catch (error) {
-      console.error("Sync failed", error);
+      console.error("❌ [useCartStore] Sync failed", error);
     } finally {
       set({ isLoading: false });
     }
@@ -175,13 +185,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     const items = get().cart || [];
     return items.reduce((sum, item) => {
       const details = item.item_details || {};
-      
-      // ✅ LOGIC FIX: Use '??' so that a price of 0 (Free) is respected!
       const activePrice = details.final_price ?? 
                           details.discounted_price ?? 
                           details.price ?? 
                           "0";
-                          
       return sum + parseFloat(activePrice.toString());
     }, 0);
   }
