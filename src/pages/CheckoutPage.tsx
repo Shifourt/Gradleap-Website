@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { 
   ShoppingBag, Trash2, CreditCard, MapPin, Phone, Building2, 
@@ -15,7 +15,8 @@ const CheckoutPage: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
   const { showNotification } = useNotification();
   
-  const { cart, removeFromCart, getTotal } = useCartStore();
+  // ✅ ADDED clearCart here so we can use it in the recovery check
+  const { cart, removeFromCart, getTotal, clearCart } = useCartStore();
   
   // Dynamic Shipping States
   const [userPhone, setUserPhone] = useState("");
@@ -27,6 +28,40 @@ const CheckoutPage: React.FC = () => {
 
   // Payment Gateway State
   const [selectedGateway, setSelectedGateway] = useState<'paystation' | 'sslcommerz'>('paystation');
+
+  // 🛡️ THE ABANDONMENT RECOVERY CHECK
+  useEffect(() => {
+    const checkAbandonedOrder = async () => {
+      const pendingId = localStorage.getItem('pending_order_id');
+      if (!pendingId) return;
+
+      try {
+        console.log(`🔍 [Checkout] Found pending order ${pendingId}, checking status...`);
+        // Ping your backend to get the status of this specific order
+        const res = await api.get(`/order/orders/${pendingId}/`); 
+        
+        // Check for common success statuses (adjust if your backend uses a different exact string)
+        if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
+          showNotification("We detected your previous payment was successful!", "success");
+          await clearCart();
+          localStorage.removeItem('pending_order_id');
+          navigate('/dashboard');
+        } else {
+          // If it's still pending or failed, just clear the local storage 
+          // so they can safely attempt a fresh checkout without duplicate data.
+          console.log("⚠️ [Checkout] Previous order was not paid. Clearing local state.");
+          localStorage.removeItem('pending_order_id');
+        }
+      } catch (error) {
+        console.error("❌ Failed to verify abandoned order:", error);
+        localStorage.removeItem('pending_order_id'); // Clean up on error just to be safe
+      }
+    };
+
+    if (isAuthenticated) {
+      checkAbandonedOrder();
+    }
+  }, [isAuthenticated, navigate, showNotification, clearCart]);
 
   const pricing = useMemo(() => {
     const subtotal = getTotal();
@@ -62,7 +97,7 @@ const CheckoutPage: React.FC = () => {
         icon: <ShoppingBag size={18} className="text-slate-500" />,
         items: cart.filter(item => !['BATCH', 'COURSE', 'BOOK'].includes(item.item_type))
       }
-    ].filter(group => group.items.length > 0); // Only keep groups that have items
+    ].filter(group => group.items.length > 0);
   }, [cart]);
 
   if (cart.length === 0) {
