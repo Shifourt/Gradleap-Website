@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingBag, Trash2, ArrowRight, CreditCard, Users } from 'lucide-react';
+import { 
+  X, ShoppingBag, Trash2, ArrowRight, CreditCard, Users, 
+  Radio, PlayCircle, Book 
+} from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useNavigate } from 'react-router-dom';
 import { SmartImage } from './SmartImage';
 
 const CartSidebar = () => {
-  // FIXED: Extracted clearCart from the store
   const { isOpen, setIsOpen, cart, removeFromCart, clearCart, getTotal } = useCartStore() as any;
   const navigate = useNavigate();
 
@@ -21,7 +23,38 @@ const CartSidebar = () => {
       };
     }
   }, [isOpen]);
-  console.log("🔍 REAL CART DATA FROM BACKEND:", cart);
+
+  // --- GROUP ITEMS BY TYPE ---
+  const groupedCart = useMemo(() => {
+    if (!Array.isArray(cart)) return [];
+    
+    return [
+      {
+        id: 'live',
+        title: 'Live Batches',
+        icon: <Radio size={16} className="text-red-500" />,
+        items: cart.filter(item => item.item_type === 'BATCH')
+      },
+      {
+        id: 'recorded',
+        title: 'Recorded Courses',
+        icon: <PlayCircle size={16} className="text-blue-500" />,
+        items: cart.filter(item => item.item_type === 'COURSE')
+      },
+      {
+        id: 'books',
+        title: 'E-Books',
+        icon: <Book size={16} className="text-green-500" />,
+        items: cart.filter(item => item.item_type === 'BOOK')
+      },
+      {
+        id: 'others',
+        title: 'Other Items',
+        icon: <ShoppingBag size={16} className="text-slate-500" />,
+        items: cart.filter(item => !['BATCH', 'COURSE', 'BOOK'].includes(item.item_type))
+      }
+    ].filter(group => group.items.length > 0);
+  }, [cart]);
 
   const handleCheckout = () => {
     if (typeof setIsOpen === 'function') setIsOpen(false);
@@ -58,7 +91,6 @@ const CartSidebar = () => {
                       {Array.isArray(cart) ? cart.length : 0} items added
                     </p>
                     
-                    {/* ADDED: Clear All Button */}
                     {Array.isArray(cart) && cart.length > 0 && (
                       <>
                         <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
@@ -82,56 +114,69 @@ const CartSidebar = () => {
             </div>
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {Array.isArray(cart) && cart.map((item) => {
-                
-                const details = item.item_details || {};
-                
-                // ✅ FIXED: Mapping based on your real console output
-                const displayTitle = details.course_title || details.title || details.batch_name || "Unknown Item";
-                
-                // ✅ FIXED: Backend isn't sending a thumbnail for batches, using a fallback
-                const displayThumbnail = details.thumbnail || details.cover_image || details.course?.thumbnail;
-                
-                // ✅ FIXED: Using final_price or price from your console log
-                const displayPrice = details.final_price || details.discounted_price || details.price || "0";
+            <div className="flex-1 overflow-y-auto p-6">
+              {groupedCart.length > 0 ? (
+                <div className="space-y-8">
+                  {groupedCart.map((group, groupIndex) => (
+                    <div key={group.id} className={`${groupIndex !== 0 ? 'pt-6 border-t border-slate-100 dark:border-slate-800/50' : ''}`}>
+                      
+                      {/* Section Header */}
+                      <div className="flex items-center gap-2 mb-4">
+                        {group.icon}
+                        <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-widest">
+                          {group.title}
+                        </h4>
+                        <div className="ml-1 bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                          {group.items.length}
+                        </div>
+                      </div>
 
-                return (
-                  <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group">
-                    <SmartImage src={displayThumbnail} alt={displayTitle} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[9px] font-black text-primary uppercase tracking-tighter bg-primary/5 px-2 py-0.5 rounded-md">
-                        {item.item_type}
-                      </span>
-                      {/* ✅ NEW: Batch Name Section */}
-                        {details.batch_name && (
-                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight flex items-center gap-1">
-                            <Users size={10} /> {details.batch_name}
-                          </span>
-                        )}
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">
-                        {displayTitle}
-                      </h4>
-                      <p className="text-sm font-black text-slate-900 dark:text-white mt-2">
-                        ৳{parseFloat(displayPrice).toLocaleString()}
-                      </p>
-                    </div>
-                    <div className="flex flex-col justify-between items-end">
-                      <button onClick={() => removeFromCart(item.id)} className="text-slate-300 hover:text-red-500 transition-colors">
-                        <Trash2 size={16} />
-                      </button>
-                      <button 
-                        onClick={() => handleCheckout()}
-                        className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:text-primary transition-all"
-                      >
-                        <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                      {/* Section Items */}
+                      <div className="space-y-4">
+                        {group.items.map((item) => {
+                          const details = item.item_details || {};
+                          
+                          const displayTitle = details.course_title || details.title || details.batch_name || "Unknown Item";
+                          const displayThumbnail = details.thumbnail || details.cover_image || details.course?.thumbnail;
+                          const displayPrice = details.final_price || details.discounted_price || details.price || "0";
 
-              {(!cart || cart.length === 0) && (
+                          return (
+                            <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group transition-all hover:bg-white dark:hover:bg-slate-800 hover:border-primary/20">
+                              <SmartImage src={displayThumbnail} alt={displayTitle} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+                              <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                {/* Batch Name Badge */}
+                                {details.batch_name && item.item_type === 'BATCH' && (
+                                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight flex items-center gap-1 mb-1">
+                                    <Users size={10} /> {details.batch_name}
+                                  </span>
+                                )}
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                  {displayTitle}
+                                </h4>
+                                <p className="text-sm font-black text-primary mt-2">
+                                  ৳{parseFloat(displayPrice).toLocaleString()}
+                                </p>
+                              </div>
+                              <div className="flex flex-col justify-between items-end">
+                                <button onClick={() => removeFromCart(item.id)} className="text-slate-300 hover:text-red-500 transition-colors p-1">
+                                  <Trash2 size={16} />
+                                </button>
+                                <button 
+                                  onClick={() => handleCheckout()}
+                                  className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:text-primary transition-all group-hover:bg-primary/5"
+                                >
+                                  <ArrowRight size={14} />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                    </div>
+                  ))}
+                </div>
+              ) : (
                 <div className="h-full flex flex-col items-center justify-center py-20">
                   <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-200 dark:text-slate-800 mb-4">
                     <ShoppingBag size={40} />

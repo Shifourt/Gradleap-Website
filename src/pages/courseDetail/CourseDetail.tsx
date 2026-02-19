@@ -21,7 +21,6 @@ import { Course } from '@/src/utils/types';
 const CourseDetail: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  // We strictly need isAuthenticated to prevent false positive enrollments
   const { user, isAuthenticated } = useAuth(); 
   
   const addToCart = useCartStore((state) => state.addToCart);
@@ -31,41 +30,65 @@ const CourseDetail: React.FC = () => {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   
-  //State to track which batch the user wants to join
   const [selectedBatch, setSelectedBatch] = useState<any>(null);
 
   const { recordedCourses, liveCourses } = useEnrolledCourses(user);
 
-  //Accurately checks if the specific Batch (or Course) is in the cart
   const isItemInCart = useMemo(() => {
     if (!course || !Array.isArray(cart)) return false;
     
     if (course.course_type === 'LIVE') {
       if (!selectedBatch) return false;
-      return cart.some((item) => item.item_id === selectedBatch.id && item.item_type === 'BATCH');
+      return cart.some((item) => String(item.item_id) === String(selectedBatch.id) && item.item_type === 'BATCH');
     } else {
-      return cart.some((item) => item.item_id === course.id && item.item_type === 'COURSE');
+      return cart.some((item) => String(item.item_id) === String(course.id) && item.item_type === 'COURSE');
     }
   }, [cart, course, selectedBatch]);
 
-  //Ultra-strict enrollment check
+  // 🛡️ OMNI-CATCH ENROLLMENT CHECK: Scans every possible DRF response shape
   const isEnrolled = useMemo(() => {
     if (!isAuthenticated || !user || !course) return false;
     
     if (course.course_type === 'RECORDED') {
-      return recordedCourses.some((item: any) => item.id === course.id || item.course?.id === course.id);
+      const targetCourseId = String(course.id);
+      return recordedCourses.some((item: any) => 
+        String(item.id) === targetCourseId || 
+        String(item.course?.id) === targetCourseId ||
+        String(item.course_id) === targetCourseId ||
+        String(item.course) === targetCourseId ||
+        String(item.item_details?.id) === targetCourseId
+      );
     } else {
-      // For live courses, check if they own the specific selected batch, or any batch in the course
-      return liveCourses.some((item: any) => item.id === course.id || item.course?.id === course.id || item.batch?.course?.id === course.id);
+      // ✅ FIX FOR LIVE COURSES: Checks every possible key the backend might use for the Batch ID
+      if (!selectedBatch) return false;
+      const targetBatchId = String(selectedBatch.id);
+      
+      return liveCourses.some((item: any) => 
+        String(item.id) === targetBatchId || 
+        String(item.batch?.id) === targetBatchId || 
+        String(item.batch_id) === targetBatchId ||
+        String(item.batch) === targetBatchId ||
+        String(item.item_details?.id) === targetBatchId
+      );
     }
-  }, [isAuthenticated, user, course, recordedCourses, liveCourses]);
+  }, [isAuthenticated, user, course, recordedCourses, liveCourses, selectedBatch]);
 
-  // ✅ FIXED: Sends the exact ID required based on what the user is buying
-const handleAddToCart = async () => {
+  // 🔍 DEBUGGING LOGS: Kept active so you can verify the exact match
+  useEffect(() => {
+    if (!loading && course) {
+      console.group("🕵️ [Debug] Enrollment Status Check");
+      console.log("1. Course Type:", course.course_type);
+      console.log("2. Target BATCH ID We Are Looking For:", course.course_type === 'LIVE' ? selectedBatch?.id : 'N/A');
+      console.log("3. My Live Batches Array:", liveCourses);
+      console.log("4. FINAL isEnrolled Result:", isEnrolled);
+      console.groupEnd();
+    }
+  }, [loading, course, recordedCourses, liveCourses, isEnrolled, selectedBatch]);
+
+  const handleAddToCart = async () => {
     if (!course) return;
     const type = course.course_type === 'LIVE' ? 'BATCH' : 'RECORDED';
     
-    // ✅ Pass fallback details so guest users can see what they added!
     const fallbackDetails = {
       title: course.title,
       thumbnail: course.thumbnail,
@@ -101,7 +124,6 @@ const handleAddToCart = async () => {
         .then(data => {
           setCourse(data);
           
-          // ✅ NEW: Automatically select the first batch if it's a Live course
           if (data.course_type === 'LIVE' && data.batches && data.batches.length > 0) {
             setSelectedBatch(data.batches[0]);
           }
@@ -177,7 +199,6 @@ const handleAddToCart = async () => {
           </div>
 
           <div className="lg:col-span-5 relative">
-            {/* ✅ NEW: Pass the batch state down to the Sidebar */}
             <CourseSidebar 
               course={course}
               isEnrolled={isEnrolled}
