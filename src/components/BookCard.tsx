@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingCart, Box, Smartphone, Check, XCircle } from 'lucide-react';
+import { ShoppingCart, Box, Smartphone, Check, XCircle, BookOpen } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
-import { SmartImage } from './SmartImage'; // Adjust path as necessary
+import { SmartImage } from './SmartImage';
 
 const BookCard = ({ 
   id, 
@@ -17,35 +17,51 @@ const BookCard = ({
   is_discounted,
   product_type,
   stock,
-  is_in_stock
+  is_in_stock,
+  enrolledEbooks = [] // ✅ Pass this from the parent list to avoid 50 API calls
 }: any) => {
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  // Safely extract setIsOpen
   const setIsOpen = useCartStore((state: any) => state.setIsOpen); 
   const navigate = useNavigate();
 
-  // FIXED: Safely check against the backend's exact cart item structure
   const isItemInCart = Array.isArray(cart) && cart.some(
-    (item) => item.item_id === id && item.item_type === 'BOOK'
+    (item) => String(item.item_id) === String(id) && item.item_type === 'BOOK'
   );
   
+  // 🛡️ OWNERSHIP CHECK
+  const isOwnedEbook = useMemo(() => {
+    if (product_type !== 'DIGITAL' || !Array.isArray(enrolledEbooks)) return false;
+    
+    const targetId = String(id);
+    return enrolledEbooks.some((item: any) => 
+      String(item.id) === targetId || 
+      String(item.book?.id) === targetId || 
+      String(item.book_id) === targetId ||
+      String(item.item_details?.id) === targetId
+    );
+  }, [id, product_type, enrolledEbooks]);
+
   const imageSrc = thumbnail || thumbnail_url;
 
-  const handleAddToCart = async (e: React.MouseEvent) => {
+  const handleActionClick = async (e: React.MouseEvent) => {
     e.preventDefault(); 
     e.stopPropagation(); 
     
-    // FIXED: Only pass the ID and 'EBOOK' to match the store's expected parameters
+    // If owned, navigate to dashboard instead of adding to cart
+    if (isOwnedEbook) {
+      navigate('/dashboard');
+      return;
+    }
+    
     try {
       await addToCart(id, 'EBOOK');
-      
       if (typeof setIsOpen === 'function') {
         setIsOpen(true);
       }
     } catch (error) {
-      console.error("Failed to add to cart from card:", error);
+      console.error("Failed to add to cart:", error);
     }
   };
 
@@ -56,81 +72,79 @@ const BookCard = ({
   return (
     <div 
       onClick={handleCardClick}
-      className="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 overflow-hidden hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 flex flex-col h-full cursor-pointer relative"
+      className="group bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 overflow-hidden hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 flex flex-col h-full cursor-pointer relative max-w-[280px] mx-auto"
     >
-      {/* Image Section */}
-      <div className="block relative aspect-[3/4] overflow-hidden bg-slate-100 dark:bg-slate-950">
-        {/* ENFORCED CONDITION: SmartImage checks for 100KB limit */}
+      <div className="block relative aspect-[4/5] overflow-hidden bg-slate-50 dark:bg-slate-950">
         <SmartImage 
           src={imageSrc} 
           alt={title} 
           maxSizeKB={100}
-          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 
-            ${!is_in_stock ? "opacity-50 grayscale" : ""}`} 
+          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 
+            ${!is_in_stock && !isOwnedEbook ? "opacity-40 grayscale" : ""}`} 
         />
         
-        {/* Out of Stock Overlay */}
-        {!is_in_stock && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/20 backdrop-blur-[2px]">
-                <span className="bg-red-500 text-white px-4 py-2 rounded-xl font-black uppercase text-xs tracking-widest shadow-lg transform -rotate-12 border-2 border-white">
+        {!is_in_stock && !isOwnedEbook && (
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px]">
+                <span className="bg-red-500 text-white px-3 py-1 rounded-lg font-black uppercase text-[10px] tracking-tighter border-2 border-white">
                     Out of Stock
                 </span>
             </div>
         )}
 
-        {/* Badges */}
-        <div className="absolute top-4 left-4 flex flex-col items-start gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[10px] font-black uppercase tracking-widest text-primary shadow-sm">
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+            <span className="px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[8px] font-black uppercase tracking-widest text-primary shadow-sm">
               {category?.name}
             </span>
 
-            <span className={`px-3 py-1.5 rounded-xl backdrop-blur-md text-[10px] font-black uppercase tracking-widest text-white shadow-sm flex items-center gap-1.5
+            <span className={`px-2 py-1 rounded-lg backdrop-blur-md text-[8px] font-black uppercase tracking-widest text-white shadow-sm flex items-center gap-1
               ${product_type === "PHYSICAL" ? "bg-blue-600/90" : "bg-purple-600/90"}`}>
-              {product_type === "PHYSICAL" ? <Box size={12} /> : <Smartphone size={12} />}
+              {product_type === "PHYSICAL" ? <Box size={10} /> : <Smartphone size={10} />}
               {product_type}
             </span>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="p-6 flex flex-col flex-grow">
-        <div className="flex justify-between items-start mb-1">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{author}</p>
-            {product_type === 'PHYSICAL' && is_in_stock && stock > 0 && (
-                <span className="text-[9px] font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-md uppercase tracking-tight">
+      <div className="p-4 flex flex-col flex-grow">
+        <div className="flex justify-between items-start mb-0.5">
+            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight truncate max-w-[70%]">{author}</p>
+            {product_type === 'PHYSICAL' && is_in_stock && stock > 0 && stock <= 10 && (
+                <span className="text-[8px] font-black text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 rounded uppercase">
                     {stock} left
                 </span>
             )}
         </div>
 
-        <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight mb-4 line-clamp-2 group-hover:text-primary transition-colors">
+        <h3 className="text-sm font-black text-slate-800 dark:text-white leading-tight mb-3 line-clamp-2 group-hover:text-primary transition-colors">
           {title}
         </h3>
 
-        <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-50 dark:border-slate-800">
+        <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-50 dark:border-slate-800">
           <div className="flex flex-col">
             {is_discounted && (
-              <span className="text-[10px] text-slate-400 line-through font-bold">৳{Math.round(price)}</span>
+              <span className="text-[9px] text-slate-400 line-through font-bold">৳{Math.round(price)}</span>
             )}
-            <span className="text-xl font-black text-slate-900 dark:text-white">
-              ৳{Math.round(discounted_price || price || 0)}
+            <span className="text-base font-black text-slate-900 dark:text-white">
+              {isOwnedEbook ? "Owned" : `৳${Math.round(discounted_price || price || 0)}`}
             </span>
           </div>
           
           <button 
-            onClick={handleAddToCart}
-            disabled={isItemInCart || !is_in_stock}
+            onClick={handleActionClick}
+            disabled={(!is_in_stock && !isOwnedEbook) || (isItemInCart && !isOwnedEbook)}
+            title={isOwnedEbook ? "Read Book" : "Add to Cart"}
             className={`
-              w-10 h-10 rounded-xl transition-all shadow-lg flex items-center justify-center z-10
-              ${!is_in_stock 
-                ? "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
-                : isItemInCart 
-                    ? "bg-emerald-500 text-white cursor-default scale-100" 
-                    : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white active:scale-90"
+              w-9 h-9 rounded-xl transition-all flex items-center justify-center z-10
+              ${isOwnedEbook
+                ? "bg-emerald-500 text-white hover:bg-emerald-600 hover:scale-105 shadow-md shadow-emerald-500/20"
+                : !is_in_stock 
+                  ? "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
+                  : isItemInCart 
+                      ? "bg-emerald-500 text-white cursor-default" 
+                      : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white active:scale-95 shadow-md hover:shadow-primary/20"
               }
             `}
           >
-            {!is_in_stock ? <XCircle size={18} /> : isItemInCart ? <Check size={18} strokeWidth={3} /> : <ShoppingCart size={18} />}
+            {isOwnedEbook ? <BookOpen size={16} /> : !is_in_stock ? <XCircle size={16} /> : isItemInCart ? <Check size={16} strokeWidth={3} /> : <ShoppingCart size={16} />}
           </button>
         </div>
       </div>

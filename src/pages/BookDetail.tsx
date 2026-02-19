@@ -1,31 +1,48 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { 
   Globe, ShieldCheck, CheckCircle, 
   Loader2, BookOpen, ShoppingCart, 
-  Check, Hash, Truck, Download 
+  Check, Hash, Truck, Download, ArrowRight 
 } from 'lucide-react';
 import { bookService } from "../api/bookService";
 import { useCartStore } from "../store/useCartStore";
+import { useAuth } from '../context/AuthContext';
+import { useEnrolledCourses } from '../hooks/useEnrolledCourses';
 import { motion } from 'framer-motion';
 import { SmartImage } from "../components/SmartImage"; 
 
 const BookDetail: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  
   const [book, setBook] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
   const addToCart = useCartStore((state) => state.addToCart);
   const cart = useCartStore((state) => state.cart);
-  
-  // Safely extract setIsOpen if it exists in your store, otherwise it will be undefined
   const setIsOpen = useCartStore((state: any) => state.setIsOpen);
 
-  // ✅ ADDED ARRAY CHECK: Safely check if cart is an array before calling .some()
+  const { enrolledEbooks } = useEnrolledCourses(user);
+
+  // 🛡️ OMNI-CATCH: Check if it's in the cart
   const isItemInCart = Array.isArray(cart) && cart.some(
     (item) => item.item_id === book?.id && item.item_type === 'BOOK'
   );
+
+  // 🛡️ OWNERSHIP CHECK: Only applies to DIGITAL products
+  const isOwnedEbook = useMemo(() => {
+    if (!isAuthenticated || !user || !book || book.product_type !== 'DIGITAL') return false;
+    
+    const targetId = String(book.id);
+    return Array.isArray(enrolledEbooks) && enrolledEbooks.some((item: any) => 
+      String(item.id) === targetId || 
+      String(item.book?.id) === targetId || 
+      String(item.book_id) === targetId ||
+      String(item.item_details?.id) === targetId
+    );
+  }, [isAuthenticated, user, book, enrolledEbooks]);
 
   useEffect(() => { 
     window.scrollTo(0, 0);
@@ -45,11 +62,9 @@ const BookDetail: React.FC = () => {
     fetchBook();
   }, [slug]);
 
-  // FIX 2: Only pass the ID and the 'EBOOK' string as required by useCartStore
-const handleAddToCart = async () => {
+  const handleAddToCart = async () => {
     if (!book) return;
     
-    // ✅ Pass fallback details
     const fallbackDetails = {
       title: book.title,
       thumbnail: book.thumbnail || book.cover_image,
@@ -107,7 +122,6 @@ const handleAddToCart = async () => {
                 />
               </motion.div>
               
-              {/* Technical Specifications */}
               <div className="grid grid-cols-2 gap-4">
                  {[
                    { 
@@ -115,21 +129,9 @@ const handleAddToCart = async () => {
                      value: book.product_type || 'Standard', 
                      icon: book.product_type === 'DIGITAL' ? <Download size={14}/> : <Truck size={14}/> 
                    },
-                   { 
-                     label: 'Pages', 
-                     value: book.pages ? `${book.pages} Pages` : 'N/A', 
-                     icon: <BookOpen size={14}/> 
-                   },
-                   { 
-                     label: 'Language', 
-                     value: book.language || 'English', 
-                     icon: <Globe size={14}/> 
-                   },
-                   { 
-                     label: 'ISBN', 
-                     value: book.isbn || 'N/A', 
-                     icon: <Hash size={14}/> 
-                   }
+                   { label: 'Pages', value: book.pages ? `${book.pages} Pages` : 'N/A', icon: <BookOpen size={14}/> },
+                   { label: 'Language', value: book.language || 'English', icon: <Globe size={14}/> },
+                   { label: 'ISBN', value: book.isbn || 'N/A', icon: <Hash size={14}/> }
                  ].map((spec, i) => (
                    <div key={i} className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
                       <div className="flex items-center gap-2 mb-1">
@@ -188,27 +190,39 @@ const handleAddToCart = async () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                            <button
-                                onClick={handleAddToCart}
-                                disabled={!book.is_in_stock}
-                                className={`flex-grow px-8 py-5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all flex items-center justify-center gap-2
-                                    ${!book.is_in_stock ? "bg-slate-200 text-slate-400 cursor-not-allowed" : 
-                                      isItemInCart 
-                                        ? "bg-emerald-500 text-white" 
-                                        : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white"
-                                    }`}
-                            >
-                                {isItemInCart ? <Check size={18} /> : <ShoppingCart size={18} />}
-                                {isItemInCart ? "In Cart" : "Add to Cart"}
-                            </button>
+                            {/* ✅ CONDITIONAL RENDER: If owned E-Book, show Dashboard link */}
+                            {isOwnedEbook ? (
+                                <button
+                                    onClick={() => navigate('/dashboard')}
+                                    className="flex-grow px-10 py-5 bg-emerald-500 text-white font-black rounded-2xl hover:scale-105 active:scale-95 transition shadow-xl shadow-emerald-500/20 text-center uppercase text-xs tracking-widest flex items-center justify-center gap-2"
+                                >
+                                    <BookOpen size={18} /> Read Now
+                                </button>
+                            ) : (
+                                <>
+                                    <button
+                                        onClick={handleAddToCart}
+                                        disabled={!book.is_in_stock}
+                                        className={`flex-grow px-8 py-5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all flex items-center justify-center gap-2
+                                            ${!book.is_in_stock ? "bg-slate-200 text-slate-400 cursor-not-allowed" : 
+                                              isItemInCart 
+                                                ? "bg-emerald-500 text-white" 
+                                                : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white"
+                                            }`}
+                                    >
+                                        {isItemInCart ? <Check size={18} /> : <ShoppingCart size={18} />}
+                                        {isItemInCart ? "In Cart" : "Add to Cart"}
+                                    </button>
 
-                            <button
-                                onClick={handleBuyNow}
-                                disabled={!book.is_in_stock}
-                                className="flex-grow px-10 py-5 bg-primary text-white font-black rounded-2xl hover:scale-105 active:scale-95 transition shadow-xl shadow-primary/20 text-center uppercase text-xs tracking-widest disabled:opacity-50 disabled:hover:scale-100"
-                            >
-                                Buy Now
-                            </button>
+                                    <button
+                                        onClick={handleBuyNow}
+                                        disabled={!book.is_in_stock}
+                                        className="flex-grow px-10 py-5 bg-primary text-white font-black rounded-2xl hover:scale-105 active:scale-95 transition shadow-xl shadow-primary/20 text-center uppercase text-xs tracking-widest disabled:opacity-50 disabled:hover:scale-100"
+                                    >
+                                        Buy Now
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>

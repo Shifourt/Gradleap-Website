@@ -4,12 +4,18 @@ import { Search, Book, Sparkles, Box, Smartphone, Layers, FilterX } from "lucide
 import BookCard from "../components/BookCard"; 
 import { bookService } from "../api/bookService";
 import LoadingPage from "./LoadingPage"; 
+import { useAuth } from '../context/AuthContext';
+import { useEnrolledCourses } from '../hooks/useEnrolledCourses';
 
 const BooksPage: React.FC = () => {
   const [books, setBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   
+  // ✅ NEW: Fetch user ownership data once for the whole page
+  const { user } = useAuth();
+  const { enrolledEbooks } = useEnrolledCourses(user);
+
   // Filters
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeType, setActiveType] = useState<"ALL" | "DIGITAL" | "PHYSICAL">("ALL");
@@ -19,7 +25,6 @@ const BooksPage: React.FC = () => {
     const timer = new Promise((resolve) => setTimeout(resolve, 1500));
     
     setLoading(true);
-    // calling getAllBooks() without args is now safe because of step 1
     Promise.all([bookService.getAllBooks(), timer])
       .then(([data]) => {
         setBooks(data);
@@ -80,7 +85,7 @@ const BooksPage: React.FC = () => {
             </p>
           </motion.div>
 
-          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-900 p-5 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm">
+          <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-900 p-5 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm shrink-0">
             <div className="text-right">
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Total Library</p>
               <p className="text-2xl font-black dark:text-white leading-none">
@@ -105,12 +110,12 @@ const BooksPage: React.FC = () => {
                 placeholder="Search by title, author, or keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-14 pr-6 py-5 bg-slate-50 dark:bg-slate-900 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all font-bold text-slate-700 dark:text-slate-200"
+                className="w-full pl-14 pr-6 py-4 md:py-5 bg-slate-50 dark:bg-slate-900 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all font-bold text-slate-700 dark:text-slate-200"
               />
             </div>
 
             {/* Product Type Toggle */}
-            <div className="flex bg-slate-50 dark:bg-slate-900 p-2 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 shrink-0 shadow-inner">
+            <div className="flex bg-slate-50 dark:bg-slate-900 p-2 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 shrink-0 shadow-inner overflow-x-auto no-scrollbar">
                 {[
                     { label: "All", value: "ALL", icon: Layers },
                     { label: "Digital", value: "DIGITAL", icon: Smartphone },
@@ -119,7 +124,7 @@ const BooksPage: React.FC = () => {
                     <button
                         key={type.value}
                         onClick={() => setActiveType(type.value as any)}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-xl text-[10px] font-black uppercase transition-all
+                        className={`flex items-center gap-2 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap
                         ${activeType === type.value 
                             ? "bg-white dark:bg-slate-800 text-primary shadow-md scale-100" 
                             : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 scale-95"}`}
@@ -137,7 +142,7 @@ const BooksPage: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-8 py-3.5 rounded-2xl text-[10px] font-black uppercase whitespace-nowrap border transition-all
+                className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap border transition-all
                   ${activeCategory === cat 
                     ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 shadow-xl -translate-y-0.5" 
                     : "bg-white dark:bg-slate-900 text-slate-500 border-slate-100 dark:border-slate-800 hover:border-primary/50"}`}
@@ -151,7 +156,7 @@ const BooksPage: React.FC = () => {
         {/* --- MAIN GRID --- */}
         <motion.div 
           layout 
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
+          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center"
         >
           <AnimatePresence mode="popLayout">
             {filteredBooks.length > 0 ? (
@@ -163,15 +168,17 @@ const BooksPage: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }} 
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.4, ease: "circOut" }}
+                  className="w-full max-w-[280px]"
                 >
-                  <BookCard {...book} />
+                  {/* ✅ NEW: Pass enrolledEbooks down to the card */}
+                  <BookCard {...book} enrolledEbooks={enrolledEbooks} />
                 </motion.div>
               ))
             ) : (
               <motion.div 
                 initial={{ opacity: 0 }} 
                 animate={{ opacity: 1 }} 
-                className="col-span-full flex flex-col items-center justify-center py-32 text-center"
+                className="col-span-full flex flex-col items-center justify-center py-32 text-center w-full"
               >
                 <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-700 mb-6">
                     <FilterX size={40} />
