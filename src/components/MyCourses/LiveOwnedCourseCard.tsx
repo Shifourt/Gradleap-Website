@@ -8,12 +8,15 @@ const LiveOwnedCourseCard = ({ live }: any) => {
   const [joinLink, setJoinLink] = useState<string | null>(null);
   const [loadingLink, setLoadingLink] = useState(false);
 
+  // The backend wraps the data inside a `batch` object for live courses
   const batch = live.batch || live.course || live; 
   
-  // UNPACK DATA
-  const title = batch.slug || batch.title || batch.slug || live.title || "Untitled Batch";
-  const thumbnail = batch.thumbnail || batch.image || live.thumbnail || "/placeholder.jpg";
-  const courseSlug = batch.course?.slug || batch.slug || batch.batch_slug;
+  // ✅ UNPACK DATA EXACTLY AS IT APPEARS IN YOUR CONSOLE
+  const title = batch.course_title || batch.title || live.title || "Untitled Course";
+  const thumbnail = batch.course_thumbnail || batch.thumbnail || batch.image || live.thumbnail || "/placeholder.jpg";
+  const batchName = batch.batch_name || batch.batch_code || "Enrolled Batch";
+  
+  const courseSlug = batch.course?.slug || batch.slug || batch.batch_slug || "";
   const batchId = batch.id || live.id; 
 
   // FIND ACTIVE SESSION
@@ -41,14 +44,12 @@ const LiveOwnedCourseCard = ({ live }: any) => {
   
   const displaySession = targetSession || liveSessions[0];
 
-  // 🚀 THE FIX: FETCH THE HIDDEN LINK
+  // FETCH THE HIDDEN LINK
   useEffect(() => {
-    // Only fetch if we have a session AND (it's live now OR starts soon)
     if (displaySession?.id) {
       const fetchLink = async () => {
         setLoadingLink(true);
         try {
-          // 🔍 This calls /live-sessions/:id/ to get the actual meeting_link
           const details = await getLiveSessionDetails(displaySession.id);
           if (details.meeting_link) {
             setJoinLink(details.meeting_link);
@@ -68,7 +69,7 @@ const LiveOwnedCourseCard = ({ live }: any) => {
     <div className={`group flex flex-col bg-white dark:bg-slate-900 border rounded-2xl overflow-hidden hover:shadow-lg transition-all h-full ${isLiveNow ? 'border-rose-500 shadow-rose-500/20' : 'border-slate-100 dark:border-slate-800'}`}>
       
       {/* THUMBNAIL */}
-      <div className="relative h-40 w-full bg-slate-200">
+      <div className="relative h-40 w-full bg-slate-100 dark:bg-slate-800">
         <SmartImage src={thumbnail} alt={title} className="h-full w-full object-cover" />
         {isLiveNow && (
            <div className="absolute top-2 right-2 flex items-center gap-1.5 bg-rose-600 text-white text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-md shadow-sm animate-pulse">
@@ -82,7 +83,7 @@ const LiveOwnedCourseCard = ({ live }: any) => {
           {title}
         </h3>
         <p className="text-xs text-slate-500 font-bold mb-4">
-           {batch.batch_code || "Enrolled Batch"}
+           {batchName}
         </p>
 
         {/* TIME */}
@@ -97,7 +98,7 @@ const LiveOwnedCourseCard = ({ live }: any) => {
 
         <div className="flex flex-col gap-3">
           
-          {/* 🚀 SMART JOIN BUTTON */}
+          {/* SMART JOIN BUTTON */}
           {isLiveNow ? (
              loadingLink ? (
                 <button disabled className="w-full flex items-center justify-center gap-2 py-3 bg-rose-50 text-rose-400 rounded-xl font-bold text-[10px] uppercase tracking-widest">

@@ -136,17 +136,15 @@ const CartSidebar = () => {
                         {group.items.map((item) => {
                           const details = item.item_details || {};
                           
-                          // ✅ DYNAMIC TITLE PARSING (Matches backend console logs exactly)
                           const displayTitle = details.course_title || details.title || "Untitled Item";
                           
-                          // ✅ DYNAMIC PRICE PARSING (Matches store logic)
                           const displayPrice = details.final_price 
                             ?? details.discounted_price 
                             ?? details.price 
                             ?? "0";
 
-                          // ✅ DYNAMIC THUMBNAIL (With fallback for Batches that don't send images)
-                          const displayThumbnail = details.thumbnail || details.cover_image || details.image;
+                          // ✅ ADDED `course_thumbnail` to catch the new backend structure
+                          const displayThumbnail = details.thumbnail || details.course_thumbnail || details.cover_image || details.image;
 
                           return (
                             <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group transition-all hover:bg-white dark:hover:bg-slate-800 hover:border-primary/20">
