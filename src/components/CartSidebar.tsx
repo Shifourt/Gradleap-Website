@@ -136,13 +136,33 @@ const CartSidebar = () => {
                         {group.items.map((item) => {
                           const details = item.item_details || {};
                           
-                          const displayTitle = details.course_title || details.title || details.batch_name || "Unknown Item";
-                          const displayThumbnail = details.thumbnail || details.cover_image || details.course?.thumbnail;
-                          const displayPrice = details.final_price || details.discounted_price || details.price || "0";
+                          // ✅ DYNAMIC TITLE PARSING (Matches backend console logs exactly)
+                          const displayTitle = details.course_title || details.title || "Untitled Item";
+                          
+                          // ✅ DYNAMIC PRICE PARSING (Matches store logic)
+                          const displayPrice = details.final_price 
+                            ?? details.discounted_price 
+                            ?? details.price 
+                            ?? "0";
+
+                          // ✅ DYNAMIC THUMBNAIL (With fallback for Batches that don't send images)
+                          const displayThumbnail = details.thumbnail || details.cover_image || details.image;
 
                           return (
                             <div key={`${item.item_type}-${item.id}`} className="flex gap-4 p-3 rounded-2xl border border-slate-50 dark:border-slate-900 bg-slate-50/50 dark:bg-slate-900/30 group transition-all hover:bg-white dark:hover:bg-slate-800 hover:border-primary/20">
-                              <SmartImage src={displayThumbnail} alt={displayTitle} className="w-16 h-20 object-cover rounded-lg shadow-sm" />
+                              
+                              {displayThumbnail ? (
+                                <SmartImage 
+                                  src={displayThumbnail} 
+                                  alt={displayTitle} 
+                                  className="w-16 h-20 object-cover rounded-lg shadow-sm shrink-0" 
+                                />
+                              ) : (
+                                <div className="w-16 h-20 rounded-lg shadow-sm shrink-0 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-300">
+                                  <Radio size={24} />
+                                </div>
+                              )}
+
                               <div className="flex-1 min-w-0 flex flex-col justify-center">
                                 {/* Batch Name Badge */}
                                 {details.batch_name && item.item_type === 'BATCH' && (
@@ -154,7 +174,7 @@ const CartSidebar = () => {
                                   {displayTitle}
                                 </h4>
                                 <p className="text-sm font-black text-primary mt-2">
-                                  ৳{parseFloat(displayPrice).toLocaleString()}
+                                  ৳{parseFloat(displayPrice.toString()).toLocaleString()}
                                 </p>
                               </div>
                               <div className="flex flex-col justify-between items-end">

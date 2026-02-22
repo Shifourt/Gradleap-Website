@@ -1,0 +1,74 @@
+import React from "react";
+import { Loader2, PlayCircle, Lock, FileText, Download } from "lucide-react";
+import VideoPlayer from "../VideoPlayer";
+import QuizViewer from "../Quiz/QuizViewer"; // 🚀 IMPORT THE QUIZ VIEWER
+
+interface LessonPlayerProps {
+  loadingContent: boolean;
+  lessonContent: any;
+}
+
+const LessonPlayer: React.FC<LessonPlayerProps> = ({ loadingContent, lessonContent }) => {
+  return (
+    <div className={`w-full relative z-20 flex items-center justify-center overflow-y-auto ${lessonContent?.lesson_type === 'QUIZ' ? 'bg-slate-50 dark:bg-slate-950 p-6' : 'aspect-video bg-black shadow-2xl overflow-hidden'}`}>
+      {loadingContent ? (
+        <div className="text-center">
+          <Loader2 className="animate-spin text-primary mx-auto mb-4" size={32} />
+          <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">Decrypting stream...</p>
+        </div>
+      ) : lessonContent ? (
+        <div className="w-full h-full">
+          {/* VIDEO LOGIC */}
+          {lessonContent.lesson_type === 'VIDEO' && (
+            lessonContent.video_url ? (
+              <VideoPlayer videoUrl={lessonContent.video_url} />
+            ) : (
+              <div className="text-center p-8 h-full flex flex-col items-center justify-center">
+                <Lock size={32} className="text-slate-600 mx-auto mb-4" />
+                <p className="text-slate-400 font-bold">Content Locked</p>
+              </div>
+            )
+          )}
+
+          {/* DOCUMENT LOGIC */}
+          {lessonContent.lesson_type === 'DOCUMENT' && (
+            <div className="text-center p-10 h-full flex flex-col items-center justify-center">
+              <FileText size={64} className="text-slate-700 mx-auto mb-6" />
+              <h2 className="text-2xl text-white font-bold mb-6">{lessonContent.title}</h2>
+              {lessonContent.document_file && (
+                <a 
+                  href={lessonContent.document_file} 
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 transition-all"
+                >
+                  <Download size={16} /> Open Resource
+                </a>
+              )}
+            </div>
+          )}
+
+          {/* 🚀 QUIZ LOGIC: NOW USING THE REAL COMPONENT */}
+          {lessonContent.lesson_type === 'QUIZ' && (
+             <div className="w-full max-w-4xl mx-auto h-full overflow-y-auto no-scrollbar pb-10">
+               <QuizViewer 
+                 lesson={lessonContent} 
+                 onComplete={() => {
+                   console.log("Quiz completed!");
+                   // You can trigger a course progress refresh here later if needed
+                 }} 
+               />
+             </div>
+          )}
+        </div>
+      ) : (
+        <div className="text-slate-600 flex flex-col items-center">
+          <PlayCircle size={48} className="opacity-20 mb-2" />
+          <span className="text-xs font-bold uppercase tracking-widest">Select a lesson to start</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LessonPlayer;

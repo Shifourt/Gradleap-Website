@@ -12,6 +12,30 @@ export interface LessonContent {
   content?: string;
   order: number;
   is_locked?: boolean;
+  // 🚀 NEW QUIZ FIELDS
+  quiz_duration?: number;
+  quiz_pass_percentage?: number;
+  quiz_questions_count?: number;
+  is_quiz_attemt?: boolean;
+  result?: QuizResult | null;
+}
+
+export interface QuizQuestion {
+  id: number;
+  type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
+  question: string;
+  description: string;
+  image: string | null;
+  options: string[];
+  point: number;
+}
+
+export interface QuizResult {
+  id: number;
+  total_score: number;
+  earned_score: number;
+  passed: boolean;
+  attempt_answers?: any[]; // Detailed breakdown on submission
 }
 
 export interface LiveSessionDetails {
@@ -140,6 +164,39 @@ export const downloadBookPdf = async (enrollmentId: number | string, title: stri
     return true;
   } catch (error) {
     console.error("❌ [ContentService] Download Failed", error);
+    throw error;
+  }
+};
+
+/**
+ * 5. FETCH QUIZ QUESTIONS
+ */
+export const getQuizQuestions = async (lessonId: number | string): Promise<QuizQuestion[]> => {
+  console.log(`🧠 [ContentService] Fetching Questions for Quiz: ${lessonId}`);
+  try {
+    const response = await api.get(`/lessons/${lessonId}/questions/`, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error(`❌ [ContentService] Failed to fetch questions`, error);
+    throw error;
+  }
+};
+
+/**
+ * 6. SUBMIT QUIZ ANSWERS
+ */
+export const submitQuizAnswers = async (lessonId: number | string, answers: Record<string, string | string[]>): Promise<QuizResult> => {
+  console.log(`📤 [ContentService] Submitting Quiz: ${lessonId}`);
+  try {
+    const payload = { answers };
+    const response = await api.post(`/lessons/${lessonId}/submit_quiz/`, payload, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error(`❌ [ContentService] Failed to submit quiz`, error);
     throw error;
   }
 };

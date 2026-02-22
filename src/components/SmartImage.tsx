@@ -35,11 +35,11 @@ export const SmartImage: React.FC<SmartImageProps> = ({
         } else {
           // If server doesn't send size, we decide whether to risk it or block it.
           // Usually, we allow it:
-          setImageSrc(src);
+          setImageSrc(fallbackSrc);
         }
       } catch (error) {
         console.error("Error checking image size", error);
-        setImageSrc(fallbackSrc);
+        setImageSrc(src);
       } finally {
         setLoading(false);
       }
