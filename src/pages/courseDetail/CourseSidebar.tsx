@@ -54,8 +54,8 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
         <div className="p-8">
           
-          {/* ✅ NEW: Batch Selection Dropdown for LIVE Courses */}
-          {course.course_type === 'LIVE' && course.batches && course.batches.length > 0 && (
+          {/* ✅ DROPDOWN HIDDEN IF ALREADY ENROLLED */}
+          {course.course_type === 'LIVE' && !isEnrolled && course.batches && course.batches.length > 0 && (
             <div className="mb-6 pb-6 border-b border-slate-50 dark:border-slate-800">
               <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-3 flex items-center gap-2">
                 <Users size={14} className="text-primary"/> Select a Batch
@@ -83,20 +83,29 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
           {/* Pricing Info */}
           <div className="flex flex-col mb-6">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2">
-              {course.course_type === 'LIVE' ? 'Batch Fee' : 'Total Course Fee'}
+              {isEnrolled ? 'Enrollment Status' : (course.course_type === 'LIVE' ? 'Batch Fee' : 'Total Course Fee')}
             </span>
-            <div className="flex items-center gap-4">
-              <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
-                ৳{Number(displayPrice || 0).toLocaleString()}
-              </span>
-              {isDiscounted && originalPrice && (
-                <div className="flex flex-col">
-                  <span className="text-lg text-slate-400 line-through font-bold leading-none">
-                    ৳{Number(originalPrice).toLocaleString()}
-                  </span>
-                </div>
-              )}
-            </div>
+            
+            {/* ✅ SHOW "PURCHASED" OR THE ACTUAL PRICE */}
+            {isEnrolled ? (
+              <div className="flex items-center gap-3 text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-2.5 rounded-xl w-fit border border-emerald-500/20">
+                <CheckCircle2 size={24} />
+                <span className="text-2xl font-black tracking-tighter uppercase">Purchased</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <span className="text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+                  ৳{Number(displayPrice || 0).toLocaleString()}
+                </span>
+                {isDiscounted && originalPrice && (
+                  <div className="flex flex-col">
+                    <span className="text-lg text-slate-400 line-through font-bold leading-none">
+                      ৳{Number(originalPrice).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}

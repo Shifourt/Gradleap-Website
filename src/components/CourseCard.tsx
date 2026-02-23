@@ -15,6 +15,7 @@ const CourseCard = ({ course }: { course: any }) => {
       whileHover={{ y: -8 }}
       className="group flex flex-col h-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-100 dark:border-slate-800/50 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] transition-all duration-500"
     >
+      <Link to={courseUrl} className="absolute inset-0 z-10" aria-label={`View details for ${course.title}`} />
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
         {/* ENFORCED CONDITION: SmartImage with global 100KB limit */}
         <SmartImage
