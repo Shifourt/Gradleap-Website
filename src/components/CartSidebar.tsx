@@ -76,10 +76,11 @@ const CartSidebar = () => {
           <motion.div 
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-950 shadow-2xl z-[1000] flex flex-col"
+            /* 🛠️ THE FIX: Added overflow-y-auto to the MAIN wrapper so the whole thing scrolls together */
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-slate-950 shadow-2xl z-[1000] flex flex-col overflow-y-auto"
           >
-            {/* Header */}
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-950 sticky top-0 z-10">
+            {/* Header (Kept sticky so the Close button never disappears) */}
+            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-950 sticky top-0 z-20">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                   <ShoppingBag size={20} />
@@ -114,7 +115,8 @@ const CartSidebar = () => {
             </div>
 
             {/* Items List */}
-            <div className="flex-1 overflow-y-auto p-6">
+            {/* 🛠️ THE FIX: Removed overflow-y-auto from here so it flows naturally into the footer */}
+            <div className="flex-1 p-6 flex flex-col">
               {groupedCart.length > 0 ? (
                 <div className="space-y-8">
                   {groupedCart.map((group, groupIndex) => (
@@ -143,7 +145,6 @@ const CartSidebar = () => {
                             ?? details.price 
                             ?? "0";
 
-                          // ✅ ADDED `course_thumbnail` to catch the new backend structure
                           const displayThumbnail = details.thumbnail || details.course_thumbnail || details.cover_image || details.image;
 
                           return (
@@ -195,7 +196,7 @@ const CartSidebar = () => {
                   ))}
                 </div>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center py-20">
+                <div className="h-full flex flex-col items-center justify-center py-20 flex-1">
                   <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-200 dark:text-slate-800 mb-4">
                     <ShoppingBag size={40} />
                   </div>
@@ -205,8 +206,9 @@ const CartSidebar = () => {
             </div>
 
             {/* Footer */}
+            {/* 🛠️ THE FIX: Added mt-auto. If cart is empty, it sticks to bottom. If full, it scrolls down below items! */}
             {cart && cart.length > 0 && (
-              <div className="p-8 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950">
+              <div className="p-8 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950 mt-auto">
                 <div className="flex justify-between items-end mb-6">
                   <span className="text-sm font-bold text-slate-400 uppercase">Subtotal</span>
                   <div className="text-right">

@@ -5,11 +5,17 @@ import { Search, Sparkles, Filter, X, SlidersHorizontal } from "lucide-react";
 import { getCourses } from "../api/courseService";
 import CourseCard from "../components/CourseCard";
 import LoadingPage from "./LoadingPage";
+import { useAuth } from "../context/AuthContext";
+import { useEnrolledCourses } from "../hooks/useEnrolledCourses";
 
 const CoursesPage = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
+  
+  // ✅ NEW: Fetch user ownership data once for the whole page
+  const { user } = useAuth();
+  const { recordedCourses, liveCourses } = useEnrolledCourses(user);
   
   const activeType = searchParams.get("type") || "all";
   const activeCategory = searchParams.get("category") || "all";
@@ -62,7 +68,6 @@ const CoursesPage = () => {
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
-      {/* ... rest of your existing JSX ... */}
       <header className="relative pt-20 pb-16 px-6 overflow-hidden bg-slate-900">
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-6">
@@ -127,7 +132,15 @@ const CoursesPage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="grid grid-cols-1 lg:grid-cols-2 gap-8"
                 >
-                  {filteredCourses.map((course) => <CourseCard key={course.id} course={course} />)}
+                  {/* ✅ NEW: Passing enrolled data down to CourseCard */}
+                  {filteredCourses.map((course) => (
+                    <CourseCard 
+                      key={course.id} 
+                      course={course} 
+                      enrolledCourses={recordedCourses}
+                      enrolledBatches={liveCourses}
+                    />
+                  ))}
                 </motion.div>
               ) : (
                 <div className="text-center py-20 dark:text-white font-bold">No courses found matching your criteria.</div>

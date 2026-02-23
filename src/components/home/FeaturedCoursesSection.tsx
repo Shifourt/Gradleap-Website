@@ -1,41 +1,79 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
-import { getCourses } from '../../api/courseService'; // Updated to use your API
+import { getCourses } from '../../api/courseService'; 
 import CourseCard from '../../components/CourseCard';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
+import { useAuth } from '../../context/AuthContext';
+import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 
 const FeaturedCoursesSection = () => {
-  const [courses, setCourses] = useState<any[]>([]);
+  const [allCourses, setAllCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 1. Fetch real data
+  // ✅ Fetch user ownership data
+  const { user } = useAuth();
+  const { recordedCourses, liveCourses } = useEnrolledCourses(user);
+
+  // 1. Fetch ALL real data first
   useEffect(() => {
     getCourses()
       .then((data) => {
-        // Only show courses marked as 'is_featured' if your backend provides it, 
-        // otherwise show the latest 6.
-        const featured = data.filter((c: any) => c.is_featured).slice(0, 6);
-        setCourses(featured.length > 0 ? featured : data.slice(0, 6));
+        setAllCourses(data || []);
       })
       .finally(() => setLoading(false));
   }, []);
 
-  // 2. Extract unique category names from nested object
-  const categories = useMemo(() => {
-    const unique = new Set(courses.map((c) => c.category?.name).filter(Boolean));
-    return ['All', ...Array.from(unique)];
-  }, [courses]);
+  // 🛡️ OWNERSHIP CHECK HELPER
+  const isOwned = (course: any) => {
+    if (!user) return false;
+    
+    const targetId = String(course.id);
+    const isLive = course.course_type === "LIVE";
+    
+    if (isLive) {
+      return Array.isArray(liveCourses) && liveCourses.some((item: any) => 
+        String(item.batch?.course?.id) === targetId || 
+        String(item.course?.id) === targetId || 
+        item.batch?.course_title === course.title
+      );
+    } else {
+      return Array.isArray(recordedCourses) && recordedCourses.some((item: any) => 
+        String(item.course?.id) === targetId || 
+        String(item.id) === targetId || 
+        item.course?.title === course.title
+      );
+    }
+  };
 
-  // 3. Filter Logic
-  const filteredCourses = courses.filter((course) => {
-    const matchesCategory = activeCategory === 'All' || course.category?.name === activeCategory;
-    const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // 2. Filter Logic (Unowned -> Category -> Search -> Top 6)
+  const filteredCourses = useMemo(() => {
+    // Step A: Remove courses the user already owns
+    const unownedCourses = allCourses.filter(course => !isOwned(course));
+
+    // Step B: Apply Category & Search Filters
+    const searchFiltered = unownedCourses.filter((course) => {
+      const matchesCategory = activeCategory === 'All' || course.category?.name === activeCategory;
+      const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+
+    // Step C: Prioritize Featured Courses, then slice to a maximum of 6
+    const featured = searchFiltered.filter((c: any) => c.is_featured);
+    return featured.length > 0 ? featured.slice(0, 6) : searchFiltered.slice(0, 6);
+    
+  }, [allCourses, activeCategory, searchQuery, user, liveCourses, recordedCourses]);
+
+  // 3. Extract unique category names from the unowned courses
+  const categories = useMemo(() => {
+    // We only want to show categories that actually have unowned courses
+    const availableCourses = allCourses.filter(course => !isOwned(course));
+    const unique = new Set(availableCourses.map((c) => c.category?.name).filter(Boolean));
+    return ['All', ...Array.from(unique)];
+  }, [allCourses, user, liveCourses, recordedCourses]);
 
   return (
     <section className="py-24 px-4 overflow-hidden relative">
@@ -114,7 +152,12 @@ const FeaturedCoursesSection = () => {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <CourseCard course={course} />
+                    {/* ✅ Passed enrolled data just in case the Card expects it */}
+                    <CourseCard 
+                      course={course} 
+                      enrolledCourses={recordedCourses}
+                      enrolledBatches={liveCourses}
+                    />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -126,7 +169,7 @@ const FeaturedCoursesSection = () => {
                   <Search size={32} className="text-slate-400" />
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2">No Courses Found</h3>
-                <p className="text-slate-500 font-medium">Try a different category or search term.</p>
+                <p className="text-slate-500 font-medium">Try a different category or you've unlocked everything here!</p>
               </motion.div>
             )}
           </>

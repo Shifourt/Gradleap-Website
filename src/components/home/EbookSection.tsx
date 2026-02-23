@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookMarked, Sparkles, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,20 +9,43 @@ import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 
 const EbookSection = () => {
-  const [featuredBooks, setFeaturedBooks] = useState<any[]>([]);
+  const [allBooks, setAllBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // ✅ NEW: Sync ownership data for the home page cards
+  // Sync ownership data for the home page cards
   const { user } = useAuth();
   const { enrolledEbooks } = useEnrolledCourses(user);
 
   useEffect(() => {
     bookService.getAllBooks()
-      // ✅ Fetch 4 books instead of 3 to fit the new smaller card grid
-      .then(data => setFeaturedBooks(data.slice(0, 4)))
+      .then(data => setAllBooks(data || []))
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, []);
+
+  // 🛡️ OWNERSHIP CHECK HELPER & FILTERING
+  const featuredBooks = useMemo(() => {
+    const isOwned = (book: any) => {
+      // Physical books can be bought multiple times, so only filter out DIGITAL ones
+      if (!user || book.product_type !== 'DIGITAL') return false;
+      
+      const targetId = String(book.id);
+      return Array.isArray(enrolledEbooks) && enrolledEbooks.some((item: any) => 
+        String(item.id) === targetId || 
+        String(item.book?.id) === targetId || 
+        String(item.book_id) === targetId ||
+        String(item.item_details?.id) === targetId
+      );
+    };
+
+    // 1. Remove books the user already owns
+    const unownedBooks = allBooks.filter(book => !isOwned(book));
+
+    // 2. Prioritize featured books if your backend supports it, otherwise take top 4
+    const featured = unownedBooks.filter(b => b.is_featured);
+    return featured.length > 0 ? featured.slice(0, 4) : unownedBooks.slice(0, 4);
+    
+  }, [allBooks, user, enrolledEbooks]);
 
   return (
     <section className="py-24 relative overflow-hidden bg-white dark:bg-slate-950">
@@ -73,18 +96,23 @@ const EbookSection = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center">
-            {featuredBooks.map((book) => (
-              <motion.div
-                key={book.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                className="w-full"
-              >
-                {/* ✅ Passing enrolledEbooks down to maintain consistent ownership UI */}
-                <BookCard {...book} enrolledEbooks={enrolledEbooks} />
-              </motion.div>
-            ))}
+            {featuredBooks.length > 0 ? (
+              featuredBooks.map((book) => (
+                <motion.div
+                  key={book.id}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  className="w-full"
+                >
+                  <BookCard {...book} enrolledEbooks={enrolledEbooks} />
+                </motion.div>
+              ))
+            ) : (
+              <div className="col-span-full py-12 text-center text-slate-500 font-bold">
+                You've unlocked all our featured resources! Check out the full library for more.
+              </div>
+            )}
           </div>
         )}
 
