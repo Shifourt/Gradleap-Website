@@ -7,7 +7,7 @@ interface CheckoutFormData {
   city: string;
   postcode: string;
   country: string;
-  selectedGateway: 'paystation' | 'sslcommerz';
+  selectedGateway: 'paystation'; // | 'sslcommerz'; // ✅ SSLCommerz type commented out
 }
 
 interface CheckoutFormProps {
@@ -22,7 +22,9 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
   const [city, setCity] = useState("");
   const [postcode, setPostcode] = useState("");
   const [country, setCountry] = useState("Bangladesh");
-  const [selectedGateway, setSelectedGateway] = useState<'paystation' | 'sslcommerz'>('paystation');
+  
+  // ✅ Hardcoded to paystation to simplify the logic
+  const [selectedGateway] = useState<'paystation'>('paystation');
 
   const handleSubmit = () => {
     onSubmit({ userPhone, address, city, postcode, country, selectedGateway });
@@ -40,6 +42,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
       </div>
 
       <div className="space-y-4">
+        {/* Shipping Information Fields */}
         <div className="group">
           <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
             <Phone size={12}/> Phone Number
@@ -106,47 +109,16 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
             className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
           />
         </div>
-        
-        {/* Payment Gateway Selection */}
-        <div className="mt-8 mb-6">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest mb-4">
-            Select Payment Method
-          </h3>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {['paystation', 'sslcommerz'].map((gateway) => (
-              <label 
-                key={gateway}
-                className={`relative flex items-center p-4 cursor-pointer rounded-2xl border-2 transition-all duration-200
-                  ${selectedGateway === gateway ? 'border-primary bg-primary/5' : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary/30'}
-                `}
-              >
-                <input 
-                  type="radio" 
-                  name="payment_gateway" 
-                  value={gateway} 
-                  checked={selectedGateway === gateway} 
-                  onChange={(e) => setSelectedGateway(e.target.value as 'paystation' | 'sslcommerz')}
-                  className="sr-only" 
-                />
-                <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3
-                  ${selectedGateway === gateway ? 'border-primary' : 'border-slate-300 dark:border-slate-600'}`}
-                >
-                  {selectedGateway === gateway && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
-                </div>
-                <span className="font-bold text-slate-900 dark:text-white capitalize">{gateway}</span>
-              </label>
-            ))}
-          </div>
-        </div>
 
-        <div className="pt-4">
+        {/* ✅ Payment Method Radio Buttons Removed - Now defaulting to Paystation */}
+        
+        <div className="pt-4 mt-6">
           <button
             disabled={isProcessing}
             onClick={handleSubmit}
             className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
           >
-            {isProcessing ? "Redirecting..." : `Proceed to ${selectedGateway === 'sslcommerz' ? 'SSLCommerz' : 'Paystation'}`} 
+            {isProcessing ? "Redirecting..." : "Proceed to Paystation"} 
             <CreditCard size={18} />
           </button>
           <p className="text-[9px] text-center text-slate-400 mt-4 uppercase font-bold">Secure SSL Encrypted Transaction</p>

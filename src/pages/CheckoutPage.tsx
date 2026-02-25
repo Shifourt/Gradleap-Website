@@ -6,7 +6,6 @@ import { useNotification } from "../components/NotificationContext";
 import { useCartStore } from "../store/useCartStore";
 import api from "../api/axios";
 
-// Import the new split components
 import CheckoutOrderSummary from "../components/checkout/CheckoutOrderSummary";
 import CheckoutForm from "../components/checkout/CheckoutForm";
 
@@ -18,14 +17,13 @@ const CheckoutPage: React.FC = () => {
   
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // 🛡️ THE ABANDONMENT RECOVERY CHECK
+  // Recovery logic for abandoned orders
   useEffect(() => {
     const checkAbandonedOrder = async () => {
       const pendingId = localStorage.getItem('pending_order_id');
       if (!pendingId) return;
 
       try {
-        console.log(`🔍 [Checkout] Found pending order ${pendingId}, checking status...`);
         const res = await api.get(`/order/orders/${pendingId}/`); 
         
         if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
@@ -34,11 +32,9 @@ const CheckoutPage: React.FC = () => {
           localStorage.removeItem('pending_order_id');
           navigate('/dashboard');
         } else {
-          console.log("⚠️ [Checkout] Previous order was not paid. Clearing local state.");
           localStorage.removeItem('pending_order_id');
         }
       } catch (error) {
-        console.error("❌ Failed to verify abandoned order:", error);
         localStorage.removeItem('pending_order_id');
       }
     };
@@ -50,11 +46,10 @@ const CheckoutPage: React.FC = () => {
 
   const pricing = useMemo(() => {
     const subtotal = getTotal();
-    const fee = subtotal * 0.05; // 5% Processing fee
+    const fee = subtotal * 0.05; 
     return { subtotal, fee, total: subtotal + fee };
   }, [cart, getTotal]);
 
-  // Group items by type for the divided sections
   const groupedCart = useMemo(() => {
     return [
       { id: 'live', title: 'Live Batches', icon: <Radio size={18} className="text-red-500" />, items: cart.filter(item => item.item_type === 'BATCH') },
@@ -84,7 +79,8 @@ const CheckoutPage: React.FC = () => {
         shipping_postcode: formData.postcode,
         shipping_country: formData.country,
         shipping_phone: formData.userPhone,
-        payment_method: formData.selectedGateway 
+        payment_method: 'paystation' // ✅ Forced paystation internally
+        // payment_method: formData.selectedGateway // (Commented out)
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
@@ -107,7 +103,6 @@ const CheckoutPage: React.FC = () => {
     }
   };
 
-  // --- EMPTY CART STATE ---
   if (cart.length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-6">
@@ -115,7 +110,6 @@ const CheckoutPage: React.FC = () => {
           <ShoppingBag size={40} />
         </div>
         <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Your cart is empty</h2>
-        <p className="text-slate-500 mb-8 text-center max-w-xs">Browse our catalog to add items.</p>
         <Link to="/" className="bg-primary text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg">
           Browse Products
         </Link>
@@ -123,11 +117,9 @@ const CheckoutPage: React.FC = () => {
     );
   }
 
-  // --- MAIN CHECKOUT RENDER ---
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-20 px-4 md:px-6">
       <div className="max-w-6xl mx-auto">
-        
         <div className="mb-12">
           <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
             Finalize <span className="text-primary">Order.</span>
@@ -135,14 +127,12 @@ const CheckoutPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           <div className="lg:col-span-7 space-y-6">
             <CheckoutOrderSummary 
               groupedCart={groupedCart} 
               removeFromCart={removeFromCart} 
             />
           </div>
-
           <div className="lg:col-span-5 sticky top-28">
             <CheckoutForm 
               pricing={pricing} 
@@ -150,7 +140,6 @@ const CheckoutPage: React.FC = () => {
               onSubmit={handlePayment} 
             />
           </div>
-
         </div>
       </div>
     </div>
