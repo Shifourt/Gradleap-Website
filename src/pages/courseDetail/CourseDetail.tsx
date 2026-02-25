@@ -45,7 +45,7 @@ const CourseDetail: React.FC = () => {
     }
   }, [cart, course, selectedBatch]);
 
-  // 🛡️ OMNI-CATCH ENROLLMENT CHECK: Scans every possible DRF response shape
+  // 🛡️ OMNI-CATCH ENROLLMENT CHECK
   const isEnrolled = useMemo(() => {
     if (!isAuthenticated || !user || !course) return false;
     
@@ -59,7 +59,6 @@ const CourseDetail: React.FC = () => {
         String(item.item_details?.id) === targetCourseId
       );
     } else {
-      // ✅ FIX FOR LIVE COURSES: Checks every possible key the backend might use for the Batch ID
       if (!selectedBatch) return false;
       const targetBatchId = String(selectedBatch.id);
       
@@ -72,18 +71,6 @@ const CourseDetail: React.FC = () => {
       );
     }
   }, [isAuthenticated, user, course, recordedCourses, liveCourses, selectedBatch]);
-
-  // 🔍 DEBUGGING LOGS: Kept active so you can verify the exact match
-  useEffect(() => {
-    if (!loading && course) {
-      console.group("🕵️ [Debug] Enrollment Status Check");
-      console.log("1. Course Type:", course.course_type);
-      console.log("2. Target BATCH ID We Are Looking For:", course.course_type === 'LIVE' ? selectedBatch?.id : 'N/A');
-      console.log("3. My Live Batches Array:", liveCourses);
-      console.log("4. FINAL isEnrolled Result:", isEnrolled);
-      console.groupEnd();
-    }
-  }, [loading, course, recordedCourses, liveCourses, isEnrolled, selectedBatch]);
 
   const handleAddToCart = async () => {
     if (!course) return;
@@ -123,11 +110,9 @@ const CourseDetail: React.FC = () => {
       getCourseBySlug(slug)
         .then(data => {
           setCourse(data);
-          
           if (data.course_type === 'LIVE' && data.batches && data.batches.length > 0) {
             setSelectedBatch(data.batches[0]);
           }
-          
           setLoading(false);
         })
         .catch(() => setLoading(false));
@@ -177,21 +162,14 @@ const CourseDetail: React.FC = () => {
               <RecordedCurriculum course={course} />
             )}
 
+            {/* --- MENTOR SECTION --- */}
             <section className="p-8 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border border-slate-100 dark:border-slate-800">
               <div className="flex flex-col md:flex-row gap-8 items-center">
-                <div className="w-32 h-32 rounded-3xl bg-primary/20 flex-shrink-0 overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl">
-                   <SmartImage 
-                      src={`https://ui-avatars.com/api/?name=${course.instructor_name}&background=0D8ABC&color=fff`} 
-                      alt="Mentor" 
-                      maxSizeKB={100}
-                      className="w-full h-full object-cover"
-                   />
-                </div>
                 <div>
                   <h3 className="text-2xl font-black dark:text-white uppercase tracking-tighter">Meet Your Lead Mentor</h3>
                   <h4 className="text-xl font-bold text-primary mt-1">{course.instructor_name}</h4>
                   <p className="text-slate-500 dark:text-slate-400 mt-4 leading-relaxed text-sm">
-                    Expert instructor with years of industry experience guiding students to success.
+                    Expert instructor with years of industry experience guiding students to success at GradLeap.
                   </p>
                 </div>
               </div>
