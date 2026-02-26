@@ -66,7 +66,6 @@ const Profile: React.FC = () => {
           
           <div className="mb-4 ml-6 hidden md:block">
             <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">{user?.name}</h1>
-            <p className="text-slate-500 font-bold text-sm uppercase tracking-widest">@{user?.username}</p>
           </div>
         </div>
 

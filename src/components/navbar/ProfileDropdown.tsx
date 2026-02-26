@@ -33,9 +33,6 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
         <p className="text-xs text-muted truncate">
           {user.email}
         </p>
-        <p className="text-[10px] text-primary/70 font-mono mt-1">
-          @{user.username}
-        </p>
       </div>
 
       {/* Links */}
