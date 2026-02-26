@@ -1,7 +1,8 @@
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import { useCartStore } from '../store/useCartStore';
-import api from '@/src/api/axios'; // Adjust this import path if needed based on your folder structure
+import api from '@/src/api/axios'; 
 
+// ✅ Interface includes photo, cover_photo, and bio for data persistence
 interface User {
   username: string;
   name: string;
@@ -9,6 +10,9 @@ interface User {
   is_verified?: boolean;
   occupation?: string;
   address?: string;
+  photo?: string;       
+  cover_photo?: string; 
+  bio?: string;         
 }
 
 interface AuthContextType {
@@ -32,16 +36,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     const validateToken = async () => {
       const token = localStorage.getItem('auth_token');
+      console.log("🔑 [Auth] Checking for saved token in LocalStorage:", token ? "Found" : "Not Found");
+
       if (token) {
         try {
           const res = await api.get('/token-validator/'); 
           if (res.data === true) {
             const savedUser = localStorage.getItem('user');
+            console.log("👤 [Auth] Token valid. Loading user from LocalStorage:", savedUser);
             if (savedUser) setUser(JSON.parse(savedUser));
           } else {
+            console.warn("⚠️ [Auth] Token expired or invalid according to backend.");
             handleLogoutCleanup();
           }
-        } catch {
+        } catch (err) {
+          console.error("❌ [Auth] Token validation request failed:", err);
           handleLogoutCleanup();
         }
       }
@@ -51,57 +60,53 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   // 🛡️ 2. GLOBAL ABANDONMENT RECOVERY
-  // This runs automatically in the background whenever the user state loads
   useEffect(() => {
     const checkAbandonedOrder = async () => {
       const pendingId = localStorage.getItem('pending_order_id');
-      
-      // Only proceed if there is a pending order AND the user is actually logged in
       if (!pendingId || !user) return;
 
       try {
-        console.log(`🔍 [Global Recovery] Checking abandoned order ${pendingId}...`);
+        console.log(`🔍 [Auth] Checking status of pending order: ${pendingId}`);
         const res = await api.get(`/order/orders/${pendingId}/`); 
         
-        // If the backend has marked it as paid via Webhook/IPN
         if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
-          console.log("✅ [Global Recovery] Order was paid! Clearing cart and redirecting.");
-          
-          // Clear cart state globally
+          console.log("✅ [Auth] Abandoned order was paid! Clearing cart.");
           await useCartStore.getState().clearCart();
           localStorage.removeItem('pending_order_id');
-          
-          // Native browser redirect to dashboard (since useNavigate isn't available outside the Router)
           if (!window.location.pathname.includes('/dashboard')) {
              window.location.href = '/dashboard';
           }
         } else {
-          // If still pending, discard the local ID so it doesn't block future clean checkouts
-          console.log("⚠️ [Global Recovery] Order not paid. Clearing local memory.");
+          console.log("⚠️ [Auth] Abandoned order still unpaid.");
           localStorage.removeItem('pending_order_id');
         }
       } catch (error) {
-        console.error("❌ [Global Recovery] Failed to verify order:", error);
-        localStorage.removeItem('pending_order_id'); // Clean up on error to prevent infinite loops
+        console.error("❌ [Auth] Failed to verify abandoned order:", error);
+        localStorage.removeItem('pending_order_id'); 
       }
     };
-
     checkAbandonedOrder();
-  }, [user]); // Re-runs anytime the 'user' object is set (e.g., initial load or right after login)
+  }, [user]); 
 
   const handleLogoutCleanup = () => {
+    console.log("🧹 [Auth] Performing logout cleanup...");
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
     setUser(null);
   };
 
   const register = async (username: string, name: string, email: string, password: string) => {
+    console.log(`📝 [Auth] Registering user: ${username}`);
     await api.post('/customer/register/', { username, name, email, password });
   };
 
   const verifyOtp = async (username: string, otp: string) => {
+    console.log(`🔢 [Auth] Verifying OTP for: ${username}`);
     const res = await api.post('/otp/verify/', { username, otp });
     const { token, user: userData } = res.data;
+    
+    console.log("✅ [Auth] OTP Verified. Received User Data:", userData);
+    
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
@@ -109,15 +114,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const login = async (username: string, password: string) => {
+    console.log(`🚀 [Auth] Attempting login for: ${username}`);
     try {
       const res = await api.post('/login/', { username, password });
       const { token, user: userData } = res.data;
+      
+      console.log("✅ [Auth] Login Successful. Received User Data:", userData);
+      
       localStorage.setItem('auth_token', token);
       localStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
       useCartStore.getState().syncCart();
       return {};
     } catch (error: any) {
+      console.error("❌ [Auth] Login Failed:", error.response?.data);
       if (error.response?.data?.detail?.is_active === false) {
         return { unverified: true };
       }
@@ -134,11 +144,26 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const updateProfile = async (formData: any) => {
-    const res = await api.patch('/profile-update/', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    setUser(res.data);
-    localStorage.setItem('user', JSON.stringify(res.data));
+    console.log("📤 [Auth] Sending Profile Update (FormData)...");
+    
+    // Log the contents of FormData (since you can't log the object directly)
+    for (let pair of formData.entries()) {
+      console.log(`   👉 ${pair[0]}:`, pair[1]);
+    }
+
+    try {
+      const res = await api.patch('/profile-update/', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      console.log("✅ [Auth] Profile Updated Successfully! Backend returned:", res.data);
+      
+      setUser(res.data);
+      localStorage.setItem('user', JSON.stringify(res.data));
+    } catch (err: any) {
+      console.error("❌ [Auth] Profile Update Failed:", err.response?.data || err.message);
+      throw err;
+    }
   };
 
   return (

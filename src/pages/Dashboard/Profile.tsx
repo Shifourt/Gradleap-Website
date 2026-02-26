@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses'; // ✅ Use the real hook
+import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses'; 
 import { 
   Mail, Book, Award, Clock, Phone, MapPin, Briefcase, 
   Camera, X, Save, Loader2 
@@ -10,16 +10,20 @@ const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   
-  // ✅ REAL DATA: Fetch enrolled courses directly from the API
   const { loading, recordedCourses, liveCourses } = useEnrolledCourses(user);
 
-  // Calculate real stats
   const liveCount = liveCourses.length;
   const recordedCount = recordedCourses.length;
   const totalEnrolled = liveCount + recordedCount;
-
-  // Combine lists for the "Recent Progress" view
   const allEnrolledItems = [...liveCourses, ...recordedCourses];
+
+  // ✅ FIX: Helper to ensure media paths always point to the server
+  const getMediaUrl = (path: string | undefined) => {
+    if (!path) return null;
+    if (path.startsWith('http') || path.startsWith('blob:')) return path;
+    const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+    return `${API_BASE}${path}`;
+  };
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4">
@@ -28,7 +32,7 @@ const Profile: React.FC = () => {
         {/* Cover Photo */}
         <div className="h-64 w-full bg-slate-200 dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-sm relative group">
            {user?.cover_photo ? (
-              <img src={user.cover_photo} alt="Cover" className="w-full h-full object-cover" />
+              <img src={getMediaUrl(user.cover_photo)!} alt="Cover" className="w-full h-full object-cover" />
            ) : (
               <div className="w-full h-full bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20" />
            )}
@@ -45,7 +49,7 @@ const Profile: React.FC = () => {
           <div className="relative group">
             <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-white dark:border-slate-950 bg-slate-100 dark:bg-slate-800 shadow-2xl overflow-hidden flex items-center justify-center">
               {user?.photo ? (
-                <img src={user.photo} alt={user.name} className="w-full h-full object-cover" />
+                <img src={getMediaUrl(user.photo)!} alt={user.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="text-4xl md:text-5xl font-black text-slate-300 uppercase">
                   {user?.name?.[0] || 'U'}
@@ -77,7 +81,7 @@ const Profile: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* LEFT COLUMN: Bio & Info */}
+        {/* LEFT COLUMN */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800">
             <h3 className="font-black text-xs uppercase tracking-[0.2em] mb-6 text-primary">Student Bio</h3>
@@ -93,7 +97,7 @@ const Profile: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Stats & Progress */}
+        {/* RIGHT COLUMN */}
         <div className="lg:col-span-8 space-y-6">
           <div className="grid grid-cols-3 gap-4">
             <StatCard icon={Book} value={totalEnrolled} label="Enrolled" color="text-blue-500" bg="bg-blue-50 dark:bg-blue-500/10" />
@@ -117,7 +121,6 @@ const Profile: React.FC = () => {
                       <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded">65%</span>
                     </div>
                     <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      {/* Placeholder progress - in a real app, you'd fetch per-user progress here */}
                       <div className="bg-primary h-full rounded-full" style={{width: '65%'}} />
                     </div>
                   </div>
@@ -137,6 +140,7 @@ const Profile: React.FC = () => {
           user={user} 
           closeModal={() => setIsEditModalOpen(false)} 
           updateProfile={updateProfile} 
+          getMediaUrl={getMediaUrl}
         />
       )}
     </div>
@@ -169,7 +173,7 @@ const StatCard = ({ icon: Icon, value, label, color, bg }: any) => (
 
 // --- EDIT MODAL ---
 
-const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
+const EditProfileModal = ({ user, closeModal, updateProfile, getMediaUrl }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -184,8 +188,8 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
   });
 
   const [previews, setPreviews] = useState({
-    photo: user?.photo || null,
-    cover_photo: user?.cover_photo || null
+    photo: getMediaUrl(user?.photo) || null,
+    cover_photo: getMediaUrl(user?.cover_photo) || null
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'photo' | 'cover_photo') => {
@@ -200,7 +204,6 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Create FormData for the API multipart request
     const data = new FormData();
     data.append('name', formData.name);
     data.append('occupation', formData.occupation);
@@ -214,7 +217,6 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
       closeModal();
     } catch (error) {
       console.error("Profile update failed", error);
-      alert("Failed to update profile. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -232,7 +234,6 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
 
         <form onSubmit={handleSubmit} className="p-8 overflow-y-auto space-y-6">
           <div className="grid grid-cols-2 gap-4">
-             {/* Profile Photo Input */}
              <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Profile Photo</label>
                 <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden group hover:border-primary transition-colors">
@@ -240,7 +241,6 @@ const EditProfileModal = ({ user, closeModal, updateProfile }: any) => {
                    <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => handleFileChange(e, 'photo')} accept="image/*" />
                 </div>
              </div>
-             {/* Cover Photo Input */}
              <div className="space-y-2">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Cover Photo</label>
                 <div className="h-32 rounded-3xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 relative flex items-center justify-center overflow-hidden group hover:border-primary transition-colors">
