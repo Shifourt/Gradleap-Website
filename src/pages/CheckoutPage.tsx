@@ -46,8 +46,7 @@ const CheckoutPage: React.FC = () => {
 
   const pricing = useMemo(() => {
     const subtotal = getTotal();
-    const fee = subtotal * 0.05; 
-    return { subtotal, fee, total: subtotal + fee };
+    return { subtotal, total: subtotal };
   }, [cart, getTotal]);
 
   const groupedCart = useMemo(() => {
