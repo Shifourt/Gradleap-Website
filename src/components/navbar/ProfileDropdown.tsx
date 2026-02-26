@@ -36,12 +36,11 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
       </div>
 
       {/* Links */}
-      <DropdownItem to={ROUTES.DASHBOARD} icon={LayoutDashboard}>
-        Dashboard
-      </DropdownItem>
-
       <DropdownItem to={ROUTES.PROFILE} icon={User}>
         Profile
+      </DropdownItem>
+      <DropdownItem to={ROUTES.DASHBOARD} icon={LayoutDashboard}>
+        Dashboard
       </DropdownItem>
 
       <div className="h-px bg-slate-200 dark:bg-slate-800 my-1" />
