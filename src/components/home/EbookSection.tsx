@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookMarked, Sparkles, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,43 +9,42 @@ import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 
 const EbookSection = () => {
-  const [allBooks, setAllBooks] = useState<any[]>([]);
+  const [featuredBooks, setFeaturedBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Sync ownership data for the home page cards
   const { user } = useAuth();
   const { enrolledEbooks } = useEnrolledCourses(user);
 
   useEffect(() => {
-    bookService.getAllBooks()
-      .then(data => setAllBooks(data || []))
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
-  }, []);
+    const loadBooks = async () => {
+      try {
+        setLoading(true);
+        const allBooks = await bookService.getAllBooks();
+        
+        // Ensure allBooks is a valid array
+        const booksArray = Array.isArray(allBooks) ? allBooks : [];
 
-  // 🛡️ OWNERSHIP CHECK HELPER & FILTERING
-  const featuredBooks = useMemo(() => {
-    const isOwned = (book: any) => {
-      // Physical books can be bought multiple times, so only filter out DIGITAL ones
-      if (!user || book.product_type !== 'DIGITAL') return false;
-      
-      const targetId = String(book.id);
-      return Array.isArray(enrolledEbooks) && enrolledEbooks.some((item: any) => 
-        String(item.id) === targetId || 
-        String(item.book?.id) === targetId || 
-        String(item.book_id) === targetId ||
-        String(item.item_details?.id) === targetId
-      );
+        // ✅ OWNERSHIP FILTERING REMOVED: All books stay visible now
+        const filtered = booksArray; 
+
+        // 2. Prioritize featured status, handle both is_featured and featured keys
+        const featuredOnly = filtered.filter(b => b.is_featured || b.featured);
+        
+        // Take the top 4 featured, otherwise take the first 4 books available
+        const finalSelection = featuredOnly.length > 0 
+          ? featuredOnly.slice(0, 4) 
+          : filtered.slice(0, 4);
+
+        setFeaturedBooks(finalSelection);
+      } catch (err) {
+        console.error("❌ [EbookSection] Error loading books:", err);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    // 1. Remove books the user already owns
-    const unownedBooks = allBooks.filter(book => !isOwned(book));
-
-    // 2. Prioritize featured books if your backend supports it, otherwise take top 4
-    const featured = unownedBooks.filter(b => b.is_featured);
-    return featured.length > 0 ? featured.slice(0, 4) : unownedBooks.slice(0, 4);
-    
-  }, [allBooks, user, enrolledEbooks]);
+    loadBooks();
+  }, []); // Only runs on initial mount
 
   return (
     <section className="py-24 relative overflow-hidden bg-white dark:bg-slate-950">
@@ -53,42 +52,40 @@ const EbookSection = () => {
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -z-0 pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Section Header */}
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-           <motion.div 
-             initial={{ opacity: 0, y: 20 }} 
-             whileInView={{ opacity: 1, y: 0 }} 
-             viewport={{ once: true }}
-             className="max-w-2xl"
-           >
-             <div className="flex items-center gap-2 mb-4">
-               <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-xl">
-                 <BookMarked className="w-4 h-4 text-amber-600" />
-               </div>
-               <span className="text-amber-600 font-black tracking-[0.2em] text-[10px] uppercase">
-                 Curated Library
-               </span>
-             </div>
-             <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-[1.1] tracking-tighter">
-               Master the Craft with <br />
-               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
-                 Premium Resources
-               </span>
-             </h2>
-           </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }} 
+              whileInView={{ opacity: 1, y: 0 }} 
+              viewport={{ once: true }}
+              className="max-w-2xl"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-xl">
+                  <BookMarked className="w-4 h-4 text-amber-600" />
+                </div>
+                <span className="text-amber-600 font-black tracking-[0.2em] text-[10px] uppercase">
+                  Curated Library
+                </span>
+              </div>
+              <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-[1.1] tracking-tighter">
+                Master the Craft with <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
+                  Premium Resources
+                </span>
+              </h2>
+            </motion.div>
 
-           <Link 
-             to={ROUTES.EBOOKS} 
-             className="group flex items-center gap-3 px-8 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all hover:border-primary hover:shadow-xl hover:shadow-primary/5"
-           >
-             Explore Full Library 
-             <div className="p-1.5 bg-white dark:bg-slate-800 rounded-full group-hover:bg-primary group-hover:text-white transition-colors">
-               <ArrowRight className="w-4 h-4" />
-             </div>
-           </Link>
+            <Link 
+              to={ROUTES.EBOOKS} 
+              className="group flex items-center gap-3 px-8 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all hover:border-primary hover:shadow-xl hover:shadow-primary/5"
+            >
+              Explore Full Library 
+              <div className="p-1.5 bg-white dark:bg-slate-800 rounded-full group-hover:bg-primary group-hover:text-white transition-colors">
+                <ArrowRight className="w-4 h-4" />
+              </div>
+            </Link>
         </div>
 
-        {/* Loading / Grid */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4">
             <Loader2 className="animate-spin text-primary" size={32} />
@@ -110,7 +107,7 @@ const EbookSection = () => {
               ))
             ) : (
               <div className="col-span-full py-12 text-center text-slate-500 font-bold">
-                You've unlocked all our featured resources! Check out the full library for more.
+                Check out the full library for more resources.
               </div>
             )}
           </div>

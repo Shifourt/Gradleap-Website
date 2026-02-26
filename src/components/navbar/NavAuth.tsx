@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes/routes';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, UserCircle } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';
 import { useState } from 'react';
 
@@ -55,7 +55,6 @@ const NavAuth = () => {
   
   // Logic to handle name display from your backend 'name' string
   const displayName = user?.name || user?.username || 'User';
-  const firstLetter = displayName[0].toUpperCase();
 
   return (
     <div
@@ -74,15 +73,8 @@ const NavAuth = () => {
           {displayName}
         </span>
 
-        <div
-          className="w-8 h-8 rounded-full
-                     bg-primary/10 text-primary
-                     flex items-center justify-center
-                     text-sm font-bold
-                     border border-white dark:border-slate-900
-                     shadow-sm"
-        >
-          {firstLetter}
+        <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 overflow-hidden ring-1 ring-slate-200 dark:ring-slate-700 group-hover:ring-blue-500 transition-all">
+          {user?.photo ? <img src={user.photo} alt={user.name} className="w-full h-full object-cover" /> : <UserCircle className="w-6 h-6" />}
         </div>
 
         <ChevronDown

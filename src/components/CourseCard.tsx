@@ -53,12 +53,12 @@ const CourseCard = ({
           className={`w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 ${isOwned ? 'opacity-90' : ''}`}
         />
         
-        <div className="absolute top-4 left-4 flex gap-2 z-20">
+        <div className="absolute bottom-4 left-4 flex gap-2 z-20">
           <span className="px-3 py-1.5 text-[10px] font-black tracking-widest text-white bg-black/40 backdrop-blur-md rounded-xl uppercase border border-white/20">
             {course.category?.name}
           </span>
         </div>
-        <div className="absolute top-4 right-4 z-20">
+        <div className="absolute bottom-4 right-4 z-20">
           <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white flex items-center gap-1.5 backdrop-blur-md border border-white/20 ${isLive ? "bg-rose-500/80" : "bg-primary/80"}`}>
             {isLive ? <Video size={12} /> : <PlayCircle size={12} />}
             {course.course_type}
