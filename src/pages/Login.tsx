@@ -5,13 +5,13 @@ import { ROUTES } from '../routes/routes';
 import NavLogo from '../components/navbar/NavLogo';
 
 const Login: React.FC = () => {
-  // Renamed 'email' to 'identifier' since your API supports username OR email
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { login } = useAuth();
+  // ✅ Extracted resendOtp from useAuth
+  const { login, resendOtp } = useAuth(); 
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,12 +25,17 @@ const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // login now returns an object that might contain { unverified: true }
       const result = await login(identifier, password);
 
-    if (result?.unverified) {
-        // ✅ FIX 1 & 2: Use ROUTES constant and pass BOTH username and email 
-        // We pass the identifier to both so the OTP screen has something to display
+      if (result?.unverified) {
+        // ✅ FIX: Automatically send a new OTP to their email
+        try {
+          await resendOtp(identifier);
+        } catch (resendError) {
+          console.error("Failed to auto-resend OTP", resendError);
+        }
+
+        // Redirect to OTP page
         navigate(ROUTES.VERIFYOTP, { 
             state: { 
                 username: identifier, 
@@ -40,10 +45,8 @@ const Login: React.FC = () => {
         return;
       }
 
-      // If successful and verified
       navigate(redirectTo, { replace: true });
     } catch (err: any) {
-      // Improved error message handling
       const backendMessage = err.response?.data?.detail;
       setError(typeof backendMessage === 'string' ? backendMessage : 'Invalid credentials. Please try again.');
     } finally {
@@ -84,7 +87,7 @@ const Login: React.FC = () => {
               <input
                 id="identifier"
                 name="identifier"
-                type="text" // Changed to text to support username/phone
+                type="text"
                 required
                 className="input-field"
                 placeholder="Username, Phone, or Email"
@@ -111,29 +114,16 @@ const Login: React.FC = () => {
 
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <input
-                id="remember-me"
-                type="checkbox"
-                className="h-4 w-4 text-primary focus:ring-primary border-default rounded transition-colors"
-              />
-              <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 dark:text-slate-200 transition-colors">
-                Remember me
-              </label>
+              <input id="remember-me" type="checkbox" className="h-4 w-4 text-primary focus:ring-primary border-default rounded transition-colors" />
+              <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900 dark:text-slate-200 transition-colors">Remember me</label>
             </div>
-
-            <div className="text-sm">
-              <button type="button" className="font-medium text-primary hover:text-secondary transition-colors">
-                Forgot password?
-              </button>
-            </div>
+{/*             <div className="text-sm">
+              <button type="button" className="font-medium text-primary hover:text-secondary transition-colors">Forgot password?</button>
+            </div> */}
           </div>
 
           <div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn-primary w-full"
-            >
+            <button type="submit" disabled={isLoading} className="btn-primary w-full">
               {isLoading ? 'Signing in...' : 'Sign in'}
             </button>
           </div>

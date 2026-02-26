@@ -20,7 +20,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   register: (username: string, name: string, email: string, password: string) => Promise<void>;
   verifyOtp: (username: string, otp: string) => Promise<void>;
-  resendOtp: (username: string) => Promise<void>; // ✅ Added Resend
+  resendOtp: (username: string) => Promise<void>;
   login: (username: string, password: string) => Promise<{ unverified?: boolean }>;
   logout: () => void;
   updateProfile: (data: any) => Promise<void>;
@@ -44,7 +44,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           } else {
             handleLogoutCleanup();
           }
-        } catch (err) {
+        } catch {
           handleLogoutCleanup();
         }
       }
@@ -52,29 +52,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
     validateToken();
   }, []);
-
-  useEffect(() => {
-    const checkAbandonedOrder = async () => {
-      const pendingId = localStorage.getItem('pending_order_id');
-      if (!pendingId || !user) return;
-
-      try {
-        const res = await api.get(`/order/orders/${pendingId}/`); 
-        if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
-          await useCartStore.getState().clearCart();
-          localStorage.removeItem('pending_order_id');
-          if (!window.location.pathname.includes('/dashboard')) {
-             window.location.href = '/dashboard';
-          }
-        } else {
-          localStorage.removeItem('pending_order_id');
-        }
-      } catch (error) {
-        localStorage.removeItem('pending_order_id'); 
-      }
-    };
-    checkAbandonedOrder();
-  }, [user]); 
 
   const handleLogoutCleanup = () => {
     localStorage.removeItem('auth_token');
@@ -89,14 +66,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const verifyOtp = async (username: string, otp: string) => {
     const res = await api.post('/otp/verify/', { username, otp });
     const { token, user: userData } = res.data;
-    
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
     useCartStore.getState().syncCart();
   };
 
-  // ✅ The new Resend OTP function
   const resendOtp = async (username: string) => {
     await api.post('/otp/resend/', { username });
   };
@@ -105,14 +80,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const res = await api.post('/login/', { username, password });
       const { token, user: userData } = res.data;
-      
       localStorage.setItem('auth_token', token);
       localStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
       useCartStore.getState().syncCart();
       return {};
     } catch (error: any) {
-      if (error.response?.data?.detail?.is_active === false) {
+      const detail = error.response?.data?.detail;
+      
+      // ✅ Handle string "False" or boolean false from backend
+      if (detail && typeof detail === 'object' && (detail.is_active === "False" || detail.is_active === false)) {
         return { unverified: true };
       }
       throw error;
