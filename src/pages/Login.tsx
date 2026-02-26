@@ -28,9 +28,15 @@ const Login: React.FC = () => {
       // login now returns an object that might contain { unverified: true }
       const result = await login(identifier, password);
 
-      if (result?.unverified) {
-        // If unverified, redirect to OTP page and pass the identifier (username/email)
-        navigate('/verify-otp', { state: { username: identifier } });
+    if (result?.unverified) {
+        // ✅ FIX 1 & 2: Use ROUTES constant and pass BOTH username and email 
+        // We pass the identifier to both so the OTP screen has something to display
+        navigate(ROUTES.VERIFYOTP, { 
+            state: { 
+                username: identifier, 
+                email: identifier 
+            } 
+        });
         return;
       }
 
