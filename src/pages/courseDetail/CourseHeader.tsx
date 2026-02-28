@@ -1,7 +1,6 @@
-// components/CourseHeader.tsx
 import React from 'react';
 import { motion } from 'framer-motion';
-import { User, Globe, BarChart } from 'lucide-react';
+import { User, Globe, BarChart, Star, CheckCircle } from 'lucide-react';
 import { Course } from '@/src/utils/types';
 
 interface CourseHeaderProps {
@@ -10,49 +9,60 @@ interface CourseHeaderProps {
 
 const CourseHeader: React.FC<CourseHeaderProps> = ({ course }) => {
   return (
-    <div className="bg-slate-900 relative overflow-hidden py-20 md:py-28">
-      {/* Background Effects */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -z-0" />
+    <div className="bg-slate-950 relative overflow-hidden pt-20 pb-32 lg:pt-32 lg:pb-52 border-b border-white/5">
+      {/* Cinematic Background Elements */}
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary/20 blur-[140px] rounded-full pointer-events-none opacity-60" />
+      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 20 }} 
+          animate={{ opacity: 1, y: 0 }} 
           className="lg:w-2/3"
         >
-          {/* Tags */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-black uppercase text-[10px] tracking-[0.2em]">
-              {course.category?.name}
+          {/* Status Tags */}
+          <div className="flex flex-wrap items-center gap-3 mb-8">
+            <span className="px-4 py-1.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 text-white font-black uppercase text-[10px] tracking-[0.2em]">
+              {course.category?.name || "Premium Course"}
             </span>
             {course.course_type === 'LIVE' && (
-              <span className="px-4 py-1.5 rounded-full bg-rose-600 text-white font-black uppercase text-[10px] tracking-[0.2em] flex items-center gap-1.5 animate-pulse">
-                <div className="w-2 h-2 bg-white rounded-full" /> Live Class
+              <span className="px-4 py-1.5 rounded-xl bg-rose-500 text-white font-black uppercase text-[10px] tracking-[0.2em] flex items-center gap-2 shadow-lg shadow-rose-500/20">
+                <span className="w-2 h-2 bg-white rounded-full animate-pulse" /> Live Mentorship
               </span>
             )}
+            <div className="flex items-center gap-1.5 text-yellow-500 ml-2">
+              <Star size={14} fill="currentColor" />
+              <span className="text-xs font-black text-white">4.9 Rating</span>
+            </div>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tighter leading-[1.1]">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-8 tracking-tighter leading-[1] capitalize">
             {course.title}
           </h1>
           
-          <p className="text-slate-400 text-lg font-medium mb-8 line-clamp-2 max-w-2xl whitespace-pre-line">
+          <p className="text-slate-400 text-lg md:text-xl font-medium mb-10 leading-relaxed max-w-2xl">
             {course.short_description}
           </p>
           
-          {/* Metadata */}
-          <div className="flex flex-wrap items-center gap-y-4 gap-x-8 text-sm font-bold text-slate-400">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
-                <User size={14} className="text-primary" />
+          {/* Metadata Row */}
+          <div className="flex flex-wrap items-center gap-y-6 gap-x-10 text-[11px] font-black text-slate-300 uppercase tracking-widest">
+            <div className="flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center transition-colors group-hover:border-primary/50">
+                <User size={16} className="text-primary" />
               </div>
-              <span className="text-slate-200">Mentor: {course.instructor_name || "Shahriar Jahan Rafi"}</span>
+              <span className="text-white">Mentor: {course.instructor_name || "Shahriar Jahan Rafi"}</span>
             </div>
-            <div className="flex items-center gap-2 uppercase tracking-widest text-[11px]">
-              <Globe size={16} className="text-primary"/> {course.language}
+            
+            <div className="flex items-center gap-2">
+              <Globe size={18} className="text-primary"/> {course.language}
             </div>
-            <div className="flex items-center gap-2 uppercase tracking-widest text-[11px]">
-              <BarChart size={16} className="text-primary"/> {course.level}
+            
+            <div className="flex items-center gap-2">
+              <BarChart size={18} className="text-primary"/> {course.level}
+            </div>
+
+            <div className="flex items-center gap-2 text-emerald-400">
+              <CheckCircle size={18} /> Verified Curriculum
             </div>
           </div>
         </motion.div>

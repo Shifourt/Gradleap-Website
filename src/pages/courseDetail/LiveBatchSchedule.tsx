@@ -1,130 +1,50 @@
-// components/LiveBatchSchedule.tsx
 import React, { useState } from 'react';
-import { Calendar, Clock, Video, ChevronDown, Users } from 'lucide-react';
+import { Calendar, Clock, ChevronDown } from 'lucide-react';
 import { Course } from '@/src/utils/types';
 import { motion, AnimatePresence } from 'framer-motion';
-import { format } from 'date-fns'; // Make sure to install: npm install date-fns
+import { format } from 'date-fns';
 
-interface LiveBatchScheduleProps {
-  course: Course;
-}
+interface LiveBatchScheduleProps { course: Course; }
 
 const LiveBatchSchedule: React.FC<LiveBatchScheduleProps> = ({ course }) => {
-  const [openBatchId, setOpenBatchId] = useState<number | null>(
-    course.batches && course.batches.length > 0 ? course.batches[0].id : null
-  );
+  const [openId, setOpenId] = useState<number | null>(course.batches?.[0]?.id || null);
 
-  const toggleBatch = (id: number) => {
-    setOpenBatchId(openBatchId === id ? null : id);
-  };
+  if (!course.batches?.length) return <p className="text-slate-500 italic">Schedule updating soon.</p>;
 
   return (
-    <section>
-      <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">
-        Active Batches & Schedule
-      </h3>
-      
-      {(!course.batches || course.batches.length === 0) ? (
-        <div className="p-6 bg-slate-50 dark:bg-slate-900 rounded-3xl text-center text-slate-500">
-          No active batches scheduled at the moment.
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {course.batches.map((batch) => (
-            <div key={batch.id} className="border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden">
-              
-              {/* Batch Header */}
-              <div 
-                className="bg-slate-50 dark:bg-slate-900 p-6 cursor-pointer"
-                onClick={() => toggleBatch(batch.id)}
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
-                        {batch.batch_name}
+    <div className="space-y-2">
+      {course.batches.map((batch) => (
+        <div key={batch.id} className="border-b border-slate-100 dark:border-slate-800 last:border-0 pb-4">
+          <button onClick={() => setOpenId(openId === batch.id ? null : batch.id)} className="w-full flex items-center justify-between py-4 text-left group">
+            <div>
+              <h4 className="font-black text-lg text-slate-900 dark:text-white group-hover:text-primary transition-colors">{batch.batch_name}</h4>
+              <p className="text-xs text-primary font-bold uppercase tracking-widest mt-1">Starts {format(new Date(batch.start_date), 'MMM dd, yyyy')}</p>
+            </div>
+            <ChevronDown className={`text-slate-400 transition-transform ${openId === batch.id ? 'rotate-180' : ''}`} />
+          </button>
+          <AnimatePresence>
+            {openId === batch.id && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="pt-2 pb-6 space-y-2">
+                  {batch.live_sessions.map((session, i) => (
+                    <div key={session.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 bg-slate-50 dark:bg-slate-950/50 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors">
+                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-slate-400 mr-2">{String(i + 1).padStart(2, '0')}</span> {session.title}
                       </span>
-                      <span className="flex items-center gap-1.5 text-slate-500 text-xs font-bold">
-                        <Users size={14} /> {batch.max_students} Seats
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
-                       <span className="flex items-center gap-1.5">
-                         <Calendar size={14} className="text-primary"/> 
-                         Start: {format(new Date(batch.start_date), 'MMM dd, yyyy')}
-                       </span>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                       {batch.is_discounted ? (
-                         <>
-                           <span className="block text-slate-400 line-through text-xs font-bold">৳{Number(batch.price).toLocaleString()}</span>
-                           <span className="block text-xl font-black text-primary">৳{Number(batch.discounted_price).toLocaleString()}</span>
-                         </>
-                       ) : (
-                         <span className="block text-xl font-black text-primary">৳{Number(batch.price).toLocaleString()}</span>
-                       )}
-                    </div>
-                    <ChevronDown className={`text-slate-400 transition-transform ${openBatchId === batch.id ? 'rotate-180' : ''}`} />
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Sessions Dropdown */}
-              <AnimatePresence>
-                {openBatchId === batch.id && (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: 'auto' }}
-                    exit={{ height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="p-6 bg-white dark:bg-slate-950">
-                      <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Live Session Schedule</h4>
-                      
-                      <div className="space-y-3">
-                        {batch.live_sessions.map((session, idx) => (
-                          <div key={session.id} className="flex items-start gap-4 p-4 border border-slate-100 dark:border-slate-800 rounded-2xl hover:border-primary/30 transition-colors">
-                            <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 flex flex-col items-center justify-center shrink-0">
-                               <span className="text-[10px] font-bold uppercase">{format(new Date(session.date), 'MMM')}</span>
-                               <span className="text-lg font-black leading-none">{format(new Date(session.date), 'dd')}</span>
-                            </div>
-                            
-                            <div className="flex-1">
-                              <h5 className="font-bold text-slate-900 dark:text-white text-sm mb-1">
-                                {idx + 1}. {session.title}
-                              </h5>
-                              <div className="flex items-center gap-3 text-xs text-slate-500 font-medium">
-                                <span className="flex items-center gap-1">
-                                  <Clock size={12} /> 
-                                  {session.start_time} - {session.end_time}
-                                </span>
-                                {session.is_completed ? (
-                                  <span className="text-emerald-500 font-bold">Completed</span>
-                                ) : (
-                                  <span className="text-rose-500 font-bold flex items-center gap-1">
-                                    <Video size={12}/> Upcoming
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                        {batch.live_sessions.length === 0 && (
-                           <div className="text-center py-4 text-slate-400 text-sm">Schedule updating soon...</div>
-                        )}
+                      <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                        <span className="flex items-center gap-1.5"><Calendar size={14} className="text-primary"/> {format(new Date(session.date), 'MMM dd')}</span>
+                        <span className="flex items-center gap-1.5"><Clock size={14} className="text-primary"/> {session.start_time}</span>
                       </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
+                  ))}
+                  {!batch.live_sessions.length && <p className="text-xs text-slate-400 italic px-4">No sessions added yet.</p>}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      )}
-    </section>
+      ))}
+    </div>
   );
 };
 

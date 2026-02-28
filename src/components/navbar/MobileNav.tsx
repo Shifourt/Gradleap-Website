@@ -178,7 +178,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                 hover:bg-slate-50 dark:hover:bg-slate-800
               "
             >
-              E-Books
+              Books
             </Link>
 
             {/* Auth */}

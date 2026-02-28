@@ -1,88 +1,47 @@
-// components/RecordedCurriculum.tsx
 import React, { useState } from 'react';
 import { ChevronDown, PlayCircle, Lock } from 'lucide-react';
 import { Course } from '@/src/utils/types';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface RecordedCurriculumProps {
-  course: Course;
-}
+interface RecordedCurriculumProps { course: Course; }
 
 const RecordedCurriculum: React.FC<RecordedCurriculumProps> = ({ course }) => {
-  const [openModuleId, setOpenModuleId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<number | null>(course.modules?.[0]?.id || null);
 
-  const toggleModule = (id: number) => {
-    setOpenModuleId(openModuleId === id ? null : id);
-  };
+  if (!course.modules?.length) return <p className="text-slate-500 italic">Curriculum updating soon.</p>;
 
   return (
-    <section>
-      <h3 className="text-2xl font-black mb-8 dark:text-white tracking-tighter uppercase">
-        Syllabus & Curriculum
-      </h3>
-      <div className="space-y-4">
-        {course.modules?.map((module, idx) => (
-          <div key={module.id} className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl overflow-hidden transition-all">
-            
-            {/* Header / Trigger */}
-            <button 
-              onClick={() => toggleModule(module.id)}
-              className="w-full flex items-center gap-4 p-6 text-left hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <span className="font-black text-sm">{idx + 1}</span>
+    <div className="space-y-2">
+      {course.modules.map((module, idx) => (
+        <div key={module.id} className="border-b border-slate-100 dark:border-slate-800 last:border-0 pb-4">
+          <button onClick={() => setOpenId(openId === module.id ? null : module.id)} className="w-full flex items-center justify-between py-4 text-left group">
+            <div className="flex items-center gap-4">
+              <span className="text-primary/30 font-black text-2xl">{String(idx + 1).padStart(2, '0')}</span>
+              <div>
+                <h4 className="font-black text-lg text-slate-900 dark:text-white group-hover:text-primary transition-colors">{module.title}</h4>
+                <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-1">{module.lessons?.length || 0} Lessons</p>
               </div>
-              <div className="flex-1">
-                <h4 className="font-bold text-lg text-slate-900 dark:text-white leading-tight">
-                  {module.title}
-                </h4>
-                <p className="text-xs text-slate-500 mt-1 uppercase tracking-widest">
-                  {module.lessons?.length || 0} Lessons
-                </p>
-              </div>
-              <ChevronDown 
-                className={`text-slate-400 transition-transform duration-300 ${openModuleId === module.id ? 'rotate-180' : ''}`} 
-              />
-            </button>
-
-            {/* Dropdown Content */}
-            <AnimatePresence>
-              {openModuleId === module.id && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950/50 p-4">
-                    <div className="space-y-2">
-                      {module.lessons?.map((lesson) => (
-                        <div key={lesson.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
-                          {lesson.is_preview ? (
-                            <PlayCircle size={18} className="text-emerald-500 shrink-0" />
-                          ) : (
-                            <Lock size={18} className="text-slate-400 shrink-0" />
-                          )}
-                          <span className="text-sm font-medium text-slate-700 dark:text-slate-300 line-clamp-1">
-                            {lesson.title}
-                          </span>
-                          {lesson.is_preview && (
-                            <span className="ml-auto text-[10px] uppercase font-black text-emerald-500 tracking-widest border border-emerald-500/20 px-2 py-0.5 rounded">Preview</span>
-                          )}
-                        </div>
-                      ))}
-                      {(!module.lessons || module.lessons.length === 0) && (
-                        <p className="text-sm text-slate-400 italic p-2">No lessons available yet.</p>
-                      )}
+            </div>
+            <ChevronDown className={`text-slate-400 transition-transform ${openId === module.id ? 'rotate-180' : ''}`} />
+          </button>
+          <AnimatePresence>
+            {openId === module.id && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="pt-2 pb-6 space-y-1">
+                  {module.lessons?.map((lesson) => (
+                    <div key={lesson.id} className="flex items-center gap-3 p-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/50 rounded-xl transition-colors">
+                      {lesson.is_preview ? <PlayCircle size={16} className="text-emerald-500 shrink-0" /> : <Lock size={16} className="text-slate-300 dark:text-slate-700 shrink-0" />}
+                      <span className="flex-1 line-clamp-1">{lesson.title}</span>
+                      {lesson.is_preview && <span className="text-[9px] uppercase font-black text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded">Preview</span>}
                     </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        ))}
-      </div>
-    </section>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      ))}
+    </div>
   );
 };
 
