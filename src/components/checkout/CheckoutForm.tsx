@@ -118,7 +118,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
             onClick={handleSubmit}
             className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
           >
-            {isProcessing ? "Redirecting..." : "Proceed to Paystation"} 
+            {isProcessing ? "Redirecting..." : "Proceed to Payment"} 
             <CreditCard size={18} />
           </button>
           <p className="text-[9px] text-center text-slate-400 mt-4 uppercase font-bold">Secure SSL Encrypted Transaction</p>
