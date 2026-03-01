@@ -12,7 +12,6 @@ const Register: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // ✅ New state to hold specific field errors
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -20,7 +19,6 @@ const Register: React.FC = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  // Helper to clear a specific error when the user starts typing
   const handleInputChange = (setter: (val: string) => void, field: string, value: string) => {
     setter(value);
     if (fieldErrors[field]) {
@@ -44,8 +42,10 @@ const Register: React.FC = () => {
 
     try {
       const fullName = `${firstName} ${lastName}`;
+      // Sending phoneNumber as the primary username identifier
       await register(phoneNumber, fullName, email, password);
 
+      // Navigate to OTP and pass phoneNumber so it verifies correctly
       navigate(ROUTES.VERIFYOTP, { 
         state: { username: phoneNumber, email: email } 
       });
@@ -54,19 +54,21 @@ const Register: React.FC = () => {
       const data = err.response?.data;
       const detail = data?.detail;
 
-      // 1. Intercept unverified account object
-      if (detail && typeof detail === 'object' && detail.is_active === "False") {
+      // ✅ FIX 1: Safely handle both String "False" and Boolean false
+      if (detail && typeof detail === 'object' && (detail.is_active === "False" || detail.is_active === false)) {
          navigate(ROUTES.VERIFYOTP, { state: { username: phoneNumber, email: email } });
          return;
       }
 
-      // 2. Map Backend Errors to Fields
+      // Map Backend Errors to Fields
       if (data && typeof data === 'object') {
         const mappedErrors: Record<string, string> = {};
         
         Object.keys(data).forEach(key => {
             if (Array.isArray(data[key])) {
-                mappedErrors[key] = data[key][0];
+                // ✅ FIX 2: If backend sends "phone_number" or "phone", map it to the "username" UI field
+                const fieldKey = (key === 'phone_number' || key === 'phone') ? 'username' : key;
+                mappedErrors[fieldKey] = data[key][0];
             }
         });
 
@@ -75,9 +77,11 @@ const Register: React.FC = () => {
             setGeneralError('Registration failed. Please correct the highlighted fields.');
         } else if (typeof detail === 'string') {
             setGeneralError(detail);
+        } else {
+            setGeneralError('Registration failed. Please try again.');
         }
       } else {
-        setGeneralError('Registration failed. Please try again.');
+        setGeneralError('Network error or registration failed. Please try again.');
       }
     } finally {
       setIsLoading(false);
@@ -104,8 +108,9 @@ const Register: React.FC = () => {
 
         <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-4">
-            {/* Name Fields */}
-            <div className="grid grid-cols-2 gap-4">
+            
+            {/* Name Fields - ✅ FIX 3: Last Name is now fully responsive and maps errors correctly */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <div className="relative">
                   <User className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${fieldErrors.first_name ? 'text-red-500' : 'text-slate-400'}`} size={18} />
@@ -117,11 +122,18 @@ const Register: React.FC = () => {
                 </div>
                 {fieldErrors.first_name && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.first_name}</p>}
               </div>
-              <input 
-                type="text" placeholder="Last Name" required 
-                className="w-full px-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-primary rounded-2xl outline-none text-sm font-bold dark:text-white transition-all" 
-                value={lastName} onChange={(e) => setLastName(e.target.value)} 
-              />
+
+              <div className="space-y-1">
+                <div className="relative">
+                  <User className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${fieldErrors.last_name ? 'text-red-500' : 'text-slate-400'}`} size={18} />
+                  <input 
+                    type="text" placeholder="Last Name" required 
+                    className={`w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 rounded-2xl outline-none text-sm font-bold dark:text-white transition-all ${fieldErrors.last_name ? 'border-red-500' : 'border-transparent focus:border-primary'}`}
+                    value={lastName} onChange={(e) => handleInputChange(setLastName, 'last_name', e.target.value)} 
+                  />
+                </div>
+                {fieldErrors.last_name && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.last_name}</p>}
+              </div>
             </div>
 
             {/* Phone Field */}
@@ -163,12 +175,16 @@ const Register: React.FC = () => {
               {fieldErrors.password && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.password}</p>}
             </div>
 
+            {/* Confirm Password Field */}
             <div className="space-y-1">
-              <input 
-                type="password" placeholder="Confirm Password" required 
-                className={`w-full px-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 rounded-2xl outline-none text-sm font-bold dark:text-white transition-all ${fieldErrors.confirmPassword ? 'border-red-500' : 'border-transparent focus:border-primary'}`}
-                value={confirmPassword} onChange={(e) => handleInputChange(setConfirmPassword, 'confirmPassword', e.target.value)} 
-              />
+              <div className="relative">
+                <Lock className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${fieldErrors.confirmPassword ? 'text-red-500' : 'text-slate-400'}`} size={18} />
+                <input 
+                  type="password" placeholder="Confirm Password" required 
+                  className={`w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 rounded-2xl outline-none text-sm font-bold dark:text-white transition-all ${fieldErrors.confirmPassword ? 'border-red-500' : 'border-transparent focus:border-primary'}`}
+                  value={confirmPassword} onChange={(e) => handleInputChange(setConfirmPassword, 'confirmPassword', e.target.value)} 
+                />
+              </div>
               {fieldErrors.confirmPassword && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.confirmPassword}</p>}
             </div>
           </div>

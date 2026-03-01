@@ -14,16 +14,17 @@ const VerifyOtp: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // ✅ Get both username and email from the previous screen
   const username = location.state?.username || '';
   const email = location.state?.email || '';
 
-  // Safety check
   useEffect(() => {
+    // 🔍 DEBUG LOG: See what the previous page passed to this screen
+    console.log("VerifyOTP Mount State:", { username, email });
+    
     if (!username) {
       navigate(ROUTES.REGISTER);
     }
-  }, [username, navigate]);
+  }, [username, navigate, email]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,9 +38,13 @@ const VerifyOtp: React.FC = () => {
     setIsLoading(true);
 
     try {
+      // 🔍 DEBUG LOG: See exactly what is being sent to AuthContext
+      console.log("Submitting Verification:", { sendingUsername: username, otpEntered: otp });
+      
       await verifyOtp(username, otp);
       navigate(ROUTES.DASHBOARD);
     } catch (err: any) {
+      console.error("Verification Error Response:", err.response?.data);
       setError(err.response?.data?.detail || 'Invalid OTP. Please try again.');
     } finally {
       setIsLoading(false);
@@ -54,9 +59,11 @@ const VerifyOtp: React.FC = () => {
     
     setResending(true);
     try {
+      console.log("Resending OTP for username:", username);
       await resendOtp(username);
       alert("A new code has been sent to your email!");
-    } catch (err) {
+    } catch (err: any) {
+      console.error("Resend Error Response:", err.response?.data);
       alert("Failed to resend code. Please try again later.");
     } finally {
       setResending(false);
@@ -74,7 +81,6 @@ const VerifyOtp: React.FC = () => {
           <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">Verification</h2>
           <p className="mt-3 text-sm text-slate-500 font-medium">
             We've sent a 4-digit code to your registered email. <br />
-            {/* ✅ Only shows email if it exists, never shows the raw username (phone) here */}
             {email && <span className="font-bold text-primary mt-1 block">{email}</span>}
           </p>
         </div>

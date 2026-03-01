@@ -60,11 +60,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const register = async (username: string, name: string, email: string, password: string) => {
+    console.log("API CALL: Register payload ->", { username, name, email });
     await api.post('/customer/register/', { username, name, email, password });
   };
 
   const verifyOtp = async (username: string, otp: string) => {
+    // 🔍 DEBUG LOG: Watch the exact payload going to the backend
+    console.log("API CALL: Verifying OTP with payload ->", { username, otp });
+    
     const res = await api.post('/otp/verify/', { username, otp });
+    
+    console.log("API CALL: Verify OTP Success ->", res.data);
     const { token, user: userData } = res.data;
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user', JSON.stringify(userData));
@@ -73,6 +79,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const resendOtp = async (username: string) => {
+    console.log("API CALL: Resend OTP payload ->", { username });
     await api.post('/otp/resend/', { username });
   };
 
@@ -87,8 +94,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return {};
     } catch (error: any) {
       const detail = error.response?.data?.detail;
-      
-      // ✅ Handle string "False" or boolean false from backend
       if (detail && typeof detail === 'object' && (detail.is_active === "False" || detail.is_active === false)) {
         return { unverified: true };
       }
