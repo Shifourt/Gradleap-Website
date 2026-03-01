@@ -2,13 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/routes';
-import { ShieldCheck, Loader2 } from 'lucide-react';
+import { ShieldCheck, Loader2, Timer, AlertCircle } from 'lucide-react';
+
+// Configuration Constants
+const COOLDOWN_SECONDS = 120; 
+const MAX_RESEND_ATTEMPTS = 3;
 
 const VerifyOtp: React.FC = () => {
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  
+  // Rate Limiting States
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [attempts, setAttempts] = useState(0);
   
   const { verifyOtp, resendOtp } = useAuth();
   const navigate = useNavigate();
@@ -17,14 +25,37 @@ const VerifyOtp: React.FC = () => {
   const username = location.state?.username || '';
   const email = location.state?.email || '';
 
+  // 1. Initial Load & LocalStorage Sync
   useEffect(() => {
-    // 🔍 DEBUG LOG: See what the previous page passed to this screen
-    console.log("VerifyOTP Mount State:", { username, email });
-    
     if (!username) {
       navigate(ROUTES.REGISTER);
+      return;
     }
-  }, [username, navigate, email]);
+
+    // Check storage for existing limits tied to this username
+    const savedAttempts = parseInt(localStorage.getItem(`otp_attempts_${username}`) || '0', 10);
+    const lastSentTime = parseInt(localStorage.getItem(`otp_last_sent_${username}`) || '0', 10);
+    
+    setAttempts(savedAttempts);
+
+    if (lastSentTime) {
+      const secondsPassed = Math.floor((Date.now() - lastSentTime) / 1000);
+      if (secondsPassed < COOLDOWN_SECONDS) {
+        setTimeLeft(COOLDOWN_SECONDS - secondsPassed);
+      }
+    }
+  }, [username, navigate]);
+
+  // 2. Countdown Timer Logic
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+    
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, [timeLeft]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,13 +69,14 @@ const VerifyOtp: React.FC = () => {
     setIsLoading(true);
 
     try {
-      // 🔍 DEBUG LOG: See exactly what is being sent to AuthContext
-      console.log("Submitting Verification:", { sendingUsername: username, otpEntered: otp });
-      
       await verifyOtp(username, otp);
+      
+      // Clear limits on successful verification
+      localStorage.removeItem(`otp_attempts_${username}`);
+      localStorage.removeItem(`otp_last_sent_${username}`);
+      
       navigate(ROUTES.DASHBOARD);
     } catch (err: any) {
-      console.error("Verification Error Response:", err.response?.data);
       setError(err.response?.data?.detail || 'Invalid OTP. Please try again.');
     } finally {
       setIsLoading(false);
@@ -57,18 +89,36 @@ const VerifyOtp: React.FC = () => {
       return;
     }
     
+    if (attempts >= MAX_RESEND_ATTEMPTS) {
+        setError("Maximum resend limit reached. Please contact support or try again later.");
+        return;
+    }
+    
     setResending(true);
+    setError('');
+    
     try {
-      console.log("Resending OTP for username:", username);
       await resendOtp(username);
+      
+      // Update limits and timer
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+      setTimeLeft(COOLDOWN_SECONDS);
+      
+      // Save to local storage to persist across refreshes
+      localStorage.setItem(`otp_attempts_${username}`, newAttempts.toString());
+      localStorage.setItem(`otp_last_sent_${username}`, Date.now().toString());
+      
       alert("A new code has been sent to your email!");
     } catch (err: any) {
-      console.error("Resend Error Response:", err.response?.data);
-      alert("Failed to resend code. Please try again later.");
+      setError(err.response?.data?.detail || "Failed to resend code. Please try again later.");
     } finally {
       setResending(false);
     }
   };
+
+  // Determine button state and text
+  const isResendDisabled = resending || timeLeft > 0 || attempts >= MAX_RESEND_ATTEMPTS;
 
   return (
     <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-slate-50 dark:bg-slate-950 py-12 px-4 transition-colors">
@@ -86,8 +136,9 @@ const VerifyOtp: React.FC = () => {
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-500/10 text-red-600 text-xs font-bold p-4 rounded-2xl border border-red-100 dark:border-red-500/20 animate-pulse">
-            {error}
+          <div className="bg-red-50 dark:bg-red-500/10 text-red-600 text-xs font-bold p-4 rounded-2xl border border-red-100 dark:border-red-500/20 animate-pulse flex items-start gap-2 text-left">
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -113,18 +164,41 @@ const VerifyOtp: React.FC = () => {
           </button>
         </form>
 
-        <div className="text-center">
-          <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">
+        <div className="text-center pt-4 border-t border-slate-100 dark:border-slate-800 mt-8">
+          <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
             Didn't receive a code?
           </p>
+          
           <button 
             type="button"
             onClick={handleResend}
-            disabled={resending}
-            className="text-primary font-black hover:underline mt-2 uppercase text-[10px] tracking-[0.2em] disabled:opacity-30"
+            disabled={isResendDisabled}
+            className={`flex items-center justify-center gap-2 mx-auto font-black uppercase text-xs tracking-widest transition-colors
+                ${isResendDisabled 
+                    ? 'text-slate-400 cursor-not-allowed' 
+                    : 'text-primary hover:text-slate-900 dark:hover:text-white'
+                }`}
           >
-            {resending ? "Sending..." : "Resend OTP"}
+            {resending ? (
+                <>Sending...</>
+            ) : attempts >= MAX_RESEND_ATTEMPTS ? (
+                <span className="text-rose-500">Maximum Limits Reached</span>
+            ) : timeLeft > 0 ? (
+                <>
+                  <Timer size={14} className="animate-pulse" />
+                  Resend available in {timeLeft}s
+                </>
+            ) : (
+                <>Resend OTP</>
+            )}
           </button>
+
+          {/* Visual indicator of attempts left */}
+          {attempts > 0 && attempts < MAX_RESEND_ATTEMPTS && (
+              <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-3">
+                  {MAX_RESEND_ATTEMPTS - attempts} attempts remaining
+              </p>
+          )}
         </div>
       </div>
     </div>

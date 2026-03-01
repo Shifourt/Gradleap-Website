@@ -112,39 +112,6 @@ const EbookSection = () => {
             )}
           </div>
         )}
-
-        {/* Bottom Feature Bar */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-20 p-8 rounded-[2.5rem] bg-slate-50/50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/50 flex flex-col md:flex-row items-center justify-between gap-6"
-        >
-          <div className="flex items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
-              <Sparkles size={28} />
-            </div>
-            <div>
-              <h4 className="font-black text-slate-900 dark:text-white uppercase text-xs tracking-tight">New Books Added Weekly</h4>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Stay updated with the latest trends in tech and academia.</p>
-            </div>
-          </div>
-          
-          <div className="flex -space-x-3 overflow-hidden">
-             {[1,2,3,4].map(i => (
-               <div key={i} className="inline-block h-10 w-10 rounded-full ring-4 ring-white dark:ring-slate-950 bg-slate-200 dark:bg-slate-800">
-                  <img 
-                    className="h-full w-full rounded-full object-cover" 
-                    src={`https://i.pravatar.cc/100?img=${i+10}`} 
-                    alt="User" 
-                  />
-               </div>
-             ))}
-             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white ring-4 ring-white dark:ring-slate-950">
-               +1k
-             </div>
-          </div>
-        </motion.div>
       </div>
     </section>
   );
