@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Mail, MessageSquare, Briefcase, ArrowRight, Sparkles, Phone } from "lucide-react";
+import { User, Mail, MessageSquare, Briefcase, ArrowRight, Sparkles, Phone, CheckCircle2, AlertCircle } from "lucide-react";
+import axios from "axios";
 import { useNotification } from "../NotificationContext";
 
 type ServiceTypeKey = "cv" | "cover-letter" | "sop" | "video-resume" | "portfolio";
@@ -20,6 +21,8 @@ const SERVICE_OPTIONS: { label: string; value: ServiceTypeKey }[] = [
 const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }) => {
   const { showNotification } = useNotification();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [apiError, setApiError] = useState("");
   
   const [formData, setFormData] = useState({
     serviceType: initialServiceType,
@@ -40,25 +43,73 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setApiError("");
     
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    console.log("SERVICE REQUEST:", formData);
-    showNotification("Request submitted! Our team will contact you shortly.", "success");
-    
-    setIsSubmitting(false);
-    // Reset Form
-    setFormData({ ...formData, fullName: "", email: "", phone: "", message: "" });
+    try {
+      await axios.post(`${import.meta.env.VITE_SERVICES_API_URL}/api/submit-request/`, {
+        service_type: formData.serviceType,
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message
+      });
+      
+      setIsSuccess(true);
+      showNotification("Request submitted successfully!", "success");
+      setFormData({ ...formData, fullName: "", email: "", phone: "", message: "" });
+    } catch (error) {
+      console.error("Submission failed:", error);
+      setApiError("Failed to submit request. Our servers might be down. Please try again later.");
+      showNotification("Failed to submit request.", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  if (isSuccess) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-8 flex flex-col items-center justify-center text-center space-y-4 border-2 border-slate-100 dark:border-slate-800"
+      >
+        <div className="bg-green-100 dark:bg-green-900/30 p-4 rounded-full text-green-600 dark:text-green-400">
+          <CheckCircle2 size={48} />
+        </div>
+        <h3 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-widest">Request Received!</h3>
+        <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mt-2 px-4">
+          Thank you for reaching out. Our team will get back to you shortly regarding your {formData.serviceType.replace(/-/g, ' ')} request.
+        </p>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setIsSuccess(false)}
+          className="mt-6 px-8 py-3 bg-primary text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-full hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+        >
+          Submit Another Request
+        </motion.button>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.form
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="space-y-8 w-full"
+      className="space-y-8 w-full bg-slate-50 dark:bg-slate-900/20 rounded-3xl p-6 md:p-8 border-2 border-slate-100 dark:border-slate-800/50"
     >
+      {apiError && (
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }} 
+          animate={{ opacity: 1, y: 0 }}
+          className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-start gap-3"
+        >
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <p className="text-xs font-bold uppercase tracking-wider">{apiError}</p>
+        </motion.div>
+      )}
+
       {/* 1. SERVICE SELECTION */}
       <div className="relative group">
         <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">

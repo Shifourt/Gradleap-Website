@@ -63,27 +63,27 @@ export interface Course {
   slug: string;
   category: Category;
   instructor_name: string;
-  
+
   // Content
   description: string;       // HTML content
   short_description: string;
-  
+
   // Media
   thumbnail: string;
   cover_image: string;
   video_preview_url?: string | null;
-  
+
   // Metadata
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | string;
   course_type: 'LIVE' | 'RECORDED';
   language: string;
-  
+
   // Pricing (API returns strings for decimals)
   price: string;
   discounted_price: string;
   is_discounted: boolean;
   discount_percentage: string;
-  
+
   // Status
   is_active: boolean;
   is_featured: boolean;
@@ -107,4 +107,18 @@ export interface CourseCardProps {
   category: string;
   course_type: 'LIVE' | 'RECORDED';
   is_discounted: boolean;
+}
+
+// --- BLOG SYSTEM TYPES ---
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  author_name: string;
+  cover_image: string;
+  excerpt: string;
+  content?: string;
+  created_at: string;
 }

@@ -45,6 +45,10 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const PaymentVerification = lazy(() => import('./pages/PaymentVerification'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+// Blog Pages
+const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'));
+const BlogDetail = lazy(() => import('./pages/blog/BlogDetail'));
+
 /* -------------------- */
 /* Main Layout */
 /* -------------------- */
@@ -115,6 +119,8 @@ const App: React.FC = () => {
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/order-verify" element={<PaymentVerification />} />
               <Route path="/loading" element={<LoadingPage />} />
+              <Route path={ROUTES.BLOG} element={<BlogIndex />} />
+              <Route path={ROUTES.BLOG_DETAIL} element={<BlogDetail />} />
               <Route path="*" element={<NotFound />} />
             </Route>
 
@@ -123,7 +129,7 @@ const App: React.FC = () => {
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<DashboardHome />} />
                 <Route path="profile" element={<Profile />} />
-                
+
                 {/* 1. The List of All Courses */}
                 <Route path="courses" element={<MyCourses />} />
                 {/* The ":slug" part tells React to capture the course name from the URL */}

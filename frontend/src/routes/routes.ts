@@ -35,9 +35,13 @@ export const ROUTES = {
   SOP_SERVICE: "/services/sop",
   VIDEO_RESUME_SERVICE: "/services/video-resume",
   PORTFOLIO_SERVICE: "/services/portfolio",
-  
+
   // Hardcoded specific pages (if these are custom pages, keep them as is)
   STUDY_ABROAD: '/services/study-abroad',
   RESEARCH: '/services/research',
   CONSULTANCY: '/services/consultancy',
+
+  // Blog
+  BLOG: '/blog',
+  BLOG_DETAIL: '/blog/:slug',
 };
