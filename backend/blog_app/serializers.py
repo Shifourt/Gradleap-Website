@@ -7,11 +7,11 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class PostListSerializer(serializers.ModelSerializer):
-    category = serializers.StringRelatedField() # Uses __str__ from Category
+    category = CategorySerializer() # Uses __str__ from Category
 
     class Meta:
         model = Post
-        fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'created_at', 'status')
+        fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'created_at', 'status', 'is_featured')
 
 class CommentSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,7 +24,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'content', 'status', 'created_at', 'updated_at', 'comments')
+        fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'content', 'status', 'is_featured', 'created_at', 'updated_at', 'comments')
 
     def get_comments(self, obj):
         # Only return approved comments

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { BlogPost } from '../../utils/types';
@@ -11,6 +11,7 @@ export default function BlogIndex() {
     const [featuredBlogs, setFeaturedBlogs] = useState<BlogPost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
 
     const getBaseApiUrl = () => {
         let baseUrl = import.meta.env.VITE_SERVICES_API_URL || "http://localhost:8000/api";
@@ -32,15 +33,14 @@ export default function BlogIndex() {
         const fetchBlogs = async () => {
             try {
                 const baseUrl = getBaseApiUrl();
-
-                // Fetch regular and featured blogs in parallel
                 const [postsRes, featuredRes] = await Promise.all([
                     axios.get(`${baseUrl}/blogs/`),
                     axios.get(`${baseUrl}/blogs/featured/`)
                 ]);
 
                 setBlogs(postsRes.data);
-                setFeaturedBlogs(featuredRes.data);
+                // Fallback to regular blogs if no featured blogs exist
+                setFeaturedBlogs(featuredRes.data.length > 0 ? featuredRes.data : postsRes.data.slice(0, 3));
             } catch (err: any) {
                 console.error('Failed to fetch blogs:', err);
                 setError('Failed to load blog posts. Please try again later.');
@@ -52,29 +52,67 @@ export default function BlogIndex() {
         fetchBlogs();
     }, []);
 
+    const getCategoryName = (category: any) => {
+        return typeof category === 'object' ? category.name : category;
+    };
+
+    const filteredBlogs = blogs.filter(post =>
+        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        getCategoryName(post.category).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-16 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-white dark:bg-slate-950 font-sans">
             {/* Hero Section */}
-            <div className="max-w-7xl mx-auto text-center mb-16">
+            <div className="flex flex-col items-center justify-center text-center px-4 py-16 sm:py-24">
+                <motion.span
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="px-4 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full mb-6"
+                >
+                    Blog
+                </motion.span>
+
                 <motion.h1
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-6"
+                    transition={{ delay: 0.1 }}
+                    className="text-4xl md:text-5xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4"
                 >
-                    GradLeap Insights
+                    Discover our latest news
                 </motion.h1>
+
                 <motion.p
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto"
+                    transition={{ delay: 0.2 }}
+                    className="text-base text-slate-500 dark:text-slate-400 max-w-2xl mb-10 leading-relaxed"
                 >
-                    The latest thoughts, career advice, and tech insight from our expert mentors.
-                    Navigate your future with confidence.
+                    Discover the achievements that set us apart. From groundbreaking projects to industry accolades, we take pride in our accomplishments.
                 </motion.p>
+
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="flex items-center w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full p-1.5 pl-5 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+                >
+                    <Search size={18} className="text-slate-400" />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search articles..."
+                        className="flex-1 bg-transparent border-none outline-none text-sm px-3 text-slate-700 dark:text-slate-300 placeholder:text-slate-400"
+                    />
+                    <button className="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary/90 transition-colors">
+                        Find Now
+                    </button>
+                </motion.div>
             </div>
 
-            <div className="max-w-7xl mx-auto">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-24 space-y-4">
                         <Loader2 className="w-10 h-10 text-primary animate-spin" />
@@ -85,158 +123,133 @@ export default function BlogIndex() {
                         {error}
                     </div>
                 ) : (
-                    <>
-                        {/* Featured Posts Section */}
-                        {featuredBlogs.length > 0 && (
-                            <div className="mb-20">
-                                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3">
-                                    <span className="w-8 h-1 bg-primary rounded-full"></span>
-                                    Featured Stories
-                                </h2>
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                                    {/* Primary Featured Post (Large) */}
-                                    <motion.article
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        className="group relative rounded-3xl overflow-hidden shadow-2xl shadow-primary/10 border border-slate-100 dark:border-slate-800 lg:col-span-1 lg:row-span-2 aspect-square lg:aspect-auto"
-                                    >
-                                        <Link to={`/blog/${featuredBlogs[0].slug}`} className="block w-full h-full">
-                                            <div className="absolute inset-0 bg-slate-900">
-                                                <img
-                                                    src={getAbsoluteImageUrl(featuredBlogs[0].cover_image)}
-                                                    alt={featuredBlogs[0].title}
-                                                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out opacity-80 group-hover:opacity-60"
-                                                />
-                                            </div>
-                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                    <div className="flex flex-col lg:flex-row gap-10 lg:gap-14">
 
-                                            <div className="absolute inset-0 p-8 sm:p-10 flex flex-col justify-end">
-                                                <div className="mb-4">
-                                                    <span className="px-4 py-1.5 bg-primary text-white text-xs font-black uppercase tracking-widest rounded-full shadow-lg">
-                                                        {typeof featuredBlogs[0].category === 'object' ? (featuredBlogs[0].category as any).name : featuredBlogs[0].category}
-                                                    </span>
-                                                </div>
-                                                <h3 className="text-3xl sm:text-4xl font-black text-white mb-4 leading-tight group-hover:text-primary transition-colors">
-                                                    {featuredBlogs[0].title}
-                                                </h3>
-                                                <p className="text-slate-200 text-sm sm:text-base line-clamp-2 sm:line-clamp-3 mb-6 hidden sm:block">
-                                                    {featuredBlogs[0].excerpt}
-                                                </p>
-                                                <div className="flex items-center gap-4 text-sm font-medium text-slate-300">
-                                                    <span>{featuredBlogs[0].author_name}</span>
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                                                    <span>{format(new Date(featuredBlogs[0].created_at), 'MMM d, yyyy')}</span>
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    </motion.article>
+                        {/* Main Content Area: Left Side */}
+                        <div className="flex-1">
+                            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-8 border-b border-slate-100 dark:border-slate-800 pb-4">
+                                Latest Articles
+                            </h2>
 
-                                    {/* Secondary Featured Posts (Stacked) */}
-                                    {featuredBlogs.slice(1, 3).map((post, idx) => (
+                            {filteredBlogs.length === 0 ? (
+                                <div className="text-center py-24 text-slate-500 bg-slate-50 dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
+                                    No posts found matching your search.
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-8">
+                                    {filteredBlogs.map((post, index) => (
                                         <motion.article
                                             key={post.id}
-                                            initial={{ opacity: 0, x: 20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: 0.2 + (idx * 0.1) }}
-                                            className="group flex flex-col sm:flex-row bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300"
-                                        >
-                                            <Link to={`/blog/${post.slug}`} className="flex w-full h-full">
-                                                <div className="w-full sm:w-2/5 aspect-video sm:aspect-auto relative overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
-                                                    <img
-                                                        src={getAbsoluteImageUrl(post.cover_image)}
-                                                        alt={post.title}
-                                                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
-                                                    />
-                                                </div>
-                                                <div className="p-6 sm:p-8 flex flex-col justify-center flex-1">
-                                                    <div className="mb-3">
-                                                        <span className="text-primary text-xs font-black uppercase tracking-widest">
-                                                            {typeof post.category === 'object' ? (post.category as any).name : post.category}
-                                                        </span>
-                                                    </div>
-                                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 line-clamp-2 group-hover:text-primary transition-colors">
-                                                        {post.title}
-                                                    </h3>
-                                                    <div className="mt-auto pt-4 flex items-center justify-between text-xs text-slate-500 font-medium">
-                                                        <span>{post.author_name}</span>
-                                                        <span>{format(new Date(post.created_at), 'MMM d, yyyy')}</span>
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        </motion.article>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Recent Posts Grid */}
-                        {blogs.length === 0 ? (
-                            <div className="text-center py-24 text-slate-500 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
-                                No posts found. Check back soon!
-                            </div>
-                        ) : (
-                            <div>
-                                <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-8 flex items-center gap-3">
-                                    <span className="w-8 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></span>
-                                    Latest Articles
-                                </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                    {blogs.map((post, index) => (
-                                        <motion.article
                                             initial={{ opacity: 0, y: 20 }}
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: true }}
                                             transition={{ delay: index * 0.1 }}
-                                            key={post.id}
-                                            className="group flex flex-col bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-100 dark:border-slate-800 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300"
                                         >
-                                            <Link to={`/blog/${post.slug}`} className="flex-1 flex flex-col">
-                                                {/* Image Container with Hover Zoom */}
-                                                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                                                    <img
-                                                        src={getAbsoluteImageUrl(post.cover_image)}
-                                                        alt={post.title}
-                                                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
-                                                    />
-                                                    {/* Category Badge */}
-                                                    <div className="absolute top-4 left-4">
-                                                        <span className="px-3 py-1 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-primary text-xs font-bold uppercase tracking-wider rounded-full shadow-sm">
-                                                            {typeof post.category === 'object' ? (post.category as any).name : post.category}
+                                            <Link to={`/blog/${post.slug}`} className="group relative block rounded-2xl overflow-hidden aspect-[4/5] sm:aspect-square md:aspect-[4/5] bg-slate-100 dark:bg-slate-800 shadow-sm hover:shadow-xl transition-all duration-300">
+                                                {/* Background Image */}
+                                                <img
+                                                    src={getAbsoluteImageUrl(post.cover_image)}
+                                                    alt={post.title}
+                                                    className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                                                />
+                                                {/* Gradient Overlay */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-black/10"></div>
+
+                                                {/* Content Wrapper */}
+                                                <div className="absolute inset-0 flex flex-col justify-end p-6">
+                                                    {/* Category Pill */}
+                                                    <div className="mb-3">
+                                                        <span className="px-3 py-1 bg-white dark:bg-slate-800 text-slate-800 dark:text-white text-[10px] font-bold uppercase tracking-wider rounded-md shadow-sm">
+                                                            {getCategoryName(post.category)}
                                                         </span>
                                                     </div>
-                                                </div>
-
-                                                {/* Content Container */}
-                                                <div className="flex-1 flex flex-col p-6 lg:p-8">
-                                                    <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3 line-clamp-2 group-hover:text-primary transition-colors">
+                                                    {/* Title */}
+                                                    <h3 className="text-white font-bold text-xl sm:text-2xl leading-tight mb-3 line-clamp-3">
                                                         {post.title}
-                                                    </h2>
-                                                    <p className="text-slate-600 dark:text-slate-400 text-sm mb-6 line-clamp-3 flex-1">
+                                                    </h3>
+                                                    {/* Excerpt */}
+                                                    <p className="text-slate-200 text-sm line-clamp-2 md:line-clamp-3 leading-relaxed">
                                                         {post.excerpt}
                                                     </p>
-
-                                                    {/* Meta Footer */}
-                                                    <div className="flex items-center justify-between mt-auto pt-6 border-t border-slate-100 dark:border-slate-800">
-                                                        <div>
-                                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                                {post.author_name}
-                                                            </p>
-                                                            <p className="text-xs text-slate-500">
-                                                                {format(new Date(post.created_at), 'MMM d, yyyy')}
-                                                            </p>
-                                                        </div>
-                                                        <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                                                            <ArrowRight size={16} className="transform group-hover:translate-x-0.5 transition-transform" />
-                                                        </div>
-                                                    </div>
                                                 </div>
                                             </Link>
                                         </motion.article>
                                     ))}
                                 </div>
+                            )}
+                        </div>
+
+                        {/* Sidebar: Right Side */}
+                        <div className="w-full lg:w-[320px] shrink-0">
+
+                            {/* Featured List */}
+                            <div className="mb-12">
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                    Featured
+                                </h3>
+                                <div className="flex flex-col gap-6">
+                                    {featuredBlogs.map((post) => (
+                                        <Link key={`feat-${post.id}`} to={`/blog/${post.slug}`} className="group flex gap-4 items-center">
+                                            {/* Thumbnail */}
+                                            <div className="w-20 h-20 rounded-[14px] overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
+                                                <img
+                                                    src={getAbsoluteImageUrl(post.cover_image)}
+                                                    alt={post.title}
+                                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                                />
+                                            </div>
+                                            {/* Info */}
+                                            <div className="flex flex-col">
+                                                <span className="text-slate-400 text-xs font-medium mb-1.5 flex items-center">
+                                                    {format(new Date(post.created_at), 'MMMM d, yyyy')}
+                                                </span>
+                                                <h4 className="text-slate-900 dark:text-white text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors leading-snug">
+                                                    {post.title}
+                                                </h4>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                    {featuredBlogs.length === 0 && (
+                                        <p className="text-sm text-slate-500">No featured posts.</p>
+                                    )}
+                                </div>
                             </div>
-                        )}
-                    </>
+
+                            {/* Latest List (reusing blogs) */}
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                    Latest
+                                </h3>
+                                <div className="flex flex-col gap-6">
+                                    {blogs.slice(0, 4).map((post) => (
+                                        <Link key={`latest-${post.id}`} to={`/blog/${post.slug}`} className="group flex gap-4 items-center">
+                                            {/* Thumbnail */}
+                                            <div className="w-20 h-20 rounded-[14px] overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
+                                                <img
+                                                    src={getAbsoluteImageUrl(post.cover_image)}
+                                                    alt={post.title}
+                                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                                />
+                                            </div>
+                                            {/* Info */}
+                                            <div className="flex flex-col">
+                                                <span className="text-slate-400 text-xs font-medium mb-1.5 flex items-center">
+                                                    {format(new Date(post.created_at), 'MMMM d, yyyy')}
+                                                </span>
+                                                <h4 className="text-slate-900 dark:text-white text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors leading-snug">
+                                                    {post.title}
+                                                </h4>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                    {blogs.length === 0 && (
+                                        <p className="text-sm text-slate-500">No latest posts.</p>
+                                    )}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
                 )}
             </div>
         </div>

@@ -21,7 +21,8 @@ class Post(models.Model):
     cover_image = models.ImageField(upload_to='blog_covers/')
     excerpt = models.TextField(max_length=500)
     content = HTMLField()
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='DRAFT')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='DRAFT')
+    is_featured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

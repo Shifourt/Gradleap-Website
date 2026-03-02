@@ -128,6 +128,7 @@ export interface BlogPost {
   excerpt: string;
   content?: string;
   status: string;
+  is_featured?: boolean;
   created_at: string;
   updated_at: string;
   comments?: Comment[];

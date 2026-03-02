@@ -10,6 +10,11 @@ class PostListView(generics.ListAPIView):
     serializer_class = PostListSerializer
     permission_classes = [AllowAny]
 
+class FeaturedPostListView(generics.ListAPIView):
+    queryset = Post.objects.filter(status='PUBLISHED', is_featured=True).order_by('-created_at')
+    serializer_class = PostListSerializer
+    permission_classes = [AllowAny]
+
 class PostDetailView(generics.RetrieveAPIView):
     queryset = Post.objects.filter(status='PUBLISHED')
     serializer_class = PostDetailSerializer
