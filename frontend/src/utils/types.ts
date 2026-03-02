@@ -111,6 +111,13 @@ export interface CourseCardProps {
 
 // --- BLOG SYSTEM TYPES ---
 
+export interface Comment {
+  id: number;
+  author_name: string;
+  content: string;
+  created_at: string;
+}
+
 export interface BlogPost {
   id: number;
   title: string;
@@ -120,5 +127,8 @@ export interface BlogPost {
   cover_image: string;
   excerpt: string;
   content?: string;
+  status: string;
   created_at: string;
+  updated_at: string;
+  comments?: Comment[];
 }

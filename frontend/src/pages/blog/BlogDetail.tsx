@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { motion } from 'framer-motion';
-import { Loader2, ArrowLeft, Calendar, UserRound } from 'lucide-react';
-import { BlogPost } from '../../utils/types';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Loader2, ArrowLeft, Calendar, UserRound, MessageCircle, Send } from 'lucide-react';
+import { BlogPost, Comment } from '../../utils/types';
 import { format } from 'date-fns';
 
 export default function BlogDetail() {
@@ -12,10 +12,34 @@ export default function BlogDetail() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
 
+    // Comment Form State
+    const [commentName, setCommentName] = useState('');
+    const [commentContent, setCommentContent] = useState('');
+    const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+    const [commentError, setCommentError] = useState('');
+    const [commentSuccess, setCommentSuccess] = useState(false);
+
+    const getBaseApiUrl = () => {
+        let baseUrl = import.meta.env.VITE_SERVICES_API_URL || "http://localhost:8000/api";
+        if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+        if (!baseUrl.endsWith('/api')) baseUrl = `${baseUrl}/api`;
+        return baseUrl;
+    };
+
+    const getAbsoluteImageUrl = (url: string) => {
+        if (!url) return '';
+        if (url.startsWith('http')) return url;
+        const host = import.meta.env.VITE_SERVICES_API_URL
+            ? import.meta.env.VITE_SERVICES_API_URL.replace(/\/api\/?$/, '')
+            : 'http://localhost:8000';
+        return `${host}${url.startsWith('/') ? '' : '/'}${url}`;
+    };
+
     useEffect(() => {
         const fetchBlogContent = async () => {
             try {
-                const response = await axios.get(`${import.meta.env.VITE_SERVICES_API_URL}/api/blogs/${slug}/`);
+                const baseUrl = getBaseApiUrl();
+                const response = await axios.get(`${baseUrl}/blogs/${slug}/`);
                 setBlog(response.data);
             } catch (err: any) {
                 console.error('Failed to fetch blog post:', err);
@@ -29,6 +53,43 @@ export default function BlogDetail() {
             fetchBlogContent();
         }
     }, [slug]);
+
+    const handleCommentSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!commentName.trim() || !commentContent.trim()) return;
+
+        setIsSubmittingComment(true);
+        setCommentError('');
+        setCommentSuccess(false);
+
+        try {
+            const baseUrl = getBaseApiUrl();
+            const response = await axios.post(`${baseUrl}/blogs/${slug}/comments/`, {
+                author_name: commentName,
+                content: commentContent
+            });
+
+            // Optimistically append the new comment to the list
+            if (blog) {
+                setBlog({
+                    ...blog,
+                    comments: [response.data, ...(blog.comments || [])]
+                });
+            }
+
+            setCommentSuccess(true);
+            setCommentName('');
+            setCommentContent('');
+
+            // Hide success message after 3 seconds
+            setTimeout(() => setCommentSuccess(false), 3000);
+        } catch (err) {
+            console.error('Failed to submit comment:', err);
+            setCommentError('Failed to post comment. Please try again.');
+        } finally {
+            setIsSubmittingComment(false);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -122,7 +183,7 @@ export default function BlogDetail() {
                     className="relative aspect-video w-full rounded-3xl overflow-hidden mb-16 shadow-2xl shadow-primary/5 bg-slate-200 dark:bg-slate-800"
                 >
                     <img
-                        src={blog.cover_image}
+                        src={getAbsoluteImageUrl(blog.cover_image)}
                         alt={blog.title}
                         className="w-full h-full object-cover"
                     />
@@ -133,9 +194,107 @@ export default function BlogDetail() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="prose prose-lg prose-slate dark:prose-invert max-w-none prose-headings:font-black prose-a:text-primary prose-img:rounded-2xl mx-auto"
+                    className="prose prose-lg prose-slate dark:prose-invert max-w-none prose-headings:font-black prose-a:text-primary prose-img:rounded-2xl mx-auto mb-16"
                     dangerouslySetInnerHTML={{ __html: blog.content || '' }}
                 />
+
+                {/* --- COMMENTS SECTION --- */}
+                <div className="border-t-2 border-slate-100 dark:border-slate-800 pt-16 mx-auto">
+                    <div className="flex items-center gap-3 mb-10">
+                        <MessageCircle className="w-8 h-8 text-primary" />
+                        <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                            Discussion ({blog.comments?.length || 0})
+                        </h3>
+                    </div>
+
+                    {/* Comment Form */}
+                    <div className="bg-white dark:bg-slate-900/50 p-6 sm:p-8 rounded-3xl border border-slate-100 dark:border-slate-800 mb-12 shadow-sm">
+                        <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-6">Leave a Comment</h4>
+
+                        <form onSubmit={handleCommentSubmit} className="space-y-4">
+                            <div>
+                                <input
+                                    type="text"
+                                    required
+                                    placeholder="Your Name"
+                                    value={commentName}
+                                    onChange={(e) => setCommentName(e.target.value)}
+                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <textarea
+                                    required
+                                    rows={4}
+                                    placeholder="Share your thoughts..."
+                                    value={commentContent}
+                                    onChange={(e) => setCommentContent(e.target.value)}
+                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-900 dark:text-white resize-none"
+                                />
+                            </div>
+
+                            {commentError && (
+                                <p className="text-red-500 text-sm font-medium">{commentError}</p>
+                            )}
+
+                            {commentSuccess && (
+                                <p className="text-green-500 text-sm font-medium">Comment posted successfully!</p>
+                            )}
+
+                            <div className="flex justify-end pt-2">
+                                <motion.button
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    disabled={isSubmittingComment}
+                                    type="submit"
+                                    className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-full font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 transition-all"
+                                >
+                                    {isSubmittingComment ? (
+                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                    ) : (
+                                        <>
+                                            Post Comment
+                                            <Send size={18} />
+                                        </>
+                                    )}
+                                </motion.button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {/* Comments List */}
+                    <div className="space-y-6">
+                        <AnimatePresence>
+                            {blog.comments && blog.comments.length > 0 ? (
+                                blog.comments.map((comment: Comment) => (
+                                    <motion.div
+                                        key={comment.id}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800"
+                                    >
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
+                                                    {comment.author_name.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <p className="font-bold text-slate-900 dark:text-white">{comment.author_name}</p>
+                                                    <p className="text-xs text-slate-500">{format(new Date(comment.created_at), 'MMMM d, yyyy')}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                            {comment.content}
+                                        </p>
+                                    </motion.div>
+                                ))
+                            ) : (
+                                <p className="text-center text-slate-500 py-8">No comments yet. Be the first to start the discussion!</p>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
 
                 {/* Footer Navigation */}
                 <motion.div

@@ -23,7 +23,7 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [apiError, setApiError] = useState("");
-  
+
   const [formData, setFormData] = useState({
     serviceType: initialServiceType,
     fullName: "",
@@ -44,16 +44,29 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
     e.preventDefault();
     setIsSubmitting(true);
     setApiError("");
-    
+
     try {
-      await axios.post(`${import.meta.env.VITE_SERVICES_API_URL}/api/submit-request/`, {
+      // Safely resolve the base URL
+      let baseUrl = import.meta.env.VITE_SERVICES_API_URL || "http://localhost:8000/api";
+
+      // Remove trailing slash if it exists
+      if (baseUrl.endsWith('/')) {
+        baseUrl = baseUrl.slice(0, -1);
+      }
+
+      // If the baseUrl doesn't end with /api (someone accidentally set it to just the host), append it
+      if (!baseUrl.endsWith('/api')) {
+        baseUrl = `${baseUrl}/api`;
+      }
+
+      await axios.post(`${baseUrl}/submit-request/`, {
         service_type: formData.serviceType,
         name: formData.fullName,
         email: formData.email,
         phone: formData.phone,
         message: formData.message
       });
-      
+
       setIsSuccess(true);
       showNotification("Request submitted successfully!", "success");
       setFormData({ ...formData, fullName: "", email: "", phone: "", message: "" });
@@ -100,8 +113,8 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
       className="space-y-8 w-full bg-slate-50 dark:bg-slate-900/20 rounded-3xl p-6 md:p-8 border-2 border-slate-100 dark:border-slate-800/50"
     >
       {apiError && (
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }} 
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-start gap-3"
         >
@@ -133,7 +146,7 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
           </select>
           <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
             <motion.div animate={{ y: [0, 2, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-                <ArrowRight size={16} className="rotate-90" />
+              <ArrowRight size={16} className="rotate-90" />
             </motion.div>
           </div>
         </div>
@@ -235,14 +248,14 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
       >
         <span className="relative z-10 flex items-center justify-center gap-3">
           {isSubmitting ? (
-             <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, ease: "linear", duration: 1 }}>
-                <Sparkles size={18} />
-             </motion.div>
+            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, ease: "linear", duration: 1 }}>
+              <Sparkles size={18} />
+            </motion.div>
           ) : (
-             <>Initialize Request <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
+            <>Initialize Request <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
           )}
         </span>
-        <motion.div 
+        <motion.div
           className="absolute inset-0 bg-gradient-to-r from-primary via-blue-400 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500"
           animate={{ x: ['-100%', '100%'] }}
           transition={{ repeat: Infinity, duration: 3, ease: "linear" }}

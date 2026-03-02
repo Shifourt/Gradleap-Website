@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Post
+from .models import Category, Post, Comment
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -13,9 +13,20 @@ class PostListSerializer(serializers.ModelSerializer):
         model = Post
         fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'created_at', 'status')
 
+class CommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ('id', 'author_name', 'content', 'created_at')
+
 class PostDetailSerializer(serializers.ModelSerializer):
     category = CategorySerializer()
+    comments = serializers.SerializerMethodField()
 
     class Meta:
         model = Post
-        fields = '__all__'
+        fields = ('id', 'title', 'slug', 'category', 'author_name', 'cover_image', 'excerpt', 'content', 'status', 'created_at', 'updated_at', 'comments')
+
+    def get_comments(self, obj):
+        # Only return approved comments
+        approved_comments = obj.comments.filter(is_approved=True).order_by('-created_at')
+        return CommentSerializer(approved_comments, many=True).data

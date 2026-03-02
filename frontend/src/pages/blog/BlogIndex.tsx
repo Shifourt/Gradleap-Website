@@ -11,10 +11,27 @@ export default function BlogIndex() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
 
+    const getBaseApiUrl = () => {
+        let baseUrl = import.meta.env.VITE_SERVICES_API_URL || "http://localhost:8000/api";
+        if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+        if (!baseUrl.endsWith('/api')) baseUrl = `${baseUrl}/api`;
+        return baseUrl;
+    };
+
+    const getAbsoluteImageUrl = (url: string) => {
+        if (!url) return '';
+        if (url.startsWith('http')) return url;
+        const host = import.meta.env.VITE_SERVICES_API_URL
+            ? import.meta.env.VITE_SERVICES_API_URL.replace(/\/api\/?$/, '')
+            : 'http://localhost:8000';
+        return `${host}${url.startsWith('/') ? '' : '/'}${url}`;
+    };
+
     useEffect(() => {
         const fetchBlogs = async () => {
             try {
-                const response = await axios.get(`${import.meta.env.VITE_SERVICES_API_URL}/api/blogs/`);
+                const baseUrl = getBaseApiUrl();
+                const response = await axios.get(`${baseUrl}/blogs/`);
                 setBlogs(response.data);
             } catch (err: any) {
                 console.error('Failed to fetch blogs:', err);
@@ -78,7 +95,7 @@ export default function BlogIndex() {
                                     {/* Image Container with Hover Zoom */}
                                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
                                         <img
-                                            src={post.cover_image}
+                                            src={getAbsoluteImageUrl(post.cover_image)}
                                             alt={post.title}
                                             className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out"
                                         />
