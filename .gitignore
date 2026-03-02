@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node.js / Frontend
 node_modules
 dist
 dist-ssr
@@ -22,3 +23,31 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# --- DJANGO & PYTHON SPECIFIC ---
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+
+# Environment Variables (CRITICAL: Never commit your secrets)
+.env
+
+# Database
+# Exclude the local SQLite database so it doesn't overwrite the VPS Postgres
+*.sqlite3
+
+# Static and Media
+# These are managed on the server; don't track them in Git
+staticfiles/
+media/
+
+# PM2 Logs
+/root/.pm2/logs/
