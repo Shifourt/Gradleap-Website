@@ -191,6 +191,9 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                   <Link to={ROUTES.PROFILE} onClick={closeAll} className="block px-4 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">
                     Profile
                   </Link>
+                  <Link to="/dashboard/support" onClick={closeAll} className="block px-4 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">
+                    Support
+                  </Link>
                   <button
                     onClick={onLogout}
                     className="

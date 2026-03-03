@@ -1,4 +1,4 @@
-import { LayoutDashboard, User, LogOut } from 'lucide-react';
+import { LayoutDashboard, User, LogOut, LifeBuoy } from 'lucide-react';
 import { ROUTES } from '../../routes/routes';
 import DropdownItem from './DropdownItem';
 import React from 'react';
@@ -28,7 +28,7 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
       {/* User Info */}
       <div className="px-4 py-3 border-b border-default mb-1">
         <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">
-          {user.name} 
+          {user.name}
         </p>
         <p className="text-xs text-muted truncate">
           {user.email}
@@ -41,6 +41,9 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ user, onLogout }) => 
       </DropdownItem>
       <DropdownItem to={ROUTES.DASHBOARD} icon={LayoutDashboard}>
         Dashboard
+      </DropdownItem>
+      <DropdownItem to="/dashboard/support" icon={LifeBuoy}>
+        Support
       </DropdownItem>
 
       <div className="h-px bg-slate-200 dark:bg-slate-800 my-1" />
