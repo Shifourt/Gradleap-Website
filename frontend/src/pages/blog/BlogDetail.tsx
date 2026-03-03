@@ -194,7 +194,11 @@ export default function BlogDetail() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="prose prose-lg prose-slate dark:prose-invert max-w-none prose-headings:font-black prose-a:text-primary prose-img:rounded-2xl mx-auto mb-16"
+                    className="prose prose-lg max-w-none 
+                    text-slate-800 
+                    dark:text-slate-200 
+                    prose-headings:text-slate-900 dark:prose-headings:text-white
+                    prose-headings:font-black prose-a:text-primary prose-img:rounded-2xl mx-auto mb-16"
                     dangerouslySetInnerHTML={{ __html: blog.content || '' }}
                 />
 
