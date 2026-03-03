@@ -13,6 +13,16 @@ export default {
         dark: '#0f172a',
         light: '#f8fafc',
       },
+      typography: ({ theme }) => ({
+        DEFAULT: {
+          css: {
+            '--tw-prose-bullets': theme('colors.primary'),
+            '--tw-prose-counters': theme('colors.primary'),
+            '--tw-prose-links': theme('colors.primary'),
+            'max-width': '100%',
+          },
+        },
+      }),
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },

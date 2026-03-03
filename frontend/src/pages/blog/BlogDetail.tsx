@@ -119,7 +119,7 @@ export default function BlogDetail() {
     }
 
     return (
-        <article className="min-h-screen bg-slate-50 dark:bg-slate-950 py-16 px-4 sm:px-6 lg:px-8">
+        <article className="min-h-screen bg-white dark:bg-slate-950 py-16 px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
 
                 {/* Navigation */}
@@ -189,16 +189,31 @@ export default function BlogDetail() {
                     />
                 </motion.div>
 
-                {/* Content Section utilizing Typography plugin */}
+                {/* Content Section with Fixed Typography Colors */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
                     className="prose prose-lg max-w-none 
-                    text-slate-800 
-                    dark:text-slate-200 
-                    prose-headings:text-slate-900 dark:prose-headings:text-white
-                    prose-headings:font-black prose-a:text-primary prose-img:rounded-2xl mx-auto mb-16"
+                    /* Light Mode: Simple Black */
+                    text-black 
+                    prose-headings:text-black 
+                    prose-p:text-black
+                    prose-strong:text-black
+                    prose-li:text-black
+                    
+                    /* Dark Mode: Simple White */
+                    dark:text-white 
+                    dark:prose-headings:text-white
+                    dark:prose-p:text-white
+                    dark:prose-strong:text-white
+                    dark:prose-li:text-white
+                    
+                    /* Formatting Only */
+                    prose-headings:font-black 
+                    prose-a:text-primary 
+                    prose-img:rounded-3xl 
+                    mx-auto mb-16"
                     dangerouslySetInnerHTML={{ __html: blog.content || '' }}
                 />
 
