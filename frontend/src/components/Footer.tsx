@@ -19,13 +19,13 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="relative bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 pt-20 pb-10 overflow-hidden z-[30]">
-      
+
       {/* Decorative Gradient Flare */}
       <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
-          
+
           {/* 1. Brand & Newsletter Area (Spans 4 columns) */}
           <div className="lg:col-span-4 space-y-2">
             <Link to={ROUTES.HOME} className="inline-block hover:opacity-80 transition-opacity">
@@ -48,7 +48,8 @@ const Footer: React.FC = () => {
                 { label: 'Browse Courses', to: ROUTES.COURSES },
                 { label: 'Live Workshops', to: '/courses?type=LIVE' },
                 { label: 'Research Lab', to: ROUTES.RESEARCH },
-                { label: 'Study Abroad', to: ROUTES.STUDY_ABROAD }
+                { label: 'Study Abroad', to: ROUTES.STUDY_ABROAD },
+                { label: 'Blog', to: ROUTES.BLOG }
               ].map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors flex items-center group">
@@ -69,7 +70,7 @@ const Footer: React.FC = () => {
                 { label: 'Career Services', to: ROUTES.SERVICES },
                 { label: 'Success Stories', to: ROUTES.JOBPLACEMENT },
                 { label: 'FAQs', to: ROUTES.FAQ },
-                {label: 'About Us', to: '/about' },
+                { label: 'About Us', to: '/about' },
               ].map((link) => (
                 <li key={link.label}>
                   <Link to={link.to} className="text-slate-500 hover:text-primary text-sm font-medium transition-colors">
@@ -131,7 +132,7 @@ const Footer: React.FC = () => {
                 </div>
               ))}
             </div>
-            
+
             {/* Optional: Simple Trust Badge for Mobile */}
             <div className="md:hidden w-12 h-px bg-slate-100 dark:bg-slate-900 my-2" />
           </div>
@@ -142,15 +143,15 @@ const Footer: React.FC = () => {
           <div className="text-slate-500 text-xs font-bold uppercase tracking-widest">
             <div className="block">© {currentYear} <span className="text-primary">GradLeap</span>. Built for the future.</div>
             <div className="pt-2">Developed & Maintained By
-            <a 
-              href="https://petrichortechlab.com/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="ml-1 font-medium underline decoration-muted-foreground/30 underline-offset-4 transition-colors text-primary hover:decoration-primary"
-            >
-              Petrichor Tech Lab.
-            </a> 
-            <span className="ml-2">— 880 167 003 6956</span></div>
+              <a
+                href="https://petrichortechlab.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 font-medium underline decoration-muted-foreground/30 underline-offset-4 transition-colors text-primary hover:decoration-primary"
+              >
+                Petrichor Tech Lab.
+              </a>
+              <span className="ml-2">— 880 167 003 6956</span></div>
           </div>
 
           {/* Social Icons with Hover Animation */}
