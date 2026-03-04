@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { ROUTES } from '../routes/routes';
+import { useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../routes/routes';
 import { User, Lock, Loader2, AlertCircle } from 'lucide-react';
 
 const Login: React.FC = () => {

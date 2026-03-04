@@ -49,11 +49,11 @@ const ExploreMegaMenu: React.FC<ExploreMegaMenuProps> = ({ onClose }) => {
 
       <div className="relative max-w-7xl mx-auto px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          
+
           {/* COLUMN 1: LIVE */}
           <MenuColumn title="Live Interactive" icon={<Zap className="w-3.5 h-3.5 text-amber-500" />}>
             {loading ? (
-               <div className="py-4"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>
+              <div className="py-4"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>
             ) : liveCourses.length > 0 ? (
               liveCourses.map((course) => (
                 <MenuLink key={course.id} to={`/courses/live/${course.slug}`} onClose={onClose}>
@@ -69,7 +69,7 @@ const ExploreMegaMenu: React.FC<ExploreMegaMenuProps> = ({ onClose }) => {
           {/* COLUMN 2: RECORDED */}
           <MenuColumn title="Masterclasses" icon={<Sparkles className="w-3.5 h-3.5 text-purple-500" />}>
             {loading ? (
-               <div className="py-4"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>
+              <div className="py-4"><Loader2 className="w-5 h-5 animate-spin text-blue-600" /></div>
             ) : recordedCourses.length > 0 ? (
               recordedCourses.map((course) => (
                 <MenuLink key={course.id} to={`/courses/recorded/${course.slug}`} onClose={onClose}>
@@ -87,7 +87,7 @@ const ExploreMegaMenu: React.FC<ExploreMegaMenuProps> = ({ onClose }) => {
             <MenuLink to={ROUTES.STUDY_ABROAD} onClose={onClose}>Study Abroad Guidance</MenuLink>
             <MenuLink to={ROUTES.RESEARCH} onClose={onClose}>Research & Publication</MenuLink>
             <MenuLink to={ROUTES.EBOOKS} onClose={onClose}>Books</MenuLink>
-            <ViewAllLink to={ROUTES.HOME} label="Explore Services" onClose={onClose} /> 
+            <ViewAllLink to={ROUTES.HOME} label="Explore Services" onClose={onClose} />
           </MenuColumn>
 
           {/* COLUMN 4: CAREER */}
@@ -96,14 +96,14 @@ const ExploreMegaMenu: React.FC<ExploreMegaMenuProps> = ({ onClose }) => {
             <MenuLink to={ROUTES.SOP_SERVICE} onClose={onClose}>SOP Design</MenuLink>
             <MenuLink to={ROUTES.JOBPLACEMENT} onClose={onClose}>Job Placement</MenuLink>
             <div className="mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight mb-2 text-center">Need Expert Advice?</p>
-                <Link 
-                    to={ROUTES.CONSULTANCY} 
-                    onClick={onClose}
-                    className="flex items-center justify-center gap-2 py-2 bg-emerald-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all"
-                >
-                    Book Consultation
-                </Link>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight mb-2 text-center">Need Expert Advice?</p>
+              <Link
+                to={ROUTES.CONSULTANCY}
+                onClick={onClose}
+                className="flex items-center justify-center gap-2 py-2 bg-emerald-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all"
+              >
+                Book Consultation
+              </Link>
             </div>
           </MenuColumn>
 
@@ -124,14 +124,14 @@ const MenuColumn = ({ title, children, icon }: { title: string; children: React.
       </h3>
     </div>
     <div className="flex flex-col gap-3.5">
-        {children}
+      {children}
     </div>
   </div>
 );
 
-const MenuLink = ({ to, children, onClose }: { to: string; children: React.ReactNode, onClose: () => void }) => (
-  <Link 
-    to={to} 
+const MenuLink = ({ to, children, onClose }: { key?: React.Key, to: string; children: React.ReactNode, onClose: () => void }) => (
+  <Link
+    to={to}
     onClick={onClose}
     className="group flex items-center gap-2 text-[13px] font-medium text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all"
   >
@@ -141,8 +141,8 @@ const MenuLink = ({ to, children, onClose }: { to: string; children: React.React
 );
 
 const ViewAllLink = ({ to, label = "View all", onClose }: { to: string, label?: string, onClose: () => void }) => (
-  <Link 
-    to={to} 
+  <Link
+    to={to}
     onClick={onClose}
     className="group inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-600 hover:text-emerald-700 mt-2 transition-all"
   >

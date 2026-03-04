@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw, LogIn } from 'lucide-react';
-import { useCartStore } from '../store/useCartStore';
-import api from '../api/axios';
+import { useCartStore } from '../../store/useCartStore';
+import api from '../../api/axios';
 
 const PaymentVerification: React.FC = () => {
   const [searchParams] = useSearchParams();

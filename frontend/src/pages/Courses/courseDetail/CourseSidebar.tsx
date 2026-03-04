@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X } from 'lucide-react';
 import { Course } from '@/src/utils/types';
-import { SmartImage } from '../../components/SmartImage'; 
+import { SmartImage } from '../../../components/SmartImage'; 
 // Make sure this path points correctly to where you saved the VideoPlayer component
-import VideoPlayer from '../../components/VideoPlayer'; 
+import VideoPlayer from '../../../components/VideoPlayer'; 
 
 interface CourseSidebarProps {
   course: Course;

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCourses } from '../../api/courseService';
-import { bookService } from '../../api/bookService'; 
+import { bookService } from '../../api/bookService';
 import { ROUTES } from '@/src/routes/routes';
 
 interface SearchOverlayProps {
@@ -22,8 +22,8 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
   // Helper: Generate Course URL
   const getCourseUrl = (course: any) => {
     const isLive = course.course_type === "LIVE";
-    return isLive 
-      ? `/courses/live/${course.slug}` 
+    return isLive
+      ? `/courses/live/${course.slug}`
       : `/courses/recorded/${course.slug}`;
   };
 
@@ -39,10 +39,10 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
       setLoading(true);
       Promise.all([getCourses(), bookService.getAllBooks()])
         .then(([courses, books]) => {
-          const filteredCourses = courses.filter((c: any) => 
+          const filteredCourses = courses.filter((c: any) =>
             c.title.toLowerCase().includes(query.toLowerCase())
           );
-          const filteredBooks = books.filter((b: any) => 
+          const filteredBooks = books.filter((b: any) =>
             b.title.toLowerCase().includes(query.toLowerCase())
           );
           setCourseResults(filteredCourses.slice(0, 5));
@@ -80,50 +80,50 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
             <div className="p-6">
               {query.length > 0 ? (
                 <div className="space-y-6">
-                   {courseResults.length > 0 && (
-                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-3 flex items-center gap-2">
-                          <GraduationCap className="w-3.5 h-3.5" /> Featured Courses
-                        </h3>
-                        <div className="space-y-1">
-                          {courseResults.map(course => (
-                            <ResultItem 
-                              key={course.id} 
-                              to={getCourseUrl(course)} 
-                              title={course.title} 
-                              type={course.course_type === "LIVE" ? "Live Course" : "Recorded Masterclass"}
-                              onClose={onClose} 
-                            />
-                          ))}
-                        </div>
-                     </div>
-                   )}
+                  {courseResults.length > 0 && (
+                    <div>
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-3 flex items-center gap-2">
+                        <GraduationCap className="w-3.5 h-3.5" /> Featured Courses
+                      </h3>
+                      <div className="space-y-1">
+                        {courseResults.map(course => (
+                          <ResultItem
+                            key={course.id}
+                            to={getCourseUrl(course)}
+                            title={course.title}
+                            type={course.course_type === "LIVE" ? "Live Course" : "Recorded Masterclass"}
+                            onClose={onClose}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                   {bookResults.length > 0 && (
-                     <div>
-                        <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-3 flex items-center gap-2">
-                          <BookOpen className="w-3.5 h-3.5" /> Books & Resources
-                        </h3>
-                        <div className="space-y-1">
-                          {bookResults.map(book => (
-                            <ResultItem 
-                              key={book.id} 
-                              to={`/ebooks/${book.slug}`} 
-                              title={book.title} 
-                              type="Digital E-Book"
-                              onClose={onClose} 
-                            />
-                          ))}
-                        </div>
-                     </div>
-                   )}
+                  {bookResults.length > 0 && (
+                    <div>
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-3 flex items-center gap-2">
+                        <BookOpen className="w-3.5 h-3.5" /> Books & Resources
+                      </h3>
+                      <div className="space-y-1">
+                        {bookResults.map(book => (
+                          <ResultItem
+                            key={book.id}
+                            to={`/ebooks/${book.slug}`}
+                            title={book.title}
+                            type="Digital E-Book"
+                            onClose={onClose}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                   {!loading && !hasResults && (
-                     <div className="py-12 text-center">
-                        <Search className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                        <p className="text-sm text-slate-500 font-medium">No matches found for "{query}"</p>
-                     </div>
-                   )}
+                  {!loading && !hasResults && (
+                    <div className="py-12 text-center">
+                      <Search className="w-8 h-8 text-slate-300 mx-auto mb-3" />
+                      <p className="text-sm text-slate-500 font-medium">No matches found for "{query}"</p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -133,8 +133,8 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {TRENDING_TAGS.map(tag => (
-                        <button 
-                          key={tag} 
+                        <button
+                          key={tag}
                           onClick={() => { /* You can add logic to set query to the tag here if you want */ }}
                           className="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-blue-600 hover:text-white transition-all duration-200"
                         >
@@ -143,13 +143,13 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                       ))}
                     </div>
                   </div>
-                  
+
                   <div className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
                     <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Quick Links</h3>
                     <div className="space-y-3">
-                        <QuickLink to={ROUTES.COURSES} label="Browse all Courses" onClose={onClose} />
-                        <QuickLink to={ROUTES.EBOOKS} label="View Library" onClose={onClose} />
-                        <QuickLink to={ROUTES.CONSULTANCY} label="Talk to an Expert" onClose={onClose} />
+                      <QuickLink to={ROUTES.COURSES} label="Browse all Courses" onClose={onClose} />
+                      <QuickLink to={ROUTES.EBOOKS} label="View Library" onClose={onClose} />
+                      <QuickLink to={ROUTES.CONSULTANCY} label="Talk to an Expert" onClose={onClose} />
                     </div>
                   </div>
                 </div>
@@ -162,10 +162,10 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
   );
 };
 
-const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, type: string, onClose: () => void }) => (
-  <Link 
-    to={to} 
-    onClick={onClose} 
+const ResultItem = ({ to, title, type, onClose }: { key?: React.Key, to: string, title: string, type: string, onClose: () => void }) => (
+  <Link
+    to={to}
+    onClick={onClose}
     className="flex items-center justify-between p-3.5 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-xl group transition-all"
   >
     <div className="flex items-center gap-3">
@@ -184,8 +184,8 @@ const ResultItem = ({ to, title, type, onClose }: { to: string, title: string, t
 );
 
 const QuickLink = ({ to, label, onClose }: { to: string, label: string, onClose: () => void }) => (
-  <Link 
-    to={to} 
+  <Link
+    to={to}
     onClick={onClose}
     className="flex items-center justify-between text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-blue-600 transition-colors"
   >

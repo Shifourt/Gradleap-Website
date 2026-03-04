@@ -4,7 +4,7 @@ import {
   Globe, ShieldCheck, 
   Zap, Compass, Languages, Plane 
 } from 'lucide-react';
-import { ROUTES } from '../routes/routes';
+import { ROUTES } from '../../routes/routes';
 
 const StudyAbroadPage = () => {
   const countries = [

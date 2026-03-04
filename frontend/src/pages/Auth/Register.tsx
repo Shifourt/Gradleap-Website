@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { ROUTES } from '../routes/routes'; 
+import { useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../routes/routes'; 
 import { UserPlus, Mail, Lock, User, Phone, Loader2, AlertCircle } from 'lucide-react';
 
 const Register: React.FC = () => {

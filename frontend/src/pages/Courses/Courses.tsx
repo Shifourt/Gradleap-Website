@@ -2,21 +2,21 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Sparkles, Filter, X, SlidersHorizontal } from "lucide-react";
-import { getCourses } from "../api/courseService";
-import CourseCard from "../components/CourseCard";
-import LoadingPage from "./LoadingPage";
-import { useAuth } from "../context/AuthContext";
-import { useEnrolledCourses } from "../hooks/useEnrolledCourses";
+import { getCourses } from "../../api/courseService";
+import CourseCard from "../../components/CourseCard";
+import LoadingPage from "../Main/LoadingPage";
+import { useAuth } from "../../context/AuthContext";
+import { useEnrolledCourses } from "../../hooks/useEnrolledCourses";
 
 const CoursesPage = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   // ✅ NEW: Fetch user ownership data once for the whole page
   const { user } = useAuth();
   const { recordedCourses, liveCourses } = useEnrolledCourses(user);
-  
+
   const activeType = searchParams.get("type") || "all";
   const activeCategory = searchParams.get("category") || "all";
   const searchQuery = searchParams.get("search") || "";
@@ -24,7 +24,7 @@ const CoursesPage = () => {
   useEffect(() => {
     // 1. Create a promise that resolves after 2 seconds
     const timer = new Promise((resolve) => setTimeout(resolve, 2000));
-    
+
     // 2. Run both the API call and the timer simultaneously
     // Promise.all waits for both to finish
     setLoading(true);
@@ -56,7 +56,7 @@ const CoursesPage = () => {
       const matchType = activeType === "all" || course.course_type?.toLowerCase() === activeType.toLowerCase();
       const matchCategory = activeCategory === "all" || course.category?.name === activeCategory;
       const matchSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          course.instructor_name?.toLowerCase().includes(searchQuery.toLowerCase());
+        course.instructor_name?.toLowerCase().includes(searchQuery.toLowerCase());
       return matchType && matchCategory && matchSearch;
     });
   }, [activeType, activeCategory, searchQuery, courses]);
@@ -78,7 +78,7 @@ const CoursesPage = () => {
           </h1>
         </div>
       </header>
-      
+
       <div className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="relative w-full">
@@ -127,16 +127,16 @@ const CoursesPage = () => {
           <main className="flex-1">
             <AnimatePresence mode='wait'>
               {filteredCourses.length > 0 ? (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="grid grid-cols-1 lg:grid-cols-2 gap-8"
                 >
                   {/* ✅ NEW: Passing enrolled data down to CourseCard */}
                   {filteredCourses.map((course) => (
-                    <CourseCard 
-                      key={course.id} 
-                      course={course} 
+                    <CourseCard
+                      key={course.id}
+                      course={course}
                       enrolledCourses={recordedCourses}
                       enrolledBatches={liveCourses}
                     />

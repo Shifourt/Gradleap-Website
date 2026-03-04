@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Book, Sparkles, Box, Smartphone, Layers, FilterX } from "lucide-react";
-import BookCard from "../components/BookCard"; 
-import { bookService } from "../api/bookService";
-import LoadingPage from "./LoadingPage"; 
-import { useAuth } from '../context/AuthContext';
-import { useEnrolledCourses } from '../hooks/useEnrolledCourses';
+import BookCard from "../../components/BookCard";
+import { bookService } from "../../api/bookService";
+import LoadingPage from "../Main/LoadingPage";
+import { useAuth } from '../../context/AuthContext';
+import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 
 const BooksPage: React.FC = () => {
   const [books, setBooks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   // ✅ NEW: Fetch user ownership data once for the whole page
   const { user } = useAuth();
   const { enrolledEbooks } = useEnrolledCourses(user);
@@ -23,7 +23,7 @@ const BooksPage: React.FC = () => {
   useEffect(() => {
     // Minimum 1.5s loader for smooth UX
     const timer = new Promise((resolve) => setTimeout(resolve, 1500));
-    
+
     setLoading(true);
     Promise.all([bookService.getAllBooks(), timer])
       .then(([data]) => {
@@ -46,16 +46,16 @@ const BooksPage: React.FC = () => {
   const filteredBooks = useMemo(() => {
     return books.filter((book) => {
       // 1. Search Filter
-      const matchesSearch = 
+      const matchesSearch =
         book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.author.toLowerCase().includes(searchQuery.toLowerCase());
-      
+
       // 2. Category Filter
       const matchesCategory = activeCategory === "All" || book.category?.name === activeCategory;
 
       // 3. Product Type Filter
       const matchesType = activeType === "ALL" || book.product_type === activeType;
-      
+
       return matchesSearch && matchesCategory && matchesType;
     });
   }, [searchQuery, activeCategory, activeType, books]);
@@ -67,7 +67,7 @@ const BooksPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 pt-20 pb-32">
       <div className="max-w-7xl mx-auto px-6">
-        
+
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-end gap-8 mb-12">
           <motion.div
@@ -93,14 +93,14 @@ const BooksPage: React.FC = () => {
               </p>
             </div>
             <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center text-primary shadow-inner">
-                <Book size={24} />
+              <Book size={24} />
             </div>
           </div>
         </div>
 
         {/* --- FILTERS SECTION --- */}
         <div className="flex flex-col gap-6 mb-12">
-          
+
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search Input */}
             <div className="relative flex-1 group">
@@ -116,23 +116,23 @@ const BooksPage: React.FC = () => {
 
             {/* Product Type Toggle */}
             <div className="flex bg-slate-50 dark:bg-slate-900 p-2 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 shrink-0 shadow-inner overflow-x-auto no-scrollbar">
-                {[
-                    { label: "All", value: "ALL", icon: Layers },
-                    { label: "Digital", value: "DIGITAL", icon: Smartphone },
-                    { label: "Physical", value: "PHYSICAL", icon: Box },
-                ].map((type) => (
-                    <button
-                        key={type.value}
-                        onClick={() => setActiveType(type.value as any)}
-                        className={`flex items-center gap-2 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap
-                        ${activeType === type.value 
-                            ? "bg-white dark:bg-slate-800 text-primary shadow-md scale-100" 
-                            : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 scale-95"}`}
-                    >
-                        <type.icon size={14} />
-                        {type.label}
-                    </button>
-                ))}
+              {[
+                { label: "All", value: "ALL", icon: Layers },
+                { label: "Digital", value: "DIGITAL", icon: Smartphone },
+                { label: "Physical", value: "PHYSICAL", icon: Box },
+              ].map((type) => (
+                <button
+                  key={type.value}
+                  onClick={() => setActiveType(type.value as any)}
+                  className={`flex items-center gap-2 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap
+                        ${activeType === type.value
+                      ? "bg-white dark:bg-slate-800 text-primary shadow-md scale-100"
+                      : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 scale-95"}`}
+                >
+                  <type.icon size={14} />
+                  {type.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -143,8 +143,8 @@ const BooksPage: React.FC = () => {
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap border transition-all
-                  ${activeCategory === cat 
-                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 shadow-xl -translate-y-0.5" 
+                  ${activeCategory === cat
+                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 shadow-xl -translate-y-0.5"
                     : "bg-white dark:bg-slate-900 text-slate-500 border-slate-100 dark:border-slate-800 hover:border-primary/50"}`}
               >
                 {cat}
@@ -154,18 +154,18 @@ const BooksPage: React.FC = () => {
         </div>
 
         {/* --- MAIN GRID --- */}
-        <motion.div 
-          layout 
+        <motion.div
+          layout
           className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center"
         >
           <AnimatePresence mode="popLayout">
             {filteredBooks.length > 0 ? (
               filteredBooks.map((book) => (
-                <motion.div 
-                  key={book.id} 
-                  layout 
-                  initial={{ opacity: 0, y: 20 }} 
-                  animate={{ opacity: 1, y: 0 }} 
+                <motion.div
+                  key={book.id}
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.4, ease: "circOut" }}
                   className="w-full max-w-[280px]"
@@ -175,21 +175,21 @@ const BooksPage: React.FC = () => {
                 </motion.div>
               ))
             ) : (
-              <motion.div 
-                initial={{ opacity: 0 }} 
-                animate={{ opacity: 1 }} 
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 className="col-span-full flex flex-col items-center justify-center py-32 text-center w-full"
               >
                 <div className="w-20 h-20 bg-slate-50 dark:bg-slate-900 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-700 mb-6">
-                    <FilterX size={40} />
+                  <FilterX size={40} />
                 </div>
                 <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">No Matches Found</h3>
                 <p className="text-slate-500 mt-2 max-w-xs">Try adjusting your filters or search query to find what you're looking for.</p>
-                <button 
-                    onClick={() => {setSearchQuery(""); setActiveCategory("All"); setActiveType("ALL")}}
-                    className="mt-6 text-primary font-black uppercase text-[10px] tracking-widest hover:underline"
+                <button
+                  onClick={() => { setSearchQuery(""); setActiveCategory("All"); setActiveType("ALL") }}
+                  className="mt-6 text-primary font-black uppercase text-[10px] tracking-widest hover:underline"
                 >
-                    Clear All Filters
+                  Clear All Filters
                 </button>
               </motion.div>
             )}

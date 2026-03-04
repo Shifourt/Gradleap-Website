@@ -1,16 +1,16 @@
 // Home.tsx
 import React from 'react';
-import HeroSection from '../components/home/HeroSection';
-import FeaturesSection from '../components/home/FeaturesSection';
-import FeaturedCoursesSection from '../components/home/FeaturedCoursesSection';
-import CareerServices from '../components/home/CareerServices';
-import EbookSection from '../components/home/EbookSection';
-import ContactSection from '../components/home/ContactSection';
-import LiveProgramsCarousel from '../components/home/LiveProgramsCarousel';
-import FloatingContactBtn from '../components/home/FloatingContactBtn';
-import TrainerSection from '../components/home/TrainerSection';
+import HeroSection from '../../components/home/HeroSection';
+import FeaturesSection from '../../components/home/FeaturesSection';
+import FeaturedCoursesSection from '../../components/home/FeaturedCoursesSection';
+import CareerServices from '../../components/home/CareerServices';
+import EbookSection from '../../components/home/EbookSection';
+import ContactSection from '../../components/home/ContactSection';
+import LiveProgramsCarousel from '../../components/home/LiveProgramsCarousel';
+import FloatingContactBtn from '../../components/home/FloatingContactBtn';
+import TrainerSection from '../../components/home/TrainerSection';
 // Import the new background
-import NeuralCircuitBackground from '../components/home/NeuralCircuitBackground';
+import NeuralCircuitBackground from '../../components/home/NeuralCircuitBackground';
 
 const Home = () => {
   return (

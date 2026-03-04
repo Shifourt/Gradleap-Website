@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Briefcase, Building2, Quote, ExternalLink } from 'lucide-react';
-import { students, JobPlacementcategories } from '../utils/constants';
+import { students, JobPlacementcategories } from '../../utils/constants';
 
 
 const JobPlacementSection = () => {

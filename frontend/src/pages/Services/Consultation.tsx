@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Calendar, Zap } from 'lucide-react';
-import ConsultationForm from '../components/ConsultationForm';
-import NavLogo from '../components/navbar/NavLogo';
+import ConsultationForm from '../../components/ConsultationForm';
+import NavLogo from '../../components/navbar/NavLogo';
 
 const Consultation: React.FC = () => {
   return (

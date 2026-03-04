@@ -5,12 +5,12 @@ import {
   Loader2, BookOpen, ShoppingCart, 
   Check, Hash, Truck, Download 
 } from 'lucide-react';
-import { bookService } from "../api/bookService";
-import { useCartStore } from "../store/useCartStore";
-import { useAuth } from '../context/AuthContext';
-import { useEnrolledCourses } from '../hooks/useEnrolledCourses';
+import { bookService } from "../../api/bookService";
+import { useCartStore } from "../../store/useCartStore";
+import { useAuth } from '../../context/AuthContext';
+import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 import { motion } from 'framer-motion';
-import { SmartImage } from "../components/SmartImage"; 
+import { SmartImage } from "../../components/SmartImage"; 
 
 const BookDetail: React.FC = () => {
   const { slug } = useParams();

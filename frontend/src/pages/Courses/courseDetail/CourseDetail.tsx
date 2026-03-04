@@ -7,10 +7,10 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 // API & Context
-import { getCourseBySlug } from '../../api/courseService';
-import { useAuth } from '../../context/AuthContext';
-import { useCartStore } from '../../store/useCartStore';
-import { useEnrolledCourses } from '../../hooks/useEnrolledCourses'; 
+import { getCourseBySlug } from '../../../api/courseService';
+import { useAuth } from '../../../context/AuthContext';
+import { useCartStore } from '../../../store/useCartStore';
+import { useEnrolledCourses } from '../../../hooks/useEnrolledCourses'; 
 
 // Components
 import CourseHeader from './CourseHeader';

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { ROUTES } from '../routes/routes';
+import { useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../routes/routes';
 import { ShieldCheck, Loader2, Timer, AlertCircle } from 'lucide-react';
 
 // Configuration Constants

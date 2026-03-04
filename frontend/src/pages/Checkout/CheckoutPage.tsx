@@ -1,13 +1,13 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ShoppingBag, Radio, PlayCircle, Book } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import { useNotification } from "../components/NotificationContext";
-import { useCartStore } from "../store/useCartStore";
-import api from "../api/axios";
+import { useAuth } from "../../context/AuthContext";
+import { useNotification } from "../../components/NotificationContext";
+import { useCartStore } from "../../store/useCartStore";
+import api from "../../api/axios";
 
-import CheckoutOrderSummary from "../components/checkout/CheckoutOrderSummary";
-import CheckoutForm from "../components/checkout/CheckoutForm";
+import CheckoutOrderSummary from "../../components/checkout/CheckoutOrderSummary";
+import CheckoutForm from "../../components/checkout/CheckoutForm";
 
 const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
