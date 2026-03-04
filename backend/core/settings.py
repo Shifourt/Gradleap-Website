@@ -30,6 +30,9 @@ DEBUG = os.getenv('DEBUG', 'False') == 'True'
 # Read secret key from .env
 SECRET_KEY = os.getenv('SECRET_KEY')
 
+# Read AI key from .env
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG = True
 
@@ -51,6 +54,7 @@ INSTALLED_APPS = [
     'requests_app',
     'tinymce',
     'blog_app',
+    'chatbot',
 ]
 
 MIDDLEWARE = [

@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/submit-request/', CreateServiceRequestView.as_view(), name='submit-request'),
     path('api/blogs/', include('blog_app.urls')),
+    path('api/chat/', include('chatbot.urls')),
 ]
 
 if settings.DEBUG:
