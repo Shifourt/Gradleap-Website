@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses'; 
+import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses';
 
 // Modular Components
 import ProfileHeader from '../../components/profile/ProfileHeader';
@@ -11,7 +11,7 @@ import EditProfileModal from '../../components/profile/EditProfileModal';
 const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  
+
   // Fetch real enrollment data
   const { loading, recordedCourses, liveCourses } = useEnrolledCourses(user);
 
@@ -28,17 +28,17 @@ const Profile: React.FC = () => {
   const getMediaUrl = (path: string | undefined) => {
     if (!path) return null;
     if (path.startsWith('http') || path.startsWith('blob:')) return path;
-    const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+    const API_BASE = import.meta.env.VITE_API_URL?.split('/api/v1')[0] || '';
     return `${API_BASE}${path}`;
   };
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4">
-      
-      <ProfileHeader 
-        user={user} 
-        setIsEditModalOpen={setIsEditModalOpen} 
-        getMediaUrl={getMediaUrl} 
+
+      <ProfileHeader
+        user={user}
+        setIsEditModalOpen={setIsEditModalOpen}
+        getMediaUrl={getMediaUrl}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -49,7 +49,7 @@ const Profile: React.FC = () => {
 
         {/* RIGHT: Stats & Progress */}
         <div className="lg:col-span-8">
-          <LearningProgress 
+          <LearningProgress
             loading={loading}
             totalEnrolled={totalEnrolled}
             liveCount={liveCount}
@@ -60,10 +60,10 @@ const Profile: React.FC = () => {
       </div>
 
       {isEditModalOpen && (
-        <EditProfileModal 
-          user={user} 
-          closeModal={() => setIsEditModalOpen(false)} 
-          updateProfile={updateProfile} 
+        <EditProfileModal
+          user={user}
+          closeModal={() => setIsEditModalOpen(false)}
+          updateProfile={updateProfile}
           getMediaUrl={getMediaUrl}
         />
       )}
