@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, Download, Truck, FileText, CheckCircle, Package, Clock } from 'lucide-react';
 import PDFReader from '@/src/pages/Dashboard/PDFReader';
+import { storage } from '../../utils/storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -24,7 +25,7 @@ const BookOwnedCard = ({ book }: any) => {
 
   // Reader Config (Digital Only)
   const getReaderConfig = () => {
-    const token = localStorage.getItem('auth_token');
+    const token = storage.getToken();
     return {
       url: `${API_BASE_URL}/my-books/${enrollmentId}/read/`,
       httpHeaders: { 'Authorization': `Token ${token}` },

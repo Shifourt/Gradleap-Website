@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '@/src/api/axios';
+import { storage, STORAGE_KEYS } from '../utils/storage';
 
 interface CartItem {
   id: number | string;
@@ -28,8 +29,7 @@ const ensureArray = (data: any) => {
 };
 
 const getGuestCart = (): CartItem[] => {
-  try { return JSON.parse(localStorage.getItem('guest_cart') || '[]'); } 
-  catch { return []; }
+  return storage.getJSON<CartItem[]>(STORAGE_KEYS.GUEST_CART, []);
 };
 
 export const useCartStore = create<CartStore>((set, get) => ({
@@ -39,7 +39,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   setIsOpen: (open: boolean) => set({ isOpen: open }),
 
   fetchCart: async () => {
-    if (!localStorage.getItem('auth_token')) {
+    if (!storage.getToken()) {
       set({ cart: getGuestCart() });
       return;
     }
@@ -48,7 +48,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       console.group("🛒 [useCartStore] Fetching Cart");
       const res = await api.get('/order/cart/');
       console.log("Raw Response Data:", res.data);
-      
+
       const extractedCart = ensureArray(res.data);
       console.log("Extracted Cart Array:", extractedCart);
 
@@ -70,20 +70,20 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
 
   addToCart: async (productId, type, fallbackDetails = {}) => {
-    const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' : 
-                      type.toUpperCase() === 'EBOOK' ? 'BOOK' : 'BATCH';
+    const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' :
+      type.toUpperCase() === 'EBOOK' ? 'BOOK' : 'BATCH';
     const item_id = parseInt(productId, 10);
 
     console.log(`➕ [useCartStore] Attempting to add ${item_type} (ID: ${item_id}) to cart`);
 
     const currentCart = get().cart;
-    
+
     if (currentCart.some(i => i.item_id === item_id && i.item_type === item_type)) {
       set({ isOpen: true });
       return;
     }
 
-    if (!localStorage.getItem('auth_token')) {
+    if (!storage.getToken()) {
       const newGuestItem = {
         id: `guest_${Date.now()}`,
         item_type,
@@ -91,7 +91,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
         item_details: fallbackDetails
       };
       const updatedCart = [...currentCart, newGuestItem];
-      localStorage.setItem('guest_cart', JSON.stringify(updatedCart));
+      storage.setJSON(STORAGE_KEYS.GUEST_CART, updatedCart);
       set({ cart: updatedCart, isOpen: true });
       return;
     }
@@ -100,10 +100,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     try {
       await api.post('/order/cart/', { item_type, item_id });
       const res = await api.get('/order/cart/');
-      
+
       const newCart = ensureArray(res.data);
       console.log(`✅ [useCartStore] Successfully added. New Cart:`, newCart);
-      
+
       set({ cart: newCart, isOpen: true });
     } catch (error: any) {
       console.error(`❌ [useCartStore] Add to cart failed:`, error.response?.data || error);
@@ -119,11 +119,11 @@ export const useCartStore = create<CartStore>((set, get) => ({
   removeFromCart: async (cartItemId) => {
     const previousCart = get().cart;
     const newCart = previousCart.filter(i => i.id !== cartItemId);
-    
-    set({ cart: newCart }); 
-    
-    if (!localStorage.getItem('auth_token')) {
-      localStorage.setItem('guest_cart', JSON.stringify(newCart));
+
+    set({ cart: newCart });
+
+    if (!storage.getToken()) {
+      storage.setJSON(STORAGE_KEYS.GUEST_CART, newCart);
       return;
     }
 
@@ -137,13 +137,13 @@ export const useCartStore = create<CartStore>((set, get) => ({
   },
 
   clearCart: async () => {
-    set({ cart: [] }); 
-    
-    if (!localStorage.getItem('auth_token')) {
-      localStorage.removeItem('guest_cart');
+    set({ cart: [] });
+
+    if (!storage.getToken()) {
+      storage.remove(STORAGE_KEYS.GUEST_CART);
       return;
     }
-    
+
     try {
       await api.delete('/order/cart/clear/');
     } catch (error) {
@@ -153,7 +153,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
   syncCart: async () => {
     const guestCart = getGuestCart();
-    const token = localStorage.getItem('auth_token');
+    const token = storage.getToken();
 
     if (!token || guestCart.length === 0) {
       if (token) get().fetchCart();
@@ -163,15 +163,15 @@ export const useCartStore = create<CartStore>((set, get) => ({
     set({ isLoading: true });
     try {
       await Promise.allSettled(
-        guestCart.map(item => 
-          api.post('/order/cart/', { 
-            item_type: item.item_type, 
-            item_id: item.item_id 
+        guestCart.map(item =>
+          api.post('/order/cart/', {
+            item_type: item.item_type,
+            item_id: item.item_id
           })
         )
       );
-      
-      localStorage.removeItem('guest_cart');
+
+      storage.remove(STORAGE_KEYS.GUEST_CART);
       const res = await api.get('/order/cart/');
       set({ cart: ensureArray(res.data) });
     } catch (error) {
@@ -185,10 +185,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     const items = get().cart || [];
     return items.reduce((sum, item) => {
       const details = item.item_details || {};
-      const activePrice = details.final_price ?? 
-                          details.discounted_price ?? 
-                          details.price ?? 
-                          "0";
+      const activePrice = details.final_price ??
+        details.discounted_price ??
+        details.price ??
+        "0";
       return sum + parseFloat(activePrice.toString());
     }, 0);
   }

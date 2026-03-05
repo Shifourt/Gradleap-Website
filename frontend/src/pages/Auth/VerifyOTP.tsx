@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes/routes';
 import { ShieldCheck, Loader2, Timer, AlertCircle } from 'lucide-react';
+import { storage } from '../../utils/storage';
 
 // Configuration Constants
-const COOLDOWN_SECONDS = 120; 
+const COOLDOWN_SECONDS = 120;
 const MAX_RESEND_ATTEMPTS = 3;
 
 const VerifyOtp: React.FC = () => {
@@ -13,11 +14,11 @@ const VerifyOtp: React.FC = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resending, setResending] = useState(false);
-  
+
   // Rate Limiting States
   const [timeLeft, setTimeLeft] = useState(0);
   const [attempts, setAttempts] = useState(0);
-  
+
   const { verifyOtp, resendOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,9 +34,9 @@ const VerifyOtp: React.FC = () => {
     }
 
     // Check storage for existing limits tied to this username
-    const savedAttempts = parseInt(localStorage.getItem(`otp_attempts_${username}`) || '0', 10);
-    const lastSentTime = parseInt(localStorage.getItem(`otp_last_sent_${username}`) || '0', 10);
-    
+    const savedAttempts = parseInt(storage.get(`otp_attempts_${username}`) || '0', 10);
+    const lastSentTime = parseInt(storage.get(`otp_last_sent_${username}`) || '0', 10);
+
     setAttempts(savedAttempts);
 
     if (lastSentTime) {
@@ -49,11 +50,11 @@ const VerifyOtp: React.FC = () => {
   // 2. Countdown Timer Logic
   useEffect(() => {
     if (timeLeft <= 0) return;
-    
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev - 1);
     }, 1000);
-    
+
     return () => clearInterval(timer);
   }, [timeLeft]);
 
@@ -70,11 +71,11 @@ const VerifyOtp: React.FC = () => {
 
     try {
       await verifyOtp(username, otp);
-      
+
       // Clear limits on successful verification
-      localStorage.removeItem(`otp_attempts_${username}`);
-      localStorage.removeItem(`otp_last_sent_${username}`);
-      
+      storage.remove(`otp_attempts_${username}`);
+      storage.remove(`otp_last_sent_${username}`);
+
       navigate(ROUTES.DASHBOARD);
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Invalid OTP. Please try again.');
@@ -88,27 +89,27 @@ const VerifyOtp: React.FC = () => {
       alert("Resend OTP function is missing in AuthContext!");
       return;
     }
-    
+
     if (attempts >= MAX_RESEND_ATTEMPTS) {
-        setError("Maximum resend limit reached. Please contact support or try again later.");
-        return;
+      setError("Maximum resend limit reached. Please contact support or try again later.");
+      return;
     }
-    
+
     setResending(true);
     setError('');
-    
+
     try {
       await resendOtp(username);
-      
+
       // Update limits and timer
       const newAttempts = attempts + 1;
       setAttempts(newAttempts);
       setTimeLeft(COOLDOWN_SECONDS);
-      
+
       // Save to local storage to persist across refreshes
-      localStorage.setItem(`otp_attempts_${username}`, newAttempts.toString());
-      localStorage.setItem(`otp_last_sent_${username}`, Date.now().toString());
-      
+      storage.set(`otp_attempts_${username}`, newAttempts.toString());
+      storage.set(`otp_last_sent_${username}`, Date.now().toString());
+
       alert("A new code has been sent to your email!");
     } catch (err: any) {
       setError(err.response?.data?.detail || "Failed to resend code. Please try again later.");
@@ -123,7 +124,7 @@ const VerifyOtp: React.FC = () => {
   return (
     <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-slate-50 dark:bg-slate-950 py-12 px-4 transition-colors">
       <div className="max-w-md w-full space-y-8 bg-white dark:bg-slate-900 p-10 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
-        
+
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-primary/10 text-primary mb-6">
             <ShieldCheck size={32} />
@@ -168,36 +169,36 @@ const VerifyOtp: React.FC = () => {
           <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-3">
             Didn't receive a code?
           </p>
-          
-          <button 
+
+          <button
             type="button"
             onClick={handleResend}
             disabled={isResendDisabled}
             className={`flex items-center justify-center gap-2 mx-auto font-black uppercase text-xs tracking-widest transition-colors
-                ${isResendDisabled 
-                    ? 'text-slate-400 cursor-not-allowed' 
-                    : 'text-primary hover:text-slate-900 dark:hover:text-white'
-                }`}
+                ${isResendDisabled
+                ? 'text-slate-400 cursor-not-allowed'
+                : 'text-primary hover:text-slate-900 dark:hover:text-white'
+              }`}
           >
             {resending ? (
-                <>Sending...</>
+              <>Sending...</>
             ) : attempts >= MAX_RESEND_ATTEMPTS ? (
-                <span className="text-rose-500">Maximum Limits Reached</span>
+              <span className="text-rose-500">Maximum Limits Reached</span>
             ) : timeLeft > 0 ? (
-                <>
-                  <Timer size={14} className="animate-pulse" />
-                  Resend available in {timeLeft}s
-                </>
+              <>
+                <Timer size={14} className="animate-pulse" />
+                Resend available in {timeLeft}s
+              </>
             ) : (
-                <>Resend OTP</>
+              <>Resend OTP</>
             )}
           </button>
 
           {/* Visual indicator of attempts left */}
           {attempts > 0 && attempts < MAX_RESEND_ATTEMPTS && (
-              <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-3">
-                  {MAX_RESEND_ATTEMPTS - attempts} attempts remaining
-              </p>
+            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-3">
+              {MAX_RESEND_ATTEMPTS - attempts} attempts remaining
+            </p>
           )}
         </div>
       </div>

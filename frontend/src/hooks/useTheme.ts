@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { storage } from "../utils/storage";
 
 type Theme = "light" | "dark";
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
-    return (localStorage.getItem("theme") as Theme) || "light";
+    return (storage.getTheme() as Theme) || "light";
   });
 
   useEffect(() => {
@@ -16,7 +17,7 @@ export function useTheme() {
       html.classList.remove("dark");
     }
 
-    localStorage.setItem("theme", theme);
+    storage.setTheme(theme);
   }, [theme]);
 
   return { theme, setTheme };

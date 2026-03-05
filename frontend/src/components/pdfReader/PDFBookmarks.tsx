@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Bookmark, Trash2, Plus, X, Clock } from 'lucide-react';
 import { format } from 'date-fns';
+import { storage } from '../../utils/storage';
 
 interface BookmarkData {
     id: string;
@@ -25,7 +26,7 @@ const PDFBookmarks: React.FC<PDFBookmarksProps> = ({ bookTitle, currentPage, onG
 
     // Load bookmarks on mount
     useEffect(() => {
-        const saved = localStorage.getItem(storageKey);
+        const saved = storage.get(storageKey);
         if (saved) {
             setBookmarks(JSON.parse(saved));
         }
@@ -33,7 +34,7 @@ const PDFBookmarks: React.FC<PDFBookmarksProps> = ({ bookTitle, currentPage, onG
 
     // Save to local storage whenever bookmarks change
     useEffect(() => {
-        localStorage.setItem(storageKey, JSON.stringify(bookmarks));
+        storage.set(storageKey, JSON.stringify(bookmarks));
     }, [bookmarks, storageKey]);
 
     const addBookmark = (e: React.FormEvent) => {
@@ -79,8 +80,8 @@ const PDFBookmarks: React.FC<PDFBookmarksProps> = ({ bookTitle, currentPage, onG
                     <button
                         onClick={() => setIsAdding(true)}
                         className={`w-full py-3 rounded-xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${isCurrentPageBookmarked
-                                ? 'bg-primary/20 text-primary border border-primary/30 cursor-default'
-                                : 'bg-white/5 text-white hover:bg-primary hover:text-white'
+                            ? 'bg-primary/20 text-primary border border-primary/30 cursor-default'
+                            : 'bg-white/5 text-white hover:bg-primary hover:text-white'
                             }`}
                         disabled={isCurrentPageBookmarked}
                     >

@@ -1,4 +1,5 @@
 import api from './axios';
+import { storage } from '../utils/storage';
 
 // --- TYPES ---
 export interface LessonContent {
@@ -52,8 +53,8 @@ export interface LiveSessionDetails {
 
 // --- HELPER: GET HEADERS ---
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('auth_token');
-  
+  const token = storage.getToken();
+
   // 🔍 DEBUG: Check if token exists
   if (!token) {
     console.warn("⚠️ [ContentService] No auth token found! This request will likely fail (403).");
@@ -91,11 +92,11 @@ export const getLessonDetails = async (lessonId: number | string): Promise<Lesso
     return response.data;
   } catch (error: any) {
     console.error(`❌ [ContentService] Failed to fetch lesson ${lessonId}`, error);
-    
+
     if (error.response?.status === 403) {
       console.warn("🔒 PERMISSION DENIED: You are likely not enrolled in the course that contains this lesson.");
     }
-    
+
     throw error;
   }
 };
@@ -123,9 +124,9 @@ export const getLiveSessionDetails = async (sessionId: number | string): Promise
  * 3. GET BOOK READER CONFIG
  */
 export const getBookReaderConfig = (enrollmentId: number | string) => {
-  const token = localStorage.getItem('auth_token');
+  const token = storage.getToken();
   const baseURL = import.meta.env.VITE_API_URL;
-  
+
   console.log(`📖 [ContentService] Generating Book Config for Enrollment: ${enrollmentId}`);
 
   return {
@@ -157,10 +158,10 @@ export const downloadBookPdf = async (enrollmentId: number | string, title: stri
     link.setAttribute('download', `${title || 'book'}.pdf`);
     document.body.appendChild(link);
     link.click();
-    
+
     link.parentNode?.removeChild(link);
     window.URL.revokeObjectURL(url);
-    
+
     return true;
   } catch (error) {
     console.error("❌ [ContentService] Download Failed", error);

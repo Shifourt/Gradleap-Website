@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import { useCartStore } from '../store/useCartStore';
-import api from '@/src/api/axios'; 
+import api from '@/src/api/axios';
+import { storage } from '../utils/storage';
 
 interface User {
   username: string;
@@ -9,9 +10,9 @@ interface User {
   is_verified?: boolean;
   occupation?: string;
   address?: string;
-  photo?: string;       
-  cover_photo?: string; 
-  bio?: string;         
+  photo?: string;
+  cover_photo?: string;
+  bio?: string;
 }
 
 interface AuthContextType {
@@ -34,13 +35,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     const validateToken = async () => {
-      const token = localStorage.getItem('auth_token');
+      const token = storage.getToken();
       if (token) {
         try {
-          const res = await api.get('/token-validator/'); 
+          const res = await api.get('/token-validator/');
           if (res.data === true) {
-            const savedUser = localStorage.getItem('user');
-            if (savedUser) setUser(JSON.parse(savedUser));
+            const savedUser = storage.getUser<User>();
+            if (savedUser) setUser(savedUser);
           } else {
             handleLogoutCleanup();
           }
@@ -54,8 +55,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const handleLogoutCleanup = () => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('user');
+    storage.removeToken();
+    storage.removeUser();
     setUser(null);
   };
 
@@ -67,13 +68,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const verifyOtp = async (username: string, otp: string) => {
     // 🔍 DEBUG LOG: Watch the exact payload going to the backend
     console.log("API CALL: Verifying OTP with payload ->", { username, otp });
-    
+
     const res = await api.post('/otp/verify/', { username, otp });
-    
+
     console.log("API CALL: Verify OTP Success ->", res.data);
     const { token, user: userData } = res.data;
-    localStorage.setItem('auth_token', token);
-    localStorage.setItem('user', JSON.stringify(userData));
+    storage.setToken(token);
+    storage.setUser(userData);
     setUser(userData);
     useCartStore.getState().syncCart();
   };
@@ -87,8 +88,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const res = await api.post('/login/', { username, password });
       const { token, user: userData } = res.data;
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
+      storage.setToken(token);
+      storage.setUser(userData);
       setUser(userData);
       useCartStore.getState().syncCart();
       return {};
@@ -111,15 +112,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const updateProfile = async (formData: any) => {
     const res = await api.patch('/profile-update/', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' }
     });
     setUser(res.data);
-    localStorage.setItem('user', JSON.stringify(res.data));
+    storage.setUser(res.data);
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, loading, isAuthenticated: !!user, 
+    <AuthContext.Provider value={{
+      user, loading, isAuthenticated: !!user,
       register, verifyOtp, resendOtp, login, logout, updateProfile,
     }}>
       {children}

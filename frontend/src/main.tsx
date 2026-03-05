@@ -4,9 +4,10 @@ import App from './App';
 import { BrowserRouter } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import './index.css';
+import { storage } from './utils/storage';
 
 // ✅ Sync theme before React mounts
-const theme = localStorage.getItem('theme');
+const theme = storage.getTheme();
 if (theme === 'dark') {
   document.documentElement.classList.add('dark');
 } else {

@@ -7,6 +7,7 @@ import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileSidebar from '../../components/profile/ProfileSidebar';
 import LearningProgress from '../../components/profile/LearningProgress';
 import EditProfileModal from '../../components/profile/EditProfileModal';
+import { getMediaUrl } from '../../utils/mediaUrl';
 
 const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
@@ -24,13 +25,6 @@ const Profile: React.FC = () => {
   const recordedCount = recordedCourses.length;
   const totalEnrolled = liveCount + recordedCount;
   const allEnrolledItems = [...liveCourses, ...recordedCourses];
-
-  const getMediaUrl = (path: string | undefined) => {
-    if (!path) return null;
-    if (path.startsWith('http') || path.startsWith('blob:')) return path;
-    const API_BASE = import.meta.env.VITE_API_URL?.split('/api/v1')[0] || '';
-    return `${API_BASE}${path}`;
-  };
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4">

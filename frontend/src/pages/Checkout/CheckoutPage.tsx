@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNotification } from "../../components/NotificationContext";
 import { useCartStore } from "../../store/useCartStore";
 import api from "../../api/axios";
+import { storage, STORAGE_KEYS } from "../../utils/storage";
 
 import CheckoutOrderSummary from "../../components/checkout/CheckoutOrderSummary";
 import CheckoutForm from "../../components/checkout/CheckoutForm";
@@ -14,28 +15,28 @@ const CheckoutPage: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
   const { showNotification } = useNotification();
   const { cart, removeFromCart, getTotal, clearCart } = useCartStore();
-  
+
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Recovery logic for abandoned orders
   useEffect(() => {
     const checkAbandonedOrder = async () => {
-      const pendingId = localStorage.getItem('pending_order_id');
+      const pendingId = storage.get(STORAGE_KEYS.PENDING_ORDER_ID);
       if (!pendingId) return;
 
       try {
-        const res = await api.get(`/order/orders/${pendingId}/`); 
-        
+        const res = await api.get(`/order/orders/${pendingId}/`);
+
         if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
           showNotification("We detected your previous payment was successful!", "success");
           await clearCart();
-          localStorage.removeItem('pending_order_id');
+          storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
           navigate('/dashboard');
         } else {
-          localStorage.removeItem('pending_order_id');
+          storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
         }
       } catch (error) {
-        localStorage.removeItem('pending_order_id');
+        storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
       }
     };
 
@@ -46,7 +47,7 @@ const CheckoutPage: React.FC = () => {
 
   const pricing = useMemo(() => {
     const subtotal = getTotal();
-    return { subtotal, total: subtotal };
+    return { subtotal, fee: 0, total: subtotal };
   }, [cart, getTotal]);
 
   const groupedCart = useMemo(() => {
@@ -89,7 +90,7 @@ const CheckoutPage: React.FC = () => {
 
       if (redirectUrl) {
         if (res.data.id) {
-          localStorage.setItem('pending_order_id', res.data.id.toString());
+          storage.set(STORAGE_KEYS.PENDING_ORDER_ID, res.data.id.toString());
         }
         window.location.href = redirectUrl;
       } else {
@@ -127,16 +128,16 @@ const CheckoutPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <CheckoutOrderSummary 
-              groupedCart={groupedCart} 
-              removeFromCart={removeFromCart} 
+            <CheckoutOrderSummary
+              groupedCart={groupedCart}
+              removeFromCart={removeFromCart}
             />
           </div>
           <div className="lg:col-span-5 sticky top-28">
-            <CheckoutForm 
-              pricing={pricing} 
-              isProcessing={isProcessing} 
-              onSubmit={handlePayment} 
+            <CheckoutForm
+              pricing={pricing}
+              isProcessing={isProcessing}
+              onSubmit={handlePayment}
             />
           </div>
         </div>

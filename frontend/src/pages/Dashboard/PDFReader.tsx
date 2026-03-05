@@ -5,6 +5,7 @@ import {
   Loader2, Maximize, Minimize, HardDriveDownload, Bookmark
 } from 'lucide-react';
 import PDFBookmarks from '../../components/pdfReader/PDFBookmarks';
+import { storage } from '../../utils/storage';
 
 // Performance: Point to local worker
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
@@ -31,13 +32,13 @@ const PDFReader: React.FC<PDFReaderProps> = ({ file, title, onClose }) => {
 
   const storageKey = `gradleap_book_progress_${title.replace(/\s/g, '_')}`;
   const [pageNumber, setPageNumber] = useState(() => {
-    const saved = localStorage.getItem(storageKey);
+    const saved = storage.get(storageKey);
     return saved ? parseInt(saved, 10) : 1;
   });
 
   // Sync reading progress
   useEffect(() => {
-    if (pageNumber > 1) localStorage.setItem(storageKey, pageNumber.toString());
+    if (pageNumber > 1) storage.set(storageKey, pageNumber.toString());
   }, [pageNumber, storageKey]);
 
   // --- THE MAGIC: BROWSER CACHE API LOGIC ---

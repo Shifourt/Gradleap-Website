@@ -4,24 +4,12 @@ import { ROUTES } from '../../routes/routes';
 import { ChevronDown, UserCircle } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';
 import { useState } from 'react';
+import { getMediaUrl } from '../../utils/mediaUrl';
 
 const NavAuth = () => {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-
-  // 🚀 HELPER FUNCTION TO FIX MEDIA URLS
-  const getMediaUrl = (path: string | undefined) => {
-    if (!path) return null;
-    // Return immediately if it's already a full URL or a local blob
-    if (path.startsWith('http') || path.startsWith('blob:')) return path;
-
-    // Cleanly remove /api/v1 from the base URL to get the root domain
-    const API_BASE = import.meta.env.VITE_API_URL?.split('/api/v1')[0] || '';
-
-    // Ensure there is a slash between the base and the path
-    return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
-  };
 
   const handleLogout = () => {
     logout();
@@ -56,7 +44,7 @@ const NavAuth = () => {
           {/* 🚀 FIXED LINE BELOW: Using getMediaUrl helper */}
           {user?.photo ? (
             <img
-              src={getMediaUrl(user.photo)}
+              src={getMediaUrl(user.photo) || ''}
               alt={user.name}
               className="w-full h-full object-cover"
               onError={(e) => {
