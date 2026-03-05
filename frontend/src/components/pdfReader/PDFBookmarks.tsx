@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Bookmark, Trash2, Plus, X, Clock } from 'lucide-react';
-import { format } from 'date-fns';
 import { storage } from '../../utils/storage';
+import { formatDateTime } from '../../utils/format';
 
 interface BookmarkData {
     id: string;
@@ -136,7 +136,7 @@ const PDFBookmarks: React.FC<PDFBookmarksProps> = ({ bookTitle, currentPage, onG
                             </div>
                             <div className="flex items-center gap-1 text-[9px] text-slate-600 uppercase font-bold tracking-widest">
                                 <Clock size={10} />
-                                {format(bm.date, 'MMM d, h:mm a')}
+                                {formatDateTime(bm.date)}
                             </div>
                         </div>
                     ))

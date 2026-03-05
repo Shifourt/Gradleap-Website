@@ -23,7 +23,7 @@ export interface LessonContent {
 
 export interface QuizQuestion {
   id: number;
-  type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
+  type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE' | number;
   question: string;
   description: string;
   image: string | null;

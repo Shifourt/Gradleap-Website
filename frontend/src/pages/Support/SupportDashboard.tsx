@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, MessageSquare, Loader2, Paperclip } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getMyTickets, getTicketCategories, createTicket, Ticket, TicketCategory } from '../../api/supportService';
+import { formatDate } from '../../utils/format';
 
 // 🛡️ SAFE EXTRACTOR: Handles both Array and Paginated Object responses
 const safeExtract = (data: any) => {
@@ -31,11 +32,11 @@ const SupportDashboard = () => {
     setLoading(true);
     try {
       const [ticketData, catData] = await Promise.all([getMyTickets(), getTicketCategories()]);
-      
+
       // 🚀 THE FIX: Use safeExtract here
       console.log("🎟️ Raw Ticket Data:", ticketData); // Check console to see structure
       setTickets(safeExtract(ticketData));
-      
+
       setCategories(safeExtract(catData)); // Also safe-extract categories just in case
     } catch (error) {
       console.error("Failed to load support data", error);
@@ -79,15 +80,15 @@ const SupportDashboard = () => {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto min-h-screen">
-      
+    <>
+
       {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-black dark:text-white tracking-tight">Support Desk</h1>
           <p className="text-slate-500 font-medium">Get help with your courses or billing.</p>
         </div>
-        <button 
+        <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20"
         >
@@ -107,8 +108,8 @@ const SupportDashboard = () => {
       ) : (
         <div className="grid gap-4">
           {tickets.map((ticket) => (
-            <Link 
-              to={`/dashboard/support/${ticket.id}`} 
+            <Link
+              to={`/dashboard/support/${ticket.id}`}
               key={ticket.id}
               className="group block bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 hover:shadow-md transition-all hover:border-primary/30"
             >
@@ -119,14 +120,14 @@ const SupportDashboard = () => {
                       {ticket.status}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400 uppercase">{ticket.category_name || "Support"}</span>
-                    <span className="text-[10px] text-slate-400">• {new Date(ticket.created_at).toLocaleDateString()}</span>
+                    <span className="text-[10px] text-slate-400">• {formatDate(ticket.created_at)}</span>
                   </div>
                   <h3 className="text-lg font-bold text-slate-800 dark:text-white group-hover:text-primary transition-colors">
                     {ticket.subject}
                   </h3>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-800 p-2 rounded-lg text-slate-400">
-                   <MessageSquare size={20} />
+                  <MessageSquare size={20} />
                 </div>
               </div>
             </Link>
@@ -141,28 +142,28 @@ const SupportDashboard = () => {
             <div className="p-6 border-b dark:border-slate-800">
               <h2 className="text-xl font-black dark:text-white">New Support Ticket</h2>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
                 <label className="text-xs font-bold uppercase text-slate-500 mb-1 block">Subject</label>
-                <input 
+                <input
                   required
-                  type="text" 
+                  type="text"
                   className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-primary dark:text-white"
                   placeholder="e.g. Cannot access Python Course"
                   value={newTicket.subject}
-                  onChange={e => setNewTicket({...newTicket, subject: e.target.value})}
+                  onChange={e => setNewTicket({ ...newTicket, subject: e.target.value })}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold uppercase text-slate-500 mb-1 block">Category</label>
-                  <select 
+                  <select
                     required
                     className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-primary dark:text-white"
                     value={newTicket.category}
-                    onChange={e => setNewTicket({...newTicket, category: e.target.value})}
+                    onChange={e => setNewTicket({ ...newTicket, category: e.target.value })}
                   >
                     <option value="">Select...</option>
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -170,10 +171,10 @@ const SupportDashboard = () => {
                 </div>
                 <div>
                   <label className="text-xs font-bold uppercase text-slate-50 mb-1 block">Priority</label>
-                  <select 
+                  <select
                     className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-primary dark:text-white"
                     value={newTicket.priority}
-                    onChange={e => setNewTicket({...newTicket, priority: e.target.value})}
+                    onChange={e => setNewTicket({ ...newTicket, priority: e.target.value })}
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -185,21 +186,21 @@ const SupportDashboard = () => {
 
               <div>
                 <label className="text-xs font-bold uppercase text-slate-500 mb-1 block">Message</label>
-                <textarea 
+                <textarea
                   required
                   rows={4}
                   className="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-primary dark:text-white resize-none"
                   placeholder="Describe your issue in detail..."
                   value={newTicket.message}
-                  onChange={e => setNewTicket({...newTicket, message: e.target.value})}
+                  onChange={e => setNewTicket({ ...newTicket, message: e.target.value })}
                 />
               </div>
 
               <div>
                 <label className="flex items-center gap-2 cursor-pointer w-fit px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-500 hover:text-primary transition-colors text-xs font-bold uppercase tracking-wide">
-                  <Paperclip size={14} /> 
+                  <Paperclip size={14} />
                   {newTicket.file ? "File Attached" : "Attach Screenshot"}
-                  <input type="file" className="hidden" onChange={e => setNewTicket({...newTicket, file: e.target.files?.[0] || null})} />
+                  <input type="file" className="hidden" onChange={e => setNewTicket({ ...newTicket, file: e.target.files?.[0] || null })} />
                 </label>
               </div>
 
@@ -213,7 +214,7 @@ const SupportDashboard = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

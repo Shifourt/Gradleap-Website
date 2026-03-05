@@ -16,15 +16,15 @@ const DashboardHome = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <>
       <div className="mb-8">
         <h1 className="text-3xl font-black tracking-tight dark:text-white">Welcome back, {user?.name?.split(' ')[0]} 👋</h1>
         <p className="text-slate-500 font-medium">Here is your learning overview.</p>
       </div>
 
-      <DashboardStats 
-        recordedCount={recordedCourses.length} 
-        liveCount={liveCourses.length} 
+      <DashboardStats
+        recordedCount={recordedCourses.length}
+        liveCount={liveCourses.length}
         ebookCount={enrolledEbooks.length}
       />
 
@@ -33,15 +33,15 @@ const DashboardHome = () => {
         <h3 className="text-xl font-bold text-primary mb-2">Ready to learn?</h3>
         <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md">Jump back into your courses or explore your library.</p>
         <div className="flex gap-4">
-            <Link to="/dashboard/courses" className="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 hover:scale-105 transition-transform flex items-center gap-2">
-                Go to Courses <ArrowRight size={16}/>
-            </Link>
-            <Link to="/dashboard/library" className="px-6 py-3 bg-white dark:bg-slate-900 text-slate-700 dark:text-white rounded-xl font-bold text-sm shadow-sm border border-slate-200 dark:border-slate-800 hover:border-primary transition-colors">
-                View Library
-            </Link>
+          <Link to="/dashboard/courses" className="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 hover:scale-105 transition-transform flex items-center gap-2">
+            Go to Courses <ArrowRight size={16} />
+          </Link>
+          <Link to="/dashboard/library" className="px-6 py-3 bg-white dark:bg-slate-900 text-slate-700 dark:text-white rounded-xl font-bold text-sm shadow-sm border border-slate-200 dark:border-slate-800 hover:border-primary transition-colors">
+            View Library
+          </Link>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

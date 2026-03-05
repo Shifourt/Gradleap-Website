@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  Loader2, User, Globe, BarChart, BookOpen,
-  Calendar, Info, Star
+  Loader2, User, BookOpen,
+  Calendar, Info
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 

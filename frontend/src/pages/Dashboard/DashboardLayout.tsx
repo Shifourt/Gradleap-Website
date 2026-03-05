@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { PanelLeftOpen, Menu } from "lucide-react"; 
+import { PanelLeftOpen, Menu } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
+import { PageContainer } from "../../components/common/PageContainer";
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 flex overflow-hidden font-sans">
-      
+
       {/* Sidebar */}
       <AnimatePresence mode="wait" initial={false}>
         {sidebarOpen && (
@@ -27,7 +28,7 @@ const DashboardLayout = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto bg-slate-50/50 dark:bg-black">
-        
+
         {/* Expand Button */}
         <AnimatePresence>
           {!sidebarOpen && (
@@ -50,11 +51,9 @@ const DashboardLayout = () => {
         </header>
 
         {/* Content */}
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full">
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="h-full">
-            <Outlet />
-          </motion.div>
-        </main>
+        <PageContainer maxWidth="7xl" className="flex-1">
+          <Outlet />
+        </PageContainer>
       </div>
 
       {/* Mobile Overlay */}

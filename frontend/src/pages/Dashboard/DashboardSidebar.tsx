@@ -1,10 +1,10 @@
-import { BookOpen, Home, ChevronLeft, UserCircle, LayoutDashboard, Library, LifeBuoy } from "lucide-react";
+import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 // ... (keep your other imports same)
 import NavLogo from '../../components/navbar/NavLogo';
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
 import { useAuth } from '../../hooks/useAuth';
-import { getMediaUrl } from '../../utils/mediaUrl';
+import { UserAvatar } from "../../components/common/UserAvatar";
 
 const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
   const { user } = useAuth();
@@ -75,9 +75,7 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
         </Link>
 
         <Link to="/dashboard/profile" className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all group">
-          <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 overflow-hidden ring-1 ring-slate-200 dark:ring-slate-700 group-hover:ring-blue-500 transition-all">
-            {user?.photo ? <img src={getMediaUrl(user.photo) || ''} alt={user.name} className="w-full h-full object-cover" /> : <UserCircle className="w-6 h-6" />}
-          </div>
+          <UserAvatar user={user} size="sm" className="ring-1 ring-slate-200 dark:ring-slate-700" />
           <div className="flex flex-col overflow-hidden">
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">{user?.name || 'Guest User'}</span>
             <span className="text-[11px] text-slate-400 truncate">@{user?.username || 'student'}</span>

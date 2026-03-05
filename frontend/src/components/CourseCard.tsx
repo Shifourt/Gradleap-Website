@@ -3,6 +3,7 @@ import { ArrowRight, BarChart, Video, PlayCircle, Globe, User, CheckCircle2 } fr
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { SmartImage } from "./SmartImage";
+import { formatCurrency } from "../utils/format";
 
 // ✅ Added enrolled properties to the props
 const CourseCard = ({
@@ -104,10 +105,10 @@ const CourseCard = ({
                 <span>Purchased</span>
               ) : (
                 <>
-                  <span>৳{course.discounted_price || course.price}</span>
+                  <span>{formatCurrency(course.discounted_price || course.price)}</span>
                   {((course.is_discounted || course.discounted_price) && course.price && course.discounted_price !== course.price) ? (
                     <span className="text-[10px] text-slate-400 line-through font-bold">
-                      ৳{course.price}
+                      {formatCurrency(course.price)}
                     </span>
                   ) : null}
                 </>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Timer, Award, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { getQuizQuestions, submitQuizAnswers, LessonContent, QuizQuestion, QuizResult } from '../../api/contentService';
+import { getMediaUrl } from '../../utils/mediaUrl';
 
 interface QuizViewerProps {
   lesson: LessonContent;
@@ -10,16 +11,16 @@ interface QuizViewerProps {
 // 🛡️ SAFETY HELPER: Handles Arrays, Objects, and Strings
 const parseOptions = (optionsRaw: any, questionId: number): any[] => {
   if (!optionsRaw) return [];
-  
+
   // 1. If it is already an array
   if (Array.isArray(optionsRaw)) return optionsRaw;
-  
+
   // 2. 🚀 THE FIX: If it is an object like { a: 'nothing', b: 'everything' }
   if (typeof optionsRaw === 'object' && optionsRaw !== null) {
     // Converts the object values into a clean array: ['nothing', 'everything', 'kola', 'nice']
     return Object.values(optionsRaw);
   }
-  
+
   // 3. If it is a string
   if (typeof optionsRaw === 'string') {
     try {
@@ -28,17 +29,11 @@ const parseOptions = (optionsRaw: any, questionId: number): any[] => {
       return optionsRaw.split(',').map(s => s.trim());
     }
   }
-  
-  return []; 
+
+  return [];
 };
 
-// Helper to fix broken image URLs (if backend sends '/media/...' instead of 'https://...')
-const getFullImageUrl = (path: string) => {
-  if (!path) return '';
-  if (path.startsWith('http')) return path;
-  const baseUrl = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || ''; 
-  return `${baseUrl}${path}`;
-};
+// Removed custom getFullImageUrl helper in favor of centralized getMediaUrl
 
 const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
   const [viewState, setViewState] = useState<'INTRO' | 'PLAYING' | 'SUBMITTING' | 'RESULT'>(
@@ -48,7 +43,7 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [result, setResult] = useState<QuizResult | null>(lesson.result || null);
-  
+
   const [timeLeft, setTimeLeft] = useState((lesson.quiz_duration || 30) * 60);
 
   useEffect(() => {
@@ -56,7 +51,7 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
     if (viewState === 'PLAYING' && timeLeft > 0) {
       timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
     } else if (viewState === 'PLAYING' && timeLeft <= 0) {
-      handleSubmit(); 
+      handleSubmit();
     }
     return () => clearInterval(timer);
   }, [viewState, timeLeft]);
@@ -68,7 +63,7 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
   };
 
   const handleStart = async () => {
-    setViewState('SUBMITTING'); 
+    setViewState('SUBMITTING');
     try {
       const qData = await getQuizQuestions(lesson.id);
       setQuestions(qData);
@@ -84,7 +79,7 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
       const current = prev[questionId];
       // Check if type is 'MULTIPLE' or the number 2 (assuming 2 means multiple choice)
       const isMultiple = String(type).toUpperCase() === 'MULTIPLE' || type === 2;
-      
+
       if (isMultiple) {
         const arr = Array.isArray(current) ? current : [];
         if (arr.includes(optionValue)) {
@@ -93,7 +88,7 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
           return { ...prev, [questionId]: [...arr, optionValue] };
         }
       }
-      
+
       return { ...prev, [questionId]: optionValue };
     });
   };
@@ -119,21 +114,21 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
         </div>
         <h2 className="text-3xl font-black dark:text-white tracking-tighter mb-2">{lesson.title}</h2>
         <p className="text-slate-500 mb-8">Test your knowledge on this module to proceed.</p>
-        
+
         <div className="flex justify-center gap-8 mb-10">
           <div className="text-center">
-             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Duration</p>
-             <p className="text-xl font-bold dark:text-white">{lesson.quiz_duration || 0} Mins</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Duration</p>
+            <p className="text-xl font-bold dark:text-white">{lesson.quiz_duration || 0} Mins</p>
           </div>
           <div className="w-px bg-slate-200 dark:bg-slate-800" />
           <div className="text-center">
-             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Questions</p>
-             <p className="text-xl font-bold dark:text-white">{lesson.quiz_questions_count || 0}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Questions</p>
+            <p className="text-xl font-bold dark:text-white">{lesson.quiz_questions_count || 0}</p>
           </div>
           <div className="w-px bg-slate-200 dark:bg-slate-800" />
           <div className="text-center">
-             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pass Mark</p>
-             <p className="text-xl font-bold dark:text-white">{lesson.quiz_pass_percentage || 0}%</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pass Mark</p>
+            <p className="text-xl font-bold dark:text-white">{lesson.quiz_pass_percentage || 0}%</p>
           </div>
         </div>
 
@@ -154,45 +149,45 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
   }
 
   if (viewState === 'RESULT' && result) {
-    const scorePercentage = result.total_score > 0 
-      ? Math.round((result.earned_score / result.total_score) * 100) 
+    const scorePercentage = result.total_score > 0
+      ? Math.round((result.earned_score / result.total_score) * 100)
       : 0;
-    
+
     return (
       <div className="max-w-2xl mx-auto p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 text-center shadow-lg">
         {result.passed ? (
-           <CheckCircle2 size={64} className="text-emerald-500 mx-auto mb-6" />
+          <CheckCircle2 size={64} className="text-emerald-500 mx-auto mb-6" />
         ) : (
-           <XCircle size={64} className="text-rose-500 mx-auto mb-6" />
+          <XCircle size={64} className="text-rose-500 mx-auto mb-6" />
         )}
-        
+
         <h2 className="text-3xl font-black dark:text-white tracking-tighter mb-2">
           {result.passed ? "Congratulations! You Passed." : "Attempt Failed"}
         </h2>
-        
+
         <div className="relative w-40 h-40 mx-auto my-8 flex items-center justify-center rounded-full border-[8px] border-slate-50 dark:border-slate-800">
-           <svg className="absolute top-0 left-0 w-full h-full transform -rotate-90">
-             <circle cx="72" cy="72" r="68" stroke="currentColor" strokeWidth="8" fill="transparent" 
-               className={result.passed ? "text-emerald-500" : "text-rose-500"}
-               strokeDasharray="427" strokeDashoffset={427 - (427 * scorePercentage) / 100}
-               strokeLinecap="round"
-             />
-           </svg>
-           <div className="text-center">
-             <span className="text-4xl font-black dark:text-white">{scorePercentage}%</span>
-             <p className="text-[10px] font-bold text-slate-400 uppercase">Score</p>
-           </div>
+          <svg className="absolute top-0 left-0 w-full h-full transform -rotate-90">
+            <circle cx="72" cy="72" r="68" stroke="currentColor" strokeWidth="8" fill="transparent"
+              className={result.passed ? "text-emerald-500" : "text-rose-500"}
+              strokeDasharray="427" strokeDashoffset={427 - (427 * scorePercentage) / 100}
+              strokeLinecap="round"
+            />
+          </svg>
+          <div className="text-center">
+            <span className="text-4xl font-black dark:text-white">{scorePercentage}%</span>
+            <p className="text-[10px] font-bold text-slate-400 uppercase">Score</p>
+          </div>
         </div>
 
         <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl inline-flex gap-8 mb-8">
-           <div>
-             <p className="text-[10px] font-black text-slate-400 uppercase">Total Points</p>
-             <p className="font-bold dark:text-white">{result.total_score}</p>
-           </div>
-           <div>
-             <p className="text-[10px] font-black text-slate-400 uppercase">Earned Points</p>
-             <p className="font-bold dark:text-white">{result.earned_score}</p>
-           </div>
+          <div>
+            <p className="text-[10px] font-black text-slate-400 uppercase">Total Points</p>
+            <p className="font-bold dark:text-white">{result.total_score}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-black text-slate-400 uppercase">Earned Points</p>
+            <p className="font-bold dark:text-white">{result.earned_score}</p>
+          </div>
         </div>
       </div>
     );
@@ -216,29 +211,29 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
           return (
             <div key={q.id} className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
               <div className="flex justify-between items-start mb-4">
-                 <span className="text-xs font-black uppercase tracking-widest text-primary">Question {index + 1}</span>
-                 <span className="text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500">{q.point} Points</span>
+                <span className="text-xs font-black uppercase tracking-widest text-primary">Question {index + 1}</span>
+                <span className="text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500">{q.point} Points</span>
               </div>
-              
-              <div 
+
+              <div
                 className="text-lg font-bold dark:text-white mb-2 prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: q.question }} 
+                dangerouslySetInnerHTML={{ __html: q.question }}
               />
-              
+
               {/* 🚀 THE FIX: Render description as HTML too */}
               {q.description && (
-                <div 
+                <div
                   className="text-sm text-slate-500 mb-4 prose prose-sm dark:prose-invert max-w-none"
-                  dangerouslySetInnerHTML={{ __html: q.description }} 
+                  dangerouslySetInnerHTML={{ __html: q.description }}
                 />
               )}
-              
+
               {q.image && (
-                <img 
-                  src={getFullImageUrl(q.image)} 
-                  alt="Question Context" 
-                  className="rounded-xl w-full max-w-lg mb-6 border dark:border-slate-800" 
-                  onError={(e) => (e.currentTarget.style.display = 'none')} 
+                <img
+                  src={getMediaUrl(q.image) || ''}
+                  alt="Question Context"
+                  className="rounded-xl w-full max-w-lg mb-6 border dark:border-slate-800"
+                  onError={(e) => (e.currentTarget.style.display = 'none')}
                 />
               )}
 
@@ -250,17 +245,17 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
                 {safeOptions.map((opt, i) => {
                   const optValue = typeof opt === 'object' && opt !== null ? (opt.text || opt.name || opt.id) : opt;
                   const optLabel = typeof opt === 'object' && opt !== null ? (opt.text || opt.name || JSON.stringify(opt)) : opt;
-                  
+
                   const selectedAnswers = answers[q.id.toString()] || (isMultiple ? [] : '');
-                  const isChecked = isMultiple 
-                    ? (selectedAnswers as string[]).includes(optValue) 
+                  const isChecked = isMultiple
+                    ? (selectedAnswers as string[]).includes(optValue)
                     : selectedAnswers === optValue;
-                  
+
                   return (
                     <label key={i} className={`flex items-center p-4 rounded-2xl border-2 cursor-pointer transition-all ${isChecked ? 'border-primary bg-primary/5' : 'border-slate-100 dark:border-slate-800 hover:border-primary/30'}`}>
-                      <input 
-                        type={isMultiple ? "checkbox" : "radio"} 
-                        name={`q-${q.id}`} 
+                      <input
+                        type={isMultiple ? "checkbox" : "radio"}
+                        name={`q-${q.id}`}
                         checked={isChecked}
                         onChange={() => handleOptionSelect(q.id, optValue, q.type)}
                         className="w-5 h-5 accent-primary mr-4"
@@ -276,9 +271,9 @@ const QuizViewer: React.FC<QuizViewerProps> = ({ lesson, onComplete }) => {
       </div>
 
       <div className="px-4 mt-10">
-         <button onClick={handleSubmit} className="w-full bg-primary text-white py-5 rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
-            Submit Assessment <ArrowRight size={18} />
-         </button>
+        <button onClick={handleSubmit} className="w-full bg-primary text-white py-5 rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+          Submit Assessment <ArrowRight size={18} />
+        </button>
       </div>
     </div>
   );

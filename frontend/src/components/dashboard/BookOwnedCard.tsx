@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Download, Truck, FileText, CheckCircle, Package, Clock } from 'lucide-react';
 import PDFReader from '@/src/pages/Dashboard/PDFReader';
 import { storage } from '../../utils/storage';
+import { getMediaUrl } from '../../utils/mediaUrl';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -60,7 +61,7 @@ const BookOwnedCard = ({ book }: any) => {
         <div className="flex gap-5 mb-4">
           <div className="relative shrink-0 w-24 h-36">
             <img
-              src={bookDetails.thumbnail || bookDetails.image}
+              src={getMediaUrl(bookDetails.thumbnail || bookDetails.image) || ''}
               alt={bookDetails.title}
               className="w-full h-full object-cover rounded-xl shadow-md bg-slate-200 dark:bg-slate-800"
             />

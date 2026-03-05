@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes/routes';
-import { ChevronDown, UserCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import ProfileDropdown from './ProfileDropdown';
 import { useState } from 'react';
-import { getMediaUrl } from '../../utils/mediaUrl';
+import { UserAvatar } from '../common/UserAvatar';
 
 const NavAuth = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -40,22 +40,11 @@ const NavAuth = () => {
           {displayName}
         </span>
 
-        <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 overflow-hidden ring-1 ring-slate-200 dark:ring-slate-700 group-hover:ring-blue-500 transition-all">
-          {/* 🚀 FIXED LINE BELOW: Using getMediaUrl helper */}
-          {user?.photo ? (
-            <img
-              src={getMediaUrl(user.photo) || ''}
-              alt={user.name}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                // Fallback if the image fails to load
-                (e.target as HTMLImageElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <UserCircle className="w-6 h-6" />
-          )}
-        </div>
+        <UserAvatar
+          user={user}
+          size="sm"
+          className="ring-1 ring-slate-200 dark:ring-slate-700"
+        />
 
         <ChevronDown className={`w-4 h-4 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
