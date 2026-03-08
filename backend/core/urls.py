@@ -25,7 +25,14 @@ urlpatterns = [
     path('api/submit-request/', CreateServiceRequestView.as_view(), name='submit-request'),
     path('api/blogs/', include('blog_app.urls')),
     path('api/chat/', include('chatbot.urls')),
+    path('api/v1/', include('accounts.urls')),
+    path('api/v1/', include('instructors.urls')),
+    path('api/v1/', include('courses.urls')),
+    path('api/v1/', include('books.urls')),
+    path('api/v1/order/', include('orders.urls')),
+    path('summernote/', include('django_summernote.urls')),
 ]
+
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

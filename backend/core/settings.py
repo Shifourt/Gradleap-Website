@@ -50,12 +50,20 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework.authtoken',
     'corsheaders',
     'requests_app',
     'tinymce',
     'blog_app',
     'chatbot',
+    'accounts',
+    'instructors',
+    'courses',
+    'books',
+    'orders',
+    'django_summernote',
 ]
+
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -160,4 +168,11 @@ JAZZMIN_SETTINGS = {
     "site_header": "Services Admin",
     "site_brand": "GradLeap",
     "welcome_sign": "Welcome to the GradLeap Services Admin",
+}
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
 }

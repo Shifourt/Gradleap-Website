@@ -6,6 +6,7 @@ import Ramiz from "../assets/humans/ramiz.jpg"
 import Rahul from "../assets/humans/rahul.jpg"
 import Rafi from "../assets/humans/rafi.jpg"
 import Prince from "../assets/humans/prince.jpeg"
+import Shafinaz from "../assets/humans/shafinaz.jpeg"
 //Mentors
 import Farzana from "../assets/humans/Farzana Karim.jpeg"
 import Sady from "../assets/humans/Sady Sarowar.jpeg"
@@ -251,10 +252,10 @@ export const MOCK_EBOOKS = [
 
 export const JobPlacementcategories = [
   "All",
-  "Web & App Development",
-  "Product Management",
-  "Business & Marketing",
-  "Data Engineering"
+  "Visual Desginer",
+  "Product Research & Development",
+  "Public Relations",
+  "Software Engineer"
 ];
 
 export const students = [
@@ -267,7 +268,7 @@ export const students = [
     company: "Petrichor Tech Lab",
     image: Asif,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Visual Desginer"
   },
   {
     id: 2,
@@ -278,7 +279,7 @@ export const students = [
     company: "Petrichor Tech Lab",
     image: Mithila,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Product Research & Development"
   },
   {
     id: 3,
@@ -289,7 +290,7 @@ export const students = [
     company: "GradLeap",
     image: Ramiz,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Public Relations"
   },
   {
     id: 4,
@@ -300,7 +301,7 @@ export const students = [
     company: "Petrichor Tech Lab",
     image: Rahul,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Software Engineer"
   },
   {
     id: 5,
@@ -311,18 +312,29 @@ export const students = [
     company: "Petrichor Tech Lab",
     image: Rafi,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Software Engineer"
   },
   {
     id: 6,
-    name: "Prince Babu",
+    name: "Prince",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Social Media Manager",
     company: "GradLeap",
     image: Prince,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
-    category: "Web & App Development"
+    category: "Social Media Manager"
+  },
+  {
+    id: 7,
+    name: "Shafinaz Ferdousi",
+    course: "Full Stack Web Development",
+    batch: "Batch 8",
+    role: "Public Relations",
+    company: "GradLeap",
+    image: Shafinaz,
+    companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
+    category: "Public Relations"
   },
 ];
 
@@ -427,7 +439,7 @@ export const TRAINERS = [
     details:
       "Mentor specializing in digital marketing strategy, branding, and visual communication. Experienced in media communication, content design, and practical marketing execution.",
   },
-{
+  {
     id: 5,
     name: "Ramen Kumar Das",
     image: ramen,

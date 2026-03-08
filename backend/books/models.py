@@ -1,0 +1,55 @@
+from django.db import models
+
+class BookCategory(models.Model):
+    name = models.CharField(max_length=255)
+    slug = models.SlugField(unique=True)
+
+    class Meta:
+        verbose_name_plural = "Book Categories"
+        
+    def __str__(self):
+        return self.name
+
+class Book(models.Model):
+    PRODUCT_TYPES = [
+        ('DIGITAL', 'Digital'),
+        ('PHYSICAL', 'Physical'),
+    ]
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(unique=True)
+    category = models.ForeignKey(BookCategory, on_delete=models.SET_NULL, null=True, related_name='books')
+    author = models.CharField(max_length=255, default='GradLeap Author')
+    product_type = models.CharField(max_length=20, choices=PRODUCT_TYPES, default='DIGITAL')
+    
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    
+    image = models.ImageField(upload_to='books/images/', blank=True, null=True) 
+    thumbnail = models.ImageField(upload_to='books/thumbnails/', blank=True, null=True) 
+    
+    preview_url = models.URLField(blank=True, null=True, help_text="Link to read preview")
+    file_url = models.FileField(upload_to='books/files/', blank=True, null=True, help_text="Full PDF for digital books") 
+    
+    description = models.TextField(blank=True)
+    
+    stock = models.PositiveIntegerField(default=100, help_text="Only used for physical books")
+    
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return self.title
+
+    @property
+    def final_price(self):
+        return self.discounted_price if self.discounted_price else self.price
+
+    @property
+    def is_digital(self):
+        return self.product_type == 'DIGITAL'
+
+    @property
+    def is_in_stock(self):
+        if self.is_digital:
+            return True
+        return self.stock > 0
