@@ -6,7 +6,7 @@ import Ramiz from "../assets/humans/ramiz.jpg"
 import Rahul from "../assets/humans/rahul.jpg"
 import Rafi from "../assets/humans/rafi.jpg"
 import Prince from "../assets/humans/prince.jpeg"
-import Shafinaz from "../assets/humans/shafinaz.jpeg"
+import Shafinaz from "../assets/humans/Shafinaz.jpeg"
 //Mentors
 import Farzana from "../assets/humans/Farzana Karim.jpeg"
 import Sady from "../assets/humans/Sady Sarowar.jpeg"
