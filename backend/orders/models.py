@@ -53,9 +53,9 @@ class OrderItem(models.Model):
 
 class Enrollment(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='enrollments')
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, null=True, blank=True)
-    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, null=True, blank=True)
-    book = models.ForeignKey(Book, on_delete=models.CASCADE, null=True, blank=True)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, null=True, blank=True, related_name='enrollments')
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, null=True, blank=True, related_name='enrollments')
+    book = models.ForeignKey(Book, on_delete=models.CASCADE, null=True, blank=True, related_name='enrollments')
     enrolled_at = models.DateTimeField(auto_now_add=True)
     order = models.ForeignKey(Order, on_delete=models.SET_NULL, null=True, blank=True)
     

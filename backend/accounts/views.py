@@ -182,8 +182,8 @@ class TokenValidatorView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        # If IsAuthenticated passes, the token is valid.
-        return Response(True, status=status.HTTP_200_OK)
+        # Return full user data to keep frontend state in sync
+        return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
 
 class ProfileUpdateView(APIView):
     permission_classes = [IsAuthenticated]

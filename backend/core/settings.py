@@ -25,13 +25,7 @@ load_dotenv()
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
 # Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
-
-# Read secret key from .env
 SECRET_KEY = os.getenv('SECRET_KEY')
-
-# Read AI key from .env
-GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG = True
@@ -55,13 +49,14 @@ INSTALLED_APPS = [
     'requests_app',
     'tinymce',
     'blog_app',
-    'chatbot',
     'accounts',
     'instructors',
     'courses',
     'books',
     'orders',
     'django_summernote',
+    'support',
+    'admin_api',
 ]
 
 

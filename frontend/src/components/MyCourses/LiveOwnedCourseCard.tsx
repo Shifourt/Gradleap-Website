@@ -8,19 +8,16 @@ const LiveOwnedCourseCard = ({ live }: any) => {
   const [joinLink, setJoinLink] = useState<string | null>(null);
   const [loadingLink, setLoadingLink] = useState(false);
 
-  // The backend wraps the data inside a `batch` object for live courses
-  const batch = live.batch || live.course || live;
+  // ✅ PERMANENT FIX: Extract data directly from the Batch object
+  const title = live.course?.title || live.title || "Untitled Course";
+  const thumbnail = live.course?.thumbnail || live.thumbnail || "/placeholder.jpg";
+  const batchName = live.batch_name || "Enrolled Batch";
 
-  // ✅ UNPACK DATA EXACTLY AS IT APPEARS IN YOUR CONSOLE
-  const title = batch.course_title || batch.title || live.title || "Untitled Course";
-  const thumbnail = batch.course_thumbnail || batch.thumbnail || batch.image || live.thumbnail || "/placeholder.jpg";
-  const batchName = batch.batch_name || batch.batch_code || "Enrolled Batch";
-
-  const courseSlug = batch.course?.slug || batch.slug || batch.batch_slug || "";
-  const batchId = batch.id || live.id;
+  const courseSlug = live.course?.slug || "";
+  const batchId = live.id; // This is the real Batch ID (e.g., 5)
 
   // FIND ACTIVE SESSION
-  const liveSessions = batch.live_sessions || live.live_sessions || [];
+  const liveSessions = live.live_sessions || [];
   const now = new Date();
 
   const checkIsLive = (session: any) => {

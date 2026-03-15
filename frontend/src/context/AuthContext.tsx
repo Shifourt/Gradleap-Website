@@ -13,6 +13,7 @@ interface User {
   photo?: string;
   cover_photo?: string;
   bio?: string;
+  role?: string;
 }
 
 interface AuthContextType {
@@ -39,9 +40,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (token) {
         try {
           const res = await api.get('/token-validator/');
-          if (res.data === true) {
-            const savedUser = storage.getUser<User>();
-            if (savedUser) setUser(savedUser);
+          if (res.data) {
+            const userData = res.data as User;
+            setUser(userData);
+            storage.setUser(userData);
           } else {
             handleLogoutCleanup();
           }

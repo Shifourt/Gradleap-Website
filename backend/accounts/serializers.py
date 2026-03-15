@@ -5,7 +5,7 @@ from .models import UserProfile
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ['name', 'is_verified', 'occupation', 'address', 'photo', 'cover_photo', 'bio']
+        fields = ['name', 'is_verified', 'role', 'occupation', 'address', 'photo', 'cover_photo', 'bio']
 
 class UserSerializer(serializers.ModelSerializer):
     profile = UserProfileSerializer(read_only=True)

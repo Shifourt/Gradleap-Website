@@ -54,8 +54,8 @@ class BookReadView(APIView):
         except Enrollment.DoesNotExist:
             return Response({"detail": "Access denied."}, status=status.HTTP_403_FORBIDDEN)
             
-        if not enrollment.book or not enrollment.book.file_url:
+        if not enrollment.book or not enrollment.book.ebook_file:
             return Response({"detail": "PDF file not available."}, status=status.HTTP_404_NOT_FOUND)
 
-        # Assuming `file_url` is a FileField/URL
-        return FileResponse(enrollment.book.file_url.open('rb'), content_type='application/pdf')
+        # Assuming `ebook_file` is a FileField/URL
+        return FileResponse(enrollment.book.ebook_file.open('rb'), content_type='application/pdf')

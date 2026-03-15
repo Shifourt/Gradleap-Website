@@ -21,19 +21,28 @@ class Book(models.Model):
     author = models.CharField(max_length=255, default='GradLeap Author')
     product_type = models.CharField(max_length=20, choices=PRODUCT_TYPES, default='DIGITAL')
     
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
-    discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    isbn = models.CharField(max_length=50, blank=True, null=True)
+    released_date = models.DateField(blank=True, null=True)
+    pages = models.PositiveIntegerField(default=0)
+    language = models.CharField(max_length=100, default='Bengali')
     
-    image = models.ImageField(upload_to='books/images/', blank=True, null=True) 
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    is_discounted = models.BooleanField(default=False)
+    discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    discount_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
+    
+    cover_image = models.ImageField(upload_to='books/covers/', blank=True, null=True) 
     thumbnail = models.ImageField(upload_to='books/thumbnails/', blank=True, null=True) 
     
     preview_url = models.URLField(blank=True, null=True, help_text="Link to read preview")
-    file_url = models.FileField(upload_to='books/files/', blank=True, null=True, help_text="Full PDF for digital books") 
+    ebook_file = models.FileField(upload_to='books/ebooks/', blank=True, null=True, help_text="Full PDF for digital books") 
     
     description = models.TextField(blank=True)
     
-    stock = models.PositiveIntegerField(default=100, help_text="Only used for physical books")
+    stock = models.PositiveIntegerField(default=0, help_text="Only used for physical books")
+    weight = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Weight in kg")
     
+    is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     

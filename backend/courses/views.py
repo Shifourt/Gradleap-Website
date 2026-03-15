@@ -1,7 +1,7 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
-from .models import Course, CourseCategory, Batch, Lesson, LiveSession
-from .serializers import CourseSerializer, CourseCategorySerializer, BatchSerializer
+from .models import Course, CourseCategory, Batch, Lesson, LiveSession, QuizQuestion, QuizAttempt, QuizAttemptQuestion
+from .serializers import CourseSerializer, CourseCategorySerializer, BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer
 from rest_framework.pagination import PageNumberPagination
 
 class StandardResultsSetPagination(PageNumberPagination):
@@ -37,7 +37,7 @@ class MyCoursesListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Course.objects.filter(enrollment__user=self.request.user, course_type='RECORDED').distinct()
+        return Course.objects.filter(enrollments__user=self.request.user, course_type='RECORDED').distinct()
 
 class MyBatchesListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
@@ -45,7 +45,7 @@ class MyBatchesListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Batch.objects.filter(enrollment__user=self.request.user).distinct()
+        return Batch.objects.filter(enrollments__user=self.request.user).distinct()
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -77,9 +77,103 @@ class LessonDetailView(APIView):
             "document_file": lesson.document_file.url if lesson.document_file else None,
             "content": lesson.content,
             "order": lesson.order,
+            "quiz_duration": lesson.quiz_duration,
+            "quiz_pass_percentage": lesson.quiz_pass_percentage,
+            "quiz_questions_count": lesson.questions.count() if lesson.lesson_type == 'QUIZ' else 0,
             "is_locked": False if user_is_enrolled else not lesson.is_preview
         }
+        
+        # Bring previous attempt result if exists
+        if lesson.lesson_type == 'QUIZ' and user_is_enrolled:
+            last_attempt = QuizAttempt.objects.filter(lesson=lesson, user=request.user).order_by('-created_at').first()
+            if last_attempt:
+                data['is_quiz_attemt'] = True
+                data['result'] = QuizAttemptSerializer(last_attempt).data
+
         return Response(data, status=status.HTTP_200_OK)
+
+class QuizQuestionsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        try:
+            lesson = Lesson.objects.get(pk=pk)
+        except Lesson.DoesNotExist:
+            return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if lesson.lesson_type != 'QUIZ':
+            return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check enrollment
+        user_is_enrolled = lesson.module.course.enrollments.filter(user=request.user).exists()
+        if not user_is_enrolled:
+            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+            
+        questions = lesson.questions.all()
+        serializer = QuizQuestionSerializer(questions, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+class QuizSubmitView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            lesson = Lesson.objects.get(pk=pk)
+        except Lesson.DoesNotExist:
+            return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
+            
+        if lesson.lesson_type != 'QUIZ':
+            return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        user_is_enrolled = lesson.module.course.enrollments.filter(user=request.user).exists()
+        if not user_is_enrolled:
+            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+
+        answers = request.data.get('answers', {})
+        total_score = 0
+        earned_score = 0
+        attempt_questions = []
+        
+        # Calculate score
+        for q in lesson.questions.all():
+            total_score += q.point
+            user_answer = answers.get(str(q.id), [])
+            # Convert to list if it's a string
+            if isinstance(user_answer, str):
+                user_answer = [user_answer]
+                
+            is_correct = sorted(user_answer) == sorted(q.correct_answers)
+            points = q.point if is_correct else 0
+            earned_score += points
+            
+            attempt_questions.append({
+                "question": q,
+                "user_answer": user_answer,
+                "is_correct": is_correct,
+                "earned_points": points
+            })
+            
+        percentage = (earned_score / total_score * 100) if total_score > 0 else 0
+        passed = percentage >= lesson.quiz_pass_percentage
+        
+        # Save Attempt
+        attempt = QuizAttempt.objects.create(
+            lesson=lesson,
+            user=request.user,
+            total_score=total_score,
+            earned_score=earned_score,
+            passed=passed
+        )
+        for aq in attempt_questions:
+            QuizAttemptQuestion.objects.create(
+                attempt=attempt,
+                question=aq["question"],
+                user_answer=aq["user_answer"],
+                is_correct=aq["is_correct"],
+                earned_points=aq["earned_points"]
+            )
+            
+        return Response(QuizAttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 
 class LiveSessionDetailView(APIView):
     permission_classes = [IsAuthenticated]

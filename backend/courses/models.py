@@ -30,8 +30,10 @@ class Course(models.Model):
     video_url = models.URLField(blank=True, null=True) # Promo video
     
     description = models.TextField(blank=True)
-    features = models.JSONField(default=list, blank=True, help_text="List of features (e.g. ['10 hours of video', 'Certificate'])")
+    short_description = models.TextField(max_length=500, blank=True)
     
+    is_featured = models.BooleanField(default=False)
+    is_discounted = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
@@ -42,9 +44,8 @@ class Course(models.Model):
     def final_price(self):
         return self.discounted_price if self.discounted_price else self.price
 
-    @property
-    def is_discounted(self):
-        return bool(self.discounted_price)
+    def is_discounted_display(self):
+        return self.is_discounted
 
 class Batch(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='batches')
@@ -80,6 +81,7 @@ class CourseModule(models.Model):
 class Lesson(models.Model):
     LESSON_TYPES = (
         ('VIDEO', 'Video'),
+        ('LIVE', 'Live'),
         ('DOCUMENT', 'Document'),
         ('QUIZ', 'Quiz'),
         ('TEXT', 'Text'),
@@ -94,6 +96,12 @@ class Lesson(models.Model):
     video_url = models.URLField(blank=True, null=True, help_text="Vimeo/YouTube/External URL")
     video_duration = models.CharField(max_length=20, blank=True, null=True, help_text="e.g. 10:30")
     document_file = models.FileField(upload_to='lessons/documents/', blank=True, null=True)
+    live_link = models.URLField(blank=True, null=True, help_text="Zoom/Meet Link")
+    
+    # Quiz Specific fields
+    quiz_duration = models.PositiveIntegerField(blank=True, null=True, help_text="Duration in minutes (optional)")
+    quiz_pass_percentage = models.PositiveIntegerField(default=50, help_text="Percentage required to pass")
+    total_questions = models.PositiveIntegerField(default=0, help_text="Total number of questions")
     
     is_preview = models.BooleanField(default=False, help_text="Can be viewed without enrollment")
     order = models.PositiveIntegerField(default=0)
@@ -120,3 +128,50 @@ class LiveSession(models.Model):
 
     def __str__(self):
         return f"{self.batch.batch_name} - {self.title}"
+
+from django.contrib.auth.models import User
+
+class QuizQuestion(models.Model):
+    QUESTION_TYPES = (
+        ('SINGLE', 'Single Choice'),
+        ('MULTIPLE', 'Multiple Choice'),
+        ('TRUE_FALSE', 'True/False'),
+    )
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='questions')
+    type = models.CharField(max_length=20, choices=QUESTION_TYPES, default='SINGLE')
+    question = models.TextField()
+    description = models.TextField(blank=True, help_text="Explanation shown after answering")
+    image = models.ImageField(upload_to='quiz_images/', blank=True, null=True)
+    
+    options = models.JSONField(default=list, help_text="List of options, e.g. ['A', 'B', 'C']")
+    correct_answers = models.JSONField(default=list, help_text="List of correct options, e.g. ['A']")
+    
+    point = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return f"{self.lesson.title} - {self.question[:30]}"
+
+class QuizAttempt(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='attempts')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='quiz_attempts')
+    total_score = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    earned_score = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    passed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.lesson.title}"
+
+class QuizAttemptQuestion(models.Model):
+    attempt = models.ForeignKey(QuizAttempt, on_delete=models.CASCADE, related_name='answers')
+    question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE)
+    user_answer = models.JSONField(default=list)
+    is_correct = models.BooleanField(default=False)
+    earned_points = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+
+    def __str__(self):
+        return f"{self.attempt} - {self.question.id}"

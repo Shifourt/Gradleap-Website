@@ -3,7 +3,14 @@ from django.contrib.auth.models import User
 import secrets
 
 class UserProfile(models.Model):
+    ROLE_CHOICES = (
+        ('STUDENT', 'Student'),
+        ('INSTRUCTOR', 'Instructor'),
+        ('STAFF', 'Staff'),
+        ('SUPERADMIN', 'Superadmin'),
+    )
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='STUDENT')
     name = models.CharField(max_length=255, blank=True)
     is_verified = models.BooleanField(default=False)
     occupation = models.CharField(max_length=100, blank=True, null=True)

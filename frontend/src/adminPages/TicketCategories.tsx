@@ -1,0 +1,161 @@
+import React, { useState, useEffect } from 'react';
+import {
+  getAdminTicketCategories,
+  createAdminTicketCategory,
+  updateAdminTicketCategory,
+  deleteAdminTicketCategory
+} from '../api/adminService';
+import { TicketCategory } from '../utils/adminTypes';
+import { ManagementLayout } from '../adminComponents/ManagementLayout';
+import { DataTable } from '../adminComponents/DataTable';
+import { AdminModal } from '../adminComponents/AdminModal';
+import { CategoryForm, CategoryData } from '../adminComponents/CategoryForm';
+import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
+import { Tags, Edit, Trash2 } from 'lucide-react';
+
+const mockCategories: TicketCategory[] = [
+  { id: 'TCAT-001', name: 'Technical', slug: 'technical', ticketsCount: 45 },
+  { id: 'TCAT-002', name: 'Billing', slug: 'billing', ticketsCount: 12 },
+  { id: 'TCAT-003', name: 'Academic', slug: 'academic', ticketsCount: 20 },
+];
+
+export const TicketCategories = () => {
+  const [categories, setCategories] = useState<TicketCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<TicketCategory | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+
+  const fetchCategories = async () => {
+    try {
+      const data = await getAdminTicketCategories();
+      setCategories(data);
+    } catch (error) {
+      console.error("Failed to fetch ticket categories:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const handleAdd = () => {
+    setSelectedCategory(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (category: TicketCategory) => {
+    setSelectedCategory(category);
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteClick = (category: TicketCategory) => {
+    setSelectedCategory(category);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedCategory?.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteAdminTicketCategory(selectedCategory.id);
+      setCategories(categories.filter(c => c.id !== selectedCategory.id));
+      setDeleteModalOpen(false);
+    } catch (error) {
+      console.error("Failed to delete category:", error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleFormSubmit = async (data: Partial<CategoryData>) => {
+    setIsSaving(true);
+    try {
+      if (selectedCategory?.id) {
+        const updated = await updateAdminTicketCategory(selectedCategory.id, data);
+        setCategories(categories.map(c => c.id === selectedCategory.id ? updated : c));
+      } else {
+        const created = await createAdminTicketCategory(data);
+        setCategories([created, ...categories]);
+      }
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error("Failed to save category:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <ManagementLayout
+      title="Ticket Categories"
+      description="Define categories for support tickets."
+      addButtonText="Add Category"
+      onAdd={handleAdd}
+    >
+      <DataTable
+        columns={[
+          {
+            header: 'Category',
+            accessor: (item) => (
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                  <Tags className="w-4 h-4" />
+                </div>
+                <span className="font-semibold text-slate-900">{item.name}</span>
+              </div>
+            )
+          },
+          { header: 'Slug', accessor: 'slug', className: 'font-mono text-xs' },
+          { header: 'Tickets', accessor: (item: any) => `${item.ticketsCount ?? item.ticket_count ?? 0} Tickets` },
+          {
+            header: 'Actions',
+            accessor: (item) => (
+              <div className="flex items-center gap-1 justify-end">
+                <button
+                  onClick={() => handleEdit(item as TicketCategory)}
+                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                >
+                  <Edit className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDeleteClick(item as TicketCategory)}
+                  className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ),
+            className: 'text-right'
+          }
+        ]}
+        data={loading ? [] : categories}
+      />
+      <AdminModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={selectedCategory ? "Edit Category" : "Add New Category"}
+      >
+        <CategoryForm
+          initialData={selectedCategory || undefined}
+          onSubmit={handleFormSubmit}
+          isLoading={isSaving}
+        />
+      </AdminModal>
+
+      <DeleteConfirmModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete Category"
+        description={`Are you sure you want to delete "${selectedCategory?.name}"? This action cannot be undone.`}
+        isDeleting={isDeleting}
+      />
+    </ManagementLayout>
+  );
+};

@@ -16,7 +16,6 @@ import MyCourses from './pages/Dashboard/MyCourses';
 import LiveRecordingClasses from './pages/PersonalContent/LiveRecordingClasses';
 import TicketChat from './pages/Support/TicketChat';
 import SupportDashboard from './pages/Support/SupportDashboard';
-import ChatbotWidget from './components/chatbot/ChatbotWidget';
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Main/Home'));
@@ -46,6 +45,9 @@ const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
 const PaymentVerification = lazy(() => import('./pages/Checkout/PaymentVerification'));
 const NotFound = lazy(() => import('./pages/Main/NotFound'));
 
+// Admin Dashboard
+const AdminApp = lazy(() => import('./AdminApp'));
+
 // Blog Pages
 const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'));
 const BlogDetail = lazy(() => import('./pages/blog/BlogDetail'));
@@ -62,7 +64,6 @@ const MainLayout: React.FC = () => {
       </main>
       {/* Add the Mobile Search Component here */}
       <MobileSearchFAB />
-      {/* <ChatbotWidget /> */}
       <Footer />
     </div>
   );
@@ -143,6 +144,7 @@ const App: React.FC = () => {
                 <Route path="/dashboard/support/:id" element={<TicketChat />} />
               </Route>
             </Route>
+
           </Routes>
         </Suspense>
       </NotificationProvider>
