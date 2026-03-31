@@ -55,6 +55,12 @@ export interface Batch {
   discounted_price: string; // API sends decimal as string
   is_discounted: boolean;
   live_sessions: LiveSession[];
+
+  // Installment Data for Batches
+  allow_installments: boolean;
+  installment_count: number;
+  installment_duration_days: number;
+  installment_total_price: string;
 }
 
 export interface Course {
@@ -63,6 +69,7 @@ export interface Course {
   slug: string;
   category: Category;
   instructor_name: string;
+  instructors: any[]; // New ManyToMany field
 
   // Content
   description: string;       // HTML content
@@ -84,6 +91,12 @@ export interface Course {
   is_discounted: boolean;
   discount_percentage: string;
 
+  // Installment Data
+  allow_installments: boolean;
+  installment_count: number;
+  installment_duration_days: number;
+  installment_total_price: string;
+
   // Status
   is_active: boolean;
   is_featured: boolean;
@@ -93,6 +106,37 @@ export interface Course {
   // Conditional Data based on course_type
   modules?: Module[]; // Present if course_type is 'RECORDED'
   batches?: Batch[];  // Present if course_type is 'LIVE'
+}
+
+export interface InstallmentSchedule {
+  id: number;
+  amount: string;
+  due_date: string;
+  status: 'PENDING' | 'PAID';
+  paid_at?: string;
+  transaction_id?: string;
+}
+
+export interface Enrollment {
+  id: number;
+  user_id: number;
+  course?: Course;
+  batch?: Batch;
+  book?: Book;
+  enrolled_at: string;
+  is_access_locked: boolean;
+  installments?: InstallmentSchedule[];
+}
+
+export interface Book {
+  id: number;
+  title: string;
+  slug: string;
+  author: string;
+  price: string;
+  discounted_price: string;
+  is_discounted: boolean;
+  thumbnail: string;
 }
 
 // Optional: If you still need a simplified prop type for Cards

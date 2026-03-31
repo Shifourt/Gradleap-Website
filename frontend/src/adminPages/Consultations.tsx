@@ -7,8 +7,10 @@ import { AdminModal } from '../adminComponents/AdminModal';
 import { ConsultationStatusModal } from '../adminComponents/ConsultationStatusModal';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { User, Calendar, Clock, Phone, Mail, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
 export const Consultations = () => {
+  const { showNotification } = useNotification();
   const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,6 +26,7 @@ export const Consultations = () => {
       setConsultations(data);
     } catch (error) {
       console.error("Failed to fetch consultations:", error);
+      showNotification("Failed to fetch consultations", "error");
     } finally {
       setLoading(false);
     }
@@ -50,22 +53,26 @@ export const Consultations = () => {
       await deleteAdminConsultation(selectedConsultation.id);
       setConsultations(consultations.filter(c => c.id !== selectedConsultation.id));
       setDeleteModalOpen(false);
+      showNotification("Consultation deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete consultation:", error);
+      showNotification("Failed to delete consultation", "error");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const handleStatusUpdate = async (newStatus: 'Scheduled' | 'Completed' | 'Cancelled') => {
+  const handleStatusUpdate = async (newStatus: 'Scheduled' | 'Completed' | 'Cancelled' | 'NEW' | 'CONTACTED' | 'CLOSED') => {
     if (!selectedConsultation?.id) return;
     setIsSaving(true);
     try {
       const updated = await updateAdminConsultation(selectedConsultation.id, { status: newStatus });
       setConsultations(consultations.map(c => c.id === selectedConsultation.id ? updated : c));
       setIsModalOpen(false);
+      showNotification(`Consultation updated to ${newStatus}`, "success");
     } catch (error) {
       console.error("Failed to update consultation status:", error);
+      showNotification("Failed to update status", "error");
     } finally {
       setIsSaving(false);
     }

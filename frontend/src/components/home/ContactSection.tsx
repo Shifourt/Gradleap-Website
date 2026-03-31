@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
 import ConsultationForm from '../ConsultationForm';
 
@@ -15,13 +15,13 @@ const ContactSection = () => {
           {/* --- Left Column: Minimal Info (Spans 5) --- */}
           <div className="lg:col-span-5 space-y-10">
             <div>
-              <motion.div 
+              <m.div 
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-6"
               >
                 <MessageCircle size={12} /> Contact Hub
-              </motion.div>
+              </m.div>
               
               <h2 className="text-5xl md:text-6xl font-black text-slate-900 dark:text-white mb-6 tracking-tight leading-[0.95]">
                 Let’s talk <br />
@@ -80,13 +80,13 @@ const ContactSection = () => {
 
           {/* --- Right Column: The "Floating" Form (Spans 7) --- */}
           <div className="lg:col-span-7 relative">
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               className="relative z-10 p-8 md:p-12 rounded-[3rem] dark:shadow-none"
             > 
               <ConsultationForm />
-            </motion.div>
+            </m.div>
             
             {/* Background Blob for Depth */}
             <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-primary/10 rounded-full blur-[100px] -z-0" />

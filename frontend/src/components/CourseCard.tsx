@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { ArrowRight, BarChart, Video, PlayCircle, Globe, User, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { SmartImage } from "./SmartImage";
 import { formatCurrency } from "../utils/format";
 
@@ -40,7 +40,7 @@ const CourseCard = ({
   }, [course.id, course.title, isLive, enrolledBatches, enrolledCourses]);
 
   return (
-    <motion.div
+    <m.div
       whileHover={{ y: -8 }}
       className="group relative flex flex-col h-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-100 dark:border-slate-800/50 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] transition-all duration-500"
     >
@@ -105,7 +105,7 @@ const CourseCard = ({
                 <span>Purchased</span>
               ) : (
                 <>
-                  <span>{formatCurrency(course.discounted_price || course.price)}</span>
+                  <span>{formatCurrency(course.is_discounted ? (course.discounted_price || course.price) : course.price)}</span>
                   {((course.is_discounted || course.discounted_price) && course.price && course.discounted_price !== course.price) ? (
                     <span className="text-[10px] text-slate-400 line-through font-bold">
                       {formatCurrency(course.price)}
@@ -125,7 +125,7 @@ const CourseCard = ({
           </div>
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

@@ -14,7 +14,12 @@ import {
   ChevronRight,
   ClipboardCheck,
   Tags,
-  UserPlus
+  UserPlus,
+  PenTool,
+  MessageCircle,
+  AlertCircle,
+  FileText,
+  LogOut
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useAuth } from '../context/AuthContext';
@@ -29,14 +34,13 @@ const menuGroups = [
   {
     title: 'Dashboard',
     items: [
-      { icon: LayoutDashboard, label: 'Overview', path: '/', roles: ALL_ROLES },
+      { icon: LayoutDashboard, label: 'Overview', path: '/', roles: STAFF_ROLES },
     ]
   },
   {
     title: 'Accounts',
     items: [
       { icon: UserRound, label: 'Instructors', path: '/instructors', roles: ADMIN_ONLY },
-      { icon: Users, label: 'Users & Staff', path: '/students', roles: ADMIN_ONLY },
     ]
   },
   {
@@ -66,19 +70,30 @@ const menuGroups = [
     items: [
       { icon: Ticket, label: 'Support Tickets', path: '/tickets', roles: STAFF_ROLES },
       { icon: Tags, label: 'Ticket Categories', path: '/ticket-categories', roles: STAFF_ROLES },
-      { icon: MessageSquare, label: 'Consultations', path: '/consultations', roles: ALL_ROLES },
+      { icon: MessageSquare, label: 'Consultations', path: '/consultations', roles: STAFF_ROLES },
+      { icon: FileText, label: 'Service Requests', path: '/service-requests', roles: STAFF_ROLES },
     ]
   },
   {
     title: 'Financials',
     items: [
       { icon: CreditCard, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
+      { icon: Ticket, label: 'Promo Codes', path: '/promo-codes', roles: STAFF_ROLES },
+      { icon: AlertCircle, label: 'Overdue Installments', path: '/overdue-installments', roles: STAFF_ROLES },
+    ]
+  },
+  {
+    title: 'Content',
+    items: [
+      { icon: PenTool, label: 'Blogs', path: '/blogs', roles: ALL_ROLES },
+      { icon: Tags, label: 'Blog Categories', path: '/blog-categories', roles: ALL_ROLES },
+      { icon: MessageCircle, label: 'Blog Comments', path: '/blog-comments', roles: ALL_ROLES },
     ]
   }
 ];
 
 export const Sidebar = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   // Ensure we use uppercase for consistent matching with backend ROLE_CHOICES
   const userRole = (user?.role?.toUpperCase() || 'INSTRUCTOR') as AdminRole;
 
@@ -130,10 +145,17 @@ export const Sidebar = () => {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-slate-800">
+      <div className="p-4 border-t border-slate-800 space-y-2">
         <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-900 transition-colors text-sm">
           <Settings className="w-5 h-5" />
           <span className="font-medium">Settings</span>
+        </button>
+        <button 
+          onClick={logout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-500 transition-colors text-sm font-bold"
+        >
+          <LogOut className="w-5 h-5" />
+          <span className="font-medium">Logout</span>
         </button>
       </div>
     </aside>

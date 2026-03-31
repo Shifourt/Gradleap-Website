@@ -38,8 +38,9 @@ export const getTicketCategories = async () => {
 };
 
 // 2. List My Tickets
-export const getMyTickets = async () => {
-  const response = await api.get('/support/my-tickets/');
+export const getMyTickets = async (forceFresh = false) => {
+  const url = forceFresh ? `/support/my-tickets/?_t=${Date.now()}` : '/support/my-tickets/';
+  const response = await api.get(url);
   return response.data;
 };
 
@@ -68,8 +69,9 @@ export const createTicket = async (data: {
 };
 
 // 4. Get Details (Chat History)
-export const getTicketDetails = async (id: number | string) => {
-  const response = await api.get(`/support/my-tickets/${id}/`);
+export const getTicketDetails = async (id: number | string, forceFresh = false) => {
+  const url = forceFresh ? `/support/my-tickets/${id}/?_t=${Date.now()}` : `/support/my-tickets/${id}/`;
+  const response = await api.get(url);
   return response.data;
 };
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { 
   Target, 
   Users, 
@@ -28,7 +28,7 @@ const AboutUs = () => {
       {/* --- HERO SECTION --- */}
       <section className="max-w-7xl mx-auto px-6 mb-32">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
@@ -49,9 +49,9 @@ const AboutUs = () => {
               We believe in the power of live interaction, rigorous research, and mentorship that goes beyond textbooks. 
               We are building a global ecosystem where future leaders are forged.
             </p>
-          </motion.div>
+          </m.div>
 
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
@@ -70,7 +70,7 @@ const AboutUs = () => {
                 Built in Bangladesh. <br /> Impacting the World.
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -79,7 +79,7 @@ const AboutUs = () => {
         <div className="max-w-7xl mx-auto px-6 py-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
             {stats.map((stat, i) => (
-              <motion.div 
+              <m.div 
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -96,7 +96,7 @@ const AboutUs = () => {
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                   {stat.label}
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>

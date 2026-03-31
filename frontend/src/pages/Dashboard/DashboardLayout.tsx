@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { PanelLeftOpen, Menu } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
 import { PageContainer } from "../../components/common/PageContainer";
@@ -14,7 +14,7 @@ const DashboardLayout = () => {
       {/* Sidebar */}
       <AnimatePresence mode="wait" initial={false}>
         {sidebarOpen && (
-          <motion.aside
+          <m.aside
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: 288, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
@@ -22,7 +22,7 @@ const DashboardLayout = () => {
             className="fixed lg:static z-50 h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-2xl lg:shadow-none whitespace-nowrap"
           >
             <DashboardSidebar onClose={() => setSidebarOpen(false)} />
-          </motion.aside>
+          </m.aside>
         )}
       </AnimatePresence>
 
@@ -32,11 +32,11 @@ const DashboardLayout = () => {
         {/* Expand Button */}
         <AnimatePresence>
           {!sidebarOpen && (
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="hidden lg:block fixed top-6 left-6 z-40">
+            <m.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="hidden lg:block fixed top-6 left-6 z-40">
               <button onClick={() => setSidebarOpen(true)} className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-primary shadow-sm transition-all">
                 <PanelLeftOpen className="w-5 h-5" />
               </button>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -59,7 +59,7 @@ const DashboardLayout = () => {
       {/* Mobile Overlay */}
       <AnimatePresence>
         {sidebarOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-slate-900/20 dark:bg-black/50 backdrop-blur-[2px] z-40 lg:hidden" />
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-slate-900/20 dark:bg-black/50 backdrop-blur-[2px] z-40 lg:hidden" />
         )}
       </AnimatePresence>
     </div>

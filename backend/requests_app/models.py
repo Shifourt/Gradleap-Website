@@ -7,6 +7,7 @@ class ServiceRequest(models.Model):
         ('portfolio', 'Portfolio'),
         ('sop', 'SOP'),
         ('video-resume', 'Video Resume'),
+        ('corporate-training', 'Corporate Training'),
     ]
 
     STATUS_CHOICES = [

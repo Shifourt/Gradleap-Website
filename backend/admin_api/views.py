@@ -1,4 +1,8 @@
+from django.conf import settings
+from django.core.mail import send_mail
+from django.utils.crypto import get_random_string
 from rest_framework import generics, status, viewsets
+
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.decorators import action
 from rest_framework.views import APIView
@@ -6,12 +10,12 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from core.permissions import IsStaff, IsStaffOrInstructor
 from django.db.models import Sum, Count
-from orders.models import Order, Enrollment
+from orders.models import Order, Enrollment, Coupon
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from courses.models import Course, CourseCategory, QuizAttempt, CourseModule, Lesson, Batch, QuizQuestion, LiveSession
 from books.models import Book, BookCategory
-from support.models import SupportTicket, ConsultationRequest, TicketCategory
+from support.models import SupportTicket, ConsultationRequest, TicketCategory, TicketMessage
 from instructors.models import Instructor
 from instructors.serializers import InstructorSerializer
 from .serializers import (
@@ -23,8 +27,14 @@ from .serializers import (
     AdminSupportTicketSerializer, AdminConsultationSerializer,
     AdminQuizAttemptSerializer, AdminTicketCategorySerializer,
     AdminModuleSerializer, AdminLessonSerializer, AdminCourseDetailSerializer,
-    AdminBatchSerializer, AdminQuizQuestionSerializer, AdminLiveSessionSerializer
+    AdminBatchSerializer, AdminQuizQuestionSerializer, AdminLiveSessionSerializer,
+    AdminBlogCategorySerializer, AdminBlogPostSerializer, AdminBlogCommentSerializer,
+    AdminCouponSerializer, AdminInstallmentScheduleSerializer,
+    AdminServiceRequestSerializer
 )
+from requests_app.models import ServiceRequest as ServiceRequestModel
+from blog_app.models import Category as BlogCategory, Post as BlogPost, Comment as BlogComment
+from orders.models import InstallmentSchedule
 
 class DashboardStatsView(APIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
@@ -96,6 +106,67 @@ class StudentListView(generics.ListCreateAPIView):
     def get_queryset(self):
         return User.objects.filter(profile__role='STUDENT').order_by('-date_joined')
 
+    def create(self, request, *args, **kwargs):
+        email = request.data.get('email')
+        name = request.data.get('name', '')
+        password = request.data.get('password')
+        status_val = request.data.get('status', 'Active')
+
+        if not email:
+            return Response({"detail": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        if User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
+            return Response({"detail": "User with this email already exists"}, status=status.HTTP_400_BAD_REQUEST)
+
+        first_name = ""
+        last_name = ""
+        parts = name.split(' ', 1)
+        if len(parts) > 0:
+            first_name = parts[0]
+        if len(parts) > 1:
+            last_name = parts[1]
+
+        tmp_password = password if password else get_random_string(length=12)
+        is_active = status_val == 'Active'
+
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=tmp_password,
+            first_name=first_name,
+            last_name=last_name,
+            is_active=is_active
+        )
+        
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.role = 'STUDENT'
+        profile.save()
+
+        # Send Email
+        subject = "Welcome to GradLeap"
+        message = (
+            f"Hello {name},\n\n"
+            f"An account has been created for you on GradLeap.\n\n"
+            f"Username: {email}\n"
+            f"Temporary Password: {tmp_password}\n\n"
+            f"Please login and change your password.\n\n"
+            f"Login URL: {settings.FRONTEND_URL if hasattr(settings, 'FRONTEND_URL') else 'http://localhost:5173'}/login"
+        )
+        
+        try:
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@gradleap.com',
+                [email],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
+
+        serializer = self.get_serializer(user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
 class StudentDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminStudentSerializer
@@ -123,12 +194,14 @@ class InstructorListView(generics.ListCreateAPIView):
     """ Used for picking display profiles in Course Form """
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = InstructorSerializer
-    queryset = Instructor.objects.all()
+    queryset = Instructor.objects.all().order_by('-created_at')
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
 class InstructorDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = InstructorSerializer
     queryset = Instructor.objects.all()
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
 class CourseCategoryListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
@@ -142,6 +215,7 @@ class CourseCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class CourseViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
     
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -151,11 +225,10 @@ class CourseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if user.profile.role == 'INSTRUCTOR':
-            # Try to find the instructor profile linked to the user
             try:
                 instructor = user.instructor_profile
-                return Course.objects.filter(instructor=instructor).order_by('-created_at')
-            except:
+                return Course.objects.filter(instructors=instructor).order_by('-created_at')
+            except Exception:
                 return Course.objects.none()
         return Course.objects.all().order_by('-created_at')
 
@@ -164,9 +237,9 @@ class CourseViewSet(viewsets.ModelViewSet):
         if user.profile.role == 'INSTRUCTOR':
             try:
                 instructor = user.instructor_profile
-                serializer.save(instructor=instructor)
-            except:
-                # Fallback or error if no profile linked
+                course = serializer.save()
+                course.instructors.add(instructor)
+            except Exception:
                 serializer.save()
         else:
             serializer.save()
@@ -223,22 +296,51 @@ class BookDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 # Support & Assessments Views
 
-class SupportTicketListView(generics.ListAPIView):
+class SupportTicketListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminSupportTicketSerializer
     queryset = SupportTicket.objects.all().order_by('-created_at')
 
-class SupportTicketDetailView(generics.RetrieveUpdateAPIView):
+class SupportTicketDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminSupportTicketSerializer
     queryset = SupportTicket.objects.all()
 
-class ConsultationRequestListView(generics.ListAPIView):
+class SupportTicketReplyView(APIView):
+    permission_classes = [IsAuthenticated, IsStaff]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, pk):
+        try:
+            ticket = SupportTicket.objects.get(pk=pk)
+        except SupportTicket.DoesNotExist:
+            return Response({"detail": "Ticket not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        message = request.data.get('message')
+        attachment = request.data.get('attachment')
+
+        if not message and not attachment:
+            return Response({"detail": "Message or attachment required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        TicketMessage.objects.create(
+            ticket=ticket,
+            sender=request.user,
+            sender_role='STAFF',
+            message=message,
+            attachment=attachment if attachment != 'null' else None
+        )
+        
+        # update ticket updated_at
+        ticket.save()
+
+        return Response({"detail": "Reply added successfully"}, status=status.HTTP_201_CREATED)
+
+class ConsultationRequestListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminConsultationSerializer
     queryset = ConsultationRequest.objects.all().order_by('-created_at')
 
-class ConsultationRequestDetailView(generics.RetrieveUpdateAPIView):
+class ConsultationRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminConsultationSerializer
     queryset = ConsultationRequest.objects.all()
@@ -260,8 +362,11 @@ class QuizAttemptListView(generics.ListAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.profile.role == 'INSTRUCTOR':
-            # Instructors only see attempts for their courses
-            return QuizAttempt.objects.filter(lesson__course_module__course__instructor=user).order_by('-created_at')
+            try:
+                instructor = user.instructor_profile
+                return QuizAttempt.objects.filter(lesson__module__course__instructors=instructor).order_by('-created_at')
+            except Exception:
+                return QuizAttempt.objects.none()
         return QuizAttempt.objects.all().order_by('-created_at')
 
 class QuizAttemptDetailView(generics.RetrieveDestroyAPIView):
@@ -271,7 +376,11 @@ class QuizAttemptDetailView(generics.RetrieveDestroyAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.profile.role == 'INSTRUCTOR':
-            return QuizAttempt.objects.filter(lesson__course_module__course__instructor=user)
+            try:
+                instructor = user.instructor_profile
+                return QuizAttempt.objects.filter(lesson__module__course__instructors=instructor)
+            except Exception:
+                return QuizAttempt.objects.none()
         return QuizAttempt.objects.all()
 
 # Module & Lesson Management
@@ -320,6 +429,7 @@ class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = AdminLessonSerializer
     queryset = Lesson.objects.all()
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
 class BatchListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
@@ -381,3 +491,59 @@ class LiveSessionDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = AdminLiveSessionSerializer
     queryset = LiveSession.objects.all()
+
+# Blog Views
+class AdminBlogCategoryListView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogCategorySerializer
+    queryset = BlogCategory.objects.all()
+
+class AdminBlogCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogCategorySerializer
+    queryset = BlogCategory.objects.all()
+
+class AdminBlogPostListView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogPostSerializer
+    queryset = BlogPost.objects.all().order_by('-created_at')
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
+
+class AdminBlogPostDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogPostSerializer
+    queryset = BlogPost.objects.all()
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
+
+class AdminBlogCommentListView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogCommentSerializer
+    queryset = BlogComment.objects.all().order_by('-created_at')
+
+class AdminBlogCommentDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminBlogCommentSerializer
+    queryset = BlogComment.objects.all()
+
+class CouponViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated, IsStaff]
+    serializer_class = AdminCouponSerializer
+    queryset = Coupon.objects.all().order_by('-created_at')
+
+class AdminOverdueInstallmentsView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated, IsStaffOrInstructor]
+    serializer_class = AdminInstallmentScheduleSerializer
+
+    def get_queryset(self):
+        from django.utils import timezone
+        return InstallmentSchedule.objects.filter(status='PENDING', due_date__lt=timezone.now()).order_by('due_date')
+
+class AdminServiceRequestListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated, IsStaff]
+    serializer_class = AdminServiceRequestSerializer
+    queryset = ServiceRequestModel.objects.all().order_by('-created_at')
+
+class AdminServiceRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsStaff]
+    serializer_class = AdminServiceRequestSerializer
+    queryset = ServiceRequestModel.objects.all()

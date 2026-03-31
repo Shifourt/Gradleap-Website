@@ -1,4 +1,4 @@
-import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy } from "lucide-react";
+import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy, CreditCard } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 // ... (keep your other imports same)
 import NavLogo from '../../components/navbar/NavLogo';
@@ -64,6 +64,12 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
         <Link to="/dashboard/support" className={navItemClass(isActive('/dashboard/support'))}>
           <LifeBuoy className="w-4.5 h-4.5" />
           <span>Support Tickets</span>
+        </Link>
+
+        {/* 💰 NEW INSTALLMENTS LINK */}
+        <Link to="/dashboard/installments" className={navItemClass(isActive('/dashboard/installments'))}>
+          <CreditCard className="w-4.5 h-4.5" />
+          <span>My Installments</span>
         </Link>
       </nav>
 

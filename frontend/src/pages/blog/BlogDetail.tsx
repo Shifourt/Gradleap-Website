@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
-import { motion, AnimatePresence } from 'framer-motion';
+import api from '../../api/axios';
+import { m, AnimatePresence } from 'framer-motion';
 import { Loader2, ArrowLeft, Calendar, UserRound, MessageCircle, Send } from 'lucide-react';
 import { BlogPost, Comment } from '../../utils/types';
-import { format } from 'date-fns';
+import { formatDate } from '../../utils/format';
 
 export default function BlogDetail() {
     const { slug } = useParams<{ slug: string }>();
@@ -38,8 +38,7 @@ export default function BlogDetail() {
     useEffect(() => {
         const fetchBlogContent = async () => {
             try {
-                const baseUrl = getBaseApiUrl();
-                const response = await axios.get(`${baseUrl}/blogs/${slug}/`);
+                const response = await api.get(`/blogs/${slug}/`);
                 setBlog(response.data);
             } catch (err: any) {
                 console.error('Failed to fetch blog post:', err);
@@ -123,7 +122,7 @@ export default function BlogDetail() {
             <div className="max-w-4xl mx-auto">
 
                 {/* Navigation */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     className="mb-12"
@@ -135,11 +134,11 @@ export default function BlogDetail() {
                         <ArrowLeft size={16} className="transform group-hover:-translate-x-1 transition-transform" />
                         <span>Back to Insights</span>
                     </Link>
-                </motion.div>
+                </m.div>
 
                 {/* Header Section */}
                 <header className="mb-12 text-center md:text-left">
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-6"
@@ -147,18 +146,18 @@ export default function BlogDetail() {
                         <span className="px-4 py-1.5 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest rounded-full">
                             {typeof blog.category === 'object' ? (blog.category as any).name : blog.category}
                         </span>
-                    </motion.div>
+                    </m.div>
 
-                    <motion.h1
+                    <m.h1
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-8"
+                        className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-8 break-words"
                     >
                         {blog.title}
-                    </motion.h1>
+                    </m.h1>
 
-                    <motion.div
+                    <m.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
@@ -170,13 +169,13 @@ export default function BlogDetail() {
                         </div>
                         <div className="flex items-center gap-2">
                             <Calendar className="w-5 h-5 text-primary" />
-                            <span>{format(new Date(blog.created_at), 'MMMM d, yyyy')}</span>
+                            <span>{formatDate(blog.created_at)}</span>
                         </div>
-                    </motion.div>
+                    </m.div>
                 </header>
 
                 {/* Hero Image */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.3 }}
@@ -187,10 +186,10 @@ export default function BlogDetail() {
                         alt={blog.title}
                         className="w-full h-full object-cover"
                     />
-                </motion.div>
+                </m.div>
 
                 {/* Content Section with Fixed Typography Colors */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
@@ -213,6 +212,7 @@ export default function BlogDetail() {
                     prose-headings:font-black 
                     prose-a:text-primary 
                     prose-img:rounded-3xl 
+                    w-full break-words overflow-hidden
                     mx-auto mb-16"
                     dangerouslySetInnerHTML={{ __html: blog.content || '' }}
                 />
@@ -261,7 +261,7 @@ export default function BlogDetail() {
                             )}
 
                             <div className="flex justify-end pt-2">
-                                <motion.button
+                                <m.button
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
                                     disabled={isSubmittingComment}
@@ -276,7 +276,7 @@ export default function BlogDetail() {
                                             <Send size={18} />
                                         </>
                                     )}
-                                </motion.button>
+                                </m.button>
                             </div>
                         </form>
                     </div>
@@ -286,7 +286,7 @@ export default function BlogDetail() {
                         <AnimatePresence>
                             {blog.comments && blog.comments.length > 0 ? (
                                 blog.comments.map((comment: Comment) => (
-                                    <motion.div
+                                    <m.div
                                         key={comment.id}
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
@@ -299,14 +299,14 @@ export default function BlogDetail() {
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-slate-900 dark:text-white">{comment.author_name}</p>
-                                                    <p className="text-xs text-slate-500">{format(new Date(comment.created_at), 'MMMM d, yyyy')}</p>
+                                                    <p className="text-xs text-slate-500">{formatDate(comment.created_at)}</p>
                                                 </div>
                                             </div>
                                         </div>
                                         <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                                             {comment.content}
                                         </p>
-                                    </motion.div>
+                                    </m.div>
                                 ))
                             ) : (
                                 <p className="text-center text-slate-500 py-8">No comments yet. Be the first to start the discussion!</p>
@@ -316,7 +316,7 @@ export default function BlogDetail() {
                 </div>
 
                 {/* Footer Navigation */}
-                <motion.div
+                <m.div
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
@@ -329,7 +329,7 @@ export default function BlogDetail() {
                         <ArrowLeft size={20} />
                         <span>Read More Insights</span>
                     </Link>
-                </motion.div>
+                </m.div>
 
             </div>
         </article>

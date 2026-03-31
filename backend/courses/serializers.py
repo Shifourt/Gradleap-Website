@@ -27,15 +27,17 @@ class BatchSerializer(serializers.ModelSerializer):
         fields = '__all__'
 class PublicLessonSerializer(serializers.ModelSerializer):
     """ Excludes secure content """
+    is_completed = serializers.SerializerMethodField()
     class Meta:
         model = Lesson
-        fields = ['id', 'title', 'slug', 'lesson_type', 'is_preview', 'order']
+        fields = ['id', 'title', 'slug', 'lesson_type', 'is_preview', 'order', 'is_completed']
 
-class PublicLessonSerializer(serializers.ModelSerializer):
-    """ Excludes secure content """
-    class Meta:
-        model = Lesson
-        fields = ['id', 'title', 'slug', 'lesson_type', 'is_preview', 'order']
+    def get_is_completed(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            from .models import UserLessonProgress
+            return UserLessonProgress.objects.filter(user=request.user, lesson=obj, is_completed=True).exists()
+        return False
 
 class QuizQuestionSerializer(serializers.ModelSerializer):
     """ Excludes correct_answers so users can't cheat """
@@ -62,10 +64,13 @@ class CourseModuleSerializer(serializers.ModelSerializer):
 
 class CourseSerializer(serializers.ModelSerializer):
     category = CourseCategorySerializer(read_only=True)
-    instructor_name = serializers.CharField(source='instructor.name', read_only=True)
+    instructor_name = serializers.SerializerMethodField()
     final_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     batches = serializers.SerializerMethodField()
     modules = serializers.SerializerMethodField()
+    is_access_locked = serializers.SerializerMethodField()
+    progress_percentage = serializers.SerializerMethodField()
+    is_eligible_for_certificate = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -80,5 +85,48 @@ class CourseSerializer(serializers.ModelSerializer):
     def get_modules(self, obj):
         if obj.course_type == 'RECORDED':
             modules = obj.modules.all()
-            return CourseModuleSerializer(modules, many=True).data
+            # Pass context to nested serializer to handle completion status
+            return CourseModuleSerializer(modules, many=True, context=self.context).data
         return []
+
+    def get_is_access_locked(self, obj):
+        user = self.context.get('request').user
+        # Ensure user is fully authenticated and has a primary key (is a real User instance)
+        if user and user.is_authenticated and hasattr(user, 'id') and user.id:
+            from orders.models import Enrollment
+            enrollment = Enrollment.objects.filter(user=user, course=obj).first()
+            if not enrollment:
+                enrollment = Enrollment.objects.filter(user=user, batch__course=obj).first()
+            if enrollment:
+                return enrollment.is_access_locked
+        return False
+        
+    def get_instructor_name(self, obj):
+        return ", ".join([i.name for i in obj.instructors.all()]) if obj.instructors.exists() else "GradLeap Expert"
+
+    def get_progress_percentage(self, obj):
+        user = self.context.get('request').user
+        if user and user.is_authenticated and hasattr(user, 'id') and user.id:
+            from orders.models import Enrollment
+            enrollment = Enrollment.objects.filter(user=user, course=obj).first()
+            if not enrollment:
+                enrollment = Enrollment.objects.filter(user=user, batch__course=obj).first()
+            if enrollment:
+                return enrollment.progress_percentage
+        return 0
+
+    def get_is_eligible_for_certificate(self, obj):
+        user = self.context.get('request').user
+        if user and user.is_authenticated and hasattr(user, 'id') and user.id:
+            from orders.models import Enrollment
+            enrollment = Enrollment.objects.filter(user=user, course=obj).first()
+            if not enrollment:
+                enrollment = Enrollment.objects.filter(user=user, batch__course=obj).first()
+            
+            if enrollment:
+                # If recorded, 100% progress is enough
+                if not enrollment.batch:
+                    return enrollment.progress_percentage == 100
+                # If live, we use the manual approval field
+                return enrollment.is_eligible_for_certificate
+        return False

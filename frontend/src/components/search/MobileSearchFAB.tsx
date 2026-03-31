@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Search, X, ArrowRight } from 'lucide-react';
 import SearchOverlay from './SearchOverlay';
 
@@ -23,7 +23,7 @@ const MobileSearchFAB = () => {
     <>
       <AnimatePresence>
         {!isSearchOpen && (
-          <motion.button
+          <m.button
             initial={{ opacity: 0, scale: 0.5, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.5, y: 20 }}
@@ -43,14 +43,14 @@ const MobileSearchFAB = () => {
                 <ArrowRight size={14} />
               </div>
             </div>
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {isSearchOpen && (
           <>
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -73,7 +73,7 @@ const MobileSearchFAB = () => {
                   <X className="w-5 h-5 text-slate-500" />
                 </button>
               </div>
-            </motion.div>
+            </m.div>
 
             <SearchOverlay 
               isOpen={true} 

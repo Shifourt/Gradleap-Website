@@ -15,11 +15,17 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       ViteImageOptimizer({
-        // Global condition: Aggressively compress to try and hit low sizes
-        png: { quality: 70 },
-        jpeg: { quality: 70 },
-        webp: { lossless: true },
-        // You can also log files that remain too big
+        svg: {
+          multipass: true,
+          plugins: [
+            { name: 'removeViewBox', active: false },
+            { name: 'sortAttrs', active: true },
+          ],
+        },
+        png: { quality: 80 },
+        jpeg: { quality: 75 },
+        webp: { quality: 75 },
+        avif: { quality: 60 },
       }),
       visualizer({
         open: true,
@@ -31,45 +37,67 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
-        // Forces ESM icons to help with tree-shaking
+        // 🚀 Ensures ESM icons are used to prevent tree-shaking leaks
         'lucide-react/icons': path.resolve(__dirname, 'node_modules/lucide-react/dist/esm/icons'),
       }
     },
     build: {
-      // Optimization: Minify the output even further
-      minify: 'terser',
-      terserOptions: {
-        compress: {
-          drop_console: true, // removes console.logs in production
-          drop_debugger: true
-        }
-      },
+      minify: 'esbuild',
+      target: 'esnext', // ⚡ Faster execution on modern 3G mobile browsers
       rollupOptions: {
         input: {
-          main: resolve(__dirname, 'index.html'),      // Student Site
-          admin: resolve(__dirname, 'admin.html'),    // Admin Dashboard
+          main: resolve(__dirname, 'index.html'),
         },
         output: {
           manualChunks(id) {
+            // 🧠 THE CORE (The "Brain"): Group these to prevent "undefined" errors
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react-router') ||
+              id.includes('node_modules/scheduler/') ||
+              id.includes('node_modules/axios/') ||
+              id.includes('node_modules/zustand/')
+            ) {
+              return 'vendor-core';
+            }
+
+            // 📖 PDF ENGINE: Isolated for Digital Book access
+            if (id.includes('pdfjs-dist') || id.includes('react-pdf')) {
+              return 'vendor-pdf';
+            }
+
+            // ✍️ EDITORS: Isolated to Admin/Blog usage
+            if (id.includes('quill') || id.includes('react-quill')) {
+              return 'vendor-editor';
+            }
+
+            // 👑 ADMIN APP: Pure isolation for students
+            if (
+              id.includes('src/AdminApp') ||
+              id.includes('src/adminPages/') ||
+              id.includes('src/adminComponents/')
+            ) {
+              return 'vendor-admin';
+            }
+
+            // 🎨 UI & ICONS: Grouping icons with motion prevents namespace conflicts
+            if (
+              id.includes('lucide-react') ||
+              id.includes('framer-motion') ||
+              id.includes('motion-dom')
+            ) {
+              return 'vendor-ui';
+            }
+
+            // 📦 REMAINING LIBS
             if (id.includes('node_modules')) {
-              if (id.includes('lucide-react')) {
-                return 'vendor-ui-icons';
-              }
-              if (id.includes('framer-motion') || id.includes('motion-dom')) {
-                return 'vendor-framer';
-              }
-              if (id.includes('react-dom') || id.includes('react-router-dom') || id === 'react') {
-                return 'vendor-react-core';
-              }
-              if (id.includes('axios')) {
-                return 'vendor-utils';
-              }
               return 'vendor-others';
             }
           },
         },
       },
-      chunkSizeWarningLimit: 800, // Increased to account for the isolated icon library
+      chunkSizeWarningLimit: 1000,
     }
   };
 });

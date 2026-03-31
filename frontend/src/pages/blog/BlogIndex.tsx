@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Loader2, Search } from 'lucide-react';
-import axios from 'axios';
+import api from '../../api/axios';
 import { Link } from 'react-router-dom';
 import { BlogPost } from '../../utils/types';
-import { format } from 'date-fns';
+import { formatDate } from '../../utils/format';
 
 export default function BlogIndex() {
     const [blogs, setBlogs] = useState<BlogPost[]>([]);
@@ -34,8 +34,8 @@ export default function BlogIndex() {
             try {
                 const baseUrl = getBaseApiUrl();
                 const [postsRes, featuredRes] = await Promise.all([
-                    axios.get(`${baseUrl}/blogs/`),
-                    axios.get(`${baseUrl}/blogs/featured/`)
+                    api.get(`/blogs/`),
+                    api.get(`/blogs/featured/`)
                 ]);
 
                 setBlogs(postsRes.data);
@@ -66,33 +66,33 @@ export default function BlogIndex() {
         <div className="min-h-screen bg-white dark:bg-slate-950 font-sans">
             {/* Hero Section */}
             <div className="flex flex-col items-center justify-center text-center px-4 py-16 sm:py-24">
-                <motion.span
+                <m.span
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="px-4 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full mb-6"
                 >
                     Blog
-                </motion.span>
+                </m.span>
 
-                <motion.h1
+                <m.h1
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
                     className="text-4xl md:text-5xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4"
                 >
                     Discover our latest news
-                </motion.h1>
+                </m.h1>
 
-                <motion.p
+                <m.p
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
                     className="text-base text-slate-500 dark:text-slate-400 max-w-2xl mb-10 leading-relaxed"
                 >
                     Discover the achievements that set us apart. From groundbreaking projects to industry accolades, we take pride in our accomplishments.
-                </motion.p>
+                </m.p>
 
-                <motion.div
+                <m.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
@@ -109,7 +109,7 @@ export default function BlogIndex() {
                     <button className="bg-primary text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary/90 transition-colors">
                         Find Now
                     </button>
-                </motion.div>
+                </m.div>
             </div>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
@@ -138,7 +138,7 @@ export default function BlogIndex() {
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-8">
                                     {filteredBlogs.map((post, index) => (
-                                        <motion.article
+                                        <m.article
                                             key={post.id}
                                             initial={{ opacity: 0, y: 20 }}
                                             whileInView={{ opacity: 1, y: 0 }}
@@ -173,7 +173,7 @@ export default function BlogIndex() {
                                                     </p>
                                                 </div>
                                             </Link>
-                                        </motion.article>
+                                        </m.article>
                                     ))}
                                 </div>
                             )}
@@ -201,7 +201,7 @@ export default function BlogIndex() {
                                             {/* Info */}
                                             <div className="flex flex-col">
                                                 <span className="text-slate-400 text-xs font-medium mb-1.5 flex items-center">
-                                                    {format(new Date(post.created_at), 'MMMM d, yyyy')}
+                                                    {formatDate(post.created_at)}
                                                 </span>
                                                 <h4 className="text-slate-900 dark:text-white text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors leading-snug">
                                                     {post.title}
@@ -234,7 +234,7 @@ export default function BlogIndex() {
                                             {/* Info */}
                                             <div className="flex flex-col">
                                                 <span className="text-slate-400 text-xs font-medium mb-1.5 flex items-center">
-                                                    {format(new Date(post.created_at), 'MMMM d, yyyy')}
+                                                    {formatDate(post.created_at)}
                                                 </span>
                                                 <h4 className="text-slate-900 dark:text-white text-sm font-bold line-clamp-2 group-hover:text-primary transition-colors leading-snug">
                                                     {post.title}

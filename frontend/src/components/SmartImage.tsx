@@ -1,61 +1,45 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { getMediaUrl } from '../utils/mediaUrl';
+import { m, AnimatePresence } from 'framer-motion';
 
 interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
-  maxSizeKB?: number; // Optional override
+  alt: string;
   fallbackSrc?: string;
+  maxSizeKB?: number; // Accept but do not forward to DOM
 }
 
+/**
+ * ⚡️ SmartImage (Optimized for 3G)
+ * Replaces the old size-blocking experimental component.
+ * Uses blurred transitions and lazy loading by default.
+ */
 export const SmartImage: React.FC<SmartImageProps> = ({
   src,
-  maxSizeKB = 100, // Global Default: 100KB
+  alt,
   fallbackSrc = 'https://placehold.net/default.png',
+  className = "",
+  maxSizeKB: _maxSizeKB, // Destructure to avoid spreading to DOM
   ...props
 }) => {
-  const [imageSrc, setImageSrc] = useState<string>(fallbackSrc);
-  const [loading, setLoading] = useState(true);
-
+  const [isLoaded, setIsLoaded] = useState(false);
   const resolvedSrc = getMediaUrl(src) || fallbackSrc;
 
-  useEffect(() => {
-    const checkImageSize = async () => {
-      try {
-        // 1. HEAD request: Get file info without downloading the whole body
-        const response = await axios.head(resolvedSrc);
-        const contentLength = response.headers['content-length'];
-
-        if (contentLength) {
-          const sizeInKB = parseInt(contentLength, 10) / 1024;
-
-          if (sizeInKB > maxSizeKB) {
-            console.warn(`[Image Blocked] ${resolvedSrc} is ${sizeInKB.toFixed(2)}KB (Limit: ${maxSizeKB}KB)`);
-            setImageSrc(fallbackSrc); // Show placeholder if too big
-          } else {
-            setImageSrc(resolvedSrc); // Allow if small enough
-          }
-        } else {
-          // If server doesn't send size, we decide whether to risk it or block it.
-          // Usually, we allow it:
-          setImageSrc(fallbackSrc);
-        }
-      } catch (error) {
-        console.error("Error checking image size", error);
-        setImageSrc(resolvedSrc);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (resolvedSrc && resolvedSrc !== fallbackSrc) {
-      checkImageSize();
-    } else {
-      setLoading(false);
-    }
-  }, [resolvedSrc, maxSizeKB, fallbackSrc]);
-
-  if (loading) return <span>Loading...</span>;
-
-  return <img src={imageSrc} {...props} />;
+  return (
+    <div className={`relative overflow-hidden bg-slate-100 dark:bg-slate-800 ${className}`}>
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setIsLoaded(true)}
+        className={`w-full h-full object-cover transition-all duration-700 ease-out ${
+          isLoaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-md'
+        } ${className}`}
+        {...props}
+      />
+      {!isLoaded && (
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" />
+      )}
+    </div>
+  );
 };

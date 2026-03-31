@@ -51,7 +51,9 @@ class Book(models.Model):
 
     @property
     def final_price(self):
-        return self.discounted_price if self.discounted_price else self.price
+        if self.is_discounted and self.discounted_price:
+            return self.discounted_price
+        return self.price
 
     @property
     def is_digital(self):

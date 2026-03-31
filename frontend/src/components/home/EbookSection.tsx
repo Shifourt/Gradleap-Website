@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowRight, BookMarked, Sparkles, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import BookCard from '../BookCard';
+import { BookCardSkeleton } from '../shared/skeletons/BookCardSkeleton';
 import { bookService } from '../../api/bookService';
 import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
@@ -53,7 +54,7 @@ const EbookSection = () => {
       
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, y: 20 }} 
               whileInView={{ opacity: 1, y: 0 }} 
               viewport={{ once: true }}
@@ -73,7 +74,7 @@ const EbookSection = () => {
                   Premium Resources
                 </span>
               </h2>
-            </motion.div>
+            </m.div>
 
             <Link 
               to={ROUTES.EBOOKS} 
@@ -87,15 +88,16 @@ const EbookSection = () => {
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-4">
-            <Loader2 className="animate-spin text-primary" size={32} />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Loading Vault...</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center">
+             {[...Array(4)].map((_, i) => (
+               <BookCardSkeleton key={i} />
+             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center">
             {featuredBooks.length > 0 ? (
               featuredBooks.map((book) => (
-                <motion.div
+                <m.div
                   key={book.id}
                   initial={{ opacity: 0, scale: 0.95 }}
                   whileInView={{ opacity: 1, scale: 1 }}
@@ -103,7 +105,7 @@ const EbookSection = () => {
                   className="w-full"
                 >
                   <BookCard {...book} enrolledEbooks={enrolledEbooks} />
-                </motion.div>
+                </m.div>
               ))
             ) : (
               <div className="col-span-full py-12 text-center text-slate-500 font-bold">

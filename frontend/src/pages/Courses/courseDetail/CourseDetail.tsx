@@ -4,7 +4,7 @@ import {
   Loader2, User, BookOpen,
   Calendar, Info
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 // API & Context
 import { getCourseBySlug } from '../../../api/courseService';
@@ -72,7 +72,9 @@ const CourseDetail: React.FC = () => {
       price: course.price,
       discounted_price: course.discounted_price,
       batch_name: selectedBatch?.batch_name || selectedBatch?.name,
-      final_price: selectedBatch?.discounted_price || selectedBatch?.price || course.discounted_price
+      final_price: course.course_type === 'LIVE'
+        ? (selectedBatch?.is_discounted ? (selectedBatch.discounted_price || selectedBatch.price) : selectedBatch?.price)
+        : (course.is_discounted ? (course.discounted_price || course.price) : course.price)
     };
 
     try {
@@ -157,7 +159,7 @@ const CourseDetail: React.FC = () => {
 
               {/* Tab Panels */}
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={activeTab}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -190,7 +192,7 @@ const CourseDetail: React.FC = () => {
                       </div>
                     </div>
                   )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>

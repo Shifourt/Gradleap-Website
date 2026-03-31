@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { User, Mail, Phone, MessageSquare, Send } from 'lucide-react';
 import { useNotification } from './NotificationContext';
-import axios from 'axios'; // Import axios
+import api from '../api/axios';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -23,17 +23,17 @@ const ConsultationForm: React.FC = () => {
     
     try {
       // Real API Call
-      const response = await axios.post(`${API_URL}/consultation-request/`, formData);
+      const response = await api.post(`/consultation-request/`, formData);
       
       if (response.status === 201 || response.status === 200) {
-        showNotification("Request Received! Our experts will call you within 24 hours.");
+        showNotification("Request Received! Our experts will call you within 24 hours.", "success");
         // Clear form on success
         setFormData({ name: '', email: '', phone: '', message: '' });
       }
     } catch (error: any) {
       console.error("Consultation Error:", error);
       const errorMessage = error.response?.data?.message || "Something went wrong. Please try again.";
-      showNotification(errorMessage);
+      showNotification(errorMessage, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -115,7 +115,7 @@ const ConsultationForm: React.FC = () => {
       </div>
 
       {/* Submit Button */}
-      <motion.button
+      <m.button
         whileTap={{ scale: 0.98 }}
         type="submit"
         disabled={isSubmitting}
@@ -130,7 +130,7 @@ const ConsultationForm: React.FC = () => {
             </>
           )}
         </span>
-      </motion.button>
+      </m.button>
     </form>
   );
 };

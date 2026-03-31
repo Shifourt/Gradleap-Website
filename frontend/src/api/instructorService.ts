@@ -1,10 +1,11 @@
-import axios from 'axios';
+import api from './axios';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const instructorService = {
   getInstructors: async () => {
-    const response = await axios.get(`${API_URL}/instructors/`);
-    return response.data.results;
+    const data = await api.get('/instructors/');
+    const result = Array.isArray(data.data) ? data.data : data.data.results;
+    return result;
   }
 };

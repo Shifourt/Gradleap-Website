@@ -5,7 +5,6 @@ export interface UserData {
     name: string;
     email: string;
     status: 'Active' | 'Inactive' | 'On Leave';
-    password?: string;
     first_name?: string;
     last_name?: string;
 }
@@ -23,7 +22,6 @@ export const UserForm = ({ initialData, onSubmit, isLoading, isInstructor = fals
         last_name: initialData?.last_name || (initialData?.name ? initialData.name.split(' ').slice(1).join(' ') : ''),
         email: initialData?.email || '',
         status: initialData?.status || 'Active',
-        password: '', // Only used for creation or explicit reset
     });
 
     useEffect(() => {
@@ -35,17 +33,13 @@ export const UserForm = ({ initialData, onSubmit, isLoading, isInstructor = fals
                 status: initialData.status,
             });
         } else {
-            setFormData({ first_name: '', last_name: '', email: '', status: 'Active', password: '' });
+            setFormData({ first_name: '', last_name: '', email: '', status: 'Active' });
         }
     }, [initialData]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const dataToSubmit = { ...formData };
-        if (!dataToSubmit.password) {
-            delete dataToSubmit.password;
-        }
-        await onSubmit(dataToSubmit);
+        await onSubmit(formData);
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -98,20 +92,6 @@ export const UserForm = ({ initialData, onSubmit, isLoading, isInstructor = fals
                 />
             </div>
 
-            {!initialData && (
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-                    <input
-                        required={!initialData}
-                        type="password"
-                        name="password"
-                        value={formData.password || ''}
-                        onChange={handleChange}
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                        placeholder="••••••••"
-                    />
-                </div>
-            )}
 
             <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>

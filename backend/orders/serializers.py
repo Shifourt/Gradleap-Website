@@ -12,26 +12,28 @@ class CartItemSerializer(serializers.ModelSerializer):
         fields = ['id', 'item_type', 'item_id', 'item_details']
 
     def get_item_details(self, obj):
+        context = self.context
         if obj.item_type == 'COURSE' and obj.course:
-            return CourseSerializer(obj.course).data
+            return CourseSerializer(obj.course, context=context).data
         elif obj.item_type == 'BATCH' and obj.batch:
             # We can return batch info plus course info
             return {
                 "id": obj.batch.id,
                 "batch_name": obj.batch.batch_name,
-                "title": obj.batch.course.title,
+                "title": obj.batch.course.title if obj.batch.course else "Unknown Course",
                 "price": obj.batch.price,
                 "discounted_price": obj.batch.discounted_price,
                 "final_price": obj.batch.discounted_price or obj.batch.price
             }
         elif obj.item_type == 'BOOK' and obj.book:
-            return BookSerializer(obj.book).data
+            return BookSerializer(obj.book, context=context).data
         return {}
 
 class EnrollmentSerializer(serializers.ModelSerializer):
     course = CourseSerializer(read_only=True)
     batch = serializers.SerializerMethodField()
     book = BookSerializer(read_only=True)
+    progress_percentage = serializers.ReadOnlyField()
 
     class Meta:
         model = Enrollment

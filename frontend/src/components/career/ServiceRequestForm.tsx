@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { User, Mail, MessageSquare, Briefcase, ArrowRight, Sparkles, Phone, CheckCircle2, AlertCircle } from "lucide-react";
 import axios from "axios";
 import { useNotification } from "../NotificationContext";
 
-type ServiceTypeKey = "cv" | "cover-letter" | "sop" | "video-resume" | "portfolio";
+type ServiceTypeKey = "cv" | "cover-letter" | "sop" | "video-resume" | "portfolio" | "corporate-training";
 
 interface Props {
   serviceType: ServiceTypeKey;
@@ -16,6 +16,7 @@ const SERVICE_OPTIONS: { label: string; value: ServiceTypeKey }[] = [
   { label: "Statement of Purpose (SOP)", value: "sop" },
   { label: "Video Resume Creation", value: "video-resume" },
   { label: "Portfolio Development", value: "portfolio" },
+  { label: "Corporate Business Training", value: "corporate-training" },
 ];
 
 const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }) => {
@@ -81,7 +82,7 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
 
   if (isSuccess) {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-8 flex flex-col items-center justify-center text-center space-y-4 border-2 border-slate-100 dark:border-slate-800"
@@ -93,34 +94,34 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
         <p className="text-sm font-bold text-slate-500 dark:text-slate-400 mt-2 px-4">
           Thank you for reaching out. Our team will get back to you shortly regarding your {formData.serviceType.replace(/-/g, ' ')} request.
         </p>
-        <motion.button
+        <m.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsSuccess(false)}
           className="mt-6 px-8 py-3 bg-primary text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-full hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
         >
           Submit Another Request
-        </motion.button>
-      </motion.div>
+        </m.button>
+      </m.div>
     );
   }
 
   return (
-    <motion.form
+    <m.form
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
       className="space-y-8 w-full bg-slate-50 dark:bg-slate-900/20 rounded-3xl p-6 md:p-8 border-2 border-slate-100 dark:border-slate-800/50"
     >
       {apiError && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-start gap-3"
         >
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <p className="text-xs font-bold uppercase tracking-wider">{apiError}</p>
-        </motion.div>
+        </m.div>
       )}
 
       {/* 1. SERVICE SELECTION */}
@@ -145,9 +146,9 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
             ))}
           </select>
           <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-            <motion.div animate={{ y: [0, 2, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+            <m.div animate={{ y: [0, 2, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
               <ArrowRight size={16} className="rotate-90" />
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </div>
@@ -239,7 +240,7 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
       </div>
 
       {/* 5. SUBMIT BUTTON */}
-      <motion.button
+      <m.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         disabled={isSubmitting}
@@ -248,24 +249,24 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
       >
         <span className="relative z-10 flex items-center justify-center gap-3">
           {isSubmitting ? (
-            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, ease: "linear", duration: 1 }}>
+            <m.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, ease: "linear", duration: 1 }}>
               <Sparkles size={18} />
-            </motion.div>
+            </m.div>
           ) : (
             <>Initialize Request <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
           )}
         </span>
-        <motion.div
+        <m.div
           className="absolute inset-0 bg-gradient-to-r from-primary via-blue-400 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500"
           animate={{ x: ['-100%', '100%'] }}
           transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
         />
-      </motion.button>
+      </m.button>
 
       <p className="text-[9px] font-bold text-slate-400 text-center uppercase tracking-widest px-10">
         By submitting, you agree to our terms. Our consultants will reach out via the provided phone or email.
       </p>
-    </motion.form>
+    </m.form>
   );
 };
 

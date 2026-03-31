@@ -12,6 +12,16 @@ interface CategoryFormProps {
     isLoading?: boolean;
 }
 
+const slugify = (text: string) => {
+    return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-')     // Replace spaces with -
+        .replace(/[^\w-]+/g, '')  // Remove all non-word chars
+        .replace(/--+/g, '-');    // Replace multiple - with single -
+};
+
 export const CategoryForm = ({ initialData, onSubmit, isLoading }: CategoryFormProps) => {
     const [formData, setFormData] = useState<Partial<CategoryData>>({
         name: initialData?.name || '',
@@ -36,16 +46,17 @@ export const CategoryForm = ({ initialData, onSubmit, isLoading }: CategoryFormP
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-
-        // Auto-generate slug from name if empty or user is typing the name
-        if (name === 'name' && !initialData?.slug) {
+        
+        if (name === 'name') {
             setFormData(prev => ({
                 ...prev,
-                slug: value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
+                name: value,
+                slug: slugify(value)
+            }));
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                [name]: value
             }));
         }
     };

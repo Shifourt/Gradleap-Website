@@ -6,6 +6,8 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   VERIFYOTP: '/verify-otp',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
   MYCOURSES: '/dashboard/courses',
   PROFILE: 'dashboard/profile',
@@ -44,4 +46,5 @@ export const ROUTES = {
   // Blog
   BLOG: '/blog',
   BLOG_DETAIL: '/blog/:slug',
+  CORPORATE_TRAINING: '/services/corporate-training',
 };

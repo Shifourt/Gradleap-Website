@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ROUTES } from '../../routes/routes'; 
 import { 
   FileText, Video, Globe2, ArrowRight, 
@@ -73,7 +73,7 @@ const CareerServices = () => {
         {/* Simplified Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map((service, index) => (
-            <motion.div 
+            <m.div 
               key={index}
               // Simple single fade-in animation
               initial={{ opacity: 0, y: 20 }}
@@ -112,12 +112,12 @@ const CareerServices = () => {
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 
         {/* CTA Section */}
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
@@ -139,7 +139,7 @@ const CareerServices = () => {
           >
              Book a Career Session <UserCheck size={20} />
           </Link>
-        </motion.div>
+        </m.div>
 
       </div>
     </section>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getAdminStats, getRecentTransactions, getAdminEnrollmentFeed } from '../api/adminService';
 import { StatCardsGrid } from '../adminComponents/StatCards';
+import { DashboardStatSkeleton } from '../components/shared/skeletons/DashboardStatSkeleton';
 import { DataTable } from '../adminComponents/DataTable';
 import {
   DollarSign,
@@ -11,9 +12,19 @@ import {
   MoreHorizontal
 } from 'lucide-react';
 import { Transaction, StatCardProps } from '../utils/adminTypes';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
+import { useNotification } from '../components/NotificationContext';
+import { useAuth } from '../context/AuthContext';
+import { Navigate } from 'react-router-dom';
 
 export const Overview = () => {
+  const { user } = useAuth();
+  const { showNotification } = useNotification();
+  
+  // Hard block for instructors
+  if (user?.role?.toUpperCase() === 'INSTRUCTOR') {
+    return <Navigate to="/courses" replace />;
+  }
   const [stats, setStats] = useState<StatCardProps[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
   const [feed, setFeed] = useState<any[]>([]);
@@ -63,6 +74,7 @@ export const Overview = () => {
         setFeed(feedData || []);
       } catch (error) {
         console.error("Failed to load overview data:", error);
+        showNotification("Failed to load dashboard data", "error");
       } finally {
         setLoading(false);
       }
@@ -70,9 +82,10 @@ export const Overview = () => {
     fetchData();
   }, []);
 
-  if (loading) {
-    return <div className="flex h-64 items-center justify-center text-slate-500">Loading overview...</div>;
-  }
+  /* 
+  Removed early return to provide "instant" layout feel.
+  DashboardStats will now show skeletons during fetch.
+  */
 
   return (
     <div className="space-y-8">
@@ -87,7 +100,15 @@ export const Overview = () => {
         </button>
       </div>
 
-      <StatCardsGrid stats={stats} />
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+           {[...Array(4)].map((_, i) => (
+             <DashboardStatSkeleton key={i} />
+           ))}
+        </div>
+      ) : (
+        <StatCardsGrid stats={stats} />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
@@ -134,7 +155,7 @@ export const Overview = () => {
           </div>
           <div className="flex-1 p-6 space-y-6">
             {Array.isArray(feed) && feed.map((item, idx) => (
-              <motion.div
+              <m.div
                 key={item.id}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -155,7 +176,7 @@ export const Overview = () => {
                     {item.time}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
             {feed.length === 0 && <p className="text-center text-slate-400 py-4">No recent activity</p>}
           </div>

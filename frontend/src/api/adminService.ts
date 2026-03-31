@@ -17,7 +17,13 @@ import {
     Lesson,
     Batch,
     LiveSession,
-    QuizQuestion
+    QuizQuestion,
+    BlogCategory,
+    BlogPost,
+    BlogComment,
+    Coupon,
+    AdminInstallmentSchedule,
+    ServiceRequest
 } from '../utils/adminTypes';
 
 // Prefix for all admin endpoints
@@ -41,7 +47,9 @@ export const getAdminEnrollmentFeed = async () => {
 
 // --- Courses ---
 export const getAdminCourses = async (): Promise<Course[]> => {
-    const response = await api.get(`${ADMIN_BASE}/courses/`);
+    const response = await api.get(`${ADMIN_BASE}/courses/`, {
+        params: { _t: new Date().getTime() }
+    });
     return response.data;
 };
 
@@ -74,6 +82,17 @@ export const getAdminTickets = async (): Promise<SupportTicket[]> => {
 export const updateAdminTicketStatus = async (id: string, status: string): Promise<SupportTicket> => {
     const response = await api.patch(`${ADMIN_BASE}/tickets/${id}/`, { status });
     return response.data;
+};
+
+export const getAdminTicketDetail = async (id: string): Promise<SupportTicket> => {
+    const response = await api.get(`${ADMIN_BASE}/tickets/${id}/`);
+    return response.data;
+};
+
+export const replyToAdminTicket = async (id: string, replyData: FormData): Promise<void> => {
+    await api.post(`${ADMIN_BASE}/tickets/${id}/reply/`, replyData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
 };
 
 // --- Books ---
@@ -124,27 +143,28 @@ export const deleteAdminStudent = async (id: string): Promise<void> => {
 
 // --- Instructors ---
 export const getAdminInstructors = async (): Promise<Instructor[]> => {
-    const response = await api.get(`${ADMIN_BASE}/instructors/`);
-    return response.data;
-};
-
-export const getAdminInstructorProfiles = async (): Promise<Instructor[]> => {
     const response = await api.get(`${ADMIN_BASE}/catalog/instructors/`);
     return response.data;
 };
 
-export const createAdminInstructor = async (instructorData: Partial<Instructor>): Promise<Instructor> => {
-    const response = await api.post(`${ADMIN_BASE}/instructors/`, instructorData);
+export const createAdminInstructor = async (instructorData: any): Promise<Instructor> => {
+    const isFormData = instructorData instanceof FormData;
+    const response = await api.post(`${ADMIN_BASE}/catalog/instructors/`, instructorData, {
+        headers: isFormData ? { 'Content-Type': undefined } : {}
+    });
     return response.data;
 };
 
-export const updateAdminInstructor = async (id: string, instructorData: Partial<Instructor>): Promise<Instructor> => {
-    const response = await api.put(`${ADMIN_BASE}/instructors/${id}/`, instructorData);
+export const updateAdminInstructor = async (id: string, instructorData: any): Promise<Instructor> => {
+    const isFormData = instructorData instanceof FormData;
+    const response = await api.put(`${ADMIN_BASE}/catalog/instructors/${id}/`, instructorData, {
+        headers: isFormData ? { 'Content-Type': undefined } : {}
+    });
     return response.data;
 };
 
 export const deleteAdminInstructor = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/instructors/${id}/`);
+    await api.delete(`${ADMIN_BASE}/catalog/instructors/${id}/`);
 };
 
 // --- Orders ---
@@ -243,6 +263,11 @@ export const getAdminQuizAttempts = async (): Promise<QuizAttempt[]> => {
     return response.data;
 };
 
+export const getAdminQuizAttemptDetail = async (id: string): Promise<QuizAttempt> => {
+    const response = await api.get(`${ADMIN_BASE}/quiz-attempts/${id}/`);
+    return response.data;
+};
+
 export const deleteAdminQuizAttempt = async (id: string): Promise<void> => {
     await api.delete(`${ADMIN_BASE}/quiz-attempts/${id}/`);
 };
@@ -319,6 +344,11 @@ export const updateAdminBatch = async (batchId: string, batchData: any): Promise
     return response.data;
 };
 
+export const getAdminBatches = async (): Promise<Batch[]> => {
+    const response = await api.get(`${ADMIN_BASE}/batches/`);
+    return response.data;
+};
+
 export const deleteAdminBatch = async (batchId: string): Promise<void> => {
     await api.delete(`${ADMIN_BASE}/batches/${batchId}/`);
 };
@@ -344,7 +374,12 @@ export const deleteAdminEnrollment = async (id: string): Promise<void> => {
 
 // --- Quiz Questions ---
 export const getAdminQuizQuestions = async (lessonId: string): Promise<QuizQuestion[]> => {
-    const response = await api.get(`${ADMIN_BASE}/quiz-questions/`, { params: { lesson_id: lessonId } });
+    const response = await api.get(`${ADMIN_BASE}/quiz-questions/`, { 
+        params: { 
+            lesson_id: lessonId,
+            _t: new Date().getTime() // Cache busting
+        } 
+    });
     return response.data;
 };
 
@@ -368,22 +403,120 @@ export const deleteAdminQuizQuestion = async (id: string): Promise<void> => {
     await api.delete(`${ADMIN_BASE}/quiz-questions/${id}/`);
 };
 
+// --- Blog Categories ---
+export const getAdminBlogCategories = async (): Promise<BlogCategory[]> => {
+    const response = await api.get(`${ADMIN_BASE}/blog-categories/`);
+    return response.data;
+};
 
+export const createAdminBlogCategory = async (categoryData: Partial<BlogCategory>): Promise<BlogCategory> => {
+    const response = await api.post(`${ADMIN_BASE}/blog-categories/`, categoryData);
+    return response.data;
+};
+
+export const updateAdminBlogCategory = async (id: string, categoryData: Partial<BlogCategory>): Promise<BlogCategory> => {
+    const response = await api.put(`${ADMIN_BASE}/blog-categories/${id}/`, categoryData);
+    return response.data;
+};
+
+export const deleteAdminBlogCategory = async (id: string): Promise<void> => {
+    await api.delete(`${ADMIN_BASE}/blog-categories/${id}/`);
+};
+
+// --- Blogs ---
+export const getAdminBlogs = async (): Promise<BlogPost[]> => {
+    const response = await api.get(`${ADMIN_BASE}/blogs/`);
+    return response.data;
+};
+
+export const createAdminBlog = async (blogData: any): Promise<BlogPost> => {
+    const isFormData = blogData instanceof FormData;
+    const response = await api.post(`${ADMIN_BASE}/blogs/`, blogData, {
+        headers: isFormData ? { 'Content-Type': undefined } : {}
+    });
+    return response.data;
+};
+
+export const updateAdminBlog = async (id: string, blogData: any): Promise<BlogPost> => {
+    const isFormData = blogData instanceof FormData;
+    const response = await api.patch(`${ADMIN_BASE}/blogs/${id}/`, blogData, {
+        headers: isFormData ? { 'Content-Type': undefined } : {}
+    });
+    return response.data;
+};
+
+export const deleteAdminBlog = async (id: string): Promise<void> => {
+    await api.delete(`${ADMIN_BASE}/blogs/${id}/`);
+};
+
+// --- Blog Comments ---
+export const getAdminBlogComments = async (): Promise<BlogComment[]> => {
+    const response = await api.get(`${ADMIN_BASE}/blog-comments/`);
+    return response.data;
+};
+
+export const updateAdminBlogComment = async (id: string, commentData: Partial<BlogComment>): Promise<BlogComment> => {
+    const response = await api.put(`${ADMIN_BASE}/blog-comments/${id}/`, commentData);
+    return response.data;
+};
+
+export const deleteAdminBlogComment = async (id: string): Promise<void> => {
+    await api.delete(`${ADMIN_BASE}/blog-comments/${id}/`);
+};
+
+// --- Promo Codes ---
+export const getAdminCoupons = async (): Promise<Coupon[]> => {
+    const response = await api.get(`${ADMIN_BASE}/promo-codes/`);
+    return response.data;
+};
+
+export const createAdminCoupon = async (couponData: Partial<Coupon>): Promise<Coupon> => {
+    const response = await api.post(`${ADMIN_BASE}/promo-codes/`, couponData);
+    return response.data;
+};
+
+export const updateAdminCoupon = async (id: string, couponData: Partial<Coupon>): Promise<Coupon> => {
+    const response = await api.put(`${ADMIN_BASE}/promo-codes/${id}/`, couponData);
+    return response.data;
+};
+
+export const deleteAdminCoupon = async (id: string): Promise<void> => {
+    await api.delete(`${ADMIN_BASE}/promo-codes/${id}/`);
+};
+
+export const getOverdueInstallments = async (): Promise<AdminInstallmentSchedule[]> => {
+    const response = await api.get(`${ADMIN_BASE}/installments/overdue/`);
+    return response.data;
+};
+
+// --- Service Requests ---
+export const getAdminServiceRequests = async (): Promise<ServiceRequest[]> => {
+    const response = await api.get(`${ADMIN_BASE}/service-requests/`);
+    return response.data;
+};
+
+export const updateAdminServiceRequest = async (id: string, requestData: Partial<ServiceRequest>): Promise<ServiceRequest> => {
+    const response = await api.put(`${ADMIN_BASE}/service-requests/${id}/`, requestData);
+    return response.data;
+};
+
+export const deleteAdminServiceRequest = async (id: string): Promise<void> => {
+    await api.delete(`${ADMIN_BASE}/service-requests/${id}/`);
+};
 export const adminService = {
     getAdminStats,
     getRecentTransactions,
     getAdminCourses, createAdminCourse, updateAdminCourse, deleteAdminCourse,
-    getAdminTickets, updateAdminTicketStatus,
+    getAdminTickets, updateAdminTicketStatus, getAdminTicketDetail, replyToAdminTicket,
     getAdminBooks, createAdminBook, updateAdminBook, deleteAdminBook,
     getAdminStudents, createAdminStudent, updateAdminStudent, deleteAdminStudent,
     getAdminInstructors, createAdminInstructor, updateAdminInstructor, deleteAdminInstructor,
-    getAdminInstructorProfiles,
     getAdminOrders, updateAdminOrder, deleteAdminOrder,
     getAdminConsultations, updateAdminConsultation, deleteAdminConsultation,
     getAdminCourseCategories, createAdminCourseCategory, updateAdminCourseCategory, deleteAdminCourseCategory,
     getAdminBookCategories, createAdminBookCategory, updateAdminBookCategory, deleteAdminBookCategory,
     getAdminTicketCategories, createAdminTicketCategory, updateAdminTicketCategory, deleteAdminTicketCategory,
-    getAdminQuizAttempts, deleteAdminQuizAttempt,
+    getAdminQuizAttempts, getAdminQuizAttemptDetail, deleteAdminQuizAttempt,
     getAdminEnrollments, createAdminEnrollment, updateAdminEnrollment, deleteAdminEnrollment,
     getAdminEnrollmentFeed,
     getAdminCourseDetails,
@@ -391,7 +524,14 @@ export const adminService = {
     createAdminLesson, updateAdminLesson, deleteAdminLesson,
     createAdminBatch, updateAdminBatch, deleteAdminBatch,
     createAdminLiveSession, updateAdminLiveSession, deleteAdminLiveSession,
-    getAdminQuizQuestions, createAdminQuizQuestion, updateAdminQuizQuestion, deleteAdminQuizQuestion
+    getAdminQuizQuestions, createAdminQuizQuestion, updateAdminQuizQuestion, deleteAdminQuizQuestion,
+    getAdminBlogCategories, createAdminBlogCategory, updateAdminBlogCategory, deleteAdminBlogCategory,
+    getAdminBlogs, createAdminBlog, updateAdminBlog, deleteAdminBlog,
+    getAdminBlogComments, updateAdminBlogComment, deleteAdminBlogComment,
+    getAdminCoupons, createAdminCoupon, updateAdminCoupon, deleteAdminCoupon,
+    getAdminBatches,
+    getOverdueInstallments,
+    getAdminServiceRequests, updateAdminServiceRequest, deleteAdminServiceRequest
 };
 
 export default adminService;

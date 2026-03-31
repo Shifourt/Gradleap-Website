@@ -24,7 +24,10 @@ interface CartStore {
 
 const ensureArray = (data: any) => {
   if (Array.isArray(data)) return data;
-  if (data && Array.isArray(data.results)) return data.results;
+  if (data && typeof data === 'object') {
+    if (Array.isArray(data.results)) return data.results;
+    if (Array.isArray(data.data)) return data.data;
+  }
   return [];
 };
 
@@ -46,7 +49,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
     set({ isLoading: true });
     try {
       console.group("🛒 [useCartStore] Fetching Cart");
-      const res = await api.get('/order/cart/');
+      const res = await api.get('/order/cart/', { params: { _t: Date.now() } });
       console.log("Raw Response Data:", res.data);
 
       const extractedCart = ensureArray(res.data);
@@ -107,8 +110,9 @@ export const useCartStore = create<CartStore>((set, get) => ({
       set({ cart: newCart, isOpen: true });
     } catch (error: any) {
       console.error(`❌ [useCartStore] Add to cart failed:`, error.response?.data || error);
-      if (error.response?.status === 400) {
-        const syncRes = await api.get('/order/cart/');
+      if (error.response?.status === 400 || error.response?.status === 500) {
+        // If 400 (already in cart) or 500 (unexpected), force a fresh sync
+        const syncRes = await api.get('/order/cart/', { params: { _t: Date.now() } });
         set({ cart: ensureArray(syncRes.data), isOpen: true });
       }
     } finally {

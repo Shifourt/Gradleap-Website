@@ -28,10 +28,13 @@ const SupportDashboard = () => {
   });
   const [creating, setCreating] = useState(false);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (force = false) => {
+    setLoading(force ? false : true); // Don't show full loader if just refreshing after submit
     try {
-      const [ticketData, catData] = await Promise.all([getMyTickets(), getTicketCategories()]);
+      const [ticketData, catData] = await Promise.all([
+        getMyTickets(force), 
+        getTicketCategories()
+      ]);
 
       // 🚀 THE FIX: Use safeExtract here
       console.log("🎟️ Raw Ticket Data:", ticketData); // Check console to see structure
@@ -61,7 +64,7 @@ const SupportDashboard = () => {
         attachment: newTicket.file
       });
       setIsModalOpen(false);
-      fetchData(); // Refresh list
+      fetchData(true); // Force fresh data bypasses cache after creation
       setNewTicket({ subject: '', category: '', priority: 'MEDIUM', message: '', file: null });
     } catch (error) {
       alert("Failed to create ticket.");

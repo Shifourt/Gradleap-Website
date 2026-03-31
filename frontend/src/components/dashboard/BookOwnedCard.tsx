@@ -35,10 +35,29 @@ const BookOwnedCard = ({ book }: any) => {
   };
 
   const handleRead = () => {
-    if (bookDetails.preview_url && !bookDetails.file_url) {
-      window.open(bookDetails.preview_url, '_blank');
-    } else {
-      setShowReader(true);
+    setShowReader(true);
+  };
+
+  const handleDownload = async () => {
+    try {
+      const token = storage.getToken();
+      const response = await fetch(`${API_BASE_URL}/my-books/${enrollmentId}/download/`, {
+        headers: { 'Authorization': `Token ${token}` }
+      });
+      
+      if (!response.ok) throw new Error("Download failed");
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${bookDetails.title.replace(/\s+/g, '_')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("❌ Download error:", error);
+      alert("Failed to download book. Please try again.");
     }
   };
 
@@ -61,8 +80,9 @@ const BookOwnedCard = ({ book }: any) => {
         <div className="flex gap-5 mb-4">
           <div className="relative shrink-0 w-24 h-36">
             <img
-              src={getMediaUrl(bookDetails.thumbnail || bookDetails.image) || ''}
+              src={getMediaUrl(bookDetails.thumbnail || bookDetails.image) || null}
               alt={bookDetails.title}
+              loading="lazy"
               className="w-full h-full object-cover rounded-xl shadow-md bg-slate-200 dark:bg-slate-800"
             />
             {/* Badge: Shows Digital icon or Physical Package icon */}
@@ -84,12 +104,18 @@ const BookOwnedCard = ({ book }: any) => {
         {/* --- FOOTER ACTIONS --- */}
         <div className="mt-auto pt-4 border-t border-slate-50 dark:border-slate-800">
           {isDigital ? (
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2">
               <button
                 onClick={handleRead}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all active:scale-95"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary dark:hover:bg-primary dark:hover:text-white transition-all active:scale-95"
               >
-                <FileText size={14} /> Read Now
+                <FileText size={14} /> Read Online
+              </button>
+              <button
+                onClick={handleDownload}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 border border-slate-200 dark:border-slate-700"
+              >
+                <Download size={14} /> Download PDF
               </button>
             </div>
           ) : (

@@ -4,7 +4,8 @@ import { Loader2, Video, PlayCircle, Layers, } from "lucide-react";
 
 // API Services
 import { getCourseBySlug } from "../../api/courseService";
-import { getLiveSessionDetails } from "../../api/contentService";
+import { getLiveSessionDetails, updateLessonProgress, downloadCertificate } from "../../api/contentService";
+import { useNotification } from "../../components/NotificationContext";
 import VideoPlayer from "../../components/VideoPlayer";
 
 const LiveRecordingClasses = () => {
@@ -12,6 +13,7 @@ const LiveRecordingClasses = () => {
 
   const [course, setCourse] = useState<any>(null);
   const [loadingCourse, setLoadingCourse] = useState(true);
+  const { showNotification } = useNotification();
 
   const [activeSessionId, setActiveSessionId] = useState<number | null>(null);
   const [sessionDetail, setSessionDetail] = useState<any>(null);
@@ -61,6 +63,16 @@ const LiveRecordingClasses = () => {
 
     fetchSessionData();
   }, [activeSessionId]);
+
+  const handleDownloadCert = async () => {
+    if (!course?.id) return;
+    try {
+      showNotification("Generating your certificate...", "info");
+      await downloadCertificate(course.id, course.slug);
+    } catch (error) {
+      showNotification("Failed to download certificate. Please try again.", "error");
+    }
+  };
 
   console.log("🔍 LiveRecordingClasses - courseSlug:", courseSlug, "batchId URL param:", batchId);
   console.log("📦 Course State:", course);
@@ -131,6 +143,29 @@ const LiveRecordingClasses = () => {
             <Layers size={14} className="text-primary" /> Curriculum
           </h3>
           <p className="text-[10px] text-slate-500 font-bold mt-1 opacity-60">Recorded Live Classes</p>
+
+          {/* Progress & Certificate UI */}
+          <div className="mt-6 space-y-3 pt-6 border-t border-slate-800/50">
+            <div className="flex justify-between items-end">
+              <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Live Course Progress</span>
+              <span className="text-[10px] font-black text-primary">{course?.progress_percentage || 0}%</span>
+            </div>
+            <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-primary transition-all duration-500" 
+                style={{ width: `${course?.progress_percentage || 0}%` }}
+              />
+            </div>
+            
+            {course?.is_eligible_for_certificate && (
+              <button
+                onClick={handleDownloadCert}
+                className="w-full mt-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all active:scale-95"
+              >
+                Claim Certificate
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2">

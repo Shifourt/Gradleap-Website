@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { rowOneImages, rowTwoImages } from "@/src/utils/constants";
 import { ArrowRight, Zap } from 'lucide-react';
 
@@ -11,7 +11,7 @@ const LiveProgramsCarousel = () => {
 
     return (
       <div className="flex overflow-hidden mb-8 group">
-        <motion.div
+        <m.div
           className="flex gap-6 pr-6"
           initial={{ x: "-50%" }}
           animate={{ x: "0%" }}
@@ -31,6 +31,8 @@ const LiveProgramsCarousel = () => {
               <img 
                 src={src} 
                 alt="Live Program" 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110 group-hover/card:brightness-110" 
               />
               
@@ -43,7 +45,7 @@ const LiveProgramsCarousel = () => {
               <div className="absolute inset-0 border-2 border-primary/0 group-hover/card:border-primary/40 rounded-[2rem] transition-colors duration-500" />
             </div>
           ))}
-        </motion.div>
+        </m.div>
       </div>
     );
   };
@@ -54,14 +56,14 @@ const LiveProgramsCarousel = () => {
       {/* --- HEADER --- */}
       <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row items-end justify-between gap-8 relative z-20">
         <div className="max-w-2xl">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs mb-4"
           >
             <Zap size={14} /> Live In Action
-          </motion.div>
+          </m.div>
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter mb-6 leading-none">
             Inside the <span className="text-primary">Cohorts.</span>
           </h2>

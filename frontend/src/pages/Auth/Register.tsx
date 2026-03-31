@@ -42,12 +42,12 @@ const Register: React.FC = () => {
 
     try {
       const fullName = `${firstName} ${lastName}`;
-      // Sending phoneNumber as the primary username identifier
-      await register(phoneNumber, fullName, email, password);
+      // Sending data to register; backend will use email as username and store phone in profile
+      await register(fullName, phoneNumber, email, password);
 
-      // Navigate to OTP and pass phoneNumber so it verifies correctly
+      // Navigate to OTP and pass email as the primary account identifier
       navigate(ROUTES.VERIFYOTP, { 
-        state: { username: phoneNumber, email: email } 
+        state: { username: email, email: email } 
       });
       
     } catch (err: any) {
@@ -56,7 +56,7 @@ const Register: React.FC = () => {
 
       // ✅ FIX 1: Safely handle both String "False" and Boolean false
       if (detail && typeof detail === 'object' && (detail.is_active === "False" || detail.is_active === false)) {
-         navigate(ROUTES.VERIFYOTP, { state: { username: phoneNumber, email: email } });
+         navigate(ROUTES.VERIFYOTP, { state: { username: email, email: email } });
          return;
       }
 
@@ -139,14 +139,14 @@ const Register: React.FC = () => {
             {/* Phone Field */}
             <div className="space-y-1">
               <div className="relative">
-                <Phone className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${fieldErrors.username ? 'text-red-500' : 'text-slate-400'}`} size={18} />
+                <Phone className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${fieldErrors.phone ? 'text-red-500' : 'text-slate-400'}`} size={18} />
                 <input 
                   type="tel" placeholder="Phone Number" required 
-                  className={`w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 rounded-2xl outline-none text-sm font-bold dark:text-white transition-all ${fieldErrors.username ? 'border-red-500' : 'border-transparent focus:border-primary'}`}
-                  value={phoneNumber} onChange={(e) => handleInputChange(setPhoneNumber, 'username', e.target.value)} 
+                  className={`w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-800/50 border-2 rounded-2xl outline-none text-sm font-bold dark:text-white transition-all ${fieldErrors.phone ? 'border-red-500' : 'border-transparent focus:border-primary'}`}
+                  value={phoneNumber} onChange={(e) => handleInputChange(setPhoneNumber, 'phone', e.target.value)} 
                 />
               </div>
-              {fieldErrors.username && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.username}</p>}
+              {fieldErrors.phone && <p className="text-[10px] text-red-500 font-bold ml-2 uppercase">{fieldErrors.phone}</p>}
             </div>
 
             {/* Email Field */}

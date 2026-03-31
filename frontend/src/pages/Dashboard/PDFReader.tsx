@@ -8,7 +8,9 @@ import PDFBookmarks from '../../components/pdfReader/PDFBookmarks';
 import { storage } from '../../utils/storage';
 
 // Performance: Point to local worker
-pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+// Performance: Point to official CDN worker for version matches
+// Switch to UNPKG as Cloudflare is 404ing on specific .mjs versions
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -23,6 +25,8 @@ const PDFReader: React.FC<PDFReaderProps> = ({ file, title, onClose }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [scale, setScale] = useState(1.0);
+  const [error, setError] = useState<string | null>(null);
+  const [renderTimeout, setRenderTimeout] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showBookmarks, setShowBookmarks] = useState(false);
 
@@ -39,7 +43,17 @@ const PDFReader: React.FC<PDFReaderProps> = ({ file, title, onClose }) => {
   // Sync reading progress
   useEffect(() => {
     if (pageNumber > 1) storage.set(storageKey, pageNumber.toString());
-  }, [pageNumber, storageKey]);
+    
+    // 🐕 WATCHDOG: Detect blank page if no progress after 10s
+    const timer = setTimeout(() => {
+      if (!numPages && !isDownloadingToCache) {
+        console.warn("⚠️ PDF rendering timed out. Attempting fallback...");
+        setRenderTimeout(true);
+      }
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, [pageNumber, storageKey, numPages, isDownloadingToCache]);
 
   // --- THE MAGIC: BROWSER CACHE API LOGIC ---
   useEffect(() => {
@@ -97,9 +111,33 @@ const PDFReader: React.FC<PDFReaderProps> = ({ file, title, onClose }) => {
   }, [file]);
 
   // Handlers
-  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => setNumPages(numPages);
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    setError(null);
+    setRenderTimeout(false);
+  };
+
+  const onDocumentLoadError = (err: Error) => {
+    console.error("❌ Document load error:", err);
+    setError(err.message);
+    setRenderTimeout(true); // Trigger fallback view
+  };
   const changePage = (offset: number) => setPageNumber(prev => Math.min(Math.max(1, prev + offset), numPages || 1));
   const changeScale = (delta: number) => setScale(prev => Math.min(Math.max(0.4, prev + delta), 3.0));
+
+  // --- KEYBOARD NAVIGATION ---
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        changePage(-1);
+      } else if (e.key === 'ArrowRight') {
+        changePage(1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [numPages]); // We need numPages in closure for changePage to work correctly inside changePage update function if numPages changes, although setPageNumber uses a functional update. Actually, changePage uses setPageNumber functional update but relies on numPages from scope. Let's make sure it's up to date.
 
   const fitToWidth = () => {
     if (containerRef.current) {
@@ -204,13 +242,16 @@ const PDFReader: React.FC<PDFReaderProps> = ({ file, title, onClose }) => {
             </div>
           ) : (
             <Document
-              file={cachedPdf || file} // Use the local cached blob!
+              file={renderTimeout ? (file.url || file) : (cachedPdf || file)} // 🚀 FALLBACK TO RAW URL IF CACHE FAILS OR TIMEOUTS
               onLoadSuccess={onDocumentLoadSuccess}
+              onLoadError={onDocumentLoadError}
               options={options}
               loading={
                 <div className="flex flex-col items-center justify-center h-[70vh] gap-4">
                   <Loader2 className="animate-spin text-primary" size={48} />
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Rendering Pages...</p>
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+                    {renderTimeout ? 'Retrying Connection...' : 'Rendering Pages...'}
+                  </p>
                 </div>
               }
             >

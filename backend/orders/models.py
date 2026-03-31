@@ -3,6 +3,43 @@ from django.contrib.auth.models import User
 from courses.models import Course, Batch
 from books.models import Book
 
+class Coupon(models.Model):
+    DISCOUNT_TYPES = (
+        ('PERCENTAGE', 'Percentage'),
+        ('FIXED', 'Fixed Amount'),
+    )
+    code = models.CharField(max_length=50, unique=True)
+    discount_type = models.CharField(max_length=15, choices=DISCOUNT_TYPES, default='PERCENTAGE')
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2)
+    min_purchase = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    valid_from = models.DateTimeField()
+    valid_to = models.DateTimeField()
+    active = models.BooleanField(default=True)
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    times_used = models.PositiveIntegerField(default=0)
+    
+    # Specific items (optional)
+    courses = models.ManyToManyField(Course, blank=True, related_name='coupons')
+    books = models.ManyToManyField(Book, blank=True, related_name='coupons')
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.code} ({self.discount_value} {self.discount_type})"
+
+    def is_valid(self, user=None):
+        from django.utils import timezone
+        now = timezone.now()
+        if not self.active:
+            return False, "Coupon is inactive"
+        if now < self.valid_from:
+            return False, "Coupon is not yet valid"
+        if now > self.valid_to:
+            return False, "Coupon has expired"
+        if self.usage_limit and self.times_used >= self.usage_limit:
+            return False, "Coupon usage limit reached"
+        return True, ""
+
 class CartItem(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cart_items')
     item_type = models.CharField(max_length=20) # 'COURSE', 'BOOK', 'BATCH'
@@ -29,6 +66,8 @@ class Order(models.Model):
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    applied_coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
     transaction_id = models.CharField(max_length=100, blank=True, null=True)
     
@@ -40,6 +79,7 @@ class Order(models.Model):
     shipping_country = models.CharField(max_length=100, blank=True, null=True)
     shipping_phone = models.CharField(max_length=20, blank=True, null=True)
     payment_method = models.CharField(max_length=50, blank=True, null=True)
+    is_installment_plan = models.BooleanField(default=False)
     
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -58,8 +98,54 @@ class Enrollment(models.Model):
     book = models.ForeignKey(Book, on_delete=models.CASCADE, null=True, blank=True, related_name='enrollments')
     enrolled_at = models.DateTimeField(auto_now_add=True)
     order = models.ForeignKey(Order, on_delete=models.SET_NULL, null=True, blank=True)
-    
+    is_eligible_for_certificate = models.BooleanField(default=False)
     class Meta:
         # Django unique_together doesn't work well with multiple NULL columns
         # but for demonstration we'll rely on our logic to not create duplicates.
         pass
+
+    @property
+    def is_access_locked(self):
+        from django.utils import timezone
+        now = timezone.now()
+        # Any pending installment due before now locks access
+        return self.installments.filter(status='PENDING', due_date__lt=now).exists()
+
+    @property
+    def progress_percentage(self):
+        from courses.models import UserLessonProgress, Lesson
+        course = None
+        if self.course:
+            course = self.course
+        elif self.batch and self.batch.course:
+            course = self.batch.course
+            
+        if not course:
+            return 0
+            
+        total_lessons = Lesson.objects.filter(module__course=course).count()
+        if total_lessons == 0:
+            return 0
+            
+        completed_lessons = UserLessonProgress.objects.filter(
+            user=self.user,
+            lesson__module__course=course,
+            is_completed=True
+        ).count()
+        
+        return int((completed_lessons / total_lessons) * 100)
+
+class InstallmentSchedule(models.Model):
+    STATUS_CHOICES = (
+        ('PENDING', 'Pending'),
+        ('PAID', 'Paid'),
+    )
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name='installments')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    due_date = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
+    paid_at = models.DateTimeField(null=True, blank=True)
+    transaction_id = models.CharField(max_length=100, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.enrollment.user.username} - {self.amount} ({self.status})"

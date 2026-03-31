@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Hammer, MoveLeft, Terminal, Layout, Cpu } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,24 +18,24 @@ const UnderDevelopment: React.FC = () => {
       <div className="max-w-2xl w-full text-center relative z-10">
         
         {/* Animated Icon Header */}
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
           className="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl mb-8 relative"
         >
           <Hammer className="text-primary animate-bounce" size={40} />
-          <motion.div 
+          <m.div 
              animate={{ rotate: 360 }}
              transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
              className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white shadow-lg"
           >
             <Cpu size={14} />
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
 
         {/* Content */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
@@ -47,10 +47,10 @@ const UnderDevelopment: React.FC = () => {
           <p className="text-lg text-slate-500 dark:text-slate-400 font-medium mb-10 max-w-md mx-auto leading-relaxed">
             We're currently polishing this feature to ensure the best experience. Check back soon for something amazing!
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Status Board */}
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
@@ -67,17 +67,17 @@ const UnderDevelopment: React.FC = () => {
               <div className="text-slate-900 dark:text-white font-bold">{item.status}</div>
             </div>
           ))}
-        </motion.div>
+        </m.div>
 
         {/* Action Button */}
-        <motion.button
+        <m.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all"
         >
           <MoveLeft size={16} /> Go Back Home
-        </motion.button>
+        </m.button>
 
       </div>
     </div>

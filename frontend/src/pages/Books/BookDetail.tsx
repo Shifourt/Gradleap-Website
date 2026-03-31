@@ -3,13 +3,13 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Globe, ShieldCheck, CheckCircle,
   Loader2, BookOpen, ShoppingCart,
-  Check, Hash, Truck, Download
+  Check, Hash, Truck, Download, Eye
 } from 'lucide-react';
 import { bookService } from "../../api/bookService";
 import { useCartStore } from "../../store/useCartStore";
 import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { SmartImage } from "../../components/SmartImage";
 
 const BookDetail: React.FC = () => {
@@ -102,7 +102,7 @@ const BookDetail: React.FC = () => {
           {/* LEFT: Cover & Quick Info */}
           <div className="lg:col-span-4 w-full">
             <div className="sticky top-24 space-y-6 lg:space-y-8">
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="aspect-[3/4] rounded-[1.5rem] lg:rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group"
@@ -113,7 +113,7 @@ const BookDetail: React.FC = () => {
                   maxSizeKB={100}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-              </motion.div>
+              </m.div>
 
               <div className="grid grid-cols-2 gap-3 lg:gap-4">
                 {[
@@ -142,7 +142,7 @@ const BookDetail: React.FC = () => {
 
           {/* RIGHT: Content & Actions */}
           <div className="lg:col-span-8 w-full overflow-hidden">
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+            <m.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <div className="flex flex-wrap items-center gap-2 text-primary font-black text-[10px] uppercase tracking-widest mb-4">
                 <span className="bg-primary/10 px-3 py-1 rounded-full">{book.category?.name || "General"}</span>
                 <span className="w-1 h-1 rounded-full bg-slate-300 hidden sm:block"></span>
@@ -175,7 +175,7 @@ const BookDetail: React.FC = () => {
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
-                        ৳{book.discounted_price ? parseFloat(book.discounted_price).toLocaleString() : parseFloat(book.price || "0").toLocaleString()}
+                        ৳{book.is_discounted && book.discounted_price ? parseFloat(book.discounted_price).toLocaleString() : parseFloat(book.price || "0").toLocaleString()}
                       </span>
                       {book.is_discounted && book.price && (
                         <span className="text-lg lg:text-xl text-slate-400 line-through font-bold">৳{parseFloat(book.price).toLocaleString()}</span>
@@ -193,6 +193,14 @@ const BookDetail: React.FC = () => {
                       </button>
                     ) : (
                       <>
+                        {book.preview_url && (
+                          <button
+                            onClick={() => window.open(book.preview_url, '_blank')}
+                            className="w-full sm:w-auto px-6 py-4 lg:py-5 border-2 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-xl lg:rounded-2xl font-black uppercase text-[10px] lg:text-xs tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
+                          >
+                            <Eye size={18} /> Preview
+                          </button>
+                        )}
                         <button
                           onClick={handleAddToCart}
                           disabled={!book.is_in_stock}
@@ -257,7 +265,7 @@ const BookDetail: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </div>

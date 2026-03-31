@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { 
   Globe, ShieldCheck, 
   Zap, Compass, Languages, Plane 
@@ -56,7 +56,7 @@ const StudyAbroadPage = () => {
         </div>
 
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative z-10">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
@@ -91,10 +91,10 @@ const StudyAbroadPage = () => {
                  <span className="text-xs font-bold text-white">500+ Visa Success</span>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Hero Image / Card */}
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="relative"
@@ -107,7 +107,7 @@ const StudyAbroadPage = () => {
                />
                <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
                
-               <motion.div 
+               <m.div 
                  animate={{ y: [0, -12, 0] }}
                  transition={{ duration: 4, repeat: Infinity }}
                  className="absolute bottom-10 left-10 right-10 bg-white dark:bg-slate-900 p-6 rounded-3xl shadow-2xl flex items-center gap-4 border border-white/10"
@@ -119,9 +119,9 @@ const StudyAbroadPage = () => {
                    <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Recent Success</p>
                    <p className="text-slate-900 dark:text-white font-black">Monash University, Australia</p>
                  </div>
-               </motion.div>
+               </m.div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -135,7 +135,7 @@ const StudyAbroadPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {countries.map((country, idx) => (
-              <motion.div 
+              <m.div 
                 key={idx}
                 whileHover={{ y: -10, scale: 1.02 }}
                 className="bg-white dark:bg-slate-900 p-12 rounded-[3rem] border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center group cursor-pointer shadow-sm hover:shadow-2xl transition-all duration-500 relative overflow-hidden"
@@ -146,7 +146,7 @@ const StudyAbroadPage = () => {
                 {country.sub && (
                   <p className="text-xs font-bold text-slate-400 relative z-10 uppercase tracking-widest">{country.sub}</p>
                 )}
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -172,7 +172,7 @@ const StudyAbroadPage = () => {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {steps.map((step, idx) => (
-              <motion.div 
+              <m.div 
                 key={idx}
                 className="p-8 bg-white/5 rounded-[2.5rem] border border-white/10 hover:border-primary/50 transition-colors group"
               >
@@ -182,7 +182,7 @@ const StudyAbroadPage = () => {
                 <span className="text-slate-700 font-black text-4xl block mb-2">{step.id}</span>
                 <h3 className="text-xl font-bold text-white mb-4 leading-tight">{step.title}</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">{step.desc}</p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -190,7 +190,7 @@ const StudyAbroadPage = () => {
 
       {/* ================= FINAL CALL TO ACTION ================= */}
       <section className="py-32 px-6 bg-white dark:bg-slate-950">
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           className="max-w-6xl mx-auto bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[3rem] p-12 md:p-24 text-center relative overflow-hidden shadow-2xl shadow-blue-500/20"
@@ -212,7 +212,7 @@ const StudyAbroadPage = () => {
               </button>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </section>
 
     </div>

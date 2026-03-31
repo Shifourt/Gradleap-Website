@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw, LogIn } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw, LogIn, Mail } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import api from '../../api/axios';
 import { storage, STORAGE_KEYS } from '../../utils/storage';
@@ -14,6 +14,7 @@ const PaymentVerification: React.FC = () => {
   const [status, setStatus] = useState<'success' | 'failed' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [isAuthError, setIsAuthError] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
 
   const hasVerified = useRef(false);
   const clearCart = useCartStore((state) => state.clearCart);
@@ -64,6 +65,7 @@ const PaymentVerification: React.FC = () => {
         if (res.data.status === 'success') {
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
+          setIsGuest(!!res.data.is_guest);
           setStatus('success');
         } else {
           setStatus('failed');
@@ -113,8 +115,24 @@ const PaymentVerification: React.FC = () => {
           <div className="flex flex-col items-center animate-in zoom-in-95">
             <CheckCircle2 className="text-emerald-500 mb-6" size={48} />
             <h2 className="text-3xl font-black dark:text-white mb-2">Payment Successful!</h2>
-            <button onClick={() => navigate('/dashboard')} className="w-full mt-6 bg-emerald-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2">
-              Go to Dashboard <ArrowRight size={16} />
+            
+            {isGuest ? (
+              <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-6 rounded-3xl mt-4 text-left">
+                <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 font-bold mb-2">
+                  <Mail size={18} />
+                  <span>Account Created</span>
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+                  We've sent an email to your inbox with your **temporary password**. 
+                  Please check your mail (and spam folder) to log in and access your content.
+                </p>
+              </div>
+            ) : (
+                <p className="text-slate-500 text-sm font-medium mb-4">Your order has been processed successfully.</p>
+            )}
+
+            <button onClick={() => navigate(isGuest ? '/login' : '/dashboard')} className="w-full mt-8 bg-emerald-500 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 hover:bg-slate-900 transition-all">
+              {isGuest ? 'Proceed to Login' : 'Go to Dashboard'} <ArrowRight size={16} />
             </button>
           </div>
         )}

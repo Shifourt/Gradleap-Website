@@ -13,6 +13,7 @@ export interface LessonContent {
   content?: string;
   order: number;
   is_locked?: boolean;
+  is_completed?: boolean;
   // 🚀 NEW QUIZ FIELDS
   quiz_duration?: number;
   quiz_pass_percentage?: number;
@@ -198,6 +199,52 @@ export const submitQuizAnswers = async (lessonId: number | string, answers: Reco
     return response.data;
   } catch (error) {
     console.error(`❌ [ContentService] Failed to submit quiz`, error);
+    throw error;
+  }
+};
+
+/**
+ * 7. UPDATE LESSON PROGRESS
+ */
+export const updateLessonProgress = async (lessonId: number | string, isCompleted: boolean = true) => {
+  console.log(`🆙 [ContentService] Updating Progress for Lesson: ${lessonId} -> ${isCompleted}`);
+  try {
+    const response = await api.post('/progress/update/', {
+      lesson_id: lessonId,
+      is_completed: isCompleted
+    }, {
+      headers: getAuthHeaders(),
+    });
+    return response.data;
+  } catch (error) {
+    console.error(`❌ [ContentService] Failed to update progress`, error);
+    throw error;
+  }
+};
+
+/**
+ * 8. DOWNLOAD CERTIFICATE
+ */
+export const downloadCertificate = async (courseId: number | string, courseSlug: string) => {
+  console.log(`🎓 [ContentService] Downloading Certificate for Course ID: ${courseId}`);
+  try {
+    const response = await api.get(`/courses/${courseId}/certificate/`, {
+      headers: getAuthHeaders(),
+      responseType: 'blob',
+    });
+
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Certificate_${courseSlug}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.parentNode?.removeChild(link);
+    window.URL.revokeObjectURL(url);
+    
+    return true;
+  } catch (error) {
+    console.error(`❌ [ContentService] Failed to download certificate`, error);
     throw error;
   }
 };

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const FloatingCode = () => {
   // We use standard colors for Dark Mode, but slightly darker shades for Light Mode so they are readable on white
@@ -16,7 +16,7 @@ const FloatingCode = () => {
   return (
     // Positioned absolutely to the right, centered vertically
     <div className="absolute hidden md:block right-0 top-1/2 -translate-y-1/2 w-[50%] h-[60%] pointer-events-none z-0">
-      <motion.div
+      <m.div
         animate={{ y: [0, -15, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         className="absolute right-[5%] top-[15%]"
@@ -42,7 +42,7 @@ const FloatingCode = () => {
           {/* Code Body */}
           <div className="p-5 font-mono text-sm leading-6">
             {codeLines.map((line, i) => (
-              <motion.div
+              <m.div
                 key={i}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -53,11 +53,11 @@ const FloatingCode = () => {
                 <span className="text-slate-300 dark:text-slate-700 w-4 text-right select-none">{line.label}</span>
                 {/* Code Text */}
                 <span className={`${line.color} font-medium transition-colors duration-300`}>{line.text}</span>
-              </motion.div>
+              </m.div>
             ))}
             
             {/* Blinking Cursor */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 1, 0] }}
               transition={{ duration: 1, repeat: Infinity, delay: 2.5 }}
@@ -65,7 +65,7 @@ const FloatingCode = () => {
             />
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 };

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .certificate-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background-color: #fff;
+            color: #1a1a1a;
+            border: 20px solid #4f46e5; /* Primary color border as placeholder */
+        }
+        .content {
+            text-align: center;
+            padding-top: 100px;
+        }
+        .school-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 20px;
+        }
+        .title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+        .student-name {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            text-decoration: underline;
+        }
+        .course-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 40px;
+        }
+        .footer {
+            position: absolute;
+            bottom: 60px;
+            width: 100%;
+            padding: 0 80px;
+        }
+        .footer-item {
+            display: inline-block;
+            width: 45%;
+            text-align: center;
+        }
+        .signature {
+            border-top: 2px solid #ccc;
+            padding-top: 10px;
+            font-size: 14px;
+        }
+        .cert-id {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            font-size: 10px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="content">
+            <div class="school-name">GradLeap Learning Management System</div>
+            <div class="title">Certificate of Completion</div>
+            <div class="subtitle">This is to certify that</div>
+            <div class="student-name">{{ student_name }}</div>
+            <div class="subtitle">has successfully completed all requirements for the course</div>
+            <div class="course-name">{{ course_title }}</div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-item" style="float: left;">
+                <div class="signature">
+                    <strong>Date:</strong> {{ completion_date }}
+                </div>
+            </div>
+            <div class="footer-item" style="float: right;">
+                <div class="signature">
+                    <strong>Course Director:</strong> GradLeap Academy
+                </div>
+            </div>
+        </div>
+        
+        <div class="cert-id">
+            Verification ID: {{ certificate_id }}
+        </div>
+    </div>
+</body>
+</html>

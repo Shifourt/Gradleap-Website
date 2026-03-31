@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Briefcase, Building2, Quote, ExternalLink } from 'lucide-react';
 import { students, JobPlacementcategories } from '../../utils/constants';
 
@@ -22,13 +22,13 @@ const JobPlacementSection = () => {
         
         {/* --- Header --- */}
         <div className="text-center mb-16">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-widest mb-4"
           >
             <Briefcase size={14} /> Career Milestone
-          </motion.div>
+          </m.div>
           <h2 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
             Our Graduates <span className="text-primary underline decoration-primary/20">Work At</span>
           </h2>
@@ -55,13 +55,13 @@ const JobPlacementSection = () => {
         </div>
 
         {/* --- Success Grid --- */}
-        <motion.div 
+        <m.div 
           layout
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
         >
           <AnimatePresence mode='popLayout'>
             {filteredStudents.map((student) => (
-              <motion.div
+              <m.div
                 layout
                 key={student.id}
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -132,14 +132,14 @@ const JobPlacementSection = () => {
                 <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
                   <Quote className="text-primary/20 w-8 h-8" />
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
 
         {/* Empty State Handle */}
         {filteredStudents.length === 0 && (
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="text-center py-20 flex flex-col items-center gap-4"
@@ -148,7 +148,7 @@ const JobPlacementSection = () => {
               <Briefcase size={32} />
             </div>
             <p className="text-slate-500 font-bold">No placements found for this category yet.</p>
-          </motion.div>
+          </m.div>
         )}
 
       </div>

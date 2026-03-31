@@ -25,6 +25,7 @@ const VerifyOtp: React.FC = () => {
 
   const username = location.state?.username || '';
   const email = location.state?.email || '';
+  const remember = location.state?.remember ?? true;
 
   // 1. Initial Load & LocalStorage Sync
   useEffect(() => {
@@ -70,7 +71,7 @@ const VerifyOtp: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await verifyOtp(username, otp);
+      await verifyOtp(username, otp, remember);
 
       // Clear limits on successful verification
       storage.remove(`otp_attempts_${username}`);

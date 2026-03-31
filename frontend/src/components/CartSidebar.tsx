@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { 
   X, ShoppingBag, Trash2, ArrowRight, CreditCard, Users, 
   Radio, PlayCircle, Book 
@@ -66,14 +66,14 @@ const CartSidebar = () => {
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => typeof setIsOpen === 'function' && setIsOpen(false)}
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[999]"
           />
 
           {/* Sidebar Panel */}
-          <motion.div 
+          <m.div 
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             /* 🛠️ THE FIX: Added overflow-y-auto to the MAIN wrapper so the whole thing scrolls together */
@@ -229,7 +229,7 @@ const CartSidebar = () => {
                 </button>
               </div>
             )}
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

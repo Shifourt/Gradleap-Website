@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   Microscope, FileText, BarChart, PenTool,
   BookOpen, Search, Layers, CheckCircle2,
@@ -90,7 +90,7 @@ const ResearchPage = () => {
         </div>
 
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative z-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
@@ -116,10 +116,10 @@ const ResearchPage = () => {
                 Start Researching <Microscope size={20} />
               </Link>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Hero Image / Card */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className="relative"
@@ -132,7 +132,7 @@ const ResearchPage = () => {
               />
               <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -149,7 +149,7 @@ const ResearchPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((item, idx) => (
-              <motion.div
+              <m.div
                 key={idx}
                 whileHover={{ y: -10, scale: 1.02 }}
                 className="bg-white dark:bg-slate-900 p-10 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 flex flex-col items-start group cursor-pointer shadow-sm hover:shadow-2xl transition-all duration-500 relative overflow-hidden"
@@ -164,7 +164,7 @@ const ResearchPage = () => {
                 <p className="text-sm font-medium text-slate-500 relative z-10 leading-relaxed">
                   {item.desc}
                 </p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -190,7 +190,7 @@ const ResearchPage = () => {
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {steps.map((step, idx) => (
-              <motion.div
+              <m.div
                 key={idx}
                 className="p-8 bg-white/5 rounded-[2.5rem] border border-white/10 hover:border-emerald-500/50 transition-colors group"
               >
@@ -200,7 +200,7 @@ const ResearchPage = () => {
                 <span className="text-slate-700 font-black text-4xl block mb-2">{step.id}</span>
                 <h3 className="text-xl font-bold text-white mb-4 leading-tight">{step.title}</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">{step.desc}</p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -208,7 +208,7 @@ const ResearchPage = () => {
 
       {/* ================= CTA SECTION ================= */}
       <section className="py-32 px-6 bg-white dark:bg-slate-950">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           className="max-w-6xl mx-auto bg-gradient-to-br from-slate-900 to-slate-800 rounded-[3rem] p-12 md:p-24 text-center relative overflow-hidden shadow-2xl"
@@ -230,7 +230,7 @@ const ResearchPage = () => {
               </button>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </section>
 
     </div>

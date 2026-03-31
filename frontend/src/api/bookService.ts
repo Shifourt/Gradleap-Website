@@ -1,28 +1,24 @@
-import axios from 'axios';
+import api from './axios';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const bookService = {
   getAllBooks: async (params = {}) => {
-    const response = await axios.get(`${API_URL}/books/`, { params });
-    // ✅ FIX: Check if .results exists (paginated), otherwise return the data itself (array)
+    const response = await api.get('/books/', { params });
     return response.data.results || response.data;
   },
 
   getCategories: async () => {
-    const response = await axios.get(`${API_URL}/book-categories/`);
+    const response = await api.get('/book-categories/');
     return response.data;
   },
 
-  getBookBySlug: async (slug) => {
+  getBookBySlug: async (slug: string) => {
     try {
-      const response = await axios.get(`${API_URL}/books/${slug}/`);
+      const response = await api.get(`/books/${slug}/`);
       return response.data;
     } catch (error) {
-      console.warn("Detail endpoint failed, falling back to list filter:", error);
-      const response = await axios.get(`${API_URL}/books/`);
-      
-      // ✅ FIX: Consistent data handling for fallback
+      const response = await api.get('/books/');
       const data = response.data;
       const books = data.results || data;
       

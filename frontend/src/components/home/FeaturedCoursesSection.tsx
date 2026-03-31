@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 import { getCourses } from '../../api/courseService'; 
 import CourseCard from '../../components/CourseCard';
+import { CourseCardSkeleton } from '../../components/shared/skeletons/CourseCardSkeleton';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import { useAuth } from '../../context/AuthContext';
@@ -14,9 +15,12 @@ const FeaturedCoursesSection = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // ✅ Fetch user ownership data
+  // ✅ Only fetch ownership if user is logged in
   const { user } = useAuth();
-  const { recordedCourses, liveCourses } = useEnrolledCourses(user);
+  const enrollmentData = useEnrolledCourses(user?.id ? user : null);
+  const recordedCourses = user ? enrollmentData.recordedCourses : [];
+  const liveCourses = user ? enrollmentData.liveCourses : [];
+  const enrollmentLoading = user ? enrollmentData.loading : false;
 
   // 1. Fetch ALL real data first
   useEffect(() => {
@@ -84,13 +88,13 @@ const FeaturedCoursesSection = () => {
         
         {/* --- Header --- */}
         <div className="flex flex-col items-center text-center mb-16">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-[0.2em] mb-6 border border-primary/10"
           >
             <Sparkles size={14} /> Knowledge Hub
-          </motion.div>
+          </m.div>
           
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-10 tracking-tight">
             Transform your <br />
@@ -135,16 +139,17 @@ const FeaturedCoursesSection = () => {
 
         {/* --- Loading State --- */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="animate-spin text-primary mb-4" size={40} />
-            <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Syncing Catalog...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <CourseCardSkeleton key={i} />
+            ))}
           </div>
         ) : (
           <>
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <AnimatePresence mode='popLayout'>
                 {filteredCourses.map((course) => (
-                  <motion.div
+                  <m.div
                     layout
                     key={course.id}
                     initial={{ opacity: 0, scale: 0.9 }}
@@ -158,19 +163,19 @@ const FeaturedCoursesSection = () => {
                       enrolledCourses={recordedCourses}
                       enrolledBatches={liveCourses}
                     />
-                  </motion.div>
+                  </m.div>
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </m.div>
 
             {filteredCourses.length === 0 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-32">
+              <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-32">
                 <div className="bg-slate-100 dark:bg-slate-900 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6">
                   <Search size={32} className="text-slate-400" />
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2">No Courses Found</h3>
                 <p className="text-slate-500 font-medium">Try a different category or you've unlocked everything here!</p>
-              </motion.div>
+              </m.div>
             )}
           </>
         )}

@@ -10,54 +10,68 @@ export const storage = {
     // Generic string getter/setter
     get: (key: string): string | null => {
         try {
-            return localStorage.getItem(key);
+            return localStorage.getItem(key) || sessionStorage.getItem(key);
         } catch {
             return null;
         }
     },
 
-    set: (key: string, value: string): void => {
+    set: (key: string, value: string, persistent: boolean = true): void => {
         try {
-            localStorage.setItem(key, value);
+            if (persistent) {
+                localStorage.setItem(key, value);
+                sessionStorage.removeItem(key);
+            } else {
+                sessionStorage.setItem(key, value);
+                localStorage.removeItem(key);
+            }
         } catch (e) {
-            console.error(`Error saving to localStorage for key ${key}`, e);
+            console.error(`Error saving to storage for key ${key}`, e);
         }
     },
 
     remove: (key: string): void => {
         try {
             localStorage.removeItem(key);
+            sessionStorage.removeItem(key);
         } catch (e) {
-            console.error(`Error removing from localStorage for key ${key}`, e);
+            console.error(`Error removing from storage for key ${key}`, e);
         }
     },
 
     // Generic JSON object getter/setter
     getJSON: <T>(key: string, fallback: T): T => {
         try {
-            const item = localStorage.getItem(key);
+            const item = localStorage.getItem(key) || sessionStorage.getItem(key);
             return item ? JSON.parse(item) : fallback;
         } catch {
             return fallback;
         }
     },
 
-    setJSON: <T>(key: string, value: T): void => {
+    setJSON: <T>(key: string, value: T, persistent: boolean = true): void => {
         try {
-            localStorage.setItem(key, JSON.stringify(value));
+            const stringValue = JSON.stringify(value);
+            if (persistent) {
+                localStorage.setItem(key, stringValue);
+                sessionStorage.removeItem(key);
+            } else {
+                sessionStorage.setItem(key, stringValue);
+                localStorage.removeItem(key);
+            }
         } catch (e) {
-            console.error(`Error saving JSON to localStorage for key ${key}`, e);
+            console.error(`Error saving JSON to storage for key ${key}`, e);
         }
     },
 
     // Token specifics
     getToken: () => storage.get(STORAGE_KEYS.AUTH_TOKEN),
-    setToken: (token: string) => storage.set(STORAGE_KEYS.AUTH_TOKEN, token),
+    setToken: (token: string, persistent: boolean = true) => storage.set(STORAGE_KEYS.AUTH_TOKEN, token, persistent),
     removeToken: () => storage.remove(STORAGE_KEYS.AUTH_TOKEN),
 
     // User specifics
     getUser: <T>() => storage.getJSON<T | null>(STORAGE_KEYS.USER, null),
-    setUser: <T>(user: T) => storage.setJSON(STORAGE_KEYS.USER, user),
+    setUser: <T>(user: T, persistent: boolean = true) => storage.setJSON(STORAGE_KEYS.USER, user, persistent),
     removeUser: () => storage.remove(STORAGE_KEYS.USER),
 
     // App settings/state specific

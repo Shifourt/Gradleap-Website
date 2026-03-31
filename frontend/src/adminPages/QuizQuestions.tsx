@@ -1,24 +1,24 @@
 import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import {
     getAdminQuizQuestions,
     createAdminQuizQuestion,
     updateAdminQuizQuestion,
-    deleteAdminQuizQuestion,
-    getAdminCourseDetails
+    deleteAdminQuizQuestion
 } from '../api/adminService';
 import { QuizQuestion, Lesson } from '../utils/adminTypes';
 import {
     Plus, Trash2, Edit, ChevronLeft,
     Image as ImageIcon, CheckCircle, XCircle,
-    GripVertical, HelpCircle, Save, X, Sparkles
+    HelpCircle, Save, X, Sparkles
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useNotification } from '../components/NotificationContext';
 
 export const QuizQuestions = () => {
+    const { showNotification } = useNotification();
     const { id: lessonId } = useParams<{ id: string }>();
     const [questions, setQuestions] = useState<QuizQuestion[]>([]);
-    const [lesson, setLesson] = useState<Lesson | null>(null);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,12 +46,9 @@ export const QuizQuestions = () => {
         try {
             const qs = await getAdminQuizQuestions(lessonId!);
             setQuestions(qs);
-            // We might need to fetch lesson details specifically, 
-            // but for now let's hope we can get it from somewhere or just use ID.
-            // Actually, adminService doesn't have getLesson, but we can get it via course details if needed.
-            // For now, let's just use the ID in the header.
         } catch (error) {
             console.error("Failed to fetch questions:", error);
+            showNotification("Failed to fetch questions", "error");
         } finally {
             setLoading(false);
         }
@@ -101,10 +98,7 @@ export const QuizQuestions = () => {
         const oldVal = formData.options[index];
         const newOptions = [...formData.options];
         newOptions[index] = value;
-
-        // Update correct answers if they contained the old value
         const newCorrect = formData.correct_answers.map(ans => ans === oldVal ? value : ans);
-
         setFormData(prev => ({ ...prev, options: newOptions, correct_answers: newCorrect }));
     };
 
@@ -137,15 +131,21 @@ export const QuizQuestions = () => {
             if (formData.image) data.append('image', formData.image);
 
             if (editingQuestion) {
-                await updateAdminQuizQuestion(editingQuestion.id, data);
+                const updated = await updateAdminQuizQuestion(editingQuestion.id, data);
+                setQuestions(prev => prev.map(q => q.id === updated.id ? updated : q));
+                showNotification("Question updated successfully", "success");
             } else {
-                await createAdminQuizQuestion(data);
+                const created = await createAdminQuizQuestion(data);
+                setQuestions(prev => [...prev, created]);
+                showNotification("Question created successfully", "success");
             }
 
             setIsModalOpen(false);
+            // Optionally still fetch to ensure server-side order/logic is synced
             fetchData();
         } catch (error) {
             console.error(error);
+            showNotification("Failed to save question", "error");
         } finally {
             setIsSubmitting(false);
         }
@@ -156,8 +156,10 @@ export const QuizQuestions = () => {
             try {
                 await deleteAdminQuizQuestion(id);
                 fetchData();
+                showNotification("Question deleted successfully", "success");
             } catch (error) {
                 console.error(error);
+                showNotification("Failed to delete question", "error");
             }
         }
     };
@@ -165,8 +167,7 @@ export const QuizQuestions = () => {
     if (loading) return <div className="p-8 flex justify-center"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div></div>;
 
     return (
-        <div className="space-y-6 animate-in fade-in duration-500">
-            {/* Header */}
+        <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <button onClick={() => window.history.back()} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
@@ -174,7 +175,7 @@ export const QuizQuestions = () => {
                     </button>
                     <div>
                         <h1 className="text-2xl font-black text-slate-900">Manage Questions</h1>
-                        <p className="text-sm text-slate-500">Quiz ID: {lessonId}</p>
+                        <p className="text-sm text-slate-500 uppercase tracking-widest font-black opacity-50">Quiz ID: {lessonId}</p>
                     </div>
                 </div>
                 <button
@@ -185,7 +186,6 @@ export const QuizQuestions = () => {
                 </button>
             </div>
 
-            {/* Questions List */}
             <div className="space-y-4">
                 {questions.length === 0 ? (
                     <div className="text-center py-20 bg-white border-2 border-dashed border-slate-200 rounded-3xl">
@@ -211,7 +211,6 @@ export const QuizQuestions = () => {
                                         </span>
                                     </div>
                                     <h3 className="text-lg font-bold text-slate-900 mb-4">{q.question}</h3>
-
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         {q.options.map((opt, i) => (
                                             <div key={i} className={`p-3 rounded-xl border flex items-center gap-3 ${q.correct_answers.includes(opt)
@@ -223,13 +222,6 @@ export const QuizQuestions = () => {
                                             </div>
                                         ))}
                                     </div>
-
-                                    {q.description && (
-                                        <div className="mt-4 p-4 bg-amber-50/50 rounded-xl border border-amber-100/50 text-xs text-amber-800 leading-relaxed italic">
-                                            <Sparkles className="w-3 h-3 inline-block mr-2 mb-0.5" />
-                                            <strong>Explanation:</strong> {q.description}
-                                        </div>
-                                    )}
                                 </div>
                                 <div className="flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all">
                                     <button onClick={() => handleOpenModal(q)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"><Edit className="w-4 h-4" /></button>
@@ -241,194 +233,83 @@ export const QuizQuestions = () => {
                 )}
             </div>
 
-            {/* Modal */}
-            <AnimatePresence>
-                {isModalOpen && (
-                    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-                        >
-                            <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                                <div>
-                                    <h3 className="text-xl font-black text-slate-900">{editingQuestion ? 'Edit Question' : 'Add New Question'}</h3>
-                                    <p className="text-xs text-slate-500 mt-1 uppercase tracking-widest font-black">Configure your assessment criteria</p>
-                                </div>
-                                <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-white rounded-xl transition-all"><X className="w-6 h-6 text-slate-400" /></button>
+            {isModalOpen && ReactDOM.createPortal(
+                <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 isolate">
+                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" onClick={() => setIsModalOpen(false)} />
+                    <div className="relative bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] z-[100001] opacity-100 visible">
+                        <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <div>
+                                <h3 className="text-xl font-black text-slate-900">{editingQuestion ? 'Edit Question' : 'Add New Question'}</h3>
+                                <p className="text-xs text-slate-500 mt-1 uppercase tracking-widest font-black">Configure your assessment criteria</p>
                             </div>
+                            <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-white rounded-xl transition-all"><X className="w-6 h-6 text-slate-400" /></button>
+                        </div>
 
-                            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-hide">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Question Type */}
-                                    <div className="col-span-2">
-                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Question Type</label>
-                                        <div className="grid grid-cols-3 gap-3">
-                                            {[
-                                                { label: 'Single Choice', value: 'SINGLE' },
-                                                { label: 'Multiple Choice', value: 'MULTIPLE' },
-                                                { label: 'True / False', value: 'TRUE_FALSE' }
-                                            ].map((t) => (
-                                                <button
-                                                    key={t.value}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        const newType = t.value as any;
-                                                        let newOptions = formData.options;
-                                                        if (newType === 'TRUE_FALSE') newOptions = ['True', 'False'];
-                                                        setFormData({ ...formData, type: newType, options: newOptions, correct_answers: [] });
-                                                    }}
-                                                    className={`py-3 rounded-2xl border text-xs font-black uppercase tracking-widest transition-all ${formData.type === t.value
-                                                            ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/20'
-                                                            : 'bg-white border-slate-200 text-slate-400 hover:border-blue-200'
-                                                        }`}
-                                                >
-                                                    {t.label}
-                                                </button>
-                                            ))}
-                                        </div>
+                        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-hide">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="col-span-2">
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Question Type</label>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {['SINGLE', 'MULTIPLE', 'TRUE_FALSE'].map((t) => (
+                                            <button
+                                                key={t}
+                                                type="button"
+                                                onClick={() => {
+                                                    const newType = t as any;
+                                                    let newOptions = formData.options;
+                                                    if (newType === 'TRUE_FALSE') newOptions = ['True', 'False'];
+                                                    setFormData({ ...formData, type: newType, options: newOptions, correct_answers: [] });
+                                                }}
+                                                className={`py-3 rounded-2xl border text-[10px] font-black uppercase tracking-widest transition-all ${formData.type === t
+                                                        ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/20'
+                                                        : 'bg-white border-slate-200 text-slate-400 hover:border-blue-200'
+                                                    }`}
+                                            >
+                                                {t.replace('_', ' ')}
+                                            </button>
+                                        ))}
                                     </div>
-
-                                    {/* Question Text */}
-                                    <div className="col-span-2">
-                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Question Text</label>
-                                        <textarea
-                                            required
-                                            value={formData.question}
-                                            onChange={e => setFormData({ ...formData, question: e.target.value })}
-                                            className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 font-bold transition-all min-h-[100px]"
-                                            placeholder="What is the main purpose of..."
-                                        />
-                                    </div>
-
-                                    {/* Description */}
-                                    <div className="col-span-1">
-                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Explanation (Optional)</label>
-                                        <textarea
-                                            value={formData.description}
-                                            onChange={e => setFormData({ ...formData, description: e.target.value })}
-                                            className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 font-bold transition-all min-h-[120px]"
-                                            placeholder="This is shown after the student answers..."
-                                        />
-                                    </div>
-
-                                    {/* Image & Points */}
-                                    <div className="col-span-1 space-y-4">
-                                        <div>
-                                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Image Content (Optional)</label>
-                                            <div className="relative group overflow-hidden bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center hover:bg-slate-100 hover:border-blue-300 transition-all cursor-pointer">
-                                                <input
-                                                    type="file"
-                                                    onChange={e => setFormData({ ...formData, image: e.target.files?.[0] || null })}
-                                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                                />
-                                                <ImageIcon className="w-8 h-8 text-slate-300 mx-auto mb-2 group-hover:text-blue-500 transition-colors" />
-                                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                                                    {formData.image ? formData.image.name : 'Click to upload image'}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Points</label>
-                                                <input
-                                                    type="number"
-                                                    value={formData.point}
-                                                    onChange={e => setFormData({ ...formData, point: parseInt(e.target.value) })}
-                                                    className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Order</label>
-                                                <input
-                                                    type="number"
-                                                    value={formData.order}
-                                                    onChange={e => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                                                    className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Options Section */}
-                                    <div className="col-span-2">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Answers & Options</label>
-                                            {formData.type !== 'TRUE_FALSE' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={handleAddOption}
-                                                    className="text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
-                                                >
-                                                    <Plus className="w-3 h-3" /> Add Option
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            {formData.options.map((opt, i) => (
-                                                <div key={i} className="flex gap-3 group">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => toggleCorrectAnswer(opt)}
-                                                        className={`w-12 h-12 rounded-xl flex items-center justify-center border-2 transition-all ${formData.correct_answers.includes(opt)
-                                                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                                                                : 'bg-white border-slate-200 text-slate-300 hover:border-emerald-200'
-                                                            }`}
-                                                    >
-                                                        <CheckCircle className="w-6 h-6" />
-                                                    </button>
-                                                    <input
-                                                        required
-                                                        disabled={formData.type === 'TRUE_FALSE'}
-                                                        value={opt}
-                                                        onChange={e => handleOptionChange(i, e.target.value)}
-                                                        className="flex-1 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 font-bold transition-all"
-                                                        placeholder={`Option ${i + 1}`}
-                                                    />
-                                                    {formData.options.length > 2 && formData.type !== 'TRUE_FALSE' && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleRemoveOption(i)}
-                                                            className="p-3 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
-                                                        >
-                                                            <Trash2 className="w-5 h-5" />
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {formData.correct_answers.length === 0 && (
-                                            <p className="text-[10px] font-bold text-rose-500 mt-2 flex items-center gap-1 uppercase tracking-wider">
-                                                <XCircle className="w-3 h-3" /> Please select at least one correct answer
-                                            </p>
+                                </div>
+                                <div className="col-span-2">
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Question Text</label>
+                                    <textarea required value={formData.question} onChange={e => setFormData({ ...formData, question: e.target.value })} className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-blue-500 font-bold transition-all min-h-[100px] text-black" />
+                                </div>
+                                <div className="col-span-1">
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-2 tracking-widest">Points</label>
+                                    <input type="number" value={formData.point} onChange={e => setFormData({ ...formData, point: parseInt(e.target.value) })} className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-black" />
+                                </div>
+                                <div className="col-span-2">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Options</label>
+                                        {formData.type !== 'TRUE_FALSE' && (
+                                            <button type="button" onClick={handleAddOption} className="text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 flex items-center gap-1"><Plus className="w-3 h-3" /> Add</button>
                                         )}
                                     </div>
+                                    <div className="space-y-3">
+                                        {formData.options.map((opt, i) => (
+                                            <div key={i} className="flex gap-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleCorrectAnswer(opt)}
+                                                    className={`w-12 h-12 rounded-xl flex items-center justify-center border-2 transition-all ${formData.correct_answers.includes(opt) ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-200 text-slate-300'}`}
+                                                >
+                                                    <CheckCircle className="w-6 h-6" />
+                                                </button>
+                                                <input required value={opt} onChange={e => handleOptionChange(i, e.target.value)} className="flex-1 px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-black" />
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                            </form>
-
-                            <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black uppercase tracking-widest hover:bg-slate-50 transition-all"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleSubmit}
-                                    disabled={isSubmitting || formData.correct_answers.length === 0}
-                                    className="flex-2 px-12 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:bg-blue-700 disabled:opacity-50 disabled:shadow-none transition-all flex items-center justify-center gap-2"
-                                >
-                                    {isSubmitting ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <Save className="w-5 h-5" />}
-                                    {editingQuestion ? 'Update Question' : 'Save Question'}
-                                </button>
                             </div>
-                        </motion.div>
+                        </form>
+                        <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black uppercase tracking-widest">Cancel</button>
+                            <button onClick={handleSubmit} disabled={isSubmitting || formData.correct_answers.length === 0} className="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest">Save Question</button>
+                        </div>
                     </div>
-                )}
-            </AnimatePresence>
+                </div>,
+                document.body
+            )}
         </div>
     );
 };

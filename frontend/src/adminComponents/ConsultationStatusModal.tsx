@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 
 interface ConsultationStatusModalProps {
-    currentStatus: 'Scheduled' | 'Completed' | 'Cancelled';
-    onSubmit: (newStatus: 'Scheduled' | 'Completed' | 'Cancelled') => Promise<void>;
+    currentStatus: 'Scheduled' | 'Completed' | 'Cancelled' | 'NEW' | 'CONTACTED' | 'CLOSED';
+    onSubmit: (newStatus: 'Scheduled' | 'Completed' | 'Cancelled' | 'NEW' | 'CONTACTED' | 'CLOSED') => Promise<void>;
     isLoading?: boolean;
 }
 
 export const ConsultationStatusModal = ({ currentStatus, onSubmit, isLoading }: ConsultationStatusModalProps) => {
-    const [status, setStatus] = useState<'Scheduled' | 'Completed' | 'Cancelled'>(currentStatus);
+    const [status, setStatus] = useState<'Scheduled' | 'Completed' | 'Cancelled' | 'NEW' | 'CONTACTED' | 'CLOSED'>(currentStatus);
 
     useEffect(() => {
         setStatus(currentStatus);
@@ -27,9 +27,12 @@ export const ConsultationStatusModal = ({ currentStatus, onSubmit, isLoading }: 
                     onChange={(e) => setStatus(e.target.value as any)}
                     className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
                 >
+                    <option value="NEW">New Request</option>
+                    <option value="CONTACTED">Contacted</option>
                     <option value="Scheduled">Scheduled</option>
                     <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
+                    <option value="CLOSED">Closed</option>
                 </select>
             </div>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Code, Globe, BookOpen, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const features = [
@@ -34,7 +34,7 @@ const FeaturesSection = () => {
           
           {/* LEFT SIDE: Sticky Header */}
           <div className="lg:w-1/3 lg:sticky lg:top-32 h-fit">
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -55,13 +55,13 @@ const FeaturesSection = () => {
                 </div>
                 <p className="text-sm font-bold text-slate-700 dark:text-slate-300">Join 10,000+ students already leaping ahead.</p>
               </div>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* RIGHT SIDE: Interactive Feature Walkthrough */}
           <div className="lg:w-2/3 space-y-12">
             {features.map((feature, index) => (
-              <motion.div
+              <m.div
                 key={feature.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -70,7 +70,7 @@ const FeaturesSection = () => {
                 className="group relative"
               >
                 <div className="absolute -left-4 top-0 bottom-0 w-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <motion.div 
+                    <m.div 
                         initial={{ height: 0 }}
                         whileInView={{ height: '100%' }}
                         transition={{ duration: 1, delay: 0.5 }}
@@ -103,7 +103,7 @@ const FeaturesSection = () => {
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>

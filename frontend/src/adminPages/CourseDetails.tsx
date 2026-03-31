@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { LayoutGrid, Users, Info } from 'lucide-react';
 import { adminService } from '../api/adminService';
 import { Course, Module, Lesson, Batch, LiveSession } from '../utils/adminTypes';
+import { useNotification } from '../components/NotificationContext';
 
 // Sub-components
 import { CourseHeader } from './CourseDetails/CourseHeader';
@@ -10,13 +11,14 @@ import { CurriculumTab } from './CourseDetails/CurriculumTab';
 import { BatchesTab } from './CourseDetails/BatchesTab';
 import { DescriptionTab } from './CourseDetails/DescriptionTab';
 
-// Modals
+// Modals (DE-LAZIED for instant visibility)
 import { ModuleModal } from './CourseDetails/Modals/ModuleModal';
 import { LessonModal } from './CourseDetails/Modals/LessonModal';
 import { BatchModal } from './CourseDetails/Modals/BatchModal';
 import { LiveSessionModal } from './CourseDetails/Modals/LiveSessionModal';
 
 export const CourseDetails: React.FC = () => {
+    const { showNotification } = useNotification();
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [course, setCourse] = useState<(Course & { modules: Module[], batches: Batch[] }) | null>(null);
@@ -74,15 +76,21 @@ export const CourseDetails: React.FC = () => {
             if (data.modules?.length > 0) setExpandedModules([data.modules[0].id]);
         } catch (error) {
             console.error('Error fetching course:', error);
+            showNotification('Failed to fetch course details', 'error');
         } finally {
             setLoading(false);
         }
     };
 
     const toggleModule = (moduleId: string) => {
-        setExpandedModules(prev =>
-            prev.includes(moduleId) ? prev.filter(id => id !== moduleId) : [...prev, moduleId]
-        );
+        setExpandedModules(prev => {
+            const isExpanded = prev.includes(moduleId);
+            if (isExpanded) {
+                return prev.filter(id => id !== moduleId);
+            } else {
+                return [...prev, moduleId];
+            }
+        });
     };
 
     const resetLessonForm = () => {
@@ -99,25 +107,38 @@ export const CourseDetails: React.FC = () => {
         e.preventDefault();
         try {
             setIsSubmitting(true);
-            const newModule = await adminService.createAdminModule(id!, moduleData);
+            const nextOrder = moduleData.order || (course?.modules?.length || 0) + 1;
+            const newModule = await adminService.createAdminModule(id!, { ...moduleData, order: nextOrder });
             setCourse(prev => prev ? { ...prev, modules: [...(prev.modules || []), { ...newModule, lessons: [] }] } : null);
             setIsModuleModalOpen(false);
             setModuleData({ title: '', order: 0, description: '' });
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Module added successfully', 'success');
+        } catch (error: any) {
+            console.error('Module Add Error:', error);
+            showNotification(error.response?.data?.message || 'Failed to add module', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleUpdateModule = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!selectedModuleId) {
+            showNotification('Error: Module reference lost. Please refresh.', 'error');
+            return;
+        }
         try {
             setIsSubmitting(true);
-            const updated = await adminService.updateAdminModule(selectedModuleId!, { ...moduleData, course: parseInt(id!) });
+            const updated = await adminService.updateAdminModule(selectedModuleId, { ...moduleData, course: parseInt(id!) });
             setCourse(prev => prev ? {
                 ...prev,
                 modules: prev.modules.map(m => m.id === selectedModuleId ? { ...m, ...updated } : m)
             } : null);
             setIsModuleModalOpen(false);
             setIsEditingModule(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Module updated successfully', 'success');
+        } catch (error: any) {
+            console.error('Module Update Error:', error);
+            showNotification(error.response?.data?.message || 'Failed to update module', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleDeleteModule = async (moduleId: string) => {
@@ -125,7 +146,11 @@ export const CourseDetails: React.FC = () => {
         try {
             await adminService.deleteAdminModule(moduleId);
             setCourse(prev => prev ? { ...prev, modules: prev.modules.filter(m => m.id !== moduleId) } : null);
-        } catch (error) { console.error(error); }
+            showNotification('Module deleted successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to delete module', 'error');
+        }
     };
 
     // --- Lesson Handlers ---
@@ -146,7 +171,11 @@ export const CourseDetails: React.FC = () => {
             } : null);
             setIsLessonModalOpen(false);
             resetLessonForm();
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Lesson added successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to add lesson', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleUpdateLesson = async (e: React.FormEvent) => {
@@ -169,7 +198,11 @@ export const CourseDetails: React.FC = () => {
             } : null);
             setIsLessonModalOpen(false);
             setIsEditingLesson(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Lesson updated successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to update lesson', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleDeleteLesson = async (moduleId: string, lessonId: string) => {
@@ -180,7 +213,11 @@ export const CourseDetails: React.FC = () => {
                 ...prev,
                 modules: prev.modules.map(m => m.id === moduleId ? { ...m, lessons: m.lessons?.filter(l => l.id !== lessonId) } : m)
             } : null);
-        } catch (error) { console.error(error); }
+            showNotification('Lesson deleted successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to delete lesson', 'error');
+        }
     };
 
     // --- Batch Handlers ---
@@ -191,21 +228,33 @@ export const CourseDetails: React.FC = () => {
             const newBatch = await adminService.createAdminBatch(id!, batchData);
             setCourse(prev => prev ? { ...prev, batches: [...(prev.batches || []), { ...newBatch, live_sessions: [] }] } : null);
             setIsBatchModalOpen(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Batch added successfully', 'success');
+        } catch (error: any) {
+            console.error('Batch Add Error:', error);
+            showNotification(error.response?.data?.message || 'Failed to add batch', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleUpdateBatch = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!selectedBatchId) {
+            showNotification('Error: Batch reference lost. Please refresh.', 'error');
+            return;
+        }
         try {
             setIsSubmitting(true);
-            const updated = await adminService.updateAdminBatch(selectedBatchId!, { ...batchData, course: parseInt(id!) });
+            const updated = await adminService.updateAdminBatch(selectedBatchId, { ...batchData, course: parseInt(id!) });
             setCourse(prev => prev ? {
                 ...prev,
                 batches: prev.batches.map(b => b.id === selectedBatchId ? { ...b, ...updated } : b)
             } : null);
             setIsBatchModalOpen(false);
             setIsEditingBatch(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Batch updated successfully', 'success');
+        } catch (error: any) {
+            console.error('Batch Update Error:', error);
+            showNotification(error.response?.data?.message || 'Failed to update batch', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleDeleteBatch = async (batchId: string) => {
@@ -213,7 +262,11 @@ export const CourseDetails: React.FC = () => {
         try {
             await adminService.deleteAdminBatch(batchId);
             setCourse(prev => prev ? { ...prev, batches: prev.batches.filter(b => b.id !== batchId) } : null);
-        } catch (error) { console.error(error); }
+            showNotification('Batch deleted successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to delete batch', 'error');
+        }
     };
 
     // --- Session Handlers ---
@@ -231,7 +284,11 @@ export const CourseDetails: React.FC = () => {
                 } : b)
             } : null);
             setIsSessionModalOpen(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Session added successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to add session', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleUpdateSession = async (e: React.FormEvent) => {
@@ -248,7 +305,11 @@ export const CourseDetails: React.FC = () => {
             } : null);
             setIsSessionModalOpen(false);
             setIsEditingSession(false);
-        } catch (error) { console.error(error); } finally { setIsSubmitting(false); }
+            showNotification('Session updated successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to update session', 'error');
+        } finally { setIsSubmitting(false); }
     };
 
     const handleDeleteSession = async (batchId: string, sessionId: string) => {
@@ -263,15 +324,23 @@ export const CourseDetails: React.FC = () => {
                     sessions_count: Math.max(0, (b.sessions_count || 0) - 1)
                 } : b)
             } : null);
-        } catch (error) { console.error(error); }
+            showNotification('Session deleted successfully', 'success');
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to delete session', 'error');
+        }
     };
 
     const handleDeleteCourse = async () => {
         if (!window.confirm('URGENT: This will delete the entire course, all modules, and all batches. This action cannot be undone. Proceed?')) return;
         try {
             await adminService.deleteAdminCourse(id!);
+            showNotification('Course deleted successfully', 'success');
             navigate('/courses');
-        } catch (error) { console.error(error); }
+        } catch (error) {
+            console.error(error);
+            showNotification('Failed to delete course', 'error');
+        }
     };
 
     if (loading) return (
@@ -332,7 +401,7 @@ export const CourseDetails: React.FC = () => {
                 {activeTab === 'batches' && (
                     <BatchesTab
                         batches={course.batches}
-                        setIsBatchModalOpen={setIsBatchModalOpen}
+                        setIsBatchModalOpen={(val) => { console.log('Opening Batch Modal:', val); setIsBatchModalOpen(val); }}
                         setIsEditingBatch={setIsEditingBatch}
                         setSelectedBatchId={setSelectedBatchId}
                         setBatchData={setBatchData}

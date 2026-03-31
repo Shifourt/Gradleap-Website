@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Facebook,
@@ -162,7 +162,7 @@ const Footer: React.FC = () => {
               { icon: Facebook, href: "https://www.facebook.com/share/17dM6AKV4L", label: "Facebook" },
               { icon: Youtube, href: "https://www.youtube.com/@GradLeap2024", label: "YouTube" },
             ].map((social) => (
-              <motion.a
+              <m.a
                 key={social.label}
                 whileHover={{ y: -3, scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -173,7 +173,7 @@ const Footer: React.FC = () => {
                 aria-label={social.label}
               >
                 <social.icon className="w-5 h-5" />
-              </motion.a>
+              </m.a>
             ))}
           </div>
         </div>

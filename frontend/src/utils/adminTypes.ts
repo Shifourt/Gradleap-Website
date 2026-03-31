@@ -23,9 +23,11 @@ export interface SupportTicket {
     id: string;
     subject: string;
     category: string;
-    status: 'Open' | 'Resolved';
-    priority: 'Low' | 'Medium' | 'High';
+    category_name?: string;
+    status: 'Open' | 'Resolved' | 'PENDING' | 'CLOSED';
+    priority: 'Low' | 'Medium' | 'High' | 'URGENT';
     createdAt: string;
+    messages?: TicketMessage[];
 }
 
 export interface Course {
@@ -37,8 +39,9 @@ export interface Course {
     category_name?: string;
     price: number;
     discounted_price?: number;
-    instructor: string;
-    instructor_name?: string;
+    instructors: string[]; // IDs
+    instructor_name: string; // Comma-separated list of names
+    instructors_data?: any[]; // Full instructor objects if needed
     thumbnail?: string | File;
     video_url?: string;
     short_description?: string;
@@ -47,6 +50,12 @@ export interface Course {
     is_discounted: boolean;
     status: 'Published' | 'Draft';
     is_active?: boolean;
+
+    // Installment Data
+    allow_installments: boolean;
+    installment_count: number;
+    installment_duration_days: number;
+    installment_total_price: number;
 }
 
 export interface Book {
@@ -89,6 +98,13 @@ export interface Instructor {
     id: string;
     name: string;
     email: string;
+    phone?: string;
+    designation: string;
+    about?: string;
+    bio?: string;
+    photo?: string | File;
+    linkedin_url?: string;
+    is_active: boolean;
     courses: number;
     rating: number;
     status: 'Active' | 'On Leave' | 'Inactive';
@@ -114,6 +130,48 @@ export interface Consultation {
     status: 'Scheduled' | 'Completed' | 'Cancelled' | 'NEW' | 'CONTACTED' | 'CLOSED';
 }
 
+export interface TicketMessage {
+    id: string;
+    sender_name: string;
+    sender_role: 'STUDENT' | 'STAFF';
+    message: string;
+    attachment?: string;
+    created_at: string;
+}
+
+export interface BlogCategory {
+    id: string;
+    name: string;
+    slug: string;
+    post_count?: number;
+}
+
+export interface BlogPost {
+    id: string;
+    title: string;
+    slug: string;
+    category: number | string;
+    category_name?: string;
+    author_name: string;
+    cover_image: string | null;
+    excerpt: string;
+    content: string;
+    status: 'DRAFT' | 'PUBLISHED';
+    is_featured: boolean;
+    created_at: string;
+    comments_count?: number;
+}
+
+export interface BlogComment {
+    id: string;
+    post: string;
+    post_title?: string;
+    author_name: string;
+    content: string;
+    is_approved: boolean;
+    created_at: string;
+}
+
 export interface CourseCategory {
     id: string;
     name: string;
@@ -135,13 +193,29 @@ export interface TicketCategory {
     ticketsCount: number;
 }
 
+export interface QuizAttemptAnswer {
+    id: string;
+    question_text: string;
+    options: string[];
+    correct_answers: string[];
+    user_answer: string[];
+    is_correct: boolean;
+    earned_points: number;
+    question_type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
+    explanation?: string;
+}
+
 export interface QuizAttempt {
     id: string;
     student: string;
     quiz: string;
     score: number;
+    earned_score: number;
+    total_score: number;
     timeTaken: string;
     date: string;
+    passed: boolean;
+    answers?: QuizAttemptAnswer[];
 }
 
 export interface Lesson {
@@ -196,16 +270,31 @@ export interface Batch {
     sessions_count: number;
     capacity: number;
     price: number;
+    discounted_price?: number;
     status: 'ACTIVE' | 'UPCOMING' | 'COMPLETED';
     live_sessions?: LiveSession[];
+    // Installment Data for Batches
+    allow_installments: boolean;
+    installment_count: number;
+    installment_duration_days: number;
+    installment_total_price: number;
 }
 
 export interface Enrollment {
     id: string;
-    student: string;
-    course: string;
-    date: string;
+    user: number;
+    student_name: string;
+    student_email: string;
+    course?: number;
+    course_name?: string;
+    batch?: number;
+    batch_name?: string;
+    book?: number;
+    book_name?: string;
+    date_enrolled: string;
     status: 'Active' | 'Completed';
+    progress_percentage?: number;
+    is_eligible_for_certificate?: boolean;
 }
 
 export interface QuizQuestion {
@@ -219,4 +308,43 @@ export interface QuizQuestion {
     correct_answers: string[];
     point: number;
     order: number;
+}
+
+export interface Coupon {
+    id: string;
+    code: string;
+    discount_type: 'PERCENTAGE' | 'FIXED';
+    discount_value: number;
+    min_purchase: number;
+    valid_from: string;
+    valid_to: string;
+    active: boolean;
+    usage_limit?: number;
+    usage_count: number;
+    status: 'Active' | 'Inactive' | 'Upcoming' | 'Expired' | 'Limit Reached';
+    courses: string[];
+    books: string[];
+    courses_details?: { id: string; title: string }[];
+    books_details?: { id: string; title: string }[];
+    created_at: string;
+}
+
+export interface AdminInstallmentSchedule {
+  id: number;
+  enrollment_user_name: string;
+  enrollment_course_title: string;
+  amount: number;
+  due_date: string;
+  status: 'PENDING' | 'PAID';
+}
+
+export interface ServiceRequest {
+    id: string;
+    service_type: 'cv' | 'cover-letter' | 'portfolio' | 'sop' | 'video-resume';
+    name: string;
+    email: string;
+    phone?: string;
+    message?: string;
+    status: 'NEW' | 'IN_PROGRESS' | 'COMPLETED';
+    created_at: string;
 }

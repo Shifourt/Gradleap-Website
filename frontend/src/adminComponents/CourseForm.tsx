@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Course, CourseCategory, Instructor } from '../utils/adminTypes';
-import { getAdminCourseCategories, getAdminInstructorProfiles } from '../api/adminService';
+import { getAdminCourseCategories, getAdminInstructors } from '../api/adminService';
 import { Save, Plus, X, ExternalLink } from 'lucide-react';
 
 interface CourseFormProps {
@@ -15,7 +15,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         slug: initialData?.slug || '',
         course_type: initialData?.course_type || 'RECORDED',
         category: initialData?.category || '',
-        instructor: initialData?.instructor || '',
+        instructors: initialData?.instructors || [],
         price: initialData?.price || 0,
         discounted_price: initialData?.discounted_price || 0,
         video_url: initialData?.video_url || '',
@@ -25,6 +25,11 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         is_discounted: initialData?.is_discounted || false,
         is_active: initialData?.is_active ?? true,
         status: initialData?.status || 'Draft',
+        // Installment Data
+        allow_installments: initialData?.allow_installments || false,
+        installment_count: initialData?.installment_count || 1,
+        installment_duration_days: initialData?.installment_duration_days || 30,
+        installment_total_price: initialData?.installment_total_price || 0,
     });
 
     const [categories, setCategories] = useState<CourseCategory[]>([]);
@@ -35,7 +40,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
             try {
                 const [cats, insts] = await Promise.all([
                     getAdminCourseCategories(),
-                    getAdminInstructorProfiles()
+                    getAdminInstructors()
                 ]);
                 setCategories(cats);
                 setInstructors(insts);
@@ -46,13 +51,27 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         loadDependencies();
     }, []);
 
+    useEffect(() => {
+        if (!initialData && formData.title) {
+            setFormData(prev => ({
+                ...prev,
+                slug: prev.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+            }));
+        }
+    }, [formData.title, initialData]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
         const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
 
         setFormData(prev => ({
             ...prev,
-            [name]: (name === 'price' || name === 'discounted_price') ? Number(val) : val
+            [name]: (name === 'price' || 
+                     name === 'discounted_price' || 
+                     name === 'installment_count' || 
+                     name === 'installment_duration_days' || 
+                     name === 'installment_total_price'
+                    ) ? Number(val) : val
         }));
     };
 
@@ -144,23 +163,26 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Instructor <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3 flex gap-2 items-center">
+                        <label className="text-sm font-bold text-slate-700">Instructors <span className="text-rose-500">*</span></label>
+                        <div className="md:col-span-3 flex flex-col gap-2">
                             <select
+                                multiple
                                 required
-                                name="instructor"
-                                value={formData.instructor}
-                                onChange={handleChange}
-                                className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
+                                name="instructors"
+                                value={formData.instructors as any || []}
+                                onChange={(e) => {
+                                    const selectedOptions = Array.from((e.target as HTMLSelectElement).selectedOptions).map(opt => opt.value);
+                                    setFormData(prev => ({ ...prev, instructors: selectedOptions }));
+                                }}
+                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm min-h-[120px]"
                             >
-                                <option value="">---------</option>
                                 {instructors.map(inst => (
                                     <option key={inst.id} value={inst.id}>{inst.name}</option>
                                 ))}
                             </select>
-                            <button type="button" className="p-2 text-yellow-600 hover:bg-yellow-50 rounded"><ExternalLink className="w-4 h-4" /></button>
-                            <button type="button" className="p-2 text-green-600 hover:bg-green-50 rounded"><Plus className="w-4 h-4" /></button>
-                            <button type="button" className="p-2 text-rose-600 hover:bg-rose-50 rounded"><X className="w-4 h-4" /></button>
+                            <p className="text-[10px] text-slate-400 font-medium">
+                                * Hold <kbd className="bg-slate-100 px-1 rounded">Ctrl</kbd> or <kbd className="bg-slate-100 px-1 rounded">Cmd</kbd> to select multiple mentors
+                            </p>
                         </div>
                     </div>
 
@@ -227,6 +249,66 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                                         -{calculateDiscountPercentage()}%
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Installments Section */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                        <label className="text-sm font-bold text-slate-700 text-primary">Allow Installments</label>
+                        <div className="md:col-span-3">
+                            <input
+                                type="checkbox"
+                                name="allow_installments"
+                                checked={formData.allow_installments}
+                                onChange={handleChange}
+                                className="w-4 h-4 text-primary bg-white border-slate-300 rounded focus:ring-primary"
+                            />
+                            <span className="ml-2 text-xs text-slate-500">Enable installment-based payment plans for this course</span>
+                        </div>
+                    </div>
+
+                    {formData.allow_installments && (
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-primary/5 p-4 rounded-xl border border-primary/10 animate-in fade-in slide-in-from-top-2">
+                            <label className="text-sm font-bold text-primary">Installment Details</label>
+                            <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                <div className="space-y-1.5">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plan Total Price (৳)</span>
+                                    <input
+                                        type="number"
+                                        name="installment_total_price"
+                                        value={formData.installment_total_price}
+                                        onChange={handleChange}
+                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Installment Count</span>
+                                    <input
+                                        type="number"
+                                        name="installment_count"
+                                        min={1}
+                                        value={formData.installment_count}
+                                        onChange={handleChange}
+                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gap (Days)</span>
+                                    <input
+                                        type="number"
+                                        name="installment_duration_days"
+                                        min={1}
+                                        value={formData.installment_duration_days}
+                                        onChange={handleChange}
+                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
+                                    />
+                                </div>
+                            </div>
+                            <div className="md:col-start-2 md:col-span-3 mt-2">
+                                <p className="text-[10px] text-slate-400 italic">
+                                    Calculated monthly payment: <span className="text-primary font-bold">৳{((formData.installment_total_price || 0) / (formData.installment_count || 1)).toLocaleString()}</span> every {formData.installment_duration_days} days.
+                                </p>
                             </div>
                         </div>
                     )}

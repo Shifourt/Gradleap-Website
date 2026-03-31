@@ -12,14 +12,15 @@ import { AdminModal } from '../adminComponents/AdminModal';
 import { CategoryForm, CategoryData } from '../adminComponents/CategoryForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { Tags, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
 const mockCategories: BookCategory[] = [
   { id: 'BCAT-001', name: 'Programming', slug: 'programming', booksCount: 25 },
   { id: 'BCAT-002', name: 'Design', slug: 'design', booksCount: 10 },
   { id: 'BCAT-003', name: 'Business', slug: 'business', booksCount: 15 },
 ];
-
 export const BookCategories = () => {
+  const { showNotification } = useNotification();
   const [categories, setCategories] = useState<BookCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,6 +36,7 @@ export const BookCategories = () => {
       setCategories(data);
     } catch (error) {
       console.error("Failed to fetch book categories:", error);
+      showNotification("Failed to fetch book categories", "error");
     } finally {
       setLoading(false);
     }
@@ -66,8 +68,10 @@ export const BookCategories = () => {
       await deleteAdminBookCategory(selectedCategory.id);
       setCategories(categories.filter(c => c.id !== selectedCategory.id));
       setDeleteModalOpen(false);
+      showNotification("Category deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete category:", error);
+      showNotification("Failed to delete category", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -79,13 +83,16 @@ export const BookCategories = () => {
       if (selectedCategory?.id) {
         const updated = await updateAdminBookCategory(selectedCategory.id, data);
         setCategories(categories.map(c => c.id === selectedCategory.id ? updated : c));
+        showNotification("Category updated successfully", "success");
       } else {
         const created = await createAdminBookCategory(data);
         setCategories([created, ...categories]);
+        showNotification("Category created successfully", "success");
       }
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save category:", error);
+      showNotification("Failed to save category", "error");
     } finally {
       setIsSaving(false);
     }

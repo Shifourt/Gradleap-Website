@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ShieldCheck, Calendar, Zap } from 'lucide-react';
 import ConsultationForm from '../../components/ConsultationForm';
 import NavLogo from '../../components/navbar/NavLogo';
@@ -18,7 +18,7 @@ const Consultation: React.FC = () => {
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           
           {/* --- Left Column: Value Prop --- */}
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="space-y-8"
@@ -56,10 +56,10 @@ const Consultation: React.FC = () => {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
           {/* --- Right Column: The Form Card --- */}
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -76,7 +76,7 @@ const Consultation: React.FC = () => {
               
               <ConsultationForm />
             </div>
-          </motion.div>
+          </m.div>
 
         </div>
       </div>

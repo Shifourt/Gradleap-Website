@@ -31,7 +31,11 @@ export const AdminLogin: React.FC = () => {
             const allowedRoles = ['SUPERADMIN', 'STAFF', 'INSTRUCTOR'];
 
             if (savedUser.role && allowedRoles.includes(savedUser.role)) {
-                navigate('/', { replace: true });
+                if (savedUser.role.toUpperCase() === 'INSTRUCTOR') {
+                    navigate('/courses', { replace: true });
+                } else {
+                    navigate('/', { replace: true });
+                }
             } else {
                 setError('Access Denied. You do not have permission to access the control center.');
             }

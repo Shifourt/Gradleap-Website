@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { User, Globe, BarChart, Star, CheckCircle } from 'lucide-react';
 import { Course } from '@/src/utils/types';
 
@@ -15,7 +15,7 @@ const CourseHeader: React.FC<CourseHeaderProps> = ({ course }) => {
       <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, y: 20 }} 
           animate={{ opacity: 1, y: 0 }} 
           className="lg:w-2/3"
@@ -65,7 +65,7 @@ const CourseHeader: React.FC<CourseHeaderProps> = ({ course }) => {
               <CheckCircle size={18} /> Verified Curriculum
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

@@ -17,6 +17,40 @@ const CheckoutPage: React.FC = () => {
   const { cart, removeFromCart, getTotal, clearCart } = useCartStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [promoData, setPromoData] = useState<{ code: string; discountAmount: number } | null>(null);
+  const [paymentPlan, setPaymentPlan] = useState<'full' | 'installment'>('full');
+
+  useEffect(() => {
+    const savedPlan = sessionStorage.getItem('selected_payment_plan');
+    if (savedPlan === 'installment') {
+      setPaymentPlan('installment');
+    }
+  }, []);
+
+  const handleApplyPromo = async (code: string) => {
+    try {
+      const res = await api.post('/order/promo/validate/', {
+        code,
+        cart_items: cart.map(item => ({ item_id: item.item_id, item_type: item.item_type }))
+      });
+      
+      if (res.data.valid) {
+        setPromoData({
+          code: res.data.code,
+          discountAmount: res.data.discount_amount
+        });
+        showNotification(`Promo code applied! You saved ৳${res.data.discount_amount}`, "success");
+      }
+    } catch (error: any) {
+      showNotification(error.response?.data?.message || "Invalid promo code", "error");
+      setPromoData(null);
+    }
+  };
+
+  const handleRemovePromo = () => {
+    setPromoData(null);
+    showNotification("Promo code removed", "info");
+  };
 
   // Recovery logic for abandoned orders
   useEffect(() => {
@@ -46,9 +80,29 @@ const CheckoutPage: React.FC = () => {
   }, [isAuthenticated, navigate, showNotification, clearCart]);
 
   const pricing = useMemo(() => {
-    const subtotal = getTotal();
-    return { subtotal, fee: 0, total: subtotal };
-  }, [cart, getTotal]);
+    let subtotal = getTotal();
+    
+    // If installment plan is active, the 'subtotal' due today is different
+    // Note: This logic assumes only one course can be bought via installment at a time 
+    // or the backend handles the split. For now we match backend logic: 
+    // if payment_plan is installment, it applies to applicable items.
+    if (paymentPlan === 'installment') {
+       subtotal = cart.reduce((sum, item) => {
+         const details = item.item_details || {};
+         if (item.item_type === 'BATCH' || item.item_type === 'COURSE') {
+            const count = parseInt(details.installment_count || "1");
+            const totalInstPrice = parseFloat(details.installment_total_price || details.final_price || details.price || "0");
+            if (details.allow_installments && count > 1) {
+              return sum + (totalInstPrice / count);
+            }
+         }
+         return sum + parseFloat((details.final_price || details.price || "0").toString());
+       }, 0);
+    }
+
+    const discount = promoData?.discountAmount || 0;
+    return { subtotal, fee: 0, discount, total: Math.max(0, subtotal - discount), isInstallment: paymentPlan === 'installment' };
+  }, [cart, getTotal, promoData, paymentPlan]);
 
   const groupedCart = useMemo(() => {
     return [
@@ -60,8 +114,9 @@ const CheckoutPage: React.FC = () => {
   }, [cart]);
 
   const handlePayment = async (formData: any) => {
-    if (!isAuthenticated) {
-      navigate("/login", { state: { redirectTo: `/checkout` } });
+    // Collect email from user if not authenticated
+    if (!isAuthenticated && (!formData.email || !formData.name)) {
+      showNotification("Please provide your name and email.", "error");
       return;
     }
 
@@ -73,14 +128,18 @@ const CheckoutPage: React.FC = () => {
     setIsProcessing(true);
     try {
       const orderPayload = {
-        shipping_name: user?.name || user?.username || "Customer",
+        shipping_name: formData.name || user?.name || user?.username || "Customer",
+        email: formData.email,
+        guest: !isAuthenticated,
+        cart_items: !isAuthenticated ? cart.map(item => ({ item_type: item.item_type, item_id: item.item_id })) : [],
         shipping_address: formData.address,
         shipping_city: formData.city,
         shipping_postcode: formData.postcode,
         shipping_country: formData.country,
         shipping_phone: formData.userPhone,
-        payment_method: 'paystation' // ✅ Forced paystation internally
-        // payment_method: formData.selectedGateway // (Commented out)
+        promo_code: promoData?.code,
+        payment_method: 'paystation', // ✅ Forced paystation internally
+        payment_plan: paymentPlan
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload);
@@ -137,6 +196,12 @@ const CheckoutPage: React.FC = () => {
             <CheckoutForm
               pricing={pricing}
               isProcessing={isProcessing}
+              isAuthenticated={isAuthenticated}
+              initialName={user?.name || ''}
+              initialEmail={user?.username || ''}
+              promoData={promoData}
+              onApplyPromo={handleApplyPromo}
+              onRemovePromo={handleRemovePromo}
               onSubmit={handlePayment}
             />
           </div>

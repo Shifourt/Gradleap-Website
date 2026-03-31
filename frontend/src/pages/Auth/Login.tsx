@@ -12,6 +12,7 @@ const Login: React.FC = () => {
   const [generalError, setGeneralError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  const [remember, setRemember] = useState(true);
   const { login, resendOtp } = useAuth(); 
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,7 +38,7 @@ const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const result = await login(identifier, password);
+      const result = await login(identifier, password, remember);
 
       if (result?.unverified) {
         try {
@@ -46,7 +47,7 @@ const Login: React.FC = () => {
           console.error("Failed to auto-resend OTP", resendError);
         }
         navigate(ROUTES.VERIFYOTP, { 
-            state: { username: identifier, email: identifier } 
+            state: { username: identifier, email: identifier, remember } 
         });
         return;
       }
@@ -58,7 +59,7 @@ const Login: React.FC = () => {
 
       // 1. Intercept unverified account object
       if (detail && typeof detail === 'object' && detail.is_active === "False") {
-         navigate(ROUTES.VERIFYOTP, { state: { username: identifier, email: identifier } });
+         navigate(ROUTES.VERIFYOTP, { state: { username: identifier, email: identifier, remember } });
          return;
       }
 
@@ -149,9 +150,23 @@ const Login: React.FC = () => {
 
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center">
-              <input id="remember-me" type="checkbox" className="h-4 w-4 text-primary focus:ring-primary border-slate-300 dark:border-slate-700 rounded transition-colors accent-primary" />
-              <label htmlFor="remember-me" className="ml-2 block text-xs font-bold text-slate-600 dark:text-slate-400">Remember me</label>
+              <input 
+                id="remember-me" 
+                type="checkbox" 
+                className="h-4 w-4 text-primary focus:ring-primary border-slate-300 dark:border-slate-700 rounded transition-colors accent-primary" 
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              <label htmlFor="remember-me" className="ml-2 block text-xs font-bold text-slate-600 dark:text-slate-400 cursor-pointer">Remember me</label>
             </div>
+            
+            <button 
+                type="button" 
+                onClick={() => navigate(ROUTES.FORGOT_PASSWORD)}
+                className="text-xs font-bold text-primary hover:underline hover:text-slate-900 transition-colors"
+            >
+                Forgot password?
+            </button>
           </div>
 
           <button

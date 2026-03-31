@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { 
   ArrowRight, 
   Layers,
@@ -27,7 +27,7 @@ const Services: React.FC = () => {
         
         {/* HEADER SECTION */}
         <header className="max-w-3xl mb-24">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-8 border border-primary/20"
@@ -36,9 +36,9 @@ const Services: React.FC = () => {
             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">
               Our Expertise
             </span>
-          </motion.div>
+          </m.div>
           
-          <motion.h1 
+          <m.h1 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
@@ -48,9 +48,9 @@ const Services: React.FC = () => {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
               Modern Career.
             </span>
-          </motion.h1>
+          </m.h1>
           
-          <motion.p 
+          <m.p 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -58,7 +58,7 @@ const Services: React.FC = () => {
           >
             We combine strategic positioning with high-end design to help you 
             stand out in the world's most competitive markets.
-          </motion.p>
+          </m.p>
         </header>
 
         {/* SERVICES GRID */}
@@ -66,7 +66,7 @@ const Services: React.FC = () => {
           {services.map((service, idx) => {
             
             return (
-              <motion.div
+              <m.div
                 key={service.slug}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -101,7 +101,7 @@ const Services: React.FC = () => {
                     {idx + 1}
                   </div>
                 </Link>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

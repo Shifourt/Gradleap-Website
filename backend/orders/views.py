@@ -1,19 +1,24 @@
-from rest_framework import generics, status
+from rest_framework import generics, status, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from .models import CartItem, Order, OrderItem, Enrollment
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from django.contrib.auth.models import User
+from accounts.models import UserProfile
+from django.core.mail import send_mail
+from .models import CartItem, Order, OrderItem, Enrollment, Coupon, InstallmentSchedule
 from .serializers import CartItemSerializer
 from courses.models import Course, Batch
 from books.models import Book
 import uuid
+import secrets
+import string
 
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         items = CartItem.objects.filter(user=request.user)
-        serializer = CartItemSerializer(items, many=True)
+        serializer = CartItemSerializer(items, many=True, context={'request': request})
         return Response(serializer.data)
 
     def post(self, request):
@@ -47,14 +52,15 @@ class CartView(APIView):
         if CartItem.objects.filter(user=request.user, item_type=item_type, course=course, batch=batch, book=book).exists():
             return Response({"detail": "Already in cart"}, status=status.HTTP_400_BAD_REQUEST)
             
-        CartItem.objects.create(
+        item = CartItem.objects.create(
             user=request.user,
             item_type=item_type,
             course=course,
             batch=batch,
             book=book
         )
-        return Response({"detail": "Added to cart"}, status=status.HTTP_201_CREATED)
+        serializer = CartItemSerializer(item, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 class CartItemDeleteView(APIView):
     permission_classes = [IsAuthenticated]
@@ -74,31 +80,262 @@ class CartClearView(APIView):
         CartItem.objects.filter(user=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-class CheckoutView(APIView):
-    permission_classes = [IsAuthenticated]
+class ValidatePromoCodeView(APIView):
+    permission_classes = [AllowAny]
 
     def post(self, request):
-        cart_items = CartItem.objects.filter(user=request.user)
-        if not cart_items.exists():
-            return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
+        code = request.data.get('code')
+        cart_items = request.data.get('cart_items', []) # expect list of {item_id, item_type}
+        
+        if not code:
+            return Response({"valid": False, "message": "Code is required"}, status=status.HTTP_400_BAD_REQUEST)
             
+        try:
+            coupon = Coupon.objects.prefetch_related('courses', 'books').get(code=code)
+        except Coupon.DoesNotExist:
+            return Response({"valid": False, "message": "Invalid promo code"}, status=status.HTTP_404_NOT_FOUND)
+            
+        valid, message = coupon.is_valid()
+        if not valid:
+            return Response({"valid": False, "message": message}, status=status.HTTP_400_BAD_REQUEST)
+            
+        # Calculate discount
+        discount_amount = 0
+        applicable_total = 0
+        found_applicable_item = False
+        
+        has_restrictions = coupon.courses.exists() or coupon.books.exists()
+        
+        for item in cart_items:
+            item_type = item.get('item_type')
+            item_id = item.get('item_id')
+            item_price = 0
+            is_applicable = not has_restrictions
+            
+            try:
+                if item_type == 'COURSE':
+                    obj = Course.objects.get(id=item_id)
+                    item_price = obj.final_price
+                    if has_restrictions and coupon.courses.filter(id=item_id).exists():
+                        is_applicable = True
+                elif item_type == 'BATCH':
+                    obj = Batch.objects.get(id=item_id)
+                    item_price = obj.discounted_price or obj.price
+                    # Batches follow course restrictions if applicable
+                    if has_restrictions and obj.course and coupon.courses.filter(id=obj.course.id).exists():
+                        is_applicable = True
+                elif item_type == 'BOOK':
+                    obj = Book.objects.get(id=item_id)
+                    item_price = obj.final_price
+                    if has_restrictions and coupon.books.filter(id=item_id).exists():
+                        is_applicable = True
+                
+                if is_applicable:
+                    applicable_total += item_price
+                    found_applicable_item = True
+            except:
+                continue
+                
+        if has_restrictions and not found_applicable_item:
+            return Response({"valid": False, "message": "This code is not valid for the items in your cart"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        # Check min purchase
+        if coupon.min_purchase > 0 and applicable_total < coupon.min_purchase:
+            return Response({
+                "valid": False, 
+                "message": f"Minimum purchase of ৳{coupon.min_purchase} required for this code"
+            }, status=status.HTTP_400_BAD_REQUEST)
+            
+        if coupon.discount_type == 'PERCENTAGE':
+            discount_amount = (applicable_total * coupon.discount_value) / 100
+        else: # FIXED
+            discount_amount = coupon.discount_value
+            
+        return Response({
+            "valid": True,
+            "discount_amount": float(discount_amount),
+            "discount_type": coupon.discount_type,
+            "discount_value": float(coupon.discount_value),
+            "code": coupon.code
+        })
+
+class CheckoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        user = request.user if request.user.is_authenticated else None
         data = request.data
+        
+        email = data.get('email')
+        name = data.get('shipping_name', 'Customer')
+        
+        cart_items_data = [] # For guests
+        cart_items_db = [] # For authenticated users
+        
+        if user:
+            cart_items_db = CartItem.objects.filter(user=user)
+            if not cart_items_db.exists():
+                return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            if not email:
+                return Response({"message": "Email is required for guest checkout"}, status=status.HTTP_400_BAD_REQUEST)
+            cart_items_data = data.get('cart_items', [])
+            if not cart_items_data:
+                return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
+                
+            # Lookup or create user
+            user = User.objects.filter(email=email).first()
+            if not user:
+                # generate_random_password (alternative to deprecated make_random_password)
+                password = "".join(secrets.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(10))
+                user = User.objects.create_user(username=email, email=email, password=password)
+                try:
+                    profile, created = UserProfile.objects.get_or_create(user=user)
+                    if created:
+                        profile.name = name
+                        profile.save()
+                except Exception as e:
+                    print(f"Failed to create profile: {str(e)}")
+                    pass
+                print(f"--- [Guest Checkout] Created new user {email} with password: {password} ---")
+                # Send email logic (mocked or actual)
+                try:
+                    send_mail(
+                        'Your Account Details',
+                        f'Your account has been created. Username: {email}, Password: {password}',
+                        'noreply@gradleap.com',
+                        [email],
+                        fail_silently=True,
+                    )
+                except Exception as e:
+                    print(f"Failed to send email to {email}: {str(e)}")
+            else:
+                print(f"--- [Guest Checkout] User already exists for {email} ---")
         
         # Calculate total
         total = 0
-        for item in cart_items:
-            if item.item_type == 'COURSE' and item.course:
-                total += item.course.final_price
-            elif item.item_type == 'BATCH' and item.batch:
-                total += item.batch.discounted_price or item.batch.price
-            elif item.item_type == 'BOOK' and item.book:
-                total += item.book.final_price
+        items_to_process = []
+        is_installment_plan = (data.get('payment_plan') == 'installment')
+        
+        if cart_items_db:
+            for item in cart_items_db:
+                course = item.course
+                batch = item.batch
+                book = item.book
                 
+                if item.item_type == 'COURSE' and course:
+                    if is_installment_plan and course.allow_installments and course.installment_count > 0:
+                        total += (course.installment_total_price or course.final_price) / course.installment_count
+                    else:
+                        total += course.final_price
+                elif item.item_type == 'BATCH' and batch:
+                    if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
+                        total += (batch.installment_total_price or (batch.discounted_price or batch.price)) / batch.installment_count
+                    else:
+                        total += batch.discounted_price or batch.price
+                elif item.item_type == 'BOOK' and book:
+                    total += book.final_price
+                    
+                items_to_process.append({
+                    'item_type': item.item_type,
+                    'course': course,
+                    'batch': batch,
+                    'book': book
+                })
+        else:
+            for item in cart_items_data:
+                item_type = item.get('item_type')
+                item_id = item.get('item_id')
+                course = None
+                batch = None
+                book = None
+                
+                if item_type == 'COURSE':
+                    try:
+                        course = Course.objects.get(id=item_id)
+                        if is_installment_plan and course.allow_installments and course.installment_count > 0:
+                            total += (course.installment_total_price or course.final_price) / course.installment_count
+                        else:
+                            total += course.final_price
+                    except Course.DoesNotExist:
+                        continue
+                elif item_type == 'BATCH':
+                    try:
+                        batch = Batch.objects.get(id=item_id)
+                        if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
+                            total += (batch.installment_total_price or (batch.discounted_price or batch.price)) / batch.installment_count
+                        else:
+                            total += (batch.discounted_price or batch.price)
+                    except Batch.DoesNotExist:
+                        continue
+                elif item_type == 'BOOK':
+                    try:
+                        book = Book.objects.get(id=item_id)
+                        total += book.final_price
+                    except Book.DoesNotExist:
+                        continue
+                    
+                items_to_process.append({
+                    'item_type': item_type,
+                    'course': course,
+                    'batch': batch,
+                    'book': book
+                })
+                
+        # Handle promo code in checkout
+        promo_code = data.get('promo_code')
+        applied_coupon = None
+        discount_amount = 0
+        
+        if promo_code:
+            try:
+                coupon = Coupon.objects.get(code=promo_code)
+                is_valid, _ = coupon.is_valid()
+                if is_valid:
+                    # Basic server side recalculation for safety
+                    # (Reusing logic would be better but let's keep it direct for now)
+                    applicable_total = 0
+                    has_restrictions = coupon.courses.exists() or coupon.books.exists()
+                    
+                    for item in items_to_process:
+                        is_applicable = not has_restrictions
+                        item_price = 0
+                        if item['item_type'] == 'COURSE' and item['course']:
+                            if is_installment_plan and item['course'].allow_installments and item['course'].installment_count > 0:
+                                item_price = (item['course'].installment_total_price or item['course'].final_price) / item['course'].installment_count
+                            else:
+                                item_price = item['course'].final_price
+                            if has_restrictions and coupon.courses.filter(id=item['course'].id).exists():
+                                is_applicable = True
+                        elif item['item_type'] == 'BATCH' and item['batch']:
+                            item_price = item['batch'].discounted_price or item['batch'].price
+                            if has_restrictions and item['batch'].course and coupon.courses.filter(id=item['batch'].course.id).exists():
+                                is_applicable = True
+                        elif item['item_type'] == 'BOOK' and item['book']:
+                            item_price = item['book'].final_price
+                            if has_restrictions and coupon.books.filter(id=item['book'].id).exists():
+                                is_applicable = True
+                                
+                        if is_applicable:
+                            applicable_total += item_price
+                    
+                    if applicable_total >= coupon.min_purchase:
+                        if coupon.discount_type == 'PERCENTAGE':
+                            discount_amount = (applicable_total * coupon.discount_value) / 100
+                        else:
+                            discount_amount = min(coupon.discount_value, total)
+                        applied_coupon = coupon
+            except Coupon.DoesNotExist:
+                pass
+
+        total = max(0, total - discount_amount)
         tran_id = f"PS-{uuid.uuid4().hex[:10].upper()}"
         
         order = Order.objects.create(
-            user=request.user,
+            user=user,
             total_amount=total,
+            discount_amount=discount_amount,
+            applied_coupon=applied_coupon,
             status='PENDING',
             transaction_id=tran_id,
             shipping_name=data.get('shipping_name'),
@@ -107,24 +344,31 @@ class CheckoutView(APIView):
             shipping_postcode=data.get('shipping_postcode'),
             shipping_country=data.get('shipping_country'),
             shipping_phone=data.get('shipping_phone'),
-            payment_method=data.get('payment_method')
+            payment_method=data.get('payment_method'),
+            is_installment_plan=is_installment_plan
         )
         
-        for item in cart_items:
+        for item_data in items_to_process:
             price = 0
-            if item.item_type == 'COURSE' and item.course:
-                price = item.course.final_price
-            elif item.item_type == 'BATCH' and item.batch:
-                price = item.batch.discounted_price or item.batch.price
-            elif item.item_type == 'BOOK' and item.book:
-                price = item.book.final_price
+            if item_data['item_type'] == 'COURSE' and item_data['course']:
+                if is_installment_plan and item_data['course'].allow_installments and item_data['course'].installment_count > 0:
+                    price = (item_data['course'].installment_total_price or item_data['course'].final_price) / item_data['course'].installment_count
+                else:
+                    price = item_data['course'].final_price
+            elif item_data['item_type'] == 'BATCH' and item_data['batch']:
+                if is_installment_plan and item_data['batch'].allow_installments and item_data['batch'].installment_count > 0:
+                    price = (item_data['batch'].installment_total_price or (item_data['batch'].discounted_price or item_data['batch'].price)) / item_data['batch'].installment_count
+                else:
+                    price = item_data['batch'].discounted_price or item_data['batch'].price
+            elif item_data['item_type'] == 'BOOK' and item_data['book']:
+                price = item_data['book'].final_price
                 
             OrderItem.objects.create(
                 order=order,
-                item_type=item.item_type,
-                course=item.course,
-                batch=item.batch,
-                book=item.book,
+                item_type=item_data['item_type'],
+                course=item_data['course'],
+                batch=item_data['batch'],
+                book=item_data['book'],
                 price=price
             )
             
@@ -140,7 +384,7 @@ class CheckoutView(APIView):
         }, status=status.HTTP_200_OK)
 
 class VerifyPaymentView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def post(self, request):
         tran_id = request.data.get('tran_id')
@@ -150,7 +394,8 @@ class VerifyPaymentView(APIView):
             return Response({"status": "failed", "message": "Missing tran_id"}, status=status.HTTP_400_BAD_REQUEST)
             
         try:
-            order = Order.objects.get(transaction_id=tran_id, user=request.user)
+            # For guests, we might not have request.user. We must verify by tran_id alone.
+            order = Order.objects.get(transaction_id=tran_id)
         except Order.DoesNotExist:
             return Response({"status": "failed", "message": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
             
@@ -158,21 +403,173 @@ class VerifyPaymentView(APIView):
             order.status = 'PAID'
             order.save()
             
-            # Enroll user manually to avoid duplicate creation bugs
-            for item in order.items.all():
-                if item.item_type == 'COURSE' and item.course:
-                    if not Enrollment.objects.filter(user=request.user, course=item.course).exists():
-                        Enrollment.objects.create(user=request.user, course=item.course, order=order)
-                elif item.item_type == 'BATCH' and item.batch:
-                    if not Enrollment.objects.filter(user=request.user, batch=item.batch).exists():
-                        Enrollment.objects.create(user=request.user, batch=item.batch, order=order)
-                elif item.item_type == 'BOOK' and item.book:
-                    if not Enrollment.objects.filter(user=request.user, book=item.book).exists():
-                        Enrollment.objects.create(user=request.user, book=item.book, order=order)
-                    
-            # Clear cart
-            CartItem.objects.filter(user=request.user).delete()
+            # Update coupon usage if applicable
+            if order.applied_coupon:
+                order.applied_coupon.times_used += 1
+                order.applied_coupon.save()
             
-            return Response({"status": "success"}, status=status.HTTP_200_OK)
+            # Enroll user manually to avoid duplicate creation bugs
+            user = order.user
+            if user:
+                for item in order.items.all():
+                    if item.item_type == 'COURSE' and item.course:
+                        if not Enrollment.objects.filter(user=user, course=item.course).exists():
+                            enrollment = Enrollment.objects.create(user=user, course=item.course, order=order)
+                            if order.is_installment_plan and item.course.allow_installments and item.course.installment_count > 0:
+                                from django.utils import timezone
+                                from datetime import timedelta
+                                
+                                now = timezone.now()
+                                total_installments = item.course.installment_count
+                                duration_days = item.course.installment_duration_days
+                                amount_per_installment = (item.course.installment_total_price or item.course.final_price) / total_installments
+                                
+                                InstallmentSchedule.objects.create(
+                                    enrollment=enrollment,
+                                    amount=amount_per_installment,
+                                    due_date=now,
+                                    status='PAID',
+                                    paid_at=now,
+                                    transaction_id=tran_id
+                                )
+                                for i in range(1, total_installments):
+                                    InstallmentSchedule.objects.create(
+                                        enrollment=enrollment,
+                                        amount=amount_per_installment,
+                                        due_date=now + timedelta(days=duration_days * i),
+                                        status='PENDING'
+                                    )
+                    elif item.item_type == 'BATCH' and item.batch:
+                        if not Enrollment.objects.filter(user=user, batch=item.batch).exists():
+                            enrollment = Enrollment.objects.create(user=user, batch=item.batch, order=order)
+                            if order.is_installment_plan and item.batch.allow_installments and item.batch.installment_count > 0:
+                                from django.utils import timezone
+                                from datetime import timedelta
+                                
+                                now = timezone.now()
+                                total_installments = item.batch.installment_count
+                                duration_days = item.batch.installment_duration_days
+                                amount_per_installment = (item.batch.installment_total_price or (item.batch.discounted_price or item.batch.price)) / total_installments
+                                
+                                InstallmentSchedule.objects.create(
+                                    enrollment=enrollment,
+                                    amount=amount_per_installment,
+                                    due_date=now,
+                                    status='PAID',
+                                    paid_at=now,
+                                    transaction_id=tran_id
+                                )
+                                for i in range(1, total_installments):
+                                    InstallmentSchedule.objects.create(
+                                        enrollment=enrollment,
+                                        amount=amount_per_installment,
+                                        due_date=now + timedelta(days=duration_days * i),
+                                        status='PENDING'
+                                    )
+                    elif item.item_type == 'BOOK' and item.book:
+                        if not Enrollment.objects.filter(user=user, book=item.book).exists():
+                            Enrollment.objects.create(user=user, book=item.book, order=order)
+                        
+                # Clear cart if authenticated
+                CartItem.objects.filter(user=user).delete()
+            
+            return Response({
+                "status": "success",
+                "is_guest": not request.user.is_authenticated
+            }, status=status.HTTP_200_OK)
             
         return Response({"status": "failed", "message": "Payment was not successful"}, status=status.HTTP_400_BAD_REQUEST)
+
+class InstallmentScheduleSerializer(serializers.ModelSerializer):
+    course_name = serializers.CharField(source='enrollment.course.title', read_only=True)
+    class Meta:
+        model = InstallmentSchedule
+        fields = ['id', 'course_name', 'amount', 'due_date', 'status', 'paid_at', 'transaction_id']
+
+class MyInstallmentPlansView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        enrollments = Enrollment.objects.filter(
+            user=request.user, 
+            installments__isnull=False
+        ).distinct()
+
+        plans = []
+        for enrollment in enrollments:
+            installments = enrollment.installments.all().order_by('due_date')
+            total = sum(i.amount for i in installments)
+            paid = sum(i.amount for i in installments if i.status == 'PAID')
+            remaining = total - paid
+            
+            plans.append({
+                "enrollment_id": enrollment.id,
+                "course_title": enrollment.course.title if enrollment.course else (enrollment.batch.course.title if enrollment.batch and enrollment.batch.course else "Course"),
+                "course_thumbnail": enrollment.course.thumbnail.url if enrollment.course and enrollment.course.thumbnail else (enrollment.batch.course.thumbnail.url if enrollment.batch and enrollment.batch.course and enrollment.batch.course.thumbnail else None),
+                "total_amount": str(total),
+                "paid_amount": str(paid),
+                "remaining_amount": str(remaining),
+                "is_access_locked": enrollment.is_access_locked,
+                "installments": [
+                    {
+                        "id": inst.id,
+                        "amount": str(inst.amount),
+                        "due_date": inst.due_date,
+                        "status": inst.status,
+                        "paid_at": inst.paid_at
+                    } for inst in installments
+                ]
+            })
+
+        return Response(plans, status=status.HTTP_200_OK)
+
+class PayInstallmentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            installment = InstallmentSchedule.objects.get(pk=pk, enrollment__user=request.user)
+        except InstallmentSchedule.DoesNotExist:
+            return Response({"detail": "Installment not found."}, status=status.HTTP_404_NOT_FOUND)
+            
+        if installment.status == 'PAID':
+            return Response({"detail": "This installment is already paid."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        tran_id = f"INST-{uuid.uuid4().hex[:10].upper()}"
+        frontend_url = request.META.get('HTTP_ORIGIN', 'http://localhost:3000')
+        redirect_url = f"{frontend_url}/installment-verify?status=SUCCESS&tran_id={tran_id}&inst_id={installment.id}"
+        
+        # Save temp transaction ID for verification
+        installment.transaction_id = tran_id
+        installment.save()
+        
+        return Response({
+            "payment_info": {
+                "GatewayPageURL": redirect_url
+            }
+        }, status=status.HTTP_200_OK)
+
+class VerifyInstallmentPaymentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        tran_id = request.data.get('tran_id')
+        inst_id = request.data.get('inst_id')
+        status_val = request.data.get('status', '').upper()
+        
+        if not tran_id or not inst_id:
+            return Response({"status": "failed", "message": "Missing arguments"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            installment = InstallmentSchedule.objects.get(id=inst_id, transaction_id=tran_id, enrollment__user=request.user)
+        except InstallmentSchedule.DoesNotExist:
+            return Response({"status": "failed", "message": "Installment not found"}, status=status.HTTP_404_NOT_FOUND)
+            
+        if status_val == 'SUCCESS':
+            from django.utils import timezone
+            installment.status = 'PAID'
+            installment.paid_at = timezone.now()
+            installment.save()
+            return Response({"status": "success"}, status=status.HTTP_200_OK)
+            
+        return Response({"status": "failed", "message": "Payment failed"}, status=status.HTTP_400_BAD_REQUEST)

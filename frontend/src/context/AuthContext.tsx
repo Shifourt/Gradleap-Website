@@ -20,11 +20,13 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   isAuthenticated: boolean;
-  register: (username: string, name: string, email: string, password: string) => Promise<void>;
-  verifyOtp: (username: string, otp: string) => Promise<void>;
+  register: (name: string, phone: string, email: string, password: string) => Promise<void>;
   resendOtp: (username: string) => Promise<void>;
-  login: (username: string, password: string) => Promise<{ unverified?: boolean }>;
+  login: (username: string, password: string, remember?: boolean) => Promise<{ unverified?: boolean }>;
+  verifyOtp: (username: string, otp: string, remember?: boolean) => Promise<void>;
   logout: () => void;
+  requestPasswordReset: (username: string) => Promise<void>;
+  confirmPasswordReset: (username: string, otp: string, newPassword: string) => Promise<void>;
   updateProfile: (data: any) => Promise<void>;
 }
 
@@ -33,6 +35,7 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [rememberMe, setRememberMe] = useState(true);
 
   useEffect(() => {
     const validateToken = async () => {
@@ -62,12 +65,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(null);
   };
 
-  const register = async (username: string, name: string, email: string, password: string) => {
-    console.log("API CALL: Register payload ->", { username, name, email });
-    await api.post('/customer/register/', { username, name, email, password });
+  const register = async (name: string, phone: string, email: string, password: string) => {
+    console.log("API CALL: Register payload ->", { name, phone, email });
+    await api.post('/customer/register/', { name, phone, email, password });
   };
 
-  const verifyOtp = async (username: string, otp: string) => {
+  const verifyOtp = async (username: string, otp: string, remember: boolean = true) => {
     // 🔍 DEBUG LOG: Watch the exact payload going to the backend
     console.log("API CALL: Verifying OTP with payload ->", { username, otp });
 
@@ -75,8 +78,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     console.log("API CALL: Verify OTP Success ->", res.data);
     const { token, user: userData } = res.data;
-    storage.setToken(token);
-    storage.setUser(userData);
+    setRememberMe(remember);
+    storage.setToken(token, remember);
+    storage.setUser(userData, remember);
     setUser(userData);
     useCartStore.getState().syncCart();
   };
@@ -86,12 +90,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await api.post('/otp/resend/', { username });
   };
 
-  const login = async (username: string, password: string) => {
+  const login = async (username: string, password: string, remember: boolean = true) => {
     try {
       const res = await api.post('/login/', { username, password });
       const { token, user: userData } = res.data;
-      storage.setToken(token);
-      storage.setUser(userData);
+      setRememberMe(remember);
+      storage.setToken(token, remember);
+      storage.setUser(userData, remember);
       setUser(userData);
       useCartStore.getState().syncCart();
       return {};
@@ -102,6 +107,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       throw error;
     }
+  };
+
+  const requestPasswordReset = async (username: string) => {
+    await api.post('/password-reset/', { username });
+  };
+
+  const confirmPasswordReset = async (username: string, otp: string, newPassword: string) => {
+    await api.post('/password-reset/confirm/', { 
+        username, 
+        otp, 
+        new_password: newPassword 
+    });
   };
 
   const logout = async () => {
@@ -117,13 +134,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       headers: { 'Content-Type': 'multipart/form-data' }
     });
     setUser(res.data);
-    storage.setUser(res.data);
+    storage.setUser(res.data, rememberMe);
   };
 
   return (
     <AuthContext.Provider value={{
       user, loading, isAuthenticated: !!user,
       register, verifyOtp, resendOtp, login, logout, updateProfile,
+      requestPasswordReset, confirmPasswordReset
     }}>
       {children}
     </AuthContext.Provider>

@@ -1,6 +1,6 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import ReactDOM from 'react-dom';
+import { Plus, AlertCircle } from 'lucide-react';
 
 interface BatchModalProps {
     isEditing: boolean;
@@ -14,58 +14,80 @@ interface BatchModalProps {
 export const BatchModal: React.FC<BatchModalProps> = ({
     isEditing, isSubmitting, batchData, setBatchData, onSubmit, onClose
 }) => {
-    return (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-8">
+    React.useEffect(() => {
+        if (!isEditing && batchData.name) {
+            setBatchData({
+                ...batchData,
+                slug: batchData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+            });
+        }
+    }, [batchData.name, isEditing]);
+
+    return ReactDOM.createPortal(
+        <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 isolate">
+            {/* Backdrop */}
+            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" onClick={onClose} />
+            
+            <div 
+                className="bg-white dark:bg-slate-900 rounded-[2rem] w-full max-w-lg shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] p-8 relative z-[100001] border border-slate-200 dark:border-slate-800 opacity-100 visible h-fit"
+            >
                 <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-black">{isEditing ? 'Edit Batch' : 'Create New Batch'}</h3>
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">{isEditing ? 'Edit Batch' : 'Create New Batch'}</h3>
                     <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
                         <Plus className="w-6 h-6 rotate-45" />
                     </button>
                 </div>
                 <form onSubmit={onSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Batch Name</label>
-                        <input required value={batchData.name} onChange={e => setBatchData({ ...batchData, name: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" placeholder="e.g. Batch 04 - Special Edition" />
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Batch Name</label>
+                            <input required value={batchData.name} onChange={e => setBatchData({ ...batchData, name: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="e.g. Batch 04" />
+                        </div>
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Slug</label>
+                            <input required value={batchData.slug} onChange={e => setBatchData({ ...batchData, slug: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="e.g. batch-04" />
+                        </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Start Date</label>
-                            <input type="date" required value={batchData.start_date} onChange={e => setBatchData({ ...batchData, start_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="date" required value={batchData.start_date} onChange={e => setBatchData({ ...batchData, start_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">End Date</label>
-                            <input type="date" required value={batchData.end_date} onChange={e => setBatchData({ ...batchData, end_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="date" required value={batchData.end_date} onChange={e => setBatchData({ ...batchData, end_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Enrollment Start</label>
-                            <input type="date" required value={batchData.enrollment_start_date} onChange={e => setBatchData({ ...batchData, enrollment_start_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="date" required value={batchData.enrollment_start_date} onChange={e => setBatchData({ ...batchData, enrollment_start_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Enrollment End</label>
-                            <input type="date" required value={batchData.enrollment_end_date} onChange={e => setBatchData({ ...batchData, enrollment_end_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="date" required value={batchData.enrollment_end_date} onChange={e => setBatchData({ ...batchData, enrollment_end_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Price (৳)</label>
-                            <input type="number" required value={batchData.price} onChange={e => setBatchData({ ...batchData, price: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="number" required value={batchData.price} onChange={e => setBatchData({ ...batchData, price: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Student Capacity</label>
-                            <input type="number" required value={batchData.capacity} onChange={e => setBatchData({ ...batchData, capacity: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold" />
+                            <input type="number" required value={batchData.capacity} onChange={e => setBatchData({ ...batchData, capacity: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                     </div>
+
                     <div className="flex gap-3 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold">Cancel</button>
-                        <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/20">
+                        <button type="button" onClick={onClose} className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                        <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">
                             {isSubmitting ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update Batch' : 'Create Batch')}
                         </button>
                     </div>
                 </form>
-            </motion.div>
-        </div>
+            </div>
+        </div>,
+        document.body
     );
 };

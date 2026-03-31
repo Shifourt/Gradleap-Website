@@ -7,6 +7,7 @@ import { AdminModal } from '../adminComponents/AdminModal';
 import { OrderStatusModal } from '../adminComponents/OrderStatusModal';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { CreditCard, User, Calendar, CheckCircle2, XCircle, Clock, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
 const mockOrders: Order[] = [
   { id: 'ORD-5001', student: 'Rahat Islam', item: 'Advanced React Patterns', amount: 4500, status: 'Completed', date: '2024-03-08' },
@@ -17,6 +18,7 @@ const mockOrders: Order[] = [
 ];
 
 export const Orders = () => {
+  const { showNotification } = useNotification();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,6 +34,7 @@ export const Orders = () => {
       setOrders(data);
     } catch (error) {
       console.error("Failed to fetch orders:", error);
+      showNotification("Failed to fetch orders", "error");
     } finally {
       setLoading(false);
     }
@@ -58,8 +61,10 @@ export const Orders = () => {
       await deleteAdminOrder(selectedOrder.id);
       setOrders(orders.filter(o => o.id !== selectedOrder.id));
       setDeleteModalOpen(false);
+      showNotification("Order deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete order:", error);
+      showNotification("Failed to delete order", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -72,8 +77,10 @@ export const Orders = () => {
       const updated = await updateAdminOrder(selectedOrder.id, { status: newStatus });
       setOrders(orders.map(o => o.id === selectedOrder.id ? updated : o));
       setIsModalOpen(false);
+      showNotification(`Order status updated to ${newStatus}`, "success");
     } catch (error) {
       console.error("Failed to update order status:", error);
+      showNotification("Failed to update status", "error");
     } finally {
       setIsSaving(false);
     }

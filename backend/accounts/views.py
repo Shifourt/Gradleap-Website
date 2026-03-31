@@ -17,44 +17,33 @@ class RegisterView(APIView):
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
-            username = serializer.validated_data['username']
             name = serializer.validated_data['name']
+            phone = serializer.validated_data.get('phone', '')
             email = serializer.validated_data['email']
             password = serializer.validated_data['password']
+            username = email # We use email as the username now
 
-            # Check if user exists by username
-            user_by_username = User.objects.filter(username=username).first()
-            if user_by_username:
-                if user_by_username.is_active:
-                    return Response({"detail": "Username already exists."}, status=status.HTTP_400_BAD_REQUEST)
-                # If inactive, we'll allow "re-registering" to trigger OTP and update info
-                user = user_by_username
+            # Check if user exists (since username IS email, we check both)
+            user = User.objects.filter(username=username).first() or User.objects.filter(email=email).first()
+            
+            if user:
+                if user.is_active:
+                    return Response({"detail": "An account with this email already exists."}, status=status.HTTP_400_BAD_REQUEST)
+                
+                # If inactive, update info and trigger fresh OTP
                 user.email = email
+                user.username = username
                 user.set_password(password)
                 user.save()
                 
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.name = name
+                profile.phone = phone
                 profile.save()
             else:
-                # Check if user exists by email
-                user_by_email = User.objects.filter(email=email).first()
-                if user_by_email:
-                    if user_by_email.is_active:
-                        return Response({"detail": "Email already exists."}, status=status.HTTP_400_BAD_REQUEST)
-                    # If inactive, allow re-registering
-                    user = user_by_email
-                    user.username = username
-                    user.set_password(password)
-                    user.save()
-                    
-                    profile, _ = UserProfile.objects.get_or_create(user=user)
-                    profile.name = name
-                    profile.save()
-                else:
-                    # New user creation
-                    user = User.objects.create_user(username=username, email=email, password=password, is_active=False)
-                    UserProfile.objects.create(user=user, name=name, is_verified=False)
+                # New user creation
+                user = User.objects.create_user(username=username, email=email, password=password, is_active=False)
+                UserProfile.objects.create(user=user, name=name, phone=phone, is_verified=False)
 
             # Generate/Refresh OTP
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
@@ -195,3 +184,52 @@ class ProfileUpdateView(APIView):
             serializer.save()
             return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class ForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        username = request.data.get('username')
+        if not username:
+            return Response({"detail": "Username or email is required."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        user = User.objects.filter(username=username).first() or User.objects.filter(email=username).first()
+        
+        if user:
+            otp_record, created = OTPRecord.objects.get_or_create(user=user)
+            code = otp_record.generate_otp()
+            print(f"--- Password Reset OTP for {user.username} is: {code} ---")
+            return Response({"detail": "Password reset OTP sent successfully."}, status=status.HTTP_200_OK)
+        
+        # We return 200 even if user not found for security reasons (avoiding user enumeration)
+        return Response({"detail": "If an account exists, a password reset OTP has been sent."}, status=status.HTTP_200_OK)
+
+class ResetPasswordView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        username = request.data.get('username')
+        otp = request.data.get('otp')
+        new_password = request.data.get('new_password')
+
+        if not all([username, otp, new_password]):
+            return Response({"detail": "Username, OTP, and new password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(username=username).first() or User.objects.filter(email=username).first()
+        
+        if not user:
+            return Response({"detail": "Invalid user or OTP."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            otp_record = OTPRecord.objects.get(user=user)
+        except OTPRecord.DoesNotExist:
+            return Response({"detail": "Invalid user or OTP."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if otp_record.otp == otp:
+            user.set_password(new_password)
+            user.is_active = True # Ensure user is active if they reset password
+            user.save()
+            otp_record.delete()
+            return Response({"detail": "Password reset successful."}, status=status.HTTP_200_OK)
+        
+        return Response({"detail": "Invalid OTP."}, status=status.HTTP_400_BAD_REQUEST)

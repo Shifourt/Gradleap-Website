@@ -9,18 +9,14 @@ import { Instructor } from '../utils/adminTypes';
 import { ManagementLayout } from '../adminComponents/ManagementLayout';
 import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
-import { UserForm, UserData } from '../adminComponents/UserForm';
+import { InstructorForm } from '../adminComponents/InstructorForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
-import { UserRound, Mail, BookOpen, Star, Edit, Trash2 } from 'lucide-react';
-
-const mockInstructors: Instructor[] = [
-  { id: 'INS-001', name: 'John Doe', email: 'john@gradleap.com', courses: 12, rating: 4.9, status: 'Active' },
-  { id: 'INS-002', name: 'Jane Smith', email: 'jane@gradleap.com', courses: 8, rating: 4.8, status: 'Active' },
-  { id: 'INS-003', name: 'Alex Johnson', email: 'alex@gradleap.com', courses: 5, rating: 4.7, status: 'On Leave' },
-  { id: 'INS-004', name: 'Sarah Wilson', email: 'sarah@gradleap.com', courses: 15, rating: 5.0, status: 'Active' },
-];
+import { UserRound, Mail, BookOpen, Star, Edit, Trash2, Smartphone } from 'lucide-react';
+import { getMediaUrl } from '../utils/mediaUrl';
+import { useNotification } from '../components/NotificationContext';
 
 export const Instructors = () => {
+  const { showNotification } = useNotification();
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,6 +32,7 @@ export const Instructors = () => {
       setInstructors(data);
     } catch (error) {
       console.error("Failed to fetch instructors:", error);
+      showNotification("Failed to fetch instructors", "error");
     } finally {
       setLoading(false);
     }
@@ -67,33 +64,31 @@ export const Instructors = () => {
       await deleteAdminInstructor(selectedInstructor.id);
       setInstructors(instructors.filter(i => i.id !== selectedInstructor.id));
       setDeleteModalOpen(false);
+      showNotification("Instructor deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete instructor:", error);
+      showNotification("Failed to delete instructor", "error");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const handleFormSubmit = async (data: Partial<UserData>) => {
+  const handleFormSubmit = async (data: FormData) => {
     setIsSaving(true);
     try {
-      const instructorData: Partial<Instructor> = {
-        name: `${data.first_name} ${data.last_name}`.trim(),
-        email: data.email,
-        status: data.status as 'Active' | 'Inactive' | 'On Leave',
-        ...(data.password ? { password: data.password } as any : {})
-      };
-
       if (selectedInstructor?.id) {
-        const updated = await updateAdminInstructor(selectedInstructor.id, instructorData);
+        const updated = await updateAdminInstructor(selectedInstructor.id, data);
         setInstructors(instructors.map(i => i.id === selectedInstructor.id ? updated : i));
+        showNotification("Instructor updated successfully", "success");
       } else {
-        const created = await createAdminInstructor(instructorData);
+        const created = await createAdminInstructor(data);
         setInstructors([created, ...instructors]);
+        showNotification("Instructor created successfully", "success");
       }
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save instructor:", error);
+      showNotification("Failed to save instructor", "error");
     } finally {
       setIsSaving(false);
     }
@@ -102,49 +97,62 @@ export const Instructors = () => {
   return (
     <ManagementLayout
       title="Instructors"
-      description="Directory of expert educators and content creators."
+      description="Manage expert educators and content creators."
       addButtonText="Add Instructor"
       onAdd={handleAdd}
-      searchPlaceholder="Search by name or expertise..."
+      searchPlaceholder="Search by name, email or designation..."
     >
       <DataTable
         columns={[
           {
             header: 'Instructor',
-            accessor: (item) => (
+            accessor: (item: Instructor) => (
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xs ring-2 ring-white shadow-sm">
-                  {item.name.split(' ').map(n => n[0]).join('')}
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 overflow-hidden border-2 border-white shadow-sm ring-1 ring-slate-100 flex items-center justify-center shrink-0">
+                  {item.photo ? (
+                    <img src={getMediaUrl(item.photo as string)} alt={item.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <UserRound className="text-blue-500 w-6 h-6" />
+                  )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-semibold text-slate-900">{item.name}</span>
-                  <span className="text-xs text-slate-400 mt-0.5">{item.email}</span>
+                  <span className="font-bold text-slate-900 border-b border-transparent hover:border-primary transition-all cursor-default">{item.name}</span>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-0.5">
+                    <Mail size={10} className="text-primary" /> {item.email}
+                  </div>
                 </div>
               </div>
             )
           },
           {
-            header: 'Courses',
-            accessor: (item) => (
-              <div className="flex items-center gap-2 text-slate-600">
-                <BookOpen className="w-4 h-4" />
-                <span>{item.courses} Courses</span>
-              </div>
+            header: 'Designation',
+            accessor: (item: Instructor) => (
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                {item.designation}
+              </span>
             )
           },
           {
-            header: 'Rating',
-            accessor: (item) => (
-              <div className="flex items-center gap-1 text-amber-500">
-                <Star className="w-4 h-4 fill-current" />
-                <span className="font-bold text-slate-900">{item.rating}</span>
+            header: 'Metrics',
+            accessor: (item: Instructor) => (
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600">
+                  <BookOpen className="w-3.5 h-3.5 text-primary" />
+                  <span>{item.courses} Courses</span>
+                </div>
+                {item.phone && (
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>{item.phone}</span>
+                  </div>
+                )}
               </div>
             )
           },
           {
             header: 'Status',
-            accessor: (item) => (
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+            accessor: (item: Instructor) => (
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
                 }`}>
                 {item.status}
               </span>
@@ -176,15 +184,10 @@ export const Instructors = () => {
       <AdminModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={selectedInstructor ? "Edit Instructor" : "Add New Instructor"}
+        title={selectedInstructor ? "Edit Instructor Profile" : "Add New Instructor"}
       >
-        <UserForm
-          isInstructor={true}
-          initialData={selectedInstructor ? {
-            ...selectedInstructor,
-            first_name: selectedInstructor.name.split(' ')[0],
-            last_name: selectedInstructor.name.split(' ').slice(1).join(' ')
-          } as UserData : undefined}
+        <InstructorForm
+          initialData={selectedInstructor || undefined}
           onSubmit={handleFormSubmit}
           isLoading={isSaving}
         />

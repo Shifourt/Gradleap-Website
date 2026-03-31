@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { 
   RefreshCcw, 
   Clock, 
@@ -22,13 +22,13 @@ const RefundPolicy = () => {
         
         {/* --- HERO HEADER --- */}
         <div className="text-center mb-20">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6"
           >
             <RefreshCcw size={12} className="animate-spin-slow" /> Consumer Protection
-          </motion.div>
+          </m.div>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter mb-6 leading-none">
             Cancellation & <br /><span className="text-primary">Refunds.</span>
           </h1>

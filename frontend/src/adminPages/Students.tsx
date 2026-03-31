@@ -12,6 +12,7 @@ import { AdminModal } from '../adminComponents/AdminModal';
 import { UserForm, UserData } from '../adminComponents/UserForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { User, Mail, Calendar, Award, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
 const mockStudents: Student[] = [
   { id: 'STU-001', name: 'Rahat Islam', email: 'rahat@example.com', joined: '2024-01-15', courses: 4, status: 'Active' },
@@ -22,6 +23,7 @@ const mockStudents: Student[] = [
 ];
 
 export const Students = () => {
+  const { showNotification } = useNotification();
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All Status');
@@ -38,6 +40,7 @@ export const Students = () => {
       setStudents(data);
     } catch (error) {
       console.error("Failed to fetch students:", error);
+      showNotification("Failed to fetch students", "error");
     } finally {
       setLoading(false);
     }
@@ -69,8 +72,10 @@ export const Students = () => {
       await deleteAdminStudent(selectedStudent.id);
       setStudents(students.filter(s => s.id !== selectedStudent.id));
       setDeleteModalOpen(false);
+      showNotification("Student deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete student:", error);
+      showNotification("Failed to delete student", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -83,21 +88,21 @@ export const Students = () => {
         name: `${data.first_name} ${data.last_name}`.trim(),
         email: data.email,
         status: data.status as 'Active' | 'Inactive',
-        // password is sent but not strictly part of the Student type yet, 
-        // the backend serializer should handle it during creation
-        ...(data.password ? { password: data.password } as any : {})
       };
 
       if (selectedStudent?.id) {
         const updated = await updateAdminStudent(selectedStudent.id, studentData);
         setStudents(students.map(s => s.id === selectedStudent.id ? updated : s));
+        showNotification("Student updated successfully", "success");
       } else {
         const created = await createAdminStudent(studentData);
         setStudents([created, ...students]);
+        showNotification("Student invited successfully", "success");
       }
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save student:", error);
+      showNotification("Failed to save student", "error");
     } finally {
       setIsSaving(false);
     }

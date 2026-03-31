@@ -21,10 +21,10 @@ const TicketChat = () => {
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const fetchDetails = async () => {
+  const fetchDetails = async (force = false) => {
     try {
       if (!id) return;
-      const data = await getTicketDetails(id);
+      const data = await getTicketDetails(id, force);
 
       // 🔍 DEBUG 1: Log the full ticket object
       console.log("🎫 Full Ticket Data:", data);
@@ -54,7 +54,7 @@ const TicketChat = () => {
       await replyToTicket(id, replyMsg, file);
       setReplyMsg('');
       setFile(null);
-      fetchDetails();
+      fetchDetails(true); // Force bypass cache to see the new message
     } catch (error) {
       alert("Failed to send message");
     } finally {

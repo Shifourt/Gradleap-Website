@@ -9,7 +9,7 @@ from .views import (
     CourseViewSet,
     BookCategoryListView, BookCategoryDetailView,
     BookListView, BookDetailView,
-    SupportTicketListView, SupportTicketDetailView,
+    SupportTicketListView, SupportTicketDetailView, SupportTicketReplyView,
     ConsultationRequestListView, ConsultationRequestDetailView,
     TicketCategoryListView, TicketCategoryDetailView,
     QuizAttemptListView, QuizAttemptDetailView,
@@ -17,7 +17,12 @@ from .views import (
     LessonListView, LessonDetailView,
     BatchListView, BatchDetailView,
     QuizQuestionViewSet,
-    LiveSessionListView, LiveSessionDetailView
+    LiveSessionListView, LiveSessionDetailView,
+    AdminBlogCategoryListView, AdminBlogCategoryDetailView,
+    AdminBlogPostListView, AdminBlogPostDetailView,
+    AdminBlogCommentListView, AdminBlogCommentDetailView,
+    CouponViewSet, AdminOverdueInstallmentsView,
+    AdminServiceRequestListView, AdminServiceRequestDetailView
 )
 
 urlpatterns = [
@@ -35,6 +40,7 @@ urlpatterns = [
     path('enrollments/<int:pk>/', EnrollmentDetailView.as_view(), name='admin_enrollment_detail'),
     path('students/', StudentListView.as_view(), name='admin_student_list'),
     path('students/<int:pk>/', StudentDetailView.as_view(), name='admin_student_detail'),
+    path('installments/overdue/', AdminOverdueInstallmentsView.as_view(), name='admin_installments_overdue'),
     path('instructors/', UserInstructorListView.as_view(), name='admin_user_instructor_list'),
     path('instructors/<int:pk>/', UserInstructorDetailView.as_view(), name='admin_user_instructor_detail'),
     
@@ -53,6 +59,7 @@ urlpatterns = [
     # Support & Assessments
     path('tickets/', SupportTicketListView.as_view(), name='admin_support_ticket_list'),
     path('tickets/<int:pk>/', SupportTicketDetailView.as_view(), name='admin_support_ticket_detail'),
+    path('tickets/<int:pk>/reply/', SupportTicketReplyView.as_view(), name='admin_support_ticket_reply'),
     path('ticket-categories/', TicketCategoryListView.as_view(), name='admin_ticket_category_list'),
     path('ticket-categories/<int:pk>/', TicketCategoryDetailView.as_view(), name='admin_ticket_category_detail'),
     path('consultations/', ConsultationRequestListView.as_view(), name='admin_consultation_request_list'),
@@ -72,11 +79,22 @@ urlpatterns = [
     path('batches/<int:pk>/', BatchDetailView.as_view(), name='admin_batch_detail'),
     path('batches/<int:batch_id>/sessions/', LiveSessionListView.as_view(), name='admin_batch_session_list'),
     path('sessions/<int:pk>/', LiveSessionDetailView.as_view(), name='admin_session_detail'),
+
+    # Blog Management
+    path('blog-categories/', AdminBlogCategoryListView.as_view(), name='admin_blog_category_list'),
+    path('blog-categories/<int:pk>/', AdminBlogCategoryDetailView.as_view(), name='admin_blog_category_detail'),
+    path('blogs/', AdminBlogPostListView.as_view(), name='admin_blog_post_list'),
+    path('blogs/<int:pk>/', AdminBlogPostDetailView.as_view(), name='admin_blog_post_detail'),
+    path('blog-comments/', AdminBlogCommentListView.as_view(), name='admin_blog_comment_list'),
+    path('blog-comments/<int:pk>/', AdminBlogCommentDetailView.as_view(), name='admin_blog_comment_detail'),
+    path('service-requests/', AdminServiceRequestListView.as_view(), name='admin_service_request_list'),
+    path('service-requests/<int:pk>/', AdminServiceRequestDetailView.as_view(), name='admin_service_request_detail'),
 ]
 
 # ViewSet Router
 router = DefaultRouter()
 router.register(r'courses', CourseViewSet, basename='admin_courses')
 router.register(r'quiz-questions', QuizQuestionViewSet, basename='admin_quiz_questions')
+router.register(r'promo-codes', CouponViewSet, basename='admin_promo_codes')
 
 urlpatterns += router.urls

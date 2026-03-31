@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { 
   Scale, 
   ShieldCheck, 
@@ -35,13 +35,13 @@ const TermsPage: React.FC = () => {
         
         {/* Header Section */}
         <div className="mb-16 border-b border-slate-100 dark:border-slate-900 pb-12">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6"
           >
             <ShieldCheck size={12} /> Compliance & Legal
-          </motion.div>
+          </m.div>
           <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter mb-4">
             Terms of <span className="text-primary">Service.</span>
           </h1>

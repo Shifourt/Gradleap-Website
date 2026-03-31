@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 const FloatingParticles = () => {
   // Use slightly fewer particles for cleaner look
@@ -13,7 +13,7 @@ const FloatingParticles = () => {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {particles.map((particle) => (
-        <motion.div
+        <m.div
           key={particle.id}
           className="absolute bg-slate-900 dark:bg-white rounded-full opacity-10 dark:opacity-20"
           style={{

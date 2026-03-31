@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Search, Sparkles, Filter, X, SlidersHorizontal } from "lucide-react";
 import { getCourses } from "../../api/courseService";
 import CourseCard from "../../components/CourseCard";
-import LoadingPage from "../Main/LoadingPage";
+import { CourseCardSkeleton } from "../../components/shared/skeletons/CourseCardSkeleton";
 import { useAuth } from "../../context/AuthContext";
 import { useEnrolledCourses } from "../../hooks/useEnrolledCourses";
 
@@ -61,18 +61,18 @@ const CoursesPage = () => {
     });
   }, [activeType, activeCategory, searchQuery, courses]);
 
-  // This will now show for a minimum of 2 seconds
-  if (loading) {
-    return <LoadingPage />;
-  }
+  /* 
+  Removed early return to provide "instant" layout feel.
+  The skeleton will now render inside the grid during fetch.
+  */
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors">
       <header className="relative pt-20 pb-16 px-6 overflow-hidden bg-slate-900">
         <div className="max-w-7xl mx-auto relative z-10">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-6">
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-6">
             <Sparkles size={12} /> The GradLeap Catalog
-          </motion.div>
+          </m.div>
           <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter">
             Master the <span className="text-primary">Next Frontier.</span>
           </h1>
@@ -126,8 +126,14 @@ const CoursesPage = () => {
 
           <main className="flex-1">
             <AnimatePresence mode='wait'>
-              {filteredCourses.length > 0 ? (
-                <motion.div
+              {loading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {[...Array(6)].map((_, i) => (
+                    <CourseCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : filteredCourses.length > 0 ? (
+                <m.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="grid grid-cols-1 lg:grid-cols-2 gap-8"
@@ -141,7 +147,7 @@ const CoursesPage = () => {
                       enrolledBatches={liveCourses}
                     />
                   ))}
-                </motion.div>
+                </m.div>
               ) : (
                 <div className="text-center py-20 dark:text-white font-bold">No courses found matching your criteria.</div>
               )}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Plus, Minus, Search, MessageCircle, ArrowRight, HelpCircle, Shield, CreditCard, Clock } from "lucide-react";
 
 const FAQ_CATEGORIES = [
@@ -51,12 +51,12 @@ const FAQ = () => {
         
         {/* Header */}
         <div className="text-center mb-20">
-          <motion.span 
+          <m.span 
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="text-primary font-black text-[10px] uppercase tracking-[0.4em] mb-4 block"
           >
             Support Center
-          </motion.span>
+          </m.span>
           <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight dark:text-white mb-8">
             Common <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-primary">Inquiries.</span>
           </h1>
@@ -96,7 +96,7 @@ const FAQ = () => {
           {/* FAQ Accordion */}
           <div className="lg:w-3/4 space-y-4">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={activeCategory}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -122,7 +122,7 @@ const FAQ = () => {
                     
                     <AnimatePresence>
                       {expandedIndex === idx && (
-                        <motion.div
+                        <m.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -131,12 +131,12 @@ const FAQ = () => {
                           <p className="text-slate-500 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-6">
                             {faq.answer}
                           </p>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   </div>
                 ))}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
 
             {/* CTA Footer */}

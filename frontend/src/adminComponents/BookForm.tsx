@@ -102,7 +102,13 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
         const data = new FormData();
 
         Object.entries(formData).forEach(([key, value]) => {
-            data.append(key, String(value));
+            if (key === 'discounted_price' && !formData.is_discounted) {
+                data.append(key, '0');
+            } else if (key === 'discount_percentage' && !formData.is_discounted) {
+                data.append(key, '0');
+            } else {
+                data.append(key, String(value));
+            }
         });
 
         Object.entries(files).forEach(([key, file]) => {

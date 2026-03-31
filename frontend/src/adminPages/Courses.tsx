@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getAdminCourses, createAdminCourse, updateAdminCourse, deleteAdminCourse } from '../api/adminService';
+import { useAuth } from '../context/AuthContext';
 import { AdminModal } from '../adminComponents/AdminModal';
 import { CourseForm } from '../adminComponents/CourseForm';
 import { ManagementLayout } from '../adminComponents/ManagementLayout';
@@ -15,16 +16,20 @@ import {
 } from 'lucide-react';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { Link } from 'react-router-dom';
+import { useNotification } from '../components/NotificationContext';
 
 const mockCourses: Course[] = [
-  { id: 'CRS-001', title: 'Advanced React Patterns', slug: 'adv-react', course_type: 'RECORDED', category: 'Web Development', price: 4500, instructor: 'John Doe', status: 'Published', is_featured: true, is_discounted: false },
-  { id: 'CRS-002', title: 'Python for Data Science', slug: 'py-ds', course_type: 'RECORDED', category: 'Data Science', price: 3500, instructor: 'Jane Smith', status: 'Published', is_featured: false, is_discounted: true, discounted_price: 2500 },
-  { id: 'CRS-003', title: 'UI/UX Design Masterclass', slug: 'ui-ux', course_type: 'LIVE', category: 'Design', price: 2800, instructor: 'Alex Johnson', status: 'Draft', is_featured: false, is_discounted: false },
-  { id: 'CRS-004', title: 'Digital Marketing 101', slug: 'dg-mkt', course_type: 'RECORDED', category: 'Marketing', price: 1500, instructor: 'Sarah Wilson', status: 'Published', is_featured: false, is_discounted: false },
-  { id: 'CRS-005', title: 'Full Stack Web Dev', slug: 'fs-web', course_type: 'LIVE', category: 'Web Development', price: 8500, instructor: 'Mike Brown', status: 'Draft', is_featured: true, is_discounted: false },
+  { id: 'CRS-001', title: 'Advanced React Patterns', slug: 'adv-react', course_type: 'RECORDED', category: 'Web Development', price: 4500, instructors: [], instructor_name: 'John Doe', status: 'Published', is_featured: true, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
+  { id: 'CRS-002', title: 'Python for Data Science', slug: 'py-ds', course_type: 'RECORDED', category: 'Data Science', price: 3500, instructors: [], instructor_name: 'Jane Smith', status: 'Published', is_featured: false, is_discounted: true, discounted_price: 2500, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
+  { id: 'CRS-003', title: 'UI/UX Design Masterclass', slug: 'ui-ux', course_type: 'LIVE', category: 'Design', price: 2800, instructors: [], instructor_name: 'Alex Johnson', status: 'Draft', is_featured: false, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
+  { id: 'CRS-004', title: 'Digital Marketing 101', slug: 'dg-mkt', course_type: 'RECORDED', category: 'Marketing', price: 1500, instructors: [], instructor_name: 'Sarah Wilson', status: 'Published', is_featured: false, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
+  { id: 'CRS-005', title: 'Full Stack Web Dev', slug: 'fs-web', course_type: 'LIVE', category: 'Web Development', price: 8500, instructors: [], instructor_name: 'Mike Brown', status: 'Draft', is_featured: true, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
 ];
 
 export const Courses = () => {
+  const { user } = useAuth();
+  const { showNotification } = useNotification();
+  const isInstructor = user?.role?.toUpperCase() === 'INSTRUCTOR';
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -40,10 +45,13 @@ export const Courses = () => {
   const fetchCourses = async () => {
     setLoading(true);
     try {
+      console.log('--- DEBUG: FETCHING COURSES ---');
       const data = await getAdminCourses();
+      console.log('--- DEBUG: COURSES DATA RECEIVED ---', data);
       setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
+      showNotification("Failed to fetch courses", "error");
     } finally {
       setLoading(false);
     }
@@ -65,8 +73,10 @@ export const Courses = () => {
       await deleteAdminCourse(selectedCourse.id);
       setCourses(courses.filter(c => c.id !== selectedCourse.id));
       setDeleteModalOpen(false);
+      showNotification("Course deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete course:", error);
+      showNotification("Failed to delete course", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -76,11 +86,11 @@ export const Courses = () => {
     <ManagementLayout
       title="Courses"
       description="Manage your course catalog and curriculum."
-      addButtonText="Create Course"
-      onAdd={() => {
-        setSelectedCourse(null);
-        setIsModalOpen(true);
-      }}
+    addButtonText={isInstructor ? undefined : "Create Course"}
+    onAdd={isInstructor ? undefined : () => {
+      setSelectedCourse(null);
+      setIsModalOpen(true);
+    }}
       searchPlaceholder="Search courses by title or instructor..."
       filters={
         <>
@@ -188,13 +198,17 @@ export const Courses = () => {
             className: 'text-right'
           }
         ]}
-        data={loading ? [] : courses.filter(c => {
-          const matchesType = typeFilter === 'ALL' || c.course_type === typeFilter;
-          const matchesCategory = categoryFilter === 'ALL' || c.category === categoryFilter || c.category_name === categoryFilter;
-          const status = c.status || 'Draft';
-          const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
-          return matchesType && matchesCategory && matchesStatus;
-        })}
+        data={loading ? [] : (() => {
+          const filtered = courses.filter(c => {
+            const matchesType = typeFilter === 'ALL' || c.course_type === typeFilter;
+            const matchesCategory = categoryFilter === 'ALL' || c.category === categoryFilter || c.category_name === categoryFilter;
+            const status = c.status || 'Draft';
+            const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
+            return matchesType && matchesCategory && matchesStatus;
+          });
+          console.log('--- DEBUG: FILTERED COURSES ---', filtered.length, 'out of', courses.length);
+          return filtered;
+        })()}
       />
 
       <AdminModal
@@ -211,13 +225,16 @@ export const Courses = () => {
               if (selectedCourse?.id) {
                 const updated = await updateAdminCourse(selectedCourse.id, data);
                 setCourses(prev => prev.map(c => c.id === selectedCourse.id ? updated : c));
+                showNotification("Course updated successfully", "success");
               } else {
                 const created = await createAdminCourse(data);
                 setCourses(prev => [created, ...prev]);
+                showNotification("Course created successfully", "success");
               }
               setIsModalOpen(false);
             } catch (error) {
               console.error("Failed to save course:", error);
+              showNotification("Failed to save course", "error");
             } finally {
               setIsSaving(false);
             }

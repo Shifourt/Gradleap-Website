@@ -10,6 +10,9 @@
   <meta name="description" content="Master the latest tech stacks with GradLeap's advanced learning platform." />
   <link rel="icon" type="image/png" href="/src/assets/hat.png" />
 
+  <!-- ⚡️ Preload Local Font for Instant Display -->
+  <link rel="preload" href="/fonts/Inter-roman.var.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.gradleap.org/" />
   <meta property="og:title" content="GradLeap | Advanced Learning" />
@@ -21,21 +24,140 @@
   <meta property="twitter:description" content="Upskill with industry-leading courses." />
 
   <title>GradLeap | Advanced Learning</title>
-  <meta name="description" content="Empowering the next generation of tech leaders.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet" />
   <style>
+    /* ⚡️ Self-Hosted Variable Font */
+    @font-face {
+      font-family: 'Inter';
+      font-weight: 100 900;
+      font-display: swap;
+      font-style: oblique 0deg 10deg;
+      src: url('/fonts/Inter-roman.var.woff2') format('woff2');
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ⚡️ Instant Loading Screen - Shows before JS arrives */
+    #root:empty {
+      background: #019E71;
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    #root:empty::before {
+      content: "";
+      width: 60px;
+      height: 60px;
+      border: 6px solid rgba(255, 255, 255, 0.1);
+      border-top: 6px solid #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      box-shadow: 0 0 40px rgba(1, 158, 113, 0.4);
+    }
+
+    #root:empty::after {
+      content: "GRADLEAP";
+      margin-top: 24px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.5em;
+      color: rgba(255, 255, 255, 0.9);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* ⚡️ CRITICAL CSS: Layout Shell */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      height: 80px;
+    }
+
+    .dark nav {
+      background: #020617;
+      border-color: #1e293b;
+    }
+
+    .hero-placeholder {
+      min-height: 95vh;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 6rem;
+    }
+
+    .dark .hero-placeholder {
+      background: #020617;
+    }
+
+    .hero-content-skeleton {
+      max-width: 1000px;
+      width: 100%;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .skeleton-text {
+      background: #e2e8f0;
+      height: 60px;
+      border-radius: 20px;
+      margin: 0 auto 2rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    .dark .skeleton-text {
+      background: #1e293b;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.6;
+        transform: scale(0.98);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
   </style>
 </head>
 
 <body class="bg-gray-50 text-slate-900">
-  <div id="root"></div>
+  <div id="root">
+    <!-- ⚡️ APP SHELL: Visible before JS loads -->
+    <nav></nav>
+    <div class="hero-placeholder">
+      <div class="hero-content-skeleton">
+        <div class="skeleton-text" style="width: 80%; height: 80px;"></div>
+        <div class="skeleton-text" style="width: 60%; height: 30px;"></div>
+      </div>
+    </div>
+  </div>
 
   <noscript>You need to enable JavaScript to run this app.</noscript>
 

@@ -21,7 +21,7 @@ class Course(models.Model):
     slug = models.SlugField(unique=True)
     course_type = models.CharField(max_length=20, choices=COURSE_TYPES, default='RECORDED')
     category = models.ForeignKey(CourseCategory, on_delete=models.SET_NULL, null=True, related_name='courses')
-    instructor = models.ForeignKey(Instructor, on_delete=models.SET_NULL, null=True, related_name='courses')
+    instructors = models.ManyToManyField(Instructor, related_name='courses', blank=True)
     
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
@@ -37,12 +37,20 @@ class Course(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
+    # Installment fields
+    allow_installments = models.BooleanField(default=False)
+    installment_count = models.IntegerField(default=1)
+    installment_duration_days = models.IntegerField(default=30)
+    installment_total_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    
     def __str__(self):
         return self.title
 
     @property
     def final_price(self):
-        return self.discounted_price if self.discounted_price else self.price
+        if self.is_discounted and self.discounted_price:
+            return self.discounted_price
+        return self.price
 
     def is_discounted_display(self):
         return self.is_discounted
@@ -58,6 +66,12 @@ class Batch(models.Model):
     max_students = models.IntegerField(default=50)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    
+    # Installment fields
+    allow_installments = models.BooleanField(default=False)
+    installment_count = models.IntegerField(default=1)
+    installment_duration_days = models.IntegerField(default=30)
+    installment_total_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     
     def __str__(self):
         return f"{self.course.title} - {self.batch_name}"
@@ -175,3 +189,25 @@ class QuizAttemptQuestion(models.Model):
 
     def __str__(self):
         return f"{self.attempt} - {self.question.id}"
+
+class UserLessonProgress(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='lesson_progresses')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='progresses')
+    is_completed = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'lesson')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.lesson.title} - {'Completed' if self.is_completed else 'Pending'}"
+
+import uuid
+
+class Certificate(models.Model):
+    enrollment = models.OneToOneField('orders.Enrollment', on_delete=models.CASCADE, related_name='certificate')
+    certificate_id = models.CharField(max_length=50, unique=True, default=uuid.uuid4)
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Certificate {self.certificate_id} for {self.enrollment.user.username}"

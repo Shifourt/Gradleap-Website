@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { StatCardProps } from '../utils/adminTypes';
@@ -20,7 +20,7 @@ const iconBgMap = {
 
 export const StatCard: React.FC<StatCardProps> = ({ title, value, icon, trend, color }) => {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow"
@@ -43,7 +43,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, icon, trend, c
         <p className="text-slate-500 text-sm font-medium mb-1">{title}</p>
         <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{value}</h3>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

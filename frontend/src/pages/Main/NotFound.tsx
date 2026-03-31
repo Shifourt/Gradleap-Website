@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Home, ArrowLeft, Ghost, Search } from "lucide-react";
 
 const NotFound = () => {
@@ -9,7 +9,7 @@ const NotFound = () => {
       
       {/* Animated Background Elements */}
       <div className="absolute inset-0 pointer-events-none">
-        <motion.div 
+        <m.div 
           animate={{ 
             scale: [1, 1.2, 1],
             opacity: [0.3, 0.5, 0.3] 
@@ -17,7 +17,7 @@ const NotFound = () => {
           transition={{ duration: 8, repeat: Infinity }}
           className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full" 
         />
-        <motion.div 
+        <m.div 
           animate={{ 
             scale: [1, 1.3, 1],
             opacity: [0.2, 0.4, 0.2] 
@@ -31,17 +31,17 @@ const NotFound = () => {
         
         {/* Floating 404 Text */}
         <div className="relative inline-block">
-          <motion.h1 
+          <m.h1 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-[12rem] md:text-[18rem] font-black leading-none tracking-tighter text-slate-100 dark:text-slate-900 select-none"
           >
             404
-          </motion.h1>
+          </m.h1>
         </div>
 
         {/* Content */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
@@ -55,14 +55,14 @@ const NotFound = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="/">
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-2xl font-bold text-sm tracking-widest uppercase shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all"
               >
                 <Home size={18} />
                 Back to Home
-              </motion.button>
+              </m.button>
             </Link>
             
             <button 
@@ -73,10 +73,10 @@ const NotFound = () => {
               Previous Page
             </button>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Search Suggestion */}
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
@@ -95,7 +95,7 @@ const NotFound = () => {
               </span>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Ghostly Decoration */}

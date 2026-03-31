@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Search, Book, Sparkles, Box, Smartphone, Layers, FilterX } from "lucide-react";
 import BookCard from "../../components/BookCard";
+import { BookCardSkeleton } from "../../components/shared/skeletons/BookCardSkeleton";
 import { bookService } from "../../api/bookService";
-import LoadingPage from "../Main/LoadingPage";
 import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 
@@ -60,9 +60,10 @@ const BooksPage: React.FC = () => {
     });
   }, [searchQuery, activeCategory, activeType, books]);
 
-  if (loading) {
-    return <LoadingPage />;
-  }
+  /* 
+  Removed early return to provide "instant" layout feel.
+  The skeleton will now render inside the grid during fetch.
+  */
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 pt-20 pb-32">
@@ -70,7 +71,7 @@ const BooksPage: React.FC = () => {
 
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-end gap-8 mb-12">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
           >
@@ -83,7 +84,7 @@ const BooksPage: React.FC = () => {
             <p className="text-slate-500 dark:text-slate-400 font-medium mt-4 max-w-lg">
               Explore our collection of expert-led digital guides and physical textbooks designed to accelerate your career.
             </p>
-          </motion.div>
+          </m.div>
 
           <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-900 p-5 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm shrink-0">
             <div className="text-right">
@@ -154,14 +155,19 @@ const BooksPage: React.FC = () => {
         </div>
 
         {/* --- MAIN GRID --- */}
-        <motion.div
+        <m.div
           layout
           className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10 justify-items-center"
         >
           <AnimatePresence mode="popLayout">
-            {filteredBooks.length > 0 ? (
+            {loading ? (
+               // Show 8 skeletons in the grid while fetching
+               [...Array(8)].map((_, i) => (
+                  <BookCardSkeleton key={`skeleton-${i}`} />
+               ))
+            ) : filteredBooks.length > 0 ? (
               filteredBooks.map((book) => (
-                <motion.div
+                <m.div
                   key={book.id}
                   layout
                   initial={{ opacity: 0, y: 20 }}
@@ -172,10 +178,10 @@ const BooksPage: React.FC = () => {
                 >
                   {/* ✅ NEW: Pass enrolledEbooks down to the card */}
                   <BookCard {...book} enrolledEbooks={enrolledEbooks} />
-                </motion.div>
+                </m.div>
               ))
             ) : (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="col-span-full flex flex-col items-center justify-center py-32 text-center w-full"
@@ -191,10 +197,10 @@ const BooksPage: React.FC = () => {
                 >
                   Clear All Filters
                 </button>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

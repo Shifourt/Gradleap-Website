@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import { ShoppingCart } from 'lucide-react'; // Added
-import { motion, AnimatePresence } from 'framer-motion'; // Added
+import { m, AnimatePresence } from 'framer-motion'; // Added
 
 import NavLogo from './NavLogo';
 import DesktopNav from './DesktopNav';
 import MobileNav from './MobileNav';
 import ThemeToggle from './ThemeToggle';
 import NavAuth from './NavAuth';
-import CartSidebar from '../CartSidebar'; // Import your new sidebar
+const CartSidebar = lazy(() => import('../CartSidebar')); // Import your new sidebar
 import { useCartStore } from '../../store/useCartStore'; // Import Zustand store
 
 const Navbar = () => {
@@ -93,14 +93,14 @@ const Navbar = () => {
                 <ShoppingCart size={20} strokeWidth={2.5} />
                 <AnimatePresence>
                   {cart.length > 0 && (
-                    <motion.span 
+                    <m.span 
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
                       className="absolute top-1.5 right-1.5 bg-primary text-white text-[9px] font-black w-4 h-4 flex items-center justify-center rounded-full border-2 border-white dark:border-slate-950 shadow-sm"
                     >
                       {cart.length}
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </button>
@@ -120,8 +120,10 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* --- CART SIDEBAR COMPONENT --- */}
-      <CartSidebar />
+      {/* --- CART SIDEBAR COMPONENT (Lazy Loaded) --- */}
+      <Suspense fallback={null}>
+        <CartSidebar />
+      </Suspense>
     </nav>
   );
 };

@@ -6,9 +6,10 @@ import QuizViewer from "../Quiz/QuizViewer"; // 🚀 IMPORT THE QUIZ VIEWER
 interface LessonPlayerProps {
   loadingContent: boolean;
   lessonContent: any;
+  onLessonComplete: () => void;
 }
 
-const LessonPlayer: React.FC<LessonPlayerProps> = ({ loadingContent, lessonContent }) => {
+const LessonPlayer: React.FC<LessonPlayerProps> = ({ loadingContent, lessonContent, onLessonComplete }) => {
   return (
     <div className={`w-full relative z-20 flex items-center justify-center overflow-y-auto ${lessonContent?.lesson_type === 'QUIZ' ? 'bg-slate-50 dark:bg-slate-950 p-6' : 'aspect-video bg-black shadow-2xl overflow-hidden'}`}>
       {loadingContent ? (
@@ -55,7 +56,7 @@ const LessonPlayer: React.FC<LessonPlayerProps> = ({ loadingContent, lessonConte
                  lesson={lessonContent} 
                  onComplete={() => {
                    console.log("Quiz completed!");
-                   // You can trigger a course progress refresh here later if needed
+                   onLessonComplete();
                  }} 
                />
              </div>

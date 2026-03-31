@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CreditCard, MapPin, Phone, Building2, Mailbox, Globe } from 'lucide-react';
+import { CreditCard, MapPin, Phone, Building2, Mailbox, Globe, Ticket, X } from 'lucide-react';
 
 interface CheckoutFormData {
   userPhone: string;
@@ -7,27 +7,39 @@ interface CheckoutFormData {
   city: string;
   postcode: string;
   country: string;
-  selectedGateway: 'paystation'; // | 'sslcommerz'; // ✅ SSLCommerz type commented out
+  selectedGateway: 'paystation';
+  email: string;
+  name: string;
 }
 
 interface CheckoutFormProps {
-  pricing: { total: number; subtotal: number; fee: number };
+  pricing: { total: number; subtotal: number; fee: number; discount?: number; isInstallment?: boolean };
   isProcessing: boolean;
+  isAuthenticated: boolean;
+  initialName?: string;
+  initialEmail?: string;
+  promoData?: { code: string; discountAmount: number } | null;
+  onApplyPromo?: (code: string) => void;
+  onRemovePromo?: () => void;
   onSubmit: (data: CheckoutFormData) => void;
 }
 
-const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSubmit }) => {
+const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, isAuthenticated, initialName, initialEmail, promoData, onApplyPromo, onRemovePromo, onSubmit }) => {
   const [userPhone, setUserPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [postcode, setPostcode] = useState("");
   const [country, setCountry] = useState("Bangladesh");
+  const [email, setEmail] = useState(initialEmail || "");
+  const [name, setName] = useState(initialName || "");
+  const [promoInput, setPromoInput] = useState("");
+  const [paymentPlan, setPaymentPlan] = useState<'full' | 'installment'>(pricing.isInstallment ? 'installment' : 'full');
   
   // ✅ Hardcoded to paystation to simplify the logic
   const [selectedGateway] = useState<'paystation'>('paystation');
 
   const handleSubmit = () => {
-    onSubmit({ userPhone, address, city, postcode, country, selectedGateway });
+    onSubmit({ userPhone, address, city, postcode, country, selectedGateway, email, name });
   };
 
   return (
@@ -37,11 +49,48 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
           <CreditCard className="text-primary" /> Checkout
         </div>
         <div className="text-right">
-          <span className="text-2xl font-black text-primary">৳{pricing.total.toFixed(2)}</span>
+          <p className="text-[10px] font-black uppercase text-slate-400 leading-none mb-1">
+             {pricing.isInstallment ? 'Due Today' : 'Total Amount'}
+          </p>
+          <span className="text-2xl font-black text-primary">৳{pricing.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+          {pricing.isInstallment && (
+            <p className="text-[10px] font-bold text-primary uppercase mt-1">Installment Plan Active</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-4">
+        {/* Contact info (Only for Guests) */}
+        {!isAuthenticated && (
+          <div className="space-y-4">
+            <div className="group">
+              <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                Full Name
+              </label>
+              <input
+                type="text"
+                placeholder="John Doe"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+              />
+            </div>
+
+            <div className="group">
+              <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                placeholder="john@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+              />
+            </div>
+          </div>
+        )}
+
         {/* Shipping Information Fields */}
         <div className="group">
           <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
@@ -108,6 +157,45 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, onSu
             onChange={(e) => setCountry(e.target.value)}
             className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
           />
+        </div>
+
+        {/* Promo Code Section */}
+        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+            <Ticket size={12}/> Promo Code
+          </label>
+          {promoData ? (
+            <div className="flex items-center justify-between bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl py-3 px-5">
+              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm uppercase">
+                <Ticket size={16} /> {promoData.code}
+              </div>
+              <button 
+                onClick={onRemovePromo}
+                className="p-1 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-full text-emerald-600 transition-colors"
+                title="Remove Code"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Enter promo code"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value)}
+                className="flex-1 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all uppercase placeholder:normal-case"
+              />
+              <button
+                type="button"
+                onClick={() => onApplyPromo && promoInput && onApplyPromo(promoInput)}
+                disabled={!promoInput || isProcessing}
+                className="px-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-2xl text-xs uppercase tracking-wider hover:bg-primary transition-colors disabled:opacity-50"
+              >
+                Apply
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ✅ Payment Method Radio Buttons Removed - Now defaulting to Paystation */}

@@ -9,26 +9,23 @@ import { Enrollment } from '../utils/adminTypes';
 import { ManagementLayout } from '../adminComponents/ManagementLayout';
 import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
-import { EnrollmentForm, EnrollmentData } from '../adminComponents/EnrollmentForm';
+import { EnrollmentForm } from '../adminComponents/EnrollmentForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
-import { UserPlus, User, BookOpen, Calendar, CheckCircle2, Edit, Trash2 } from 'lucide-react';
+import { User, BookOpen, Calendar, CheckCircle2, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
-const mockEnrollments: Enrollment[] = [
-  { id: 'ENR-001', student: 'Rahat Islam', course: 'Advanced React Patterns', date: '2024-03-08', status: 'Active' },
-  { id: 'ENR-002', student: 'Nusrat Jahan', course: 'Python for Data Science', date: '2024-03-08', status: 'Active' },
-  { id: 'ENR-003', student: 'Tanvir Ahmed', course: 'UI/UX Design Masterclass', date: '2024-03-07', status: 'Completed' },
-  { id: 'ENR-004', student: 'Sadia Afrin', course: 'Full Stack Web Dev', date: '2024-03-07', status: 'Active' },
-];
 
 export const Enrollments = () => {
+  const { showNotification } = useNotification();
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [selectedEnrollment, setSelectedEnrollment] = useState<Enrollment | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [itemTypeFilter, setItemTypeFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
   const fetchEnrollments = async () => {
     try {
@@ -36,6 +33,7 @@ export const Enrollments = () => {
       setEnrollments(data);
     } catch (error) {
       console.error("Failed to fetch enrollments:", error);
+      showNotification("Failed to fetch enrollments", "error");
     } finally {
       setLoading(false);
     }
@@ -67,26 +65,31 @@ export const Enrollments = () => {
       await deleteAdminEnrollment(selectedEnrollment.id);
       setEnrollments(enrollments.filter(e => e.id !== selectedEnrollment.id));
       setDeleteModalOpen(false);
+      showNotification("Enrollment deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete enrollment:", error);
+      showNotification("Failed to delete enrollment", "error");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const handleFormSubmit = async (data: Partial<EnrollmentData>) => {
+  const handleFormSubmit = async (data: any) => {
     setIsSaving(true);
     try {
       if (selectedEnrollment?.id) {
-        const updated = await updateAdminEnrollment(selectedEnrollment.id, data as Partial<Enrollment>);
+        const updated = await updateAdminEnrollment(selectedEnrollment.id, data as unknown as Partial<Enrollment>);
         setEnrollments(enrollments.map(e => e.id === selectedEnrollment.id ? updated : e));
+        showNotification("Enrollment updated successfully", "success");
       } else {
-        const created = await createAdminEnrollment(data as Partial<Enrollment>);
+        const created = await createAdminEnrollment(data as unknown as Partial<Enrollment>);
         setEnrollments([created, ...enrollments]);
+        showNotification("Enrollment created successfully", "success");
       }
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save enrollment:", error);
+      showNotification("Failed to save enrollment", "error");
     } finally {
       setIsSaving(false);
     }
@@ -99,43 +102,115 @@ export const Enrollments = () => {
       addButtonText="New Enrollment"
       onAdd={handleAdd}
       searchPlaceholder="Search by student or course..."
+      filters={
+        <>
+          <select
+            value={itemTypeFilter}
+            onChange={(e) => setItemTypeFilter(e.target.value)}
+            className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+          >
+            <option value="ALL">All Item Types</option>
+            <option value="COURSE">Recorded Course</option>
+            <option value="BATCH">Live Batch</option>
+            <option value="BOOK">Book</option>
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+          >
+            <option value="ALL">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </>
+      }
     >
       <DataTable
         columns={[
           {
             header: 'Student',
             accessor: (item) => (
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-slate-400" />
-                <span className="font-medium text-slate-900">{item.student}</span>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4 text-slate-400" />
+                  <span className="font-medium text-slate-900">{item.student_name}</span>
+                </div>
+                <span className="text-[10px] text-slate-400 font-medium">{item.student_email}</span>
               </div>
             )
           },
           {
-            header: 'Course',
+            header: 'Item',
             accessor: (item) => (
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-blue-500" />
-                <span className="text-slate-600">{item.course}</span>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-blue-500" />
+                  <span className="text-slate-900 font-medium">
+                    {item.course_name || item.batch_name || item.book_name || 'Unknown Item'}
+                  </span>
+                </div>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                  {item.course ? 'Recorded Course' : item.batch ? 'Live Batch' : item.book ? 'Book' : 'N/A'}
+                </span>
               </div>
             )
           },
           {
-            header: 'Date',
+            header: 'Enrolled At',
             accessor: (item) => (
               <div className="flex items-center gap-2 text-slate-500">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>{item.date}</span>
+                <span>{item.date_enrolled}</span>
               </div>
             )
           },
           {
             header: 'Status',
             accessor: (item) => (
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'
-                }`}>
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}>
                 {item.status}
               </span>
+            )
+          },
+          {
+            header: 'Progress',
+            accessor: (item) => (
+              <div className="w-24">
+                <div className="flex justify-between items-center mb-1 text-[8px] font-black uppercase text-slate-400 tracking-widest">
+                  <span>{item.progress_percentage || 0}%</span>
+                </div>
+                <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-500 rounded-full"
+                    style={{ width: `${item.progress_percentage || 0}%` }}
+                  />
+                </div>
+              </div>
+            )
+          },
+          {
+            header: 'Certificate',
+            accessor: (item) => (
+              <button
+                onClick={async () => {
+                  try {
+                    const newStatus = !item.is_eligible_for_certificate;
+                    await updateAdminEnrollment(item.id, { is_eligible_for_certificate: newStatus } as any);
+                    setEnrollments(prev => prev.map(e => e.id === item.id ? { ...e, is_eligible_for_certificate: newStatus } : e));
+                    showNotification(newStatus ? "Certificate approved!" : "Approval revoked.", "success");
+                  } catch (error) {
+                    showNotification("Failed to update status", "error");
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${item.is_eligible_for_certificate
+                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                    : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                  }`}
+              >
+                <CheckCircle2 size={12} strokeWidth={3} />
+                {item.is_eligible_for_certificate ? 'Approved' : 'Approve'}
+              </button>
             )
           },
           {
@@ -159,7 +234,14 @@ export const Enrollments = () => {
             className: 'text-right'
           }
         ]}
-        data={loading ? [] : enrollments}
+        data={loading ? [] : enrollments.filter(e => {
+          const matchesType = itemTypeFilter === 'ALL' ||
+            (itemTypeFilter === 'COURSE' && e.course) ||
+            (itemTypeFilter === 'BATCH' && e.batch) ||
+            (itemTypeFilter === 'BOOK' && e.book);
+          const matchesStatus = statusFilter === 'ALL' || e.status === statusFilter;
+          return matchesType && matchesStatus;
+        })}
       />
       <AdminModal
         isOpen={isModalOpen}
@@ -178,7 +260,7 @@ export const Enrollments = () => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
         title="Delete Enrollment"
-        description={`Are you sure you want to delete this enrollment for ${selectedEnrollment?.student}? Action cannot be undone.`}
+        description={`Are you sure you want to delete this enrollment for ${selectedEnrollment?.student_name}? Action cannot be undone.`}
         isDeleting={isDeleting}
       />
     </ManagementLayout>

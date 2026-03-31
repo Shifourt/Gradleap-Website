@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Search, TrendingUp, ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCourses } from '../../api/courseService';
@@ -62,7 +62,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
       {isOpen && (
         <>
           {/* Backdrop - Click to close */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -71,7 +71,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
           />
 
           {/* Search Panel */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -155,7 +155,7 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, query, onClose })
                 </div>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

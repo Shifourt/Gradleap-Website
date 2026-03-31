@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { CheckCircle2, AlertCircle, X, Info } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
@@ -30,7 +30,7 @@ const Toast: React.FC<ToastProps> = ({ id, message, type, onClose }) => {
   };
 
   return (
-    <motion.div
+    <m.div
       layout
       initial={{ opacity: 0, y: 50, scale: 0.8 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -54,13 +54,13 @@ const Toast: React.FC<ToastProps> = ({ id, message, type, onClose }) => {
       </button>
 
       {/* Progress Bar */}
-      <motion.div 
+      <m.div 
         initial={{ width: "100%" }}
         animate={{ width: "0%" }}
         transition={{ duration: 5, ease: "linear" }}
         className={`absolute bottom-0 left-0 h-1 rounded-full ${type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-rose-500' : 'bg-primary'}`}
       />
-    </motion.div>
+    </m.div>
   );
 };
 

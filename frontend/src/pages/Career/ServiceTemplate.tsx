@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import { 
   ArrowRight, 
   CheckCircle2, 
@@ -31,7 +31,7 @@ const ServiceDetail: React.FC = () => {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             
             {/* Left: Text Content */}
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
@@ -63,17 +63,17 @@ const ServiceDetail: React.FC = () => {
                   Start Now <ArrowRight size={18} />
                 </a>
               </div>
-            </motion.div>
+            </m.div>
 
             {/* Right: Image with Parallax */}
             <div className="relative h-[400px] lg:h-[600px] w-full rounded-[2rem] overflow-hidden group">
-              <motion.div style={{ y: y1 }} className="absolute inset-0">
+              <m.div style={{ y: y1 }} className="absolute inset-0">
                 <img 
                   src={data.image} 
                   alt={data.title} 
                   className="w-full h-[120%] object-cover object-center grayscale group-hover:grayscale-0 transition-all duration-700"
                 />
-              </motion.div>
+              </m.div>
             </div>
           </div>
         </div>
@@ -114,7 +114,7 @@ const ServiceDetail: React.FC = () => {
             <div className="lg:col-span-8">
               <div className="grid md:grid-cols-2 gap-4">
                 {data.features.map((feature: string, idx: number) => (
-                  <motion.div
+                  <m.div
                     key={idx}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -129,7 +129,7 @@ const ServiceDetail: React.FC = () => {
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                       Designed to give you a competitive edge in the modern market.
                     </p>
-                  </motion.div>
+                  </m.div>
                 ))}
               </div>
 

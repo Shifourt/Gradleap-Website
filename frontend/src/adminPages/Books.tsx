@@ -17,8 +17,10 @@ import {
   Tag
 } from 'lucide-react';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
+import { useNotification } from '../components/NotificationContext';
 
 export const Books = () => {
+  const { showNotification } = useNotification();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -37,6 +39,7 @@ export const Books = () => {
       setBooks(data);
     } catch (error) {
       console.error("Failed to fetch books:", error);
+      showNotification("Failed to fetch products", "error");
     } finally {
       setLoading(false);
     }
@@ -58,8 +61,10 @@ export const Books = () => {
       await deleteAdminBook(selectedBook.id);
       setBooks(books.filter(b => b.id !== selectedBook.id));
       setDeleteModalOpen(false);
+      showNotification("Product deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete book:", error);
+      showNotification("Failed to delete product", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -162,7 +167,7 @@ export const Books = () => {
             accessor: (item: Book) => (
               <div className="flex flex-col">
                 <span className={`font-bold text-sm ${item.is_discounted ? 'text-emerald-600' : 'text-slate-900'}`}>
-                  ৳ {item.is_discounted ? (item.discounted_price || 0).toLocaleString() : item.price.toLocaleString()}
+                  ৳ {item.is_discounted ? (item.discounted_price || 0).toLocaleString() : (item.price || 0).toLocaleString()}
                 </span>
                 {item.is_discounted && (
                   <div className="flex items-center gap-2 text-[10px] text-slate-400">
@@ -254,13 +259,16 @@ export const Books = () => {
               if (selectedBook?.id) {
                 const updated = await updateAdminBook(selectedBook.id, data);
                 setBooks(prev => prev.map(b => b.id === selectedBook.id ? updated : b));
+                showNotification("Product updated successfully", "success");
               } else {
                 const created = await createAdminBook(data);
                 setBooks(prev => [created, ...prev]);
+                showNotification("Product created successfully", "success");
               }
               setIsModalOpen(false);
             } catch (error) {
               console.error("Failed to save product:", error);
+              showNotification("Failed to save product", "error");
             } finally {
               setIsSaving(false);
             }

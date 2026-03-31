@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, PlayCircle, Lock } from 'lucide-react';
 import { Course } from '@/src/utils/types';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 interface RecordedCurriculumProps { course: Course; }
 
@@ -26,7 +26,7 @@ const RecordedCurriculum: React.FC<RecordedCurriculumProps> = ({ course }) => {
           </button>
           <AnimatePresence>
             {openId === module.id && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="pt-2 pb-6 space-y-1">
                   {module.lessons?.map((lesson) => (
                     <div key={lesson.id} className="flex items-center gap-3 p-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/50 rounded-xl transition-colors">
@@ -36,7 +36,7 @@ const RecordedCurriculum: React.FC<RecordedCurriculumProps> = ({ course }) => {
                     </div>
                   ))}
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

@@ -12,6 +12,7 @@ import { AdminModal } from '../adminComponents/AdminModal';
 import { CategoryForm, CategoryData } from '../adminComponents/CategoryForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { Tags, Edit, Trash2 } from 'lucide-react';
+import { useNotification } from '../components/NotificationContext';
 
 const mockCategories: TicketCategory[] = [
   { id: 'TCAT-001', name: 'Technical', slug: 'technical', ticketsCount: 45 },
@@ -20,6 +21,7 @@ const mockCategories: TicketCategory[] = [
 ];
 
 export const TicketCategories = () => {
+  const { showNotification } = useNotification();
   const [categories, setCategories] = useState<TicketCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,6 +37,7 @@ export const TicketCategories = () => {
       setCategories(data);
     } catch (error) {
       console.error("Failed to fetch ticket categories:", error);
+      showNotification("Failed to fetch categories", "error");
     } finally {
       setLoading(false);
     }
@@ -66,8 +69,10 @@ export const TicketCategories = () => {
       await deleteAdminTicketCategory(selectedCategory.id);
       setCategories(categories.filter(c => c.id !== selectedCategory.id));
       setDeleteModalOpen(false);
+      showNotification("Category deleted successfully", "success");
     } catch (error) {
       console.error("Failed to delete category:", error);
+      showNotification("Failed to delete category", "error");
     } finally {
       setIsDeleting(false);
     }
@@ -79,13 +84,16 @@ export const TicketCategories = () => {
       if (selectedCategory?.id) {
         const updated = await updateAdminTicketCategory(selectedCategory.id, data);
         setCategories(categories.map(c => c.id === selectedCategory.id ? updated : c));
+        showNotification("Category updated successfully", "success");
       } else {
         const created = await createAdminTicketCategory(data);
         setCategories([created, ...categories]);
+        showNotification("Category created successfully", "success");
       }
       setIsModalOpen(false);
     } catch (error) {
       console.error("Failed to save category:", error);
+      showNotification("Failed to save category", "error");
     } finally {
       setIsSaving(false);
     }

@@ -6,8 +6,11 @@ import { useEnrolledCourses } from '@/src/hooks/useEnrolledCourses';
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileSidebar from '../../components/profile/ProfileSidebar';
 import LearningProgress from '../../components/profile/LearningProgress';
-import EditProfileModal from '../../components/profile/EditProfileModal';
 import { getMediaUrl } from '../../utils/mediaUrl';
+import { lazy, Suspense } from 'react';
+
+// ⚡️ PERFORMANCE: Lazy Load Edit Modal to isolate react-easy-crop from student bundle
+const EditProfileModal = lazy(() => import('../../components/profile/EditProfileModal'));
 
 const Profile: React.FC = () => {
   const { user, updateProfile } = useAuth();
@@ -54,12 +57,14 @@ const Profile: React.FC = () => {
       </div>
 
       {isEditModalOpen && (
-        <EditProfileModal
-          user={user}
-          closeModal={() => setIsEditModalOpen(false)}
-          updateProfile={updateProfile}
-          getMediaUrl={getMediaUrl}
-        />
+        <Suspense fallback={<div className="fixed inset-0 z-50 bg-slate-950/20 backdrop-blur-sm flex items-center justify-center animate-pulse">Loading Profile Editor...</div>}>
+          <EditProfileModal
+            user={user}
+            closeModal={() => setIsEditModalOpen(false)}
+            updateProfile={updateProfile}
+            getMediaUrl={getMediaUrl}
+          />
+        </Suspense>
       )}
     </div>
   );

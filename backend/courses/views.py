@@ -1,8 +1,14 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
-from .models import Course, CourseCategory, Batch, Lesson, LiveSession, QuizQuestion, QuizAttempt, QuizAttemptQuestion
+from .models import Course, CourseCategory, Batch, Lesson, LiveSession, QuizQuestion, QuizAttempt, QuizAttemptQuestion, UserLessonProgress, Certificate
 from .serializers import CourseSerializer, CourseCategorySerializer, BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer
 from rest_framework.pagination import PageNumberPagination
+import io
+from django.http import HttpResponse
+from django.template.loader import get_template
+from xhtml2pdf import pisa
+from django.shortcuts import get_object_or_404
+from orders.models import Enrollment
 
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 10
@@ -17,7 +23,7 @@ class CourseCategoryListView(generics.ListAPIView):
     pagination_class = None
 
 class CourseListView(generics.ListAPIView):
-    queryset = Course.objects.filter(is_active=True).select_related('category', 'instructor')
+    queryset = Course.objects.filter(is_active=True).select_related('category').prefetch_related('instructors')
     serializer_class = CourseSerializer
     permission_classes = [AllowAny]
     pagination_class = StandardResultsSetPagination
@@ -25,7 +31,7 @@ class CourseListView(generics.ListAPIView):
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 class CourseDetailView(generics.RetrieveAPIView):
-    queryset = Course.objects.filter(is_active=True).select_related('category', 'instructor')
+    queryset = Course.objects.filter(is_active=True).select_related('category').prefetch_related('instructors')
     serializer_class = CourseSerializer
     lookup_field = 'slug'
     permission_classes = [AllowAny]
@@ -61,7 +67,11 @@ class LessonDetailView(APIView):
             return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
 
         # Security check: User must be enrolled in the course this lesson belongs to
-        user_is_enrolled = lesson.module.course.enrollments.filter(user=request.user).exists()
+        enrollments = lesson.module.course.enrollments.filter(user=request.user)
+        user_is_enrolled = enrollments.exists()
+        
+        if user_is_enrolled and enrollments.first().is_access_locked:
+            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
         
         # If it's a preview lesson, anyone logged in can view it (optional logic, based on your frontend)
         if not user_is_enrolled and not lesson.is_preview:
@@ -105,9 +115,13 @@ class QuizQuestionsView(APIView):
             return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
 
         # Check enrollment
-        user_is_enrolled = lesson.module.course.enrollments.filter(user=request.user).exists()
+        enrollments = lesson.module.course.enrollments.filter(user=request.user)
+        user_is_enrolled = enrollments.exists()
         if not user_is_enrolled:
             return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+            
+        if enrollments.first().is_access_locked:
+            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
             
         questions = lesson.questions.all()
         serializer = QuizQuestionSerializer(questions, many=True)
@@ -125,9 +139,13 @@ class QuizSubmitView(APIView):
         if lesson.lesson_type != 'QUIZ':
             return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
             
-        user_is_enrolled = lesson.module.course.enrollments.filter(user=request.user).exists()
+        enrollments = lesson.module.course.enrollments.filter(user=request.user)
+        user_is_enrolled = enrollments.exists()
         if not user_is_enrolled:
             return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+            
+        if enrollments.first().is_access_locked:
+            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
 
         answers = request.data.get('answers', {})
         total_score = 0
@@ -185,8 +203,12 @@ class LiveSessionDetailView(APIView):
             return Response({"detail": "Live session not found."}, status=status.HTTP_404_NOT_FOUND)
 
         # Check enrollment
-        if not session.batch.enrollments.filter(user=request.user).exists():
+        enrollments = session.batch.enrollments.filter(user=request.user)
+        if not enrollments.exists():
             return Response({"detail": "You do not have access to this batch."}, status=status.HTTP_403_FORBIDDEN)
+            
+        if enrollments.first().is_access_locked:
+            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
 
         data = {
             "id": session.id,
@@ -200,3 +222,79 @@ class LiveSessionDetailView(APIView):
             "is_completed": session.is_completed,
         }
         return Response(data, status=status.HTTP_200_OK)
+
+class UpdateProgressView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        lesson_id = request.data.get('lesson_id')
+        is_completed = request.data.get('is_completed', True)
+        
+        lesson = get_object_or_404(Lesson, id=lesson_id)
+        
+        # Check enrollment
+        course = lesson.module.course
+        if not Enrollment.objects.filter(user=request.user, course=course).exists() and \
+           not Enrollment.objects.filter(user=request.user, batch__course=course).exists():
+            return Response({"detail": "You are not enrolled in this course."}, status=status.HTTP_403_FORBIDDEN)
+            
+        progress, created = UserLessonProgress.objects.get_or_create(
+            user=request.user,
+            lesson=lesson,
+            defaults={'is_completed': is_completed}
+        )
+        if not created:
+            progress.is_completed = is_completed
+            progress.save()
+            
+        return Response({"status": "success", "is_completed": progress.is_completed})
+
+class DownloadCertificateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, course_id):
+        course = get_object_or_404(Course, id=course_id)
+        
+        # Find enrollment
+        enrollment = Enrollment.objects.filter(user=request.user, course=course).first()
+        if not enrollment:
+            enrollment = Enrollment.objects.filter(user=request.user, batch__course=course).first()
+            
+        if not enrollment:
+            return Response({"detail": "No enrollment found for this course."}, status=status.HTTP_404_NOT_FOUND)
+            
+        # Hybrid Trigger Logic
+        is_live_course = enrollment.batch is not None
+        
+        if is_live_course:
+            if not enrollment.is_eligible_for_certificate:
+                return Response({"detail": "Certificate pending admin approval for this live batch."}, status=status.HTTP_403_FORBIDDEN)
+        else:
+            if enrollment.progress_percentage < 100:
+                return Response({"detail": f"Course not completed. Progress: {enrollment.progress_percentage}%"}, status=status.HTTP_403_FORBIDDEN)
+            
+        # Get or create certificate
+        certificate, created = Certificate.objects.get_or_create(enrollment=enrollment)
+        
+        # Generate PDF
+        template_path = 'certificates/certificate_template.html'
+        context = {
+            'student_name': request.user.get_full_name() or request.user.username,
+            'course_title': course.title,
+            'completion_date': certificate.issued_at.strftime('%B %d, %Y'),
+            'certificate_id': str(certificate.certificate_id).upper(),
+        }
+        
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="Certificate_{course.slug}.pdf"'
+        
+        template = get_template(template_path)
+        html = template.render(context)
+        
+        result = io.BytesIO()
+        pdf = pisa.pisaDocument(io.BytesIO(html.encode("UTF-8")), result)
+        
+        if not pdf.err:
+            return HttpResponse(result.getvalue(), content_type='application/pdf')
+            
+        return Response({"detail": "PDF generation failed"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
