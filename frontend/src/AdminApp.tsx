@@ -41,9 +41,9 @@ const AdminLoader = () => (
 /* Admin App Component  */
 export default function AdminApp() {
     // Dynamic basename handling:
-    // 1. On main site, use '/admin'
-    // 2. On admin.html (subdomain), use '/'
-    const isSubdomain = window.location.pathname.includes('admin.html');
+    // If the URL is admin.gradleap.org/ or localhost/admin.html, we use '/'
+    // If it's gradleap.org/admin, we use '/admin'
+    const isSubdomain = window.location.hostname.includes('admin.gradleap.org') || window.location.pathname.includes('admin.html');
     const adminBasename = isSubdomain ? '' : '/admin';
 
     return (
