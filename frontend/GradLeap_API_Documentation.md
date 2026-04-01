@@ -4,7 +4,7 @@ This document lists all the API endpoints used in the GradLeap frontend, pointin
 
 ---
 
-## 🚀 Local LMS API
+## 🚀 Local LMS API(Freelancer)
 **Base URL:** `http://localhost:8000/api/v1`  
 *(Defined via `VITE_API_URL`)*
 
