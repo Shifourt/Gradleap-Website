@@ -53,8 +53,7 @@ const NotFound = lazy(() => import('./pages/Main/NotFound'));
 
 import UnderDevelopment from './pages/Main/UnderDevelopment';
 
-// Admin Dashboard
-const AdminApp = lazy(() => import('./AdminApp'));
+// Admin Dashboard is now handled via admin.html / admin-main.tsx
 
 // Blog Pages
 const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'));
@@ -120,6 +119,7 @@ const App: React.FC = () => {
               {/* Wrapping EVERYTHING in a single route that checks maintenance */}
               <Route path="*" element={<MaintenanceMode>
                 <Routes>
+                  {/* Main Site Layout */}
                   <Route path="/" element={<MainLayout />}>
                     <Route index element={<Home />} />
                     <Route path={ROUTES.JOBPLACEMENT} element={<JobPlacementsSection />} />
@@ -152,6 +152,7 @@ const App: React.FC = () => {
                     <Route path="*" element={<NotFound />} />
                   </Route>
 
+                  {/* Student Dashboard */}
                   <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<DashboardLayout />}>
                       <Route index element={<DashboardHome />} />

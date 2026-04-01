@@ -40,9 +40,15 @@ const AdminLoader = () => (
 /* -------------------- */
 /* Admin App Component  */
 export default function AdminApp() {
+    // Dynamic basename handling:
+    // 1. On main site, use '/admin'
+    // 2. On admin.html (subdomain), use '/'
+    const isSubdomain = window.location.pathname.includes('admin.html');
+    const adminBasename = isSubdomain ? '' : '/admin';
+
     return (
         <Suspense fallback={<AdminLoader />}>
-            <Router basename="/admin">
+            <Router basename={adminBasename}>
                 <Routes>
                     {/* Public Admin Routes */}
                     <Route path="/login" element={<AdminLogin />} />
