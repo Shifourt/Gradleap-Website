@@ -158,6 +158,22 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
+# Email Configuration
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+
+# PayStation Configuration
+PAYSTATION_MERCHANT_ID = os.getenv('PAYSTATION_MERCHANT_ID')
+PAYSTATION_PASSWORD = os.getenv('PAYSTATION_PASSWORD')
+PAYSTATION_BASE_URL = os.getenv('PAYSTATION_BASE_URL', 'https://api.paystation.com.bd')
+# Use frontend URL from env or default to localhost for redirect
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+
 # Jazzmin settings
 JAZZMIN_SETTINGS = {
     "site_title": "GradLeap Services",
@@ -173,4 +189,3 @@ REST_FRAMEWORK = {
     ],
 }
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

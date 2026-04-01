@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from django.core.mail import send_mail
+from django.conf import settings
 from .models import CartItem, Order, OrderItem, Enrollment, Coupon, InstallmentSchedule
 from .serializers import CartItemSerializer
 from courses.models import Course, Batch
@@ -12,6 +13,7 @@ from books.models import Book
 import uuid
 import secrets
 import string
+from .utils import PaystationService
 
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
@@ -203,7 +205,7 @@ class CheckoutView(APIView):
                     send_mail(
                         'Your Account Details',
                         f'Your account has been created. Username: {email}, Password: {password}',
-                        'noreply@gradleap.com',
+                        settings.DEFAULT_FROM_EMAIL,
                         [email],
                         fail_silently=True,
                     )
@@ -372,16 +374,28 @@ class CheckoutView(APIView):
                 price=price
             )
             
-        # Return mock payment gateway URL that loops back to frontend
-        frontend_url = request.META.get('HTTP_ORIGIN', 'http://localhost:3000')
-        redirect_url = f"{frontend_url}/order-verify?status=SUCCESS&tran_id={tran_id}"
+        # PayStation Integration
+        customer_info = {
+            "name": data.get('shipping_name', 'Customer'),
+            "phone": data.get('shipping_phone', '0000000000'),
+            "email": email or (user.email if user else 'customer@example.com')
+        }
         
-        return Response({
-            "id": order.id,
-            "payment_info": {
-                "GatewayPageURL": redirect_url
-            }
-        }, status=status.HTTP_200_OK)
+        paystation_res = PaystationService.initiate_payment(order, total, customer_info)
+        
+        if paystation_res.get('status') == 'success':
+            return Response({
+                "id": order.id,
+                "payment_info": {
+                    "GatewayPageURL": paystation_res.get('payment_url')
+                }
+            }, status=status.HTTP_200_OK)
+        else:
+            order.status = 'FAILED'
+            order.save()
+            return Response({
+                "message": paystation_res.get('message', 'Failed to initiate payment with PayStation')
+            }, status=status.HTTP_400_BAD_REQUEST)
 
 class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
@@ -399,7 +413,23 @@ class VerifyPaymentView(APIView):
         except Order.DoesNotExist:
             return Response({"status": "failed", "message": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
             
-        if status_val == 'SUCCESS':
+        # Phase 3: Independent Verification with PayStation
+        verification_res = PaystationService.verify_transaction(order.transaction_id)
+        
+        # Verify status_code is 200 and data.trx_status is success or successful
+        is_verified = (
+            verification_res.get('status_code') == '200' and 
+            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
+        )
+
+        # Also match the amount for extra security
+        if is_verified:
+            paystation_amount = float(verification_res.get('data', {}).get('payment_amount', 0))
+            if abs(paystation_amount - float(order.total_amount)) > 1.0: # Allow 1 BDT difference for rounding
+                is_verified = False
+                print(f"⚠️ Security Alert: Amount mismatch for order {order.transaction_id}. Expected {order.total_amount}, got {paystation_amount}")
+
+        if is_verified:
             order.status = 'PAID'
             order.save()
             
@@ -555,7 +585,6 @@ class VerifyInstallmentPaymentView(APIView):
     def post(self, request):
         tran_id = request.data.get('tran_id')
         inst_id = request.data.get('inst_id')
-        status_val = request.data.get('status', '').upper()
         
         if not tran_id or not inst_id:
             return Response({"status": "failed", "message": "Missing arguments"}, status=status.HTTP_400_BAD_REQUEST)
@@ -565,11 +594,47 @@ class VerifyInstallmentPaymentView(APIView):
         except InstallmentSchedule.DoesNotExist:
             return Response({"status": "failed", "message": "Installment not found"}, status=status.HTTP_404_NOT_FOUND)
             
-        if status_val == 'SUCCESS':
+        # Phase 3: Independent Verification with PayStation
+        verification_res = PaystationService.verify_transaction(tran_id)
+        
+        is_verified = (
+            verification_res.get('status_code') == '200' and 
+            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
+        )
+        
+        if is_verified:
             from django.utils import timezone
             installment.status = 'PAID'
             installment.paid_at = timezone.now()
             installment.save()
             return Response({"status": "success"}, status=status.HTTP_200_OK)
             
-        return Response({"status": "failed", "message": "Payment failed"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"status": "failed", "message": "Payment verification failed"}, status=status.HTTP_400_BAD_REQUEST)
+
+class PaymentCallbackView(APIView):
+    """
+    Phase 2: Payment Notification (Callback)
+    PayStation redirects here after payment.
+    Example: https://gradleap.org/api/payment/callback/?status=Successful&invoice_number=PS-123&trx_id=TXN...
+    """
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        status_val = request.query_params.get('status')
+        invoice_number = request.query_params.get('invoice_number')
+        trx_id = request.query_params.get('trx_id')
+
+        # Build the frontend verification URL
+        # We redirect the user back to the frontend verification page
+        # which will then call our VerifyPaymentView for the final secure check.
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
+        
+        # Paystation uses 'Successful' instead of 'SUCCESS' in docs
+        redirect_status = 'SUCCESS' if status_val == 'Successful' else 'FAILED'
+        
+        target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
+        if trx_id:
+            target_url += f"&trx_id={trx_id}"
+            
+        from django.shortcuts import redirect
+        return redirect(target_url)

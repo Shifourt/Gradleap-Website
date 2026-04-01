@@ -157,7 +157,7 @@ class StudentListView(generics.ListCreateAPIView):
             send_mail(
                 subject,
                 message,
-                settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@gradleap.com',
+                settings.DEFAULT_FROM_EMAIL,
                 [email],
                 fail_silently=True,
             )

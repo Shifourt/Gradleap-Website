@@ -40,9 +40,14 @@ const PaymentVerification: React.FC = () => {
         params.val_id = params.val_id.replace(/[\[\]'"]/g, '');
       }
 
-      // 🛑 SMART SAFETY CHECK
       // 1. Identify if it is Paystation (Starts with PS-)
-      const isPaystation = params.tran_id?.startsWith('PS-') || params.invoice_number?.startsWith('PS-');
+      // Paystation uses invoice_number as the unique ID on callback
+      const invoiceNumber = params.invoice_number;
+      if (invoiceNumber && invoiceNumber.startsWith('PS-')) {
+          params.tran_id = invoiceNumber; 
+      }
+      
+      const isPaystation = params.tran_id?.startsWith('PS-');
 
       // 2. If it is NOT Paystation, and MISSING val_id -> Block it (It's a broken SSLCommerz attempt)
       if (!isPaystation && !params.val_id) {
