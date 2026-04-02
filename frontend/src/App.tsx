@@ -49,6 +49,7 @@ const CorporateTraining = lazy(() => import('./pages/Career/CorporateTraining'))
 const RefundPolicy = lazy(() => import('./pages/Legal/RefundPolicy'));
 const PrivacyPolicy = lazy(() => import('./pages/Legal/PrivacyPolicy'));
 const PaymentVerification = lazy(() => import('./pages/Checkout/PaymentVerification'));
+const InstallmentVerification = lazy(() => import('./pages/Dashboard/InstallmentVerification'));
 const NotFound = lazy(() => import('./pages/Main/NotFound'));
 
 import UnderDevelopment from './pages/Main/UnderDevelopment';
@@ -146,6 +147,7 @@ const App: React.FC = () => {
                     <Route path="/Refund-Policy" element={<RefundPolicy />} />
                     <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/order-verify" element={<PaymentVerification />} />
+                    <Route path="/installment-verify" element={<InstallmentVerification />} />
                     <Route path="/loading" element={<LoadingPage />} />
                     <Route path={ROUTES.BLOG} element={<BlogIndex />} />
                     <Route path={ROUTES.BLOG_DETAIL} element={<BlogDetail />} />

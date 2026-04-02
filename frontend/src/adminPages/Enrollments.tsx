@@ -3,7 +3,8 @@ import {
   getAdminEnrollments,
   createAdminEnrollment,
   updateAdminEnrollment,
-  deleteAdminEnrollment
+  deleteAdminEnrollment,
+  toggleAdminEnrollmentRestriction
 } from '../api/adminService';
 import { Enrollment } from '../utils/adminTypes';
 import { ManagementLayout } from '../adminComponents/ManagementLayout';
@@ -11,7 +12,7 @@ import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
 import { EnrollmentForm } from '../adminComponents/EnrollmentForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
-import { User, BookOpen, Calendar, CheckCircle2, Edit, Trash2 } from 'lucide-react';
+import { User, BookOpen, Calendar, CheckCircle2, Edit, Trash2, Lock, Unlock } from 'lucide-react';
 import { useNotification } from '../components/NotificationContext';
 
 
@@ -210,6 +211,43 @@ export const Enrollments = () => {
               >
                 <CheckCircle2 size={12} strokeWidth={3} />
                 {item.is_eligible_for_certificate ? 'Approved' : 'Approve'}
+              </button>
+            )
+          },
+          {
+            header: 'Restriction',
+            accessor: (item) => (
+              <button
+                onClick={async () => {
+                  try {
+                    const res = await toggleAdminEnrollmentRestriction(item.id);
+                    setEnrollments(prev => prev.map(e => e.id === item.id ? { 
+                      ...e, 
+                      is_manually_unrestricted: res.is_manually_unrestricted,
+                      is_manually_restricted: res.is_manually_restricted,
+                      is_access_locked: res.is_access_locked 
+                    } : e));
+                    
+                    let msg = "Switched to Auto-Restricted mode.";
+                    if (res.is_manually_restricted) msg = "Enrollment FORCE LOCKED!";
+                    if (res.is_manually_unrestricted) msg = "Enrollment FORCE UNLOCKED!";
+                    
+                    showNotification(msg, "success");
+                  } catch (error) {
+                    showNotification("Failed to toggle restriction", "error");
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-tighter transition-all ${
+                  item.is_manually_unrestricted
+                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                    : item.is_manually_restricted
+                      ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20'
+                      : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                }`}
+                title={item.is_manually_restricted ? "Always Locked" : item.is_manually_unrestricted ? "Always Unrestricted" : "Automatic based on payments"}
+              >
+                {item.is_manually_unrestricted ? <Unlock size={12} /> : <Lock size={12} />}
+                {item.is_manually_unrestricted ? 'Unrestricted' : item.is_manually_restricted ? 'Restricted' : 'Auto'}
               </button>
             )
           },

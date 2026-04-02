@@ -80,7 +80,8 @@ class AdminEnrollmentSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'user', 'student_name', 'student_email', 'course', 'course_name', 
             'batch', 'batch_name', 'book', 'book_name',
-            'date_enrolled', 'status', 'progress_percentage', 'is_eligible_for_certificate'
+            'date_enrolled', 'status', 'progress_percentage', 'is_eligible_for_certificate',
+            'is_access_locked', 'is_manually_unrestricted', 'is_manually_restricted'
         ]
 
     def get_status(self, obj):

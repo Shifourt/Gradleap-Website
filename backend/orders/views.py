@@ -565,19 +565,55 @@ class PayInstallmentView(APIView):
         if installment.status == 'PAID':
             return Response({"detail": "This installment is already paid."}, status=status.HTTP_400_BAD_REQUEST)
             
-        tran_id = f"INST-{uuid.uuid4().hex[:10].upper()}"
-        frontend_url = request.META.get('HTTP_ORIGIN', 'http://localhost:3000')
-        redirect_url = f"{frontend_url}/installment-verify?status=SUCCESS&tran_id={tran_id}&inst_id={installment.id}"
+        from .utils import PaystationService
+        import uuid
         
-        # Save temp transaction ID for verification
+        tran_id = f"INST-{uuid.uuid4().hex[:10].upper()}"
         installment.transaction_id = tran_id
         installment.save()
+
+        # Prepare customer info
+        customer_info = {
+            'name': f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username,
+            'email': request.user.email,
+            'phone': getattr(request.user.profile, 'phone', '0000000000')
+        }
+
+        # Override default callback for installments
+        from django.conf import settings
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         
-        return Response({
-            "payment_info": {
-                "GatewayPageURL": redirect_url
-            }
-        }, status=status.HTTP_200_OK)
+        # Paystation will redirect to this URL after payment
+        # Our PaymentCallbackView handles the redirect from Paystation back to the frontend
+        # But we need to tell Paystation where to send the user eventually.
+        # However, Paystation only takes one callback URL.
+        
+        # We use a custom callback URL that our backend handles
+        # OR we let Paystation go to the default and we handle the logic in the Frontend.
+        # The best way: Use our backend callback that then redirects to /installment-verify
+        
+        # Determine correct callback for installments
+        from django.conf import settings
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
+        # We tell Paystation to send the user back to OUR backend callback first, 
+        # so we can process it and then redirect to the frontend.
+        # But for direct reliability, we can also try sending them directly to the frontend
+        # if the gateway allows it. However, the backend callback is safer for status syncing.
+        
+        # Let's use our existing API callback route
+        api_base = request.build_absolute_uri('/')[:-1] # Get base URL of current API
+        callback_url = f"{api_base}/api/v1/order/payment/callback/"
+        
+        res = PaystationService.initiate_payment(installment, installment.amount, customer_info, callback_url=callback_url)
+        
+        if res.get('status_code') == '200':
+            return Response({
+                "payment_info": {
+                    "GatewayPageURL": res.get('payment_url')
+                }
+            }, status=status.HTTP_200_OK)
+            
+        return Response({"detail": res.get('message', 'Failed to initiate payment')}, status=status.HTTP_400_BAD_REQUEST)
 
 class VerifyInstallmentPaymentView(APIView):
     permission_classes = [IsAuthenticated]
@@ -612,27 +648,31 @@ class VerifyInstallmentPaymentView(APIView):
         return Response({"status": "failed", "message": "Payment verification failed"}, status=status.HTTP_400_BAD_REQUEST)
 
 class PaymentCallbackView(APIView):
-    """
-    Phase 2: Payment Notification (Callback)
-    PayStation redirects here after payment.
-    Example: https://gradleap.org/api/payment/callback/?status=Successful&invoice_number=PS-123&trx_id=TXN...
-    """
     permission_classes = [AllowAny]
 
     def get(self, request):
         status_val = request.query_params.get('status')
-        invoice_number = request.query_params.get('invoice_number')
+        invoice_number = request.query_params.get('invoice_number') or request.query_params.get('order_id')
         trx_id = request.query_params.get('trx_id')
 
-        # Build the frontend verification URL
-        # We redirect the user back to the frontend verification page
-        # which will then call our VerifyPaymentView for the final secure check.
         frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
-        
-        # Paystation uses 'Successful' instead of 'SUCCESS' in docs
         redirect_status = 'SUCCESS' if status_val == 'Successful' else 'FAILED'
         
-        target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
+        # Determine redirect route based on transaction ID prefix
+        # Order IDs are PS-..., Installment IDs are INST-...
+        if invoice_number and invoice_number.startswith('INST-'):
+            # It's an installment payment
+            # We need the installment ID to verify it on the frontend. 
+            # We could lookup by transaction_id in the DB
+            try:
+                installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
+                target_url = f"{frontend_url}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}"
+            except Exception:
+                target_url = f"{frontend_url}/installment-verify?status=FAILED&message=Installment Record Not Found"
+        else:
+            # It's a standard order
+            target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
+        
         if trx_id:
             target_url += f"&trx_id={trx_id}"
             

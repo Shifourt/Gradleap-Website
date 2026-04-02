@@ -99,6 +99,42 @@ class EnrollmentDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AdminEnrollmentSerializer
     queryset = Enrollment.objects.all()
 
+class ToggleEnrollmentRestrictionView(APIView):
+    permission_classes = [IsAuthenticated, IsStaff]
+
+    def post(self, request, pk):
+        try:
+            enrollment = Enrollment.objects.get(pk=pk)
+            
+            # Logic: Cycle through 3 states:
+            # 1. Auto (Both False)
+            # 2. Always Restricted (Restricted=True, Unrestricted=False)
+            # 3. Always Unrestricted (Restricted=False, Unrestricted=True)
+            
+            if not enrollment.is_manually_restricted and not enrollment.is_manually_unrestricted:
+                # To Always Restricted
+                enrollment.is_manually_restricted = True
+                enrollment.is_manually_unrestricted = False
+            elif enrollment.is_manually_restricted:
+                # To Always Unrestricted
+                enrollment.is_manually_restricted = False
+                enrollment.is_manually_unrestricted = True
+            else:
+                # Back to Auto
+                enrollment.is_manually_restricted = False
+                enrollment.is_manually_unrestricted = False
+                
+            enrollment.save()
+            
+            return Response({
+                "status": "success",
+                "is_manually_restricted": enrollment.is_manually_restricted,
+                "is_manually_unrestricted": enrollment.is_manually_unrestricted,
+                "is_access_locked": enrollment.is_access_locked
+            })
+        except Enrollment.DoesNotExist:
+            return Response({"detail": "Enrollment not found"}, status=status.HTTP_404_NOT_FOUND)
+
 class StudentListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminStudentSerializer
@@ -530,13 +566,13 @@ class CouponViewSet(viewsets.ModelViewSet):
     serializer_class = AdminCouponSerializer
     queryset = Coupon.objects.all().order_by('-created_at')
 
-class AdminOverdueInstallmentsView(generics.ListAPIView):
+class AdminInstallmentListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = AdminInstallmentScheduleSerializer
 
     def get_queryset(self):
-        from django.utils import timezone
-        return InstallmentSchedule.objects.filter(status='PENDING', due_date__lt=timezone.now()).order_by('due_date')
+        # Returns all pending installments (upcoming + overdue)
+        return InstallmentSchedule.objects.filter(status='PENDING').order_by('due_date')
 
 class AdminServiceRequestListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsStaff]

@@ -2,7 +2,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (
     DashboardStatsView, RecentTransactionsView, EnrollmentFeedView,
-    OrderListView, OrderDetailView, EnrollmentListView, EnrollmentDetailView,
+    OrderListView, OrderDetailView, EnrollmentListView, EnrollmentDetailView, ToggleEnrollmentRestrictionView,
     StudentListView, StudentDetailView, UserInstructorListView, UserInstructorDetailView,
     InstructorListView, InstructorDetailView,
     CourseCategoryListView, CourseCategoryDetailView,
@@ -21,7 +21,7 @@ from .views import (
     AdminBlogCategoryListView, AdminBlogCategoryDetailView,
     AdminBlogPostListView, AdminBlogPostDetailView,
     AdminBlogCommentListView, AdminBlogCommentDetailView,
-    CouponViewSet, AdminOverdueInstallmentsView,
+    CouponViewSet, AdminInstallmentListView,
     AdminServiceRequestListView, AdminServiceRequestDetailView
 )
 
@@ -38,9 +38,10 @@ urlpatterns = [
     path('orders/<int:pk>/', OrderDetailView.as_view(), name='admin_order_detail'),
     path('enrollments/', EnrollmentListView.as_view(), name='admin_enrollment_list'),
     path('enrollments/<int:pk>/', EnrollmentDetailView.as_view(), name='admin_enrollment_detail'),
+    path('enrollments/<int:pk>/toggle-restriction/', ToggleEnrollmentRestrictionView.as_view(), name='admin_toggle_enrollment_restriction'),
     path('students/', StudentListView.as_view(), name='admin_student_list'),
     path('students/<int:pk>/', StudentDetailView.as_view(), name='admin_student_detail'),
-    path('installments/overdue/', AdminOverdueInstallmentsView.as_view(), name='admin_installments_overdue'),
+    path('installments/overdue/', AdminInstallmentListView.as_view(), name='admin_installments_list'),
     path('instructors/', UserInstructorListView.as_view(), name='admin_user_instructor_list'),
     path('instructors/<int:pk>/', UserInstructorDetailView.as_view(), name='admin_user_instructor_detail'),
     

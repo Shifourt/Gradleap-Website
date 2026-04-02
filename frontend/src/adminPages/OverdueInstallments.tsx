@@ -22,8 +22,11 @@ export const OverdueInstallments = () => {
   }, []);
 
   const fetchOverdue = async () => {
+    setLoading(true);
     try {
+      console.log("--- DEBUG: FETCHING OVERDUE INSTALLMENTS ---");
       const data = await getOverdueInstallments();
+      console.log("--- DEBUG: OVERDUE RECEIVED ---", data);
       setInstallments(data);
     } catch (error) {
       console.error("Failed to fetch overdue installments", error);
@@ -32,10 +35,12 @@ export const OverdueInstallments = () => {
     }
   };
 
-  const filtered = installments.filter(inst => 
-    inst.enrollment_user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    inst.enrollment_course_title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filtered = installments.filter(inst => {
+    const studentName = inst.student_name || inst.enrollment_user_name || '';
+    const courseTitle = inst.course_title || inst.enrollment_course_title || '';
+    return studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+           courseTitle.toLowerCase().includes(searchTerm.toLowerCase());
+  });
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-[400px]">
@@ -47,8 +52,8 @@ export const OverdueInstallments = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Overdue Installments</h1>
-          <p className="text-sm text-slate-500">Track and manage students with pending payments past due dates.</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Installment Schedules</h1>
+          <p className="text-sm text-slate-500">Track and manage students with pending and overdue payments.</p>
         </div>
       </div>
 
@@ -64,8 +69,8 @@ export const OverdueInstallments = () => {
               className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
             />
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 rounded-lg text-xs font-bold uppercase tracking-wider">
-            <AlertCircle size={14} /> {installments.length} Total Overdue
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-bold uppercase tracking-wider">
+            <AlertCircle size={14} /> {installments.length} Total Pending
           </div>
         </div>
 
@@ -77,7 +82,7 @@ export const OverdueInstallments = () => {
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Course</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Amount</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Due Date</th>
-                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Days Overdue</th>
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Due Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -93,7 +98,7 @@ export const OverdueInstallments = () => {
                           <User size={14} className="text-slate-500" />
                         </div>
                         <span className="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[150px]">
-                          {inst.enrollment_user_name}
+                          {inst.student_name || inst.enrollment_user_name || 'Unknown Student'}
                         </span>
                       </div>
                     </td>
@@ -101,7 +106,7 @@ export const OverdueInstallments = () => {
                       <div className="flex items-center gap-2">
                         <BookOpen size={14} className="text-blue-500" />
                         <span className="text-sm text-slate-600 dark:text-slate-400 truncate max-w-[200px]">
-                          {inst.enrollment_course_title}
+                          {inst.course_title || inst.enrollment_course_title || 'Unknown Course'}
                         </span>
                       </div>
                     </td>
@@ -118,11 +123,13 @@ export const OverdueInstallments = () => {
                       <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase ring-1 ${
                         diffDays > 30 
                           ? 'bg-rose-500/10 text-rose-500 ring-rose-500/20' 
-                          : diffDays > 7 
+                          : diffDays > 0 
                             ? 'bg-orange-500/10 text-orange-500 ring-orange-500/20'
-                            : 'bg-amber-500/10 text-amber-500 ring-amber-500/20'
+                            : diffDays === 0
+                              ? 'bg-amber-500/10 text-amber-500 ring-amber-500/20'
+                              : 'bg-emerald-500/10 text-emerald-500 ring-emerald-500/20'
                       }`}>
-                        {diffDays} Days
+                        {diffDays > 0 ? `${diffDays} Days Overdue` : diffDays === 0 ? 'Due Today' : `Due in ${Math.abs(diffDays)} Days`}
                       </span>
                     </td>
                   </tr>

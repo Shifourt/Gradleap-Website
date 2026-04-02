@@ -295,6 +295,9 @@ export interface Enrollment {
     status: 'Active' | 'Completed';
     progress_percentage?: number;
     is_eligible_for_certificate?: boolean;
+    is_access_locked?: boolean;
+    is_manually_unrestricted?: boolean;
+    is_manually_restricted?: boolean;
 }
 
 export interface QuizQuestion {
@@ -331,8 +334,10 @@ export interface Coupon {
 
 export interface AdminInstallmentSchedule {
   id: number;
-  enrollment_user_name: string;
-  enrollment_course_title: string;
+  student_name: string; // Backwards compatibility for UI
+  enrollment_user_name?: string; // Backend source
+  course_title: string; // Backwards compatibility
+  enrollment_course_title?: string; // Backend source
   amount: number;
   due_date: string;
   status: 'PENDING' | 'PAID';

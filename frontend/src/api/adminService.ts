@@ -288,6 +288,11 @@ export const updateAdminEnrollment = async (id: string, enrollmentData: Partial<
     return response.data;
 };
 
+export const toggleAdminEnrollmentRestriction = async (id: string): Promise<any> => {
+    const response = await api.post(`${ADMIN_BASE}/enrollments/${id}/toggle-restriction/`);
+    return response.data;
+};
+
 // --- Course Details (Curriculum & Batches) ---
 export const getAdminCourseDetails = async (id: string): Promise<Course & { modules: Module[], batches: Batch[] }> => {
     const response = await api.get(`${ADMIN_BASE}/courses/${id}/`);
@@ -531,7 +536,8 @@ export const adminService = {
     getAdminCoupons, createAdminCoupon, updateAdminCoupon, deleteAdminCoupon,
     getAdminBatches,
     getOverdueInstallments,
-    getAdminServiceRequests, updateAdminServiceRequest, deleteAdminServiceRequest
+    getAdminServiceRequests, updateAdminServiceRequest, deleteAdminServiceRequest,
+    toggleAdminEnrollmentRestriction
 };
 
 export default adminService;

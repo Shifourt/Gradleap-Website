@@ -99,6 +99,9 @@ class Enrollment(models.Model):
     enrolled_at = models.DateTimeField(auto_now_add=True)
     order = models.ForeignKey(Order, on_delete=models.SET_NULL, null=True, blank=True)
     is_eligible_for_certificate = models.BooleanField(default=False)
+    is_manually_unrestricted = models.BooleanField(default=False)
+    is_manually_restricted = models.BooleanField(default=False)
+
     class Meta:
         # Django unique_together doesn't work well with multiple NULL columns
         # but for demonstration we'll rely on our logic to not create duplicates.
@@ -106,9 +109,17 @@ class Enrollment(models.Model):
 
     @property
     def is_access_locked(self):
+        # 1. If manually restricted by admin, always lock
+        if self.is_manually_restricted:
+            return True
+            
+        # 2. If manually unrestricted by admin, never lock
+        if self.is_manually_unrestricted:
+            return False
+            
         from django.utils import timezone
         now = timezone.now()
-        # Any pending installment due before now locks access
+        # 3. Default: Any pending installment due before now locks access
         return self.installments.filter(status='PENDING', due_date__lt=now).exists()
 
     @property
