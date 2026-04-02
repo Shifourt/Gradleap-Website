@@ -249,6 +249,45 @@ class UpdateProgressView(APIView):
             
         return Response({"status": "success", "is_completed": progress.is_completed})
 
+class StudyActivityView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from django.utils import timezone
+        from datetime import timedelta
+        from django.db.models.functions import TruncDate
+        from django.db.models import Count
+        
+        # Last 7 days including today
+        end_date = timezone.now().date()
+        start_date = end_date - timedelta(days=6)
+        
+        # Aggregate completions by date
+        stats = UserLessonProgress.objects.filter(
+            user=request.user,
+            is_completed=True,
+            completed_at__date__gte=start_date,
+            completed_at__date__lte=end_date
+        ).annotate(date=TruncDate('completed_at')) \
+         .values('date') \
+         .annotate(count=Count('id')) \
+         .order_by('date')
+        
+        # Create a dict for quick lookup
+        stats_map = {s['date']: s['count'] for s in stats}
+        
+        # Fill in missing dates with zero
+        data = []
+        current_date = start_date
+        while current_date <= end_date:
+            data.append({
+                "day": current_date.strftime('%a'),
+                "lessons": stats_map.get(current_date, 0)
+            })
+            current_date += timedelta(days=1)
+            
+        return Response(data, status=status.HTTP_200_OK)
+
 class DownloadCertificateView(APIView):
     permission_classes = [IsAuthenticated]
 

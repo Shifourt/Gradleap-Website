@@ -49,16 +49,64 @@ class DashboardStatsView(APIView):
             # This would logically be constrained to the instructor's courses.
             pass
             
-        total_revenue = Order.objects.filter(status='COMPLETED').aggregate(total=Sum('total_amount'))['total'] or 0
+        from django.utils import timezone
+        from datetime import timedelta
+        from django.db.models.functions import TruncDate
+        
+        # Core Stats
+        revenue_qs = Order.objects.filter(status__in=['PAID', 'COMPLETED'])
+        total_revenue = revenue_qs.aggregate(total=Sum('total_amount'))['total'] or 0
         total_students = User.objects.filter(profile__role='STUDENT').count()
         active_enrollments = Enrollment.objects.count()
         pending_orders = Order.objects.filter(status='PENDING').count()
+        
+        # --- Revenue Trend (Last 30 Days) ---
+        end_date = timezone.now().date()
+        start_date = end_date - timedelta(days=29)
+        
+        revenue_stats = revenue_qs.filter(
+            created_at__date__gte=start_date,
+            created_at__date__lte=end_date
+        ).annotate(date=TruncDate('created_at')) \
+         .values('date') \
+         .annotate(amount=Sum('total_amount')) \
+         .order_by('date')
+        
+        revenue_map = {s['date']: float(s['amount']) for s in revenue_stats}
+        revenue_trend = []
+        curr = start_date
+        while curr <= end_date:
+            revenue_trend.append({
+                "date": curr.strftime('%b %d'),
+                "revenue": revenue_map.get(curr, 0)
+            })
+            curr += timedelta(days=1)
+            
+        # --- Enrollment Distribution ---
+        enrollment_mix = [
+            {"name": "Recorded", "value": Enrollment.objects.filter(course__course_type='RECORDED').count()},
+            {"name": "Live", "value": Enrollment.objects.filter(course__course_type='LIVE').count()},
+            {"name": "Books", "value": Enrollment.objects.filter(book__isnull=False).count()},
+        ]
+
+        # --- Top 5 Courses ---
+        top_courses_qs = Course.objects.annotate(
+            student_count=Count('enrollments')
+        ).order_by('-student_count')[:5]
+        
+        top_courses = [
+            {"name": c.title[:15] + "...", "students": c.student_count} 
+            for c in top_courses_qs
+        ]
         
         return Response({
             "total_revenue": total_revenue,
             "total_students": total_students,
             "active_enrollments": active_enrollments,
-            "pending_orders": pending_orders
+            "pending_orders": pending_orders,
+            "revenue_trend": revenue_trend,
+            "enrollment_mix": enrollment_mix,
+            "top_courses": top_courses
         })
 
 class RecentTransactionsView(generics.ListAPIView):

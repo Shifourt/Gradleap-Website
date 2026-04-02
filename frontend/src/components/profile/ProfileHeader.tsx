@@ -16,7 +16,12 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, setIsEditModalOpen,
         {user?.cover_photo ? (
           <img src={getMediaUrl(user.cover_photo) || ''} alt="Cover" className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20" />
+          <div className="w-full h-full bg-gradient-to-br from-indigo-600 via-primary to-purple-600 animate-gradient-xy">
+             <div className="absolute inset-0 bg-black/10 backdrop-blur-[2px]" />
+             <div className="absolute inset-0 flex items-center justify-center opacity-20">
+                <div className="w-96 h-96 bg-white rounded-full blur-[100px] animate-pulse" />
+             </div>
+          </div>
         )}
         <button
           onClick={() => setIsEditModalOpen(true)}

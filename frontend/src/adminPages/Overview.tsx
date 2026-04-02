@@ -16,6 +16,7 @@ import { m } from 'framer-motion';
 import { useNotification } from '../components/NotificationContext';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
+import { AdminCharts } from '../adminComponents/AdminCharts';
 
 export const Overview = () => {
   const { user } = useAuth();
@@ -26,6 +27,9 @@ export const Overview = () => {
     return <Navigate to="/courses" replace />;
   }
   const [stats, setStats] = useState<StatCardProps[]>([]);
+  const [revenueTrend, setRevenueTrend] = useState<any[]>([]);
+  const [enrollmentMix, setEnrollmentMix] = useState<any[]>([]);
+  const [topCourses, setTopCourses] = useState<any[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
   const [feed, setFeed] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,6 +74,9 @@ export const Overview = () => {
         ];
 
         setStats(mappedStats);
+        setRevenueTrend(statsData?.revenue_trend || []);
+        setEnrollmentMix(statsData?.enrollment_mix || []);
+        setTopCourses(statsData?.top_courses || []);
         setRecentTransactions(txData || []);
         setFeed(feedData || []);
       } catch (error) {
@@ -108,6 +115,15 @@ export const Overview = () => {
         </div>
       ) : (
         <StatCardsGrid stats={stats} />
+      )}
+
+      {/* --- Visual Analytics --- */}
+      {!loading && (
+        <AdminCharts 
+           revenueTrend={revenueTrend} 
+           enrollmentMix={enrollmentMix} 
+           topCourses={topCourses} 
+        />
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -1,4 +1,5 @@
 import DashboardStats from "@/src/components/dashboard/DashboardStats";
+import DashboardCharts from "@/src/components/dashboard/DashboardCharts";
 import { useAuth } from "@/src/context/AuthContext";
 import { useEnrolledCourses } from "@/src/hooks/useEnrolledCourses";
 import { Loader2, ArrowRight } from "lucide-react";
@@ -26,6 +27,13 @@ const DashboardHome = () => {
         recordedCount={recordedCourses.length}
         liveCount={liveCourses.length}
         ebookCount={enrolledEbooks.length}
+      />
+
+      <DashboardCharts
+        recordedCount={recordedCourses.length}
+        liveCount={liveCourses.length}
+        ebookCount={enrolledEbooks.length}
+        enrollments={[...recordedCourses, ...liveCourses]}
       />
 
       {/* Quick Actions / Recent (Optional Placeholder) */}

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Book, Clock, Award, Loader2 } from 'lucide-react';
+import { Book, Clock, Award, Loader2, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { StatCard } from './ProfileUI';
 
 interface LearningProgressProps {
@@ -30,19 +31,47 @@ const LearningProgress: React.FC<LearningProgressProps> = ({
         
         <div className="divide-y divide-slate-50 dark:divide-slate-800">
           {loading ? (
-            <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+            <div className="p-10 flex justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>
           ) : allEnrolledItems.length > 0 ? (
-            allEnrolledItems.map((course: any) => (
-              <div key={`${course.id}-${course.slug}`} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all">
-                <div className="flex justify-between items-center mb-3">
-                  <span className="font-bold text-sm text-slate-700 dark:text-slate-200">{course.title}</span>
-                  <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-0.5 rounded">65%</span>
+            allEnrolledItems.map((item: any) => {
+              const isBatch = !!item.batch_name;
+              const progress = item.progress_percentage || 0;
+              const link = isBatch ? `/dashboard/batch/${item.id}` : `/dashboard/course/${item.slug}`;
+              
+              return (
+                <div key={`${item.id}-${item.slug || item.batch_name}`} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-all group">
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex flex-col">
+                      <span className="font-bold text-sm text-slate-700 dark:text-slate-200 group-hover:text-primary transition-colors">
+                        {item.title || item.course?.title}
+                      </span>
+                      {isBatch && (
+                         <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 mt-1">
+                           Batch: {item.name}
+                         </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-[10px] font-black text-primary bg-primary/10 px-2 py-1 rounded-lg">
+                        {progress}%
+                      </span>
+                      <Link 
+                        to={link}
+                        className="p-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-slate-400 hover:text-primary transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                    <div 
+                       className="bg-primary h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(var(--primary-rgb),0.3)]" 
+                       style={{ width: `${progress}%` }} 
+                    />
+                  </div>
                 </div>
-                <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-primary h-full rounded-full" style={{width: '65%'}} />
-                </div>
-              </div>
-            ))
+              );
+            })
           ) : (
             <div className="p-12 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">
               No active courses found.
