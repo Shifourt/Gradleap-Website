@@ -233,3 +233,24 @@ class ResetPasswordView(APIView):
             return Response({"detail": "Password reset successful."}, status=status.HTTP_200_OK)
         
         return Response({"detail": "Invalid OTP."}, status=status.HTTP_400_BAD_REQUEST)
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        old_password = request.data.get('old_password')
+        new_password = request.data.get('new_password')
+
+        if not all([old_password, new_password]):
+            return Response({"detail": "Current and new password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = request.user
+        if not user.check_password(old_password):
+            return Response({"detail": "Incorrect current password."}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+        
+        # We don't automatically logout, but some tokens might need renewal depending on setup.
+        # Standard Token authentication isn't affected by password change usually, but session-based is.
+        return Response({"detail": "Password updated successfully."}, status=status.HTTP_200_OK)

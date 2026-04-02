@@ -28,6 +28,7 @@ interface AuthContextType {
   requestPasswordReset: (username: string) => Promise<void>;
   confirmPasswordReset: (username: string, otp: string, newPassword: string) => Promise<void>;
   updateProfile: (data: any) => Promise<void>;
+  changePassword: (oldPassword: string, newPassword: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -128,7 +129,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       handleLogoutCleanup();
     }
   };
-
   const updateProfile = async (formData: any) => {
     const res = await api.patch('/profile-update/', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
@@ -137,11 +137,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     storage.setUser(res.data, rememberMe);
   };
 
+
+  const changePassword = async (oldPassword: string, newPassword: string) => {
+    await api.post('/change-password/', { 
+        old_password: oldPassword, 
+        new_password: newPassword 
+    });
+  };
+
   return (
     <AuthContext.Provider value={{
       user, loading, isAuthenticated: !!user,
       register, verifyOtp, resendOtp, login, logout, updateProfile,
-      requestPasswordReset, confirmPasswordReset
+      requestPasswordReset, confirmPasswordReset, changePassword
     }}>
       {children}
     </AuthContext.Provider>

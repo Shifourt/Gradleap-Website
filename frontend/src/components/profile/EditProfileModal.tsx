@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, Save, Loader2, Camera, Crop } from 'lucide-react';
+import { X, Save, Loader2, Camera, Crop, ShieldCheck } from 'lucide-react';
 import { InputField } from './ProfileUI';
 import ImageCropper from './ImageCropper'; 
+import ChangePasswordModal from './ChangePasswordModal';
 
 interface EditProfileModalProps {
   user: any;
@@ -13,6 +14,7 @@ interface EditProfileModalProps {
 const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, closeModal, updateProfile, getMediaUrl }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [cropSource, setCropSource] = useState<{ url: string; field: 'photo' | 'cover_photo'; aspect: number } | null>(null);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -174,6 +176,17 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, closeModal, u
               />
             </div>
 
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <button 
+                type="button"
+                onClick={() => setIsPasswordModalOpen(true)}
+                className="w-full p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 flex items-center justify-center gap-3 transition-all group"
+              >
+                <ShieldCheck size={16} className="group-hover:scale-110 transition-transform" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Change Password</span>
+              </button>
+            </div>
+
             <button 
               type="submit" 
               disabled={isLoading}
@@ -185,6 +198,10 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, closeModal, u
           </form>
         </div>
       </div>
+
+      {isPasswordModalOpen && (
+        <ChangePasswordModal closeModal={() => setIsPasswordModalOpen(false)} />
+      )}
 
       {/* The Cropper UI will slide over everything when an image is picked */}
       {cropSource && (
