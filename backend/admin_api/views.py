@@ -227,26 +227,30 @@ class StudentListView(generics.ListCreateAPIView):
         profile.save()
 
         # Send Email
-        subject = "Welcome to GradLeap"
-        message = (
-            f"Hello {name},\n\n"
-            f"An account has been created for you on GradLeap.\n\n"
-            f"Username: {email}\n"
-            f"Temporary Password: {tmp_password}\n\n"
-            f"Please login and change your password.\n\n"
-            f"Login URL: {settings.FRONTEND_URL if hasattr(settings, 'FRONTEND_URL') else 'http://localhost:5173'}/login"
-        )
-        
+        # --- Send Professional HTML Welcome Email ---
+        from django.core.mail import EmailMultiAlternatives
+        from django.template.loader import render_to_string
+        from django.utils.html import strip_tags
+
         try:
-            send_mail(
-                subject,
-                message,
-                settings.DEFAULT_FROM_EMAIL,
-                [email],
-                fail_silently=True,
-            )
-        except Exception:
-            pass
+            subject = "Welcome to GradLeap - Account Created"
+            login_url = f"{settings.FRONTEND_URL if hasattr(settings, 'FRONTEND_URL') else 'https://gradleap.org'}/login"
+            
+            context = {
+                'name': name or email,
+                'email': email,
+                'password': tmp_password,
+                'login_url': login_url
+            }
+            
+            html_content = render_to_string('emails/welcome_student.html', context)
+            text_content = strip_tags(html_content)
+            
+            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
+            email_msg.attach_alternative(html_content, "text/html")
+            email_msg.send(fail_silently=False) # We want to know if it fails in admin dashboard
+        except Exception as e:
+            print(f"Failed to send admin student email: {str(e)}")
 
         serializer = self.get_serializer(user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
