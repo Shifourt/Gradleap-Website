@@ -502,6 +502,32 @@ class VerifyPaymentView(APIView):
                         
                 # Clear cart if authenticated
                 CartItem.objects.filter(user=user).delete()
+
+                # Send Professional HTML Confirmation Email
+                from django.core.mail import EmailMultiAlternatives
+                from django.template.loader import render_to_string
+                from django.utils.html import strip_tags
+                from django.utils import timezone
+
+                try:
+                    name = order.shipping_name or user.profile.name or user.get_full_name() or "Customer"
+                    subject = f'Order Confirmation - {order.transaction_id}'
+                    
+                    context = {
+                        'name': name,
+                        'tran_id': order.transaction_id,
+                        'total': order.total_amount,
+                        'date': timezone.now().strftime("%B %d, %Y")
+                    }
+                    
+                    html_content = render_to_string('emails/order_success.html', context)
+                    text_content = strip_tags(html_content)
+                    
+                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
+                    email_msg.attach_alternative(html_content, "text/html")
+                    email_msg.send(fail_silently=True)
+                except Exception as e:
+                    print(f"Failed to send order email: {str(e)}")
             
             return Response({
                 "status": "success",

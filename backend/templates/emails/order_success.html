@@ -1,0 +1,23 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+    <h1>Order Confirmed!</h1>
+    <p>Hello {{ name }},</p>
+    <p>Thank you for your order. We have successfully processed your payment, and your enrollment is now active.</p>
+    
+    <div class="summary-card">
+        <h3 style="margin-top:0; color:#0f172a;">Order Summary</h3>
+        <p style="margin-bottom:5px;"><strong>Transaction ID:</strong> {{ tran_id }}</p>
+        <p style="margin-bottom:5px;"><strong>Total Paid:</strong> ৳{{ total }}</p>
+        <p style="margin-bottom:0;"><strong>Date:</strong> {{ date }}</p>
+    </div>
+
+    <p>You can now access your learning materials by clicking the button below:</p>
+    
+    <div style="text-align: center;">
+        <a href="https://gradleap.org/dashboard" class="button">Go to My Dashboard</a>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-size: 14px; color: #64748b;">Happy Learning!</p>
+{% endblock %}
