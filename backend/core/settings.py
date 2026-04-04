@@ -152,6 +152,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOWED_ORIGINS = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://localhost:4173,http://localhost:3000,https://gradleap.org,https://www.gradleap.org').split(',')
 CORS_ALLOW_CREDENTIALS = True
 
+# CSRF Trusted Origins (Required for Django Admin/Forms on Production)
+CSRF_TRUSTED_ORIGINS = [
+    'https://gradleap.org',
+    'https://www.gradleap.org',
+    'https://api.gradleap.org',
+    'https://admin.gradleap.org'
+]
+
 # Email Configuration
 # Prioritize env variable if explicitly set, otherwise use DEBUG-based logic
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND')
