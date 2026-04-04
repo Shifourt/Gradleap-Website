@@ -153,12 +153,15 @@ CORS_ALLOWED_ORIGINS = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,
 CORS_ALLOW_CREDENTIALS = True
 
 # Email Configuration
-if DEBUG:
-    # On local (DEBUG=True), print emails to the terminal console
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-else:
-    # On production (DEBUG=False), use the real SMTP server (Amazon SES)
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Prioritize env variable if explicitly set, otherwise use DEBUG-based logic
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND')
+if not EMAIL_BACKEND:
+    if DEBUG:
+        # On local (DEBUG=True), print emails to the terminal console
+        EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    else:
+        # On production (DEBUG=False), use the real SMTP server (Amazon SES)
+        EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
