@@ -10,6 +10,7 @@ from .serializers import (
     RegisterSerializer, OTPSerializer, LoginSerializer,
     UserSerializer, ProfileUpdateSerializer
 )
+from django.conf import settings
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
