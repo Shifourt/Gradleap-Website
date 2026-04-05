@@ -264,10 +264,10 @@ class StudentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class UserInstructorListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
-    serializer_class = AdminInstructorSerializer
+    serializer_class = InstructorSerializer
     
     def get_queryset(self):
-        return User.objects.filter(profile__role='INSTRUCTOR').order_by('-date_joined')
+        return Instructor.objects.all().order_by('-created_at')
 
     def create(self, request, *args, **kwargs):
         from django.utils.crypto import get_random_string
@@ -314,8 +314,8 @@ class UserInstructorListView(generics.ListCreateAPIView):
         profile.is_verified = True
         profile.save()
 
-        # 3. Create Catalog Instructor Profile (so they appear in course filters)
-        Instructor.objects.create(
+        # 3. Create Catalog Instructor Profile
+        instructor = Instructor.objects.create(
             user=user,
             name=name,
             email=email,
@@ -325,6 +325,7 @@ class UserInstructorListView(generics.ListCreateAPIView):
         )
 
         # 4. Send Professional Welcome Email
+        # ... (rest of the email code)
         from django.core.mail import EmailMultiAlternatives
         from django.template.loader import render_to_string
         from django.utils.html import strip_tags
@@ -349,15 +350,15 @@ class UserInstructorListView(generics.ListCreateAPIView):
         except Exception as e:
             print(f"Failed to send instructor welcome email: {str(e)}")
 
-        serializer = self.get_serializer(user)
+        serializer = self.get_serializer(instructor)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 class UserInstructorDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
-    serializer_class = AdminInstructorSerializer
+    serializer_class = InstructorSerializer
     
     def get_queryset(self):
-        return User.objects.filter(profile__role='INSTRUCTOR')
+        return Instructor.objects.all()
 
 # Catalog Management Views
 
