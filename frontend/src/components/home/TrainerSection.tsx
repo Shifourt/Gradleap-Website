@@ -79,7 +79,9 @@ const TrainersSection = () => {
     try {
       setLoading(true);
       const data = await instructorService.getInstructors();
-      setTrainers(data || []);
+      // Ensure we only show active trainers
+      const activeTrainers = (data || []).filter((t: any) => t.is_active !== false);
+      setTrainers(activeTrainers);
       setHasFetched(true);
     } catch (err) {
       console.error("❌ Failed to fetch instructors:", err);
@@ -112,12 +114,11 @@ const TrainersSection = () => {
   if (loading) return (
     <div className="py-24 flex flex-col items-center justify-center">
       <Loader2 className="animate-spin text-primary mb-4" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Master Faculty...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Faculty...</p>
     </div>
   );
 
-  if (trainers.length === 0) {
-    console.log("DEBUG [TrainersSection]: trainers array is empty, hiding section.");
+  if (!hasFetched || trainers.length === 0) {
     return null;
   }
 
