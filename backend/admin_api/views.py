@@ -269,6 +269,87 @@ class UserInstructorListView(generics.ListCreateAPIView):
     def get_queryset(self):
         return User.objects.filter(profile__role='INSTRUCTOR').order_by('-date_joined')
 
+    def create(self, request, *args, **kwargs):
+        from django.utils.crypto import get_random_string
+        from core.permissions import IsStaff
+        from accounts.models import UserProfile
+        from instructors.models import Instructor
+        from django.conf import settings
+        
+        email = request.data.get('email')
+        name = request.data.get('name', '')
+        password = request.data.get('password')
+        phone = request.data.get('phone', '')
+
+        if not email:
+            return Response({"detail": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        if User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
+            return Response({"detail": "An account with this email already exists"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 1. Create User
+        tmp_password = password if password else get_random_string(length=12)
+        
+        first_name = ""
+        last_name = ""
+        name_parts = name.split(' ', 1)
+        if len(name_parts) > 0: first_name = name_parts[0]
+        if len(name_parts) > 1: last_name = name_parts[1]
+
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=tmp_password,
+            first_name=first_name,
+            last_name=last_name,
+            is_active=True # Active by default for staff-created instructors
+        )
+        
+        # 2. Create UserProfile
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.role = 'INSTRUCTOR'
+        profile.phone = phone
+        profile.name = name
+        profile.is_verified = True
+        profile.save()
+
+        # 3. Create Catalog Instructor Profile (so they appear in course filters)
+        Instructor.objects.create(
+            user=user,
+            name=name,
+            email=email,
+            phone=phone,
+            is_active=True
+        )
+
+        # 4. Send Professional Welcome Email
+        from django.core.mail import EmailMultiAlternatives
+        from django.template.loader import render_to_string
+        from django.utils.html import strip_tags
+
+        try:
+            subject = "Welcome to the GradLeap Faculty"
+            login_url = f"{settings.ADMIN_FRONT_URL if hasattr(settings, 'ADMIN_FRONT_URL') else 'https://admin.gradleap.org'}/login"
+            
+            context = {
+                'name': name or email,
+                'email': email,
+                'password': tmp_password,
+                'login_url': login_url
+            }
+            
+            html_content = render_to_string('emails/welcome_instructor.html', context)
+            text_content = strip_tags(html_content)
+            
+            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
+            email_msg.attach_alternative(html_content, "text/html")
+            email_msg.send(fail_silently=False)
+        except Exception as e:
+            print(f"Failed to send instructor welcome email: {str(e)}")
+
+        serializer = self.get_serializer(user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
 class UserInstructorDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminInstructorSerializer

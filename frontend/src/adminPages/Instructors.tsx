@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   getAdminInstructors,
-  createAdminInstructor,
+  createAdminInstructorAccount,
   updateAdminInstructor,
   deleteAdminInstructor
 } from '../api/adminService';
@@ -73,17 +73,17 @@ export const Instructors = () => {
     }
   };
 
-  const handleFormSubmit = async (data: FormData) => {
+  const handleFormSubmit = async (data: any) => {
     setIsSaving(true);
     try {
       if (selectedInstructor?.id) {
-        const updated = await updateAdminInstructor(selectedInstructor.id, data);
-        setInstructors(instructors.map(i => i.id === selectedInstructor.id ? updated : i));
+        const updated = await updateAdminInstructor(selectedInstructor.id.toString(), data);
+        fetchInstructors(); // Refresh to ensure backend sync
         showNotification("Instructor updated successfully", "success");
       } else {
-        const created = await createAdminInstructor(data);
-        setInstructors([created, ...instructors]);
-        showNotification("Instructor created successfully", "success");
+        const created = await createAdminInstructorAccount(data);
+        fetchInstructors(); // Refresh to ensure backend sync
+        showNotification("Instructor onboarding started! Welcome email sent.", "success");
       }
       setIsModalOpen(false);
     } catch (error) {

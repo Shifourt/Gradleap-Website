@@ -143,15 +143,14 @@ export const deleteAdminStudent = async (id: string): Promise<void> => {
 
 // --- Instructors ---
 export const getAdminInstructors = async (): Promise<Instructor[]> => {
-    const response = await api.get(`${ADMIN_BASE}/catalog/instructors/`);
+    // We fetch from the 'users' based view to see the actual user accounts
+    const response = await api.get(`${ADMIN_BASE}/users/instructors/`);
     return response.data;
 };
 
-export const createAdminInstructor = async (instructorData: any): Promise<Instructor> => {
-    const isFormData = instructorData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/catalog/instructors/`, instructorData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
+export const createAdminInstructorAccount = async (instructorData: any): Promise<Instructor> => {
+    // Dedicated endpoint for auto-creating User + Profile + Catalog record
+    const response = await api.post(`${ADMIN_BASE}/users/instructors/`, instructorData);
     return response.data;
 };
 
@@ -515,7 +514,7 @@ export const adminService = {
     getAdminTickets, updateAdminTicketStatus, getAdminTicketDetail, replyToAdminTicket,
     getAdminBooks, createAdminBook, updateAdminBook, deleteAdminBook,
     getAdminStudents, createAdminStudent, updateAdminStudent, deleteAdminStudent,
-    getAdminInstructors, createAdminInstructor, updateAdminInstructor, deleteAdminInstructor,
+    getAdminInstructors, createAdminInstructor: createAdminInstructorAccount, updateAdminInstructor, deleteAdminInstructor,
     getAdminOrders, updateAdminOrder, deleteAdminOrder,
     getAdminConsultations, updateAdminConsultation, deleteAdminConsultation,
     getAdminCourseCategories, createAdminCourseCategory, updateAdminCourseCategory, deleteAdminCourseCategory,

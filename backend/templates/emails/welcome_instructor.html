@@ -1,0 +1,22 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+    <h1>Welcome to the GradLeap Faculty!</h1>
+    <p>Hello {{ name }},</p>
+    <p>We are thrilled to have you join us as an official Instructor at GradLeap. An instructor account has been created for you, giving you full access to manage your courses, students, and dashboard.</p>
+    
+    <div class="summary-card">
+        <h3 style="margin-top:0; color:#0f172a;">Your Instructor Credentials</h3>
+        <p style="margin-bottom:5px;"><strong>Username/Email:</strong> {{ email }}</p>
+        <p style="margin-bottom:0;"><strong>Temporary Password:</strong> <span style="font-family: monospace; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">{{ password }}</span></p>
+    </div>
+
+    <p>You can now log in to the <strong>Instructor Control Center</strong> using the button below. For security, please change your password immediately after logging in.</p>
+    
+    <div style="text-align: center;">
+        <a href="{{ login_url }}" class="button" style="color: #ffffff;">Login to Control Center</a>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-size: 14px; color: #64748b;">If you have any questions or need onboarding assistance, please reach out directly to the administrator.</p>
+{% endblock %}
