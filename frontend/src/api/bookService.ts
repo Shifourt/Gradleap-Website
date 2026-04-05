@@ -1,12 +1,9 @@
 import api from './axios';
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 export const bookService = {
   getAllBooks: async (params = {}) => {
-    const response = await api.get('/books/', { params });
-    const data = response as any;
-    return data.results || data;
+    const data = await api.get('/books/', { params }) as any;
+    return Array.isArray(data) ? data : (data.results || []);
   },
 
   getCategories: async () => {
@@ -17,9 +14,8 @@ export const bookService = {
     try {
       return await api.get(`/books/${slug}/`);
     } catch (error) {
-      const response = await api.get('/books/');
-      const data = response as any;
-      const books = data.results || data;
+      const data = await api.get('/books/') as any;
+      const books = Array.isArray(data) ? data : (data.results || []);
       
       if (!Array.isArray(books)) return null;
 

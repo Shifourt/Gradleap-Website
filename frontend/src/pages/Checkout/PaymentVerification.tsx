@@ -64,17 +64,17 @@ const PaymentVerification: React.FC = () => {
         console.group("🔐 PAYMENT VERIFICATION DEBUG");
         console.log("📡 Sending Params:", params);
 
-        const res = await api.post('/order/orders/verify_payment/', params);
-        console.log("📩 Backend Response:", res.data);
+        const res = await api.post('/order/orders/verify_payment/', params) as any;
+        console.log("📩 Backend Response Unpacked:", res);
 
-        if (res.data.status === 'success') {
+        if (res.status === 'success') {
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
-          setIsGuest(!!res.data.is_guest);
+          setIsGuest(!!res.is_guest);
           setStatus('success');
         } else {
           setStatus('failed');
-          setErrorMessage(res.data.message || "The transaction was declined.");
+          setErrorMessage(res.message || "The transaction was declined.");
         }
         console.groupEnd();
 

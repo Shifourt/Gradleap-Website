@@ -24,18 +24,18 @@ export const useEnrolledCourses = (user: any) => {
       try {
         // 1. Fetch Recorded Courses
         const courseRes = await api.get("/my-courses/");
-        console.log("📦 Recorded Raw:", courseRes.data); 
-        setRecordedCourses(safeExtract(courseRes.data));
+        console.log("📦 Recorded Unpacked:", courseRes); 
+        setRecordedCourses(safeExtract(courseRes));
 
         // 2. Fetch Live Batches
         const batchRes = await api.get("/my-batches/");
-        console.log("📹 Batches Raw:", batchRes.data);
-        setLiveCourses(safeExtract(batchRes.data));
+        console.log("📹 Batches Unpacked:", batchRes);
+        setLiveCourses(safeExtract(batchRes));
 
         // 3. Fetch Books
         const bookRes = await api.get("/my-books/");
-        // console.log("📚 Books Raw:", bookRes.data);
-        setEnrolledEbooks(safeExtract(bookRes.data));
+        console.log("📚 Books Unpacked:", bookRes);
+        setEnrolledEbooks(safeExtract(bookRes));
 
       } catch (error) {
         console.error("❌ Data Sync Error:", error);

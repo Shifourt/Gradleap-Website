@@ -1,28 +1,23 @@
 import api from './axios';
 
 export const getCourses = async (): Promise<any[]> => {
-  return api.get('/courses/').then(res => {
-    const data = (res as any).results || res;
-    // Sort alphabetically by title
-    return data.sort((a: any, b: any) => (a.title || '').localeCompare(b.title || ''));
-  });
+  const data = await api.get('/courses/') as any;
+  const list = Array.isArray(data) ? data : (data.results || []);
+  return list.sort((a: any, b: any) => (a.title || '').localeCompare(b.title || ''));
 };
 
 export const getLatestCourses = async (): Promise<any[]> => {
-  return api.get('/courses/').then(res => {
-    const data = (res as any).results || res;
-    // Sort by created_at descending
-    return data.sort((a: any, b: any) => 
-      new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-    ).slice(0, 4);
-  });
+  const data = await api.get('/courses/') as any;
+  const list = Array.isArray(data) ? data : (data.results || []);
+  return list.sort((a: any, b: any) => 
+    new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+  ).slice(0, 4);
 };
 
 export const getLiveClasses = async (): Promise<any[]> => {
-  return api.get('/courses/').then(res => {
-    const data = (res as any).results || res;
-    return data.filter((c: any) => c.course_type === 'LIVE');
-  });
+  const data = await api.get('/courses/') as any;
+  const list = Array.isArray(data) ? data : (data.results || []);
+  return list.filter((c: any) => c.course_type === 'LIVE');
 };
 
 export const getCourseBySlug = async (slug: string, forceFresh = false): Promise<any> => {

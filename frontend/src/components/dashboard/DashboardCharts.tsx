@@ -23,10 +23,11 @@ const DashboardCharts: React.FC<DashboardChartsProps> = ({
   useEffect(() => {
     const fetchActivity = async () => {
       try {
-        const res = await api.get('/study-activity/');
-        setActivityData(res.data);
+        const res = await api.get('/study-activity/') as any;
+        setActivityData(Array.isArray(res) ? res : []);
       } catch (err) {
         console.error("Failed to fetch activity:", err);
+        setActivityData([]);
       } finally {
         setLoadingActivity(false);
       }

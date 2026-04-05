@@ -32,15 +32,14 @@ export default function BlogIndex() {
     useEffect(() => {
         const fetchBlogs = async () => {
             try {
-                const baseUrl = getBaseApiUrl();
-                const [postsRes, featuredRes] = await Promise.all([
-                    api.get(`/blogs/`),
-                    api.get(`/blogs/featured/`)
-                ]);
+                const [postsRes, featuredRes] = (await Promise.all([
+                    api.get('blogs/'),
+                    api.get('blogs/featured/')
+                ])) as any[];
 
-                setBlogs(postsRes.data);
+                setBlogs(postsRes);
                 // Fallback to regular blogs if no featured blogs exist
-                setFeaturedBlogs(featuredRes.data.length > 0 ? featuredRes.data : postsRes.data.slice(0, 3));
+                setFeaturedBlogs(featuredRes.length > 0 ? featuredRes : (Array.isArray(postsRes) ? postsRes.slice(0, 3) : []));
             } catch (err: any) {
                 console.error('Failed to fetch blogs:', err);
                 setError('Failed to load blog posts. Please try again later.');

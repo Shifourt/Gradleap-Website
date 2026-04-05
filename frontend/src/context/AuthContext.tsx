@@ -75,10 +75,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 🔍 DEBUG LOG: Watch the exact payload going to the backend
     console.log("API CALL: Verifying OTP with payload ->", { username, otp });
 
-    const res = await api.post('/otp/verify/', { username, otp });
+    const res = await api.post('/otp/verify/', { username, otp }) as any;
 
     console.log("API CALL: Verify OTP Success ->", res);
-    const { token, user: userData } = res as any;
+    const { token, user: userData } = res;
     setRememberMe(remember);
     storage.setToken(token, remember);
     storage.setUser(userData, remember);
@@ -93,8 +93,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const login = async (username: string, password: string, remember: boolean = true) => {
     try {
-      const res = await api.post('/login/', { username, password });
-      const { token, user: userData } = res as any;
+      const res = await api.post('/login/', { username, password }) as any;
+      const { token, user: userData } = res;
       setRememberMe(remember);
       storage.setToken(token, remember);
       storage.setUser(userData, remember);

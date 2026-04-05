@@ -32,14 +32,14 @@ const CheckoutPage: React.FC = () => {
       const res = await api.post('/order/promo/validate/', {
         code,
         cart_items: cart.map(item => ({ item_id: item.item_id, item_type: item.item_type }))
-      });
+      }) as any;
       
-      if (res.data.valid) {
+      if (res.valid) {
         setPromoData({
-          code: res.data.code,
-          discountAmount: res.data.discount_amount
+          code: res.code,
+          discountAmount: res.discount_amount
         });
-        showNotification(`Promo code applied! You saved ৳${res.data.discount_amount}`, "success");
+        showNotification(`Promo code applied! You saved ৳${res.discount_amount}`, "success");
       }
     } catch (error: any) {
       showNotification(error.response?.data?.message || "Invalid promo code", "error");
@@ -59,9 +59,9 @@ const CheckoutPage: React.FC = () => {
       if (!pendingId) return;
 
       try {
-        const res = await api.get(`/order/orders/${pendingId}/`);
+        const res = await api.get(`/order/orders/${pendingId}/`) as any;
 
-        if (res.data.status === 'PAID' || res.data.payment_status === 'SUCCESS' || res.data.payment_status === 'Paid') {
+        if (res.status === 'PAID' || res.payment_status === 'SUCCESS' || res.payment_status === 'Paid') {
           showNotification("We detected your previous payment was successful!", "success");
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
@@ -142,14 +142,14 @@ const CheckoutPage: React.FC = () => {
         payment_plan: paymentPlan
       };
 
-      const res = await api.post('/order/orders/checkout/', orderPayload);
+      const res = await api.post('/order/orders/checkout/', orderPayload) as any;
 
-      const paymentInfo = res.data.payment_info || {};
+      const paymentInfo = res.payment_info || {};
       const redirectUrl = paymentInfo.GatewayPageURL || paymentInfo.payment_url;
 
       if (redirectUrl) {
-        if (res.data.id) {
-          storage.set(STORAGE_KEYS.PENDING_ORDER_ID, res.data.id.toString());
+        if (res.id) {
+          storage.set(STORAGE_KEYS.PENDING_ORDER_ID, res.id.toString());
         }
         window.location.href = redirectUrl;
       } else {

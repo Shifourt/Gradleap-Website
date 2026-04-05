@@ -31,13 +31,13 @@ const InstallmentVerification: React.FC = () => {
                 const res = await api.post('/order/installments/verify/', {
                     tran_id,
                     inst_id
-                });
+                }) as any;
 
-                if (res.data.status === 'success') {
+                if (res.status === 'success') {
                     setStatus('success');
                 } else {
                     setStatus('failed');
-                    setErrorMessage(res.data.message || "Verification failed.");
+                    setErrorMessage(res.message || "Verification failed.");
                 }
             } catch (error: any) {
                 setStatus('failed');

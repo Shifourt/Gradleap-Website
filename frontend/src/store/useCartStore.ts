@@ -50,17 +50,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     try {
       console.group("🛒 [useCartStore] Fetching Cart");
       const res = await api.get('/order/cart/', { params: { _t: Date.now() } });
-      console.log("Raw Response Data:", res.data);
+      console.log("Unpacked Cart Data:", res);
 
-      const extractedCart = ensureArray(res.data);
-      console.log("Extracted Cart Array:", extractedCart);
-
-      // Check specifically for BATCH / Live Courses
-      extractedCart.forEach(item => {
-        if (!item.item_details) {
-          console.warn(`⚠️ [useCartStore] Missing 'item_details' for item_type: ${item.item_type} (ID: ${item.item_id})`);
-        }
-      });
+      const extractedCart = ensureArray(res);
+      console.log("Final Cart Array:", extractedCart);
       console.groupEnd();
 
       set({ cart: extractedCart });
@@ -104,7 +97,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       await api.post('/order/cart/', { item_type, item_id });
       const res = await api.get('/order/cart/');
 
-      const newCart = ensureArray(res.data);
+      const newCart = ensureArray(res);
       console.log(`✅ [useCartStore] Successfully added. New Cart:`, newCart);
 
       set({ cart: newCart, isOpen: true });
@@ -113,7 +106,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       if (error.response?.status === 400 || error.response?.status === 500) {
         // If 400 (already in cart) or 500 (unexpected), force a fresh sync
         const syncRes = await api.get('/order/cart/', { params: { _t: Date.now() } });
-        set({ cart: ensureArray(syncRes.data), isOpen: true });
+        set({ cart: ensureArray(syncRes), isOpen: true });
       }
     } finally {
       set({ isLoading: false });
@@ -177,7 +170,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
       storage.remove(STORAGE_KEYS.GUEST_CART);
       const res = await api.get('/order/cart/');
-      set({ cart: ensureArray(res.data) });
+      set({ cart: ensureArray(res) });
     } catch (error) {
       console.error("❌ [useCartStore] Sync failed", error);
     } finally {

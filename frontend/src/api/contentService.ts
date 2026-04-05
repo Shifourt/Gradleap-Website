@@ -55,24 +55,14 @@ export interface LiveSessionDetails {
  * 1. GET SECURE LESSON CONTENT
  */
 export const getLessonDetails = async (lessonId: number | string): Promise<LessonContent> => {
-  try {
-    const data = await api.get(`/lessons/${lessonId}/`);
-    return data as any;
-  } catch (error) {
-    throw error;
-  }
+  return await api.get(`/lessons/${lessonId}/`) as any;
 };
 
 /**
  * 2. GET LIVE SESSION JOIN LINK
  */
 export const getLiveSessionDetails = async (sessionId: number | string): Promise<LiveSessionDetails> => {
-  try {
-    const data = await api.get(`/live-sessions/${sessionId}/`);
-    return data as any;
-  } catch (error) {
-    throw error;
-  }
+  return await api.get(`/live-sessions/${sessionId}/`) as any;
 };
 
 /**
@@ -94,84 +84,60 @@ export const getBookReaderConfig = (enrollmentId: number | string) => {
  * 4. DOWNLOAD BOOK
  */
 export const downloadBookPdf = async (enrollmentId: number | string, title: string) => {
-  try {
-    const response = await api.get(`/my-books/${enrollmentId}/read/`, {
-      responseType: 'blob',
-    });
-    const data = response as any;
-    const url = window.URL.createObjectURL(new Blob([data]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${title || 'book'}.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    link.parentNode?.removeChild(link);
-    window.URL.revokeObjectURL(url);
-    return true;
-  } catch (error) {
-    throw error;
-  }
+  const data = await api.get(`/my-books/${enrollmentId}/read/`, {
+    responseType: 'blob',
+  }) as any;
+  
+  const url = window.URL.createObjectURL(new Blob([data]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${title || 'book'}.pdf`);
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode?.removeChild(link);
+  window.URL.revokeObjectURL(url);
+  return true;
 };
 
 /**
  * 5. FETCH QUIZ QUESTIONS
  */
 export const getQuizQuestions = async (lessonId: number | string): Promise<QuizQuestion[]> => {
-  try {
-    const data = await api.get(`/lessons/${lessonId}/questions/`);
-    return data as any;
-  } catch (error) {
-    throw error;
-  }
+  return await api.get(`/lessons/${lessonId}/questions/`) as any;
 };
 
 /**
  * 6. SUBMIT QUIZ ANSWERS
  */
 export const submitQuizAnswers = async (lessonId: number | string, answers: Record<string, string | string[]>): Promise<QuizResult> => {
-  try {
-    const payload = { answers };
-    const data = await api.post(`/lessons/${lessonId}/submit_quiz/`, payload);
-    return data as any;
-  } catch (error) {
-    throw error;
-  }
+  return await api.post(`/lessons/${lessonId}/submit_quiz/`, { answers }) as any;
 };
 
 /**
  * 7. UPDATE LESSON PROGRESS
  */
 export const updateLessonProgress = async (lessonId: number | string, isCompleted: boolean = true) => {
-  try {
-    const data = await api.post('/progress/update/', {
-      lesson_id: lessonId,
-      is_completed: isCompleted
-    });
-    return data as any;
-  } catch (error) {
-    throw error;
-  }
+  return await api.post('/progress/update/', {
+    lesson_id: lessonId,
+    is_completed: isCompleted
+  }) as any;
 };
 
 /**
  * 8. DOWNLOAD CERTIFICATE
  */
 export const downloadCertificate = async (courseId: number | string, courseSlug: string) => {
-  try {
-    const response = await api.get(`/courses/${courseId}/certificate/`, {
-      responseType: 'blob',
-    });
-    const data = response as any;
-    const url = window.URL.createObjectURL(new Blob([data]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Certificate_${courseSlug}.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    link.parentNode?.removeChild(link);
-    window.URL.revokeObjectURL(url);
-    return true;
-  } catch (error) {
-    throw error;
-  }
+  const data = await api.get(`/courses/${courseId}/certificate/`, {
+    responseType: 'blob',
+  }) as any;
+  
+  const url = window.URL.createObjectURL(new Blob([data]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `Certificate_${courseSlug}.pdf`);
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode?.removeChild(link);
+  window.URL.revokeObjectURL(url);
+  return true;
 };

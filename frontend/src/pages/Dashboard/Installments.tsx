@@ -34,10 +34,11 @@ const Installments = () => {
 
   const fetchInstallments = async () => {
     try {
-      const res = await api.get('/order/installments/my-plans/');
-      setPlans(res.data);
+      const res = await api.get('/order/installments/my-plans/') as any;
+      setPlans(Array.isArray(res) ? res : (res?.results || []));
     } catch (error) {
       console.error("Failed to fetch installments", error);
+      setPlans([]);
     } finally {
       setLoading(false);
     }
@@ -46,9 +47,9 @@ const Installments = () => {
   const handlePay = async (installmentId: number) => {
     try {
       showNotification("Initializing payment...", "info");
-      const res = await api.post(`/order/installments/${installmentId}/pay/`);
-      if (res.data.payment_info?.GatewayPageURL) {
-        window.location.href = res.data.payment_info.GatewayPageURL;
+      const res = await api.post(`/order/installments/${installmentId}/pay/`) as any;
+      if (res.payment_info?.GatewayPageURL) {
+        window.location.href = res.payment_info.GatewayPageURL;
       } else {
         showNotification("Payment gateway not reachable.", "error");
       }

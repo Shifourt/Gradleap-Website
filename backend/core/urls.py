@@ -23,7 +23,7 @@ from requests_app.views import CreateServiceRequestView
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/submit-request/', CreateServiceRequestView.as_view(), name='submit-request'),
-    path('api/blogs/', include('blog_app.urls')),
+    path('api/v1/blogs/', include('blog_app.urls')),
     path('api/v1/', include('accounts.urls')),
     path('api/v1/', include('instructors.urls')),
     path('api/v1/', include('courses.urls')),
