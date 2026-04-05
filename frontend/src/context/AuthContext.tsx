@@ -44,8 +44,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (token) {
         try {
           const res = await api.get('/token-validator/');
-          if (res.data) {
-            const userData = res.data as User;
+          if (res) {
+            const userData = res as User;
             setUser(userData);
             storage.setUser(userData);
           } else {
@@ -77,8 +77,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const res = await api.post('/otp/verify/', { username, otp });
 
-    console.log("API CALL: Verify OTP Success ->", res.data);
-    const { token, user: userData } = res.data;
+    console.log("API CALL: Verify OTP Success ->", res);
+    const { token, user: userData } = res as any;
     setRememberMe(remember);
     storage.setToken(token, remember);
     storage.setUser(userData, remember);
@@ -94,7 +94,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const login = async (username: string, password: string, remember: boolean = true) => {
     try {
       const res = await api.post('/login/', { username, password });
-      const { token, user: userData } = res.data;
+      const { token, user: userData } = res as any;
       setRememberMe(remember);
       storage.setToken(token, remember);
       storage.setUser(userData, remember);
@@ -133,8 +133,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const res = await api.patch('/profile-update/', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
-    setUser(res.data);
-    storage.setUser(res.data, rememberMe);
+    const userData = res as any;
+    setUser(userData);
+    storage.setUser(userData, rememberMe);
   };
 
 
