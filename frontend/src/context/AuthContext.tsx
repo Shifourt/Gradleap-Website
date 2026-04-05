@@ -45,7 +45,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         try {
           const res = await api.get('/token-validator/');
           if (res) {
-            const userData = res as User;
+            const userData = res as unknown as User;
             setUser(userData);
             storage.setUser(userData);
           } else {
