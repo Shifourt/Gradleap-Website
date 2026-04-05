@@ -178,18 +178,61 @@ const CourseDetail: React.FC = () => {
                   )}
 
                   {activeTab === 'mentor' && (
-                    <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-slate-50 dark:bg-slate-950 p-8 rounded-[2rem]">
-                      <div className="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 border-4 border-white dark:border-slate-900 shadow-xl">
-                        <User size={40} className="text-slate-400" />
-                      </div>
-                      <div>
-                        <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{course.instructor_name}</h4>
-                        <p className="text-primary text-[10px] font-black uppercase tracking-[0.2em] mt-1 mb-4">Lead Course Mentor</p>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">
-                          Expert industry professional at GradLeap. With years of hands-on experience in {course.category?.name || "this field"},
-                          they bring practical insights and deep technical knowledge to help you master these skills.
-                        </p>
-                      </div>
+                    <div className="space-y-8">
+                       {course.instructors && course.instructors.length > 0 ? (
+                         <div className="grid grid-cols-1 gap-8">
+                            {course.instructors.map((instructor: any) => (
+                              <div key={instructor.id} className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-slate-50 dark:bg-slate-950 p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800 transition-all hover:shadow-lg">
+                                <div className="w-28 h-28 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 border-4 border-white dark:border-slate-900 shadow-xl relative group">
+                                  {instructor.photo ? (
+                                    <img 
+                                      src={instructor.photo} 
+                                      alt={instructor.name} 
+                                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                                    />
+                                  ) : (
+                                    <User size={40} className="text-slate-400" />
+                                  )}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex flex-col sm:flex-row justify-between items-center sm:items-start mb-4 gap-4">
+                                     <div className="text-center sm:text-left">
+                                        <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{instructor.name}</h4>
+                                        <p className="text-primary text-[10px] font-black uppercase tracking-[0.2em] mt-1">{instructor.designation || 'Lead Mentor'}</p>
+                                     </div>
+                                     {instructor.linkedin_url && (
+                                       <a 
+                                         href={instructor.linkedin_url} 
+                                         target="_blank" 
+                                         rel="noopener noreferrer"
+                                         className="p-2.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:scale-110 transition-transform"
+                                       >
+                                         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                                       </a>
+                                     )}
+                                  </div>
+                                  <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">
+                                    {instructor.bio || `GradLeap expert specializing in ${course.category?.name || 'industry best practices'}. Focusing on outcome-based learning and practical implementations.`}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                         </div>
+                       ) : (
+                         <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-slate-50 dark:bg-slate-950 p-8 rounded-[2rem]">
+                            <div className="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0 border-4 border-white dark:border-slate-900 shadow-xl">
+                              <User size={40} className="text-slate-400" />
+                            </div>
+                            <div>
+                              <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{course.instructor_name}</h4>
+                              <p className="text-primary text-[10px] font-black uppercase tracking-[0.2em] mt-1 mb-4">Lead Course Mentor</p>
+                              <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">
+                                Expert industry professional at GradLeap. With years of hands-on experience in {course.category?.name || "this field"},
+                                they bring practical insights and deep technical knowledge to help you master these skills.
+                              </p>
+                            </div>
+                          </div>
+                       )}
                     </div>
                   )}
                 </m.div>

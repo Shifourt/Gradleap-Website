@@ -64,6 +64,7 @@ class CourseModuleSerializer(serializers.ModelSerializer):
 
 class CourseSerializer(serializers.ModelSerializer):
     category = CourseCategorySerializer(read_only=True)
+    instructors = InstructorSerializer(many=True, read_only=True)
     instructor_name = serializers.SerializerMethodField()
     final_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     batches = serializers.SerializerMethodField()
