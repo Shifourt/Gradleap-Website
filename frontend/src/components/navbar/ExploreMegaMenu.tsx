@@ -29,31 +29,31 @@ const ExploreMegaMenu: React.FC<ExploreMegaMenuProps> = ({ onClose }) => {
       <div className="relative max-w-7xl mx-auto px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
 
-          {/* COLUMN 1: ACADEMIC HUB */}
-          <MenuColumn title="Academic Hub" icon={<GraduationCap className="w-4 h-4 text-blue-500" />}>
+          {/* COLUMN 1: SERVICES HUB */}
+          <MenuColumn title="Services Hub" icon={<GraduationCap className="w-4 h-4 text-blue-500" />}>
             <MenuLink to={ROUTES.STUDY_ABROAD} onClose={onClose}>Study Abroad Guidance</MenuLink>
             <MenuLink to={ROUTES.RESEARCH} onClose={onClose}>Research & Publication</MenuLink>
+            <MenuLink to={ROUTES.CORPORATE_TRAINING} onClose={onClose}>Corporate Training</MenuLink>
             <MenuLink to={ROUTES.EBOOKS} onClose={onClose}>Digital Library & Books</MenuLink>
-            <MenuLink to={ROUTES.CONSULTANCY} onClose={onClose}>Academic Counseling</MenuLink>
-            <ViewAllLink to={ROUTES.HOME} label="All Academic Services" onClose={onClose} />
+            <ViewAllLink to={ROUTES.SERVICES} label="All Services" onClose={onClose} />
           </MenuColumn>
 
           {/* COLUMN 2: CAREER SUITE */}
           <MenuColumn title="Career Suite" icon={<Briefcase className="w-3.5 h-3.5 text-emerald-500" />}>
             <MenuLink to={ROUTES.CV_SERVICE} onClose={onClose}>Professional CV Writing</MenuLink>
-            <MenuLink to={ROUTES.SOP_SERVICE} onClose={onClose}>SOP & Personal Statements</MenuLink>
-            <MenuLink to={ROUTES.JOBPLACEMENT} onClose={onClose}>Corporate Job Placement</MenuLink>
-            <MenuLink to={ROUTES.CONSULTANCY} onClose={onClose}>Career Path Coaching</MenuLink>
-            <ViewAllLink to={ROUTES.HOME} label="All Career Services" onClose={onClose} />
+            <MenuLink to={ROUTES.SOP_SERVICE} onClose={onClose}>SOP & Statements</MenuLink>
+            <MenuLink to={ROUTES.JOBPLACEMENT} onClose={onClose}>Job Placement</MenuLink>
+            <MenuLink to={ROUTES.CONSULTANCY} onClose={onClose}>Career Coaching</MenuLink>
+            <ViewAllLink to={ROUTES.HOME} label="Resources" onClose={onClose} />
           </MenuColumn>
 
-          {/* COLUMN 3: FEATURED RESOURCES */}
-          <MenuColumn title="Featured Resources" icon={<Sparkles className="w-3.5 h-3.5 text-purple-500" />}>
+          {/* COLUMN 3: FEATURED */}
+          <MenuColumn title="Featured" icon={<Sparkles className="w-3.5 h-3.5 text-purple-500" />}>
              <div className="flex flex-col gap-4">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 group/card hover:border-purple-500/30 transition-all">
-                  <span className="text-[8px] font-black uppercase text-purple-500 tracking-[0.2em] mb-1 block">New Release</span>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1 group-hover/card:text-purple-500 transition-colors">Higher Study Roadmap</h4>
-                  <p className="text-[10px] text-slate-500 leading-relaxed mb-3">Download our 2024 guide for international students.</p>
+                  <span className="text-[8px] font-black uppercase text-purple-500 tracking-[0.2em] mb-1 block">New</span>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1 group-hover/card:text-purple-500 transition-colors">Study Roadmap</h4>
+                  <p className="text-[10px] text-slate-500 leading-relaxed mb-3">Download our global success guide.</p>
                   <Link to={ROUTES.EBOOKS} onClick={onClose} className="text-[9px] font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-1 group/btn">
                     Get Guide <ArrowRight className="w-2.5 h-2.5 group-hover/btn:translate-x-1 transition-transform" />
                   </Link>

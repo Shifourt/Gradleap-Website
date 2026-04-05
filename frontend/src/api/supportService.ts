@@ -19,8 +19,8 @@ export interface TicketMessage {
 export interface Ticket {
   id: number;
   student_name: string;
-  category_name?: string; // For list view
-  category?: TicketCategory; // For detail view
+  category_name?: string; 
+  category?: TicketCategory; 
   subject: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   status: 'OPEN' | 'PENDING' | 'RESOLVED' | 'CLOSED';
@@ -31,20 +31,15 @@ export interface Ticket {
 
 // --- API CALLS ---
 
-// 1. Get Categories
 export const getTicketCategories = async () => {
-  const response = await api.get('/support/ticket-categories/');
-  return response.data;
+  return api.get('/support/ticket-categories/');
 };
 
-// 2. List My Tickets
 export const getMyTickets = async (forceFresh = false) => {
   const url = forceFresh ? `/support/my-tickets/?_t=${Date.now()}` : '/support/my-tickets/';
-  const response = await api.get(url);
-  return response.data;
+  return api.get(url);
 };
 
-// 3. Create Ticket (Handles File Upload)
 export const createTicket = async (data: {
   subject: string;
   category: number;
@@ -62,20 +57,14 @@ export const createTicket = async (data: {
     formData.append('attachment', data.attachment);
   }
 
-  const response = await api.post('/support/my-tickets/', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  return response.data;
+  return api.post('/support/my-tickets/', formData);
 };
 
-// 4. Get Details (Chat History)
 export const getTicketDetails = async (id: number | string, forceFresh = false) => {
   const url = forceFresh ? `/support/my-tickets/${id}/?_t=${Date.now()}` : `/support/my-tickets/${id}/`;
-  const response = await api.get(url);
-  return response.data;
+  return api.get(url);
 };
 
-// 5. Reply to Ticket
 export const replyToTicket = async (id: number | string, message: string, attachment?: File | null) => {
   const formData = new FormData();
   formData.append('message', message);
@@ -84,8 +73,5 @@ export const replyToTicket = async (id: number | string, message: string, attach
     formData.append('attachment', attachment);
   }
 
-  const response = await api.post(`/support/my-tickets/${id}/reply/`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-  return response.data;
+  return api.post(`/support/my-tickets/${id}/reply/`, formData);
 };

@@ -96,31 +96,25 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
             </MobileAccordion>
 
             {/* Services */}
-            <MobileAccordion title="Other Services" icon={Briefcase}>
+            <MobileAccordion title="Services" icon={Briefcase}>
               <div className="space-y-1 pt-1 pb-2">
 
-                <div className="px-4 py-1 text-xs font-bold text-slate-400 uppercase">
-                  Academic
-                </div>
-
                 <Link to={ROUTES.STUDY_ABROAD} onClick={closeAll} className="block pl-8 pr-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary">
-                  Study Abroad
+                  Study Abroad Guidance
                 </Link>
 
                 <Link to={ROUTES.RESEARCH} onClick={closeAll} className="block pl-8 pr-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary">
-                  Research & Publications
+                  Research & Publication
                 </Link>
 
-                <div className="px-4 py-1 mt-2 text-xs font-bold text-slate-400 uppercase">
-                  Career
-                </div>
+                <Link to={ROUTES.CORPORATE_TRAINING} onClick={closeAll} className="block pl-8 pr-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary">
+                  Corporate Training
+                </Link>
 
                 {[
-                  { label: 'CV / Resume', path: ROUTES.CV_SERVICE },
-                  { label: 'Cover Letter', path: ROUTES.COVER_LETTER_SERVICE },
-                  { label: 'SOP', path: ROUTES.SOP_SERVICE },
-                  { label: 'Video Resume', path: ROUTES.VIDEO_RESUME_SERVICE },
-                  { label: 'Portfolio', path: ROUTES.PORTFOLIO_SERVICE },
+                  { label: 'CV Writing', path: ROUTES.CV_SERVICE },
+                  { label: 'SOP & Statements', path: ROUTES.SOP_SERVICE },
+                  { label: 'Job Placement', path: ROUTES.JOBPLACEMENT },
                 ].map(item => (
                   <Link
                     key={item.label}
@@ -147,7 +141,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                       hover:bg-primary/20
                     "
                   >
-                    Book Consultancy
+                    Consultancy
                   </Link>
                 </div>
               </div>
