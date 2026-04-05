@@ -5,21 +5,20 @@ const API_URL = import.meta.env.VITE_API_URL;
 export const bookService = {
   getAllBooks: async (params = {}) => {
     const response = await api.get('/books/', { params });
-    return response.data.results || response.data;
+    const data = response as any;
+    return data.results || data;
   },
 
   getCategories: async () => {
-    const response = await api.get('/book-categories/');
-    return response.data;
+    return api.get('/book-categories/');
   },
 
   getBookBySlug: async (slug: string) => {
     try {
-      const response = await api.get(`/books/${slug}/`);
-      return response.data;
+      return await api.get(`/books/${slug}/`);
     } catch (error) {
       const response = await api.get('/books/');
-      const data = response.data;
+      const data = response as any;
       const books = data.results || data;
       
       if (!Array.isArray(books)) return null;
