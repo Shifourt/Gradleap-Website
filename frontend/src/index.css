@@ -117,8 +117,54 @@
   }
 }
 
-/* Add this inside your @layer utilities or at the bottom of index.css */
+
+/* Typography System for Dynamic HTML (Course Descriptions, Blogs, etc.) */
+.prose {
+  @apply text-slate-600 dark:text-slate-400 leading-[1.8] text-[15px];
+}
+
+.prose h2, .prose h3, .prose h4 {
+  @apply font-black tracking-tight text-slate-900 dark:text-white mt-10 mb-6 uppercase;
+}
+
+.prose h2 { @apply text-xl; }
+.prose h3 { @apply text-lg; }
+
+.prose p {
+  @apply mb-6;
+}
+
+.prose strong {
+  @apply text-slate-900 dark:text-white font-black;
+}
+
+.prose ul, .prose ol {
+  @apply my-8 ml-6 space-y-4;
+}
+
+.prose ul {
+  @apply list-disc marker:text-primary;
+}
+
+.prose ol {
+  @apply list-decimal marker:text-primary marker:font-bold;
+}
+
+.prose li {
+  @apply pl-4;
+}
+
+/* 🚀 CLEANUP: Force dynamic content to respect theme */
 .prose * {
-  color: inherit !important;
   background-color: transparent !important;
+  font-family: inherit !important;
+  line-height: inherit !important;
+}
+
+.dark .prose :where(p, span, li, div):not(strong, h1, h2, h3, h4) {
+  color: theme('colors.slate.400') !important;
+}
+
+.prose br {
+  @apply mb-4 block content-[''];
 }

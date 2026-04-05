@@ -167,7 +167,7 @@ const CourseDetail: React.FC = () => {
                   transition={{ duration: 0.2 }}
                 >
                   {activeTab === 'about' && (
-                    <div className="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 font-medium leading-relaxed"
+                    <div className="prose prose-slate dark:prose-invert max-w-none"
                       dangerouslySetInnerHTML={{ __html: course.description }} />
                   )}
 
