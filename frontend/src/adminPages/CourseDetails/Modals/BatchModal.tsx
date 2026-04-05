@@ -70,8 +70,11 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Price (৳)</label>
-                            <input type="number" required value={batchData.price} onChange={e => setBatchData({ ...batchData, price: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest flex items-center justify-between">
+                                <span>Price (৳)</span>
+                                <span className="text-[8px] text-blue-500 lowercase">Leave 0 to use course price</span>
+                            </label>
+                            <input type="number" value={batchData.price} onChange={e => setBatchData({ ...batchData, price: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="0" />
                         </div>
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Student Capacity</label>

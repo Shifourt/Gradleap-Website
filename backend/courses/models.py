@@ -76,6 +76,28 @@ class Batch(models.Model):
     def __str__(self):
         return f"{self.course.title} - {self.batch_name}"
 
+    def save(self, *args, **kwargs):
+        # Inherit price and installment settings from course if not set (0 or None)
+        if not self.price or self.price == 0:
+            self.price = self.course.price
+        
+        if self.discounted_price is None or self.discounted_price == 0:
+            self.discounted_price = self.course.discounted_price
+
+        # Inherit installment settings
+        # If batch installments are not manually enabled, check course settings
+        if not self.allow_installments:
+            self.allow_installments = self.course.allow_installments
+            self.installment_count = self.course.installment_count
+            self.installment_duration_days = self.course.installment_duration_days
+            self.installment_total_price = self.course.installment_total_price
+        
+        # Double check: if installments are explicitly on but total price is missing/0, fallback
+        if self.allow_installments and (not self.installment_total_price or self.installment_total_price == 0):
+             self.installment_total_price = self.course.installment_total_price or self.price
+
+        super().save(*args, **kwargs)
+
     @property
     def is_discounted(self):
         return bool(self.discounted_price)
