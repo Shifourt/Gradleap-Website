@@ -155,24 +155,22 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                         className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                     />
                 </div>
-                {isEditing && (
-                    <div>
-                        <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Designation</label>
-                        <select
-                            required
-                            name="designation"
-                            value={formData.designation || 'Instructor'}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
-                        >
-                            <option value="Instructor">Instructor</option>
-                            <option value="Lead instructor">Lead instructor</option>
-                            <option value="Corporate Coach">Corporate Coach</option>
-                            <option value="Teaching Assistant">Teaching Assistant</option>
-                            <option value="Lead Instructor & Corporate Coach">Lead Instructor & Corporate Coach</option>
-                        </select>
-                    </div>
-                )}
+                <div>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Designation</label>
+                    <select
+                        required
+                        name="designation"
+                        value={formData.designation || 'Instructor'}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                    >
+                        <option value="Instructor">Instructor</option>
+                        <option value="Lead instructor">Lead instructor</option>
+                        <option value="Corporate Coach">Corporate Coach</option>
+                        <option value="Teaching Assistant">Teaching Assistant</option>
+                        <option value="Lead Instructor & Corporate Coach">Lead Instructor & Corporate Coach</option>
+                    </select>
+                </div>
             </div>
 
             {isEditing && (
@@ -184,6 +182,7 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                             name="about"
                             value={formData.about || ''}
                             onChange={handleChange}
+                            placeholder="A short tagline for the profile..."
                             className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none resize-none"
                         />
                     </div>
@@ -195,6 +194,7 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                             name="bio"
                             value={formData.bio || ''}
                             onChange={handleChange}
+                            placeholder="Full professional background and expertise..."
                             className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                         />
                     </div>
@@ -207,6 +207,7 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                                 name="linkedin_url"
                                 value={formData.linkedin_url || ''}
                                 onChange={handleChange}
+                                placeholder="https://linkedin.com/in/..."
                                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                             />
                         </div>

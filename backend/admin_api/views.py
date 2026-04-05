@@ -280,6 +280,7 @@ class UserInstructorListView(generics.ListCreateAPIView):
         name = request.data.get('name', '')
         password = request.data.get('password')
         phone = request.data.get('phone', '')
+        designation = request.data.get('designation', 'Instructor')
 
         if not email:
             return Response({"detail": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
@@ -319,6 +320,7 @@ class UserInstructorListView(generics.ListCreateAPIView):
             name=name,
             email=email,
             phone=phone,
+            designation=designation,
             is_active=True
         )
 
