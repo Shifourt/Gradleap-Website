@@ -56,6 +56,7 @@ export interface Course {
     installment_count: number;
     installment_duration_days: number;
     installment_total_price: number;
+    discount_percentage?: number;
 }
 
 export interface Book {
@@ -278,6 +279,7 @@ export interface Batch {
     installment_count: number;
     installment_duration_days: number;
     installment_total_price: number;
+    discount_percentage?: number;
 }
 
 export interface Enrollment {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Book, BookCategory } from '../utils/adminTypes';
 import { Upload, X, FileText, ImageIcon, Layers } from 'lucide-react';
 import { adminService } from '../api/adminService';
+import { useAdminForm } from '../hooks/useAdminForm';
 
 interface BookFormProps {
     initialData?: Partial<Book>;
@@ -12,26 +13,40 @@ interface BookFormProps {
 export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) => {
     const [categories, setCategories] = useState<BookCategory[]>([]);
     const [fetchingCategories, setFetchingCategories] = useState(true);
-    const [formData, setFormData] = useState<any>({
-        title: initialData?.title || '',
-        slug: initialData?.slug || '',
-        category: initialData?.category || '',
-        product_type: initialData?.product_type || 'DIGITAL',
-        author: initialData?.author || '',
-        description: initialData?.description || '',
-        isbn: initialData?.isbn || '',
-        released_date: initialData?.released_date || '',
-        pages: initialData?.pages || 0,
-        price: initialData?.price || 0,
-        language: initialData?.language || 'Bengali',
-        is_discounted: initialData?.is_discounted || false,
-        discounted_price: initialData?.discounted_price || 0,
-        discount_percentage: initialData?.discount_percentage || 0,
-        is_featured: initialData?.is_featured || false,
-        is_active: initialData?.is_active || true,
-        preview_url: initialData?.preview_url || '',
-        stock: initialData?.stock || 0,
-        weight: initialData?.weight || 0,
+
+    const {
+        formData,
+        setFormData,
+        files,
+        previews,
+        handleChange,
+        handleFileChange,
+        setPreviews,
+        setFiles
+    } = useAdminForm<any>({
+        initialData: {
+            title: initialData?.title || '',
+            slug: initialData?.slug || '',
+            category: initialData?.category || '',
+            product_type: initialData?.product_type || 'DIGITAL',
+            author: initialData?.author || '',
+            description: initialData?.description || '',
+            isbn: initialData?.isbn || '',
+            released_date: initialData?.released_date || '',
+            pages: initialData?.pages || 0,
+            price: initialData?.price || 0,
+            language: initialData?.language || 'Bengali',
+            is_discounted: initialData?.is_discounted || false,
+            discounted_price: initialData?.discounted_price || 0,
+            discount_percentage: initialData?.discount_percentage || 0,
+            is_featured: initialData?.is_featured || false,
+            is_active: initialData?.is_active ?? true,
+            preview_url: initialData?.preview_url || '',
+            stock: initialData?.stock || 0,
+            weight: initialData?.weight || 0,
+        },
+        autoSlug: true,
+        autoDiscount: true
     });
 
     useEffect(() => {
@@ -49,54 +64,6 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
         fetchCategories();
     }, []);
 
-    const [files, setFiles] = useState<{ [key: string]: File | null }>({
-        thumbnail: null,
-        cover_image: null,
-        ebook_file: null,
-    });
-
-    const [previews, setPreviews] = useState<{ [key: string]: string }>({
-        thumbnail: typeof initialData?.thumbnail === 'string' ? initialData.thumbnail : '',
-        cover_image: typeof initialData?.cover_image === 'string' ? initialData.cover_image : '',
-    });
-
-    useEffect(() => {
-        if (!initialData && formData.title) {
-            setFormData(prev => ({
-                ...prev,
-                slug: prev.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-            }));
-        }
-    }, [formData.title, initialData]);
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value, type } = e.target as any;
-
-        if (type === 'checkbox') {
-            setFormData(prev => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }));
-        } else {
-            setFormData(prev => ({
-                ...prev,
-                [name]: ['price', 'stock', 'pages', 'weight', 'discounted_price', 'discount_percentage'].includes(name)
-                    ? parseFloat(value) || 0
-                    : value
-            }));
-        }
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
-        const file = e.target.files?.[0] || null;
-        setFiles(prev => ({ ...prev, [field]: file }));
-
-        if (file && (field === 'thumbnail' || field === 'cover_image')) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviews(prev => ({ ...prev, [field]: reader.result as string }));
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         const data = new FormData();
@@ -107,7 +74,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
             } else if (key === 'discount_percentage' && !formData.is_discounted) {
                 data.append(key, '0');
             } else {
-                data.append(key, String(value));
+                data.append(key, String(value || ''));
             }
         });
 

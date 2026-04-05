@@ -20,6 +20,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
+  React.useEffect(() => {
+    const handleError = (e: any) => {
+      showNotification(e.detail, 'error');
+    };
+    window.addEventListener('gradleap-error', handleError);
+    return () => window.removeEventListener('gradleap-error', handleError);
+  }, [showNotification]);
+
   return (
     <NotificationContext.Provider value={{ showNotification }}>
       {children}

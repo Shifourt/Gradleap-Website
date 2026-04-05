@@ -15,82 +15,40 @@ import { UserRound, Mail, BookOpen, Star, Edit, Trash2, Smartphone } from 'lucid
 import { getMediaUrl } from '../utils/mediaUrl';
 import { useNotification } from '../components/NotificationContext';
 
+import { useAdminTable } from '../hooks/useAdminTable';
+
 export const Instructors = () => {
+  const {
+    items: instructors,
+    loading,
+    isModalOpen,
+    setIsModalOpen,
+    deleteModalOpen,
+    setDeleteModalOpen,
+    selectedItem: selectedInstructor,
+    isSaving,
+    isDeleting,
+    handleAdd,
+    handleEdit,
+    handleDeleteClick,
+    handleFormSubmit: baseSubmit,
+    handleDeleteConfirm,
+    refresh
+  } = useAdminTable<Instructor>({
+    fetchItems: getAdminInstructors,
+    createItem: createAdminInstructorAccount,
+    updateItem: updateAdminInstructor,
+    deleteItem: deleteAdminInstructor,
+    itemName: 'Instructor'
+  });
+
   const { showNotification } = useNotification();
-  const [instructors, setInstructors] = useState<Instructor[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [selectedInstructor, setSelectedInstructor] = useState<Instructor | null>(null);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-
-  const fetchInstructors = async () => {
-    try {
-      const data = await getAdminInstructors();
-      setInstructors(data);
-    } catch (error) {
-      console.error("Failed to fetch instructors:", error);
-      showNotification("Failed to fetch instructors", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchInstructors();
-  }, []);
-
-  const handleAdd = () => {
-    setSelectedInstructor(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEdit = (instructor: Instructor) => {
-    setSelectedInstructor(instructor);
-    setIsModalOpen(true);
-  };
-
-  const handleDeleteClick = (instructor: Instructor) => {
-    setSelectedInstructor(instructor);
-    setDeleteModalOpen(true);
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedInstructor?.id) return;
-    setIsDeleting(true);
-    try {
-      await deleteAdminInstructor(selectedInstructor.id);
-      setInstructors(instructors.filter(i => i.id !== selectedInstructor.id));
-      setDeleteModalOpen(false);
-      showNotification("Instructor deleted successfully", "success");
-    } catch (error) {
-      console.error("Failed to delete instructor:", error);
-      showNotification("Failed to delete instructor", "error");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
 
   const handleFormSubmit = async (data: any) => {
-    setIsSaving(true);
-    try {
-      if (selectedInstructor?.id) {
-        const updated = await updateAdminInstructor(selectedInstructor.id.toString(), data);
-        fetchInstructors(); // Refresh to ensure backend sync
-        showNotification("Instructor updated successfully", "success");
-      } else {
-        const created = await createAdminInstructorAccount(data);
-        fetchInstructors(); // Refresh to ensure backend sync
-        showNotification("Instructor onboarding started! Welcome email sent.", "success");
-      }
-      setIsModalOpen(false);
-    } catch (error) {
-      console.error("Failed to save instructor:", error);
-      showNotification("Failed to save instructor", "error");
-    } finally {
-      setIsSaving(false);
+    await baseSubmit(data);
+    refresh(); // Refresh to ensure backend sync
+    if (!selectedInstructor) {
+       showNotification("Instructor onboarding started! Welcome email sent.", "success");
     }
   };
 

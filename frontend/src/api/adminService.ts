@@ -30,483 +30,282 @@ import {
 const ADMIN_BASE = '/admin';
 
 // --- Dashboard Overview ---
-export const getAdminStats = async () => {
-    const response = await api.get(`${ADMIN_BASE}/stats/`);
-    return response.data;
-};
+export const getAdminStats = () => api.get(`${ADMIN_BASE}/stats/`);
 
-export const getRecentTransactions = async (): Promise<Transaction[]> => {
-    const response = await api.get(`${ADMIN_BASE}/transactions/recent/`);
-    return response.data;
-};
+export const getRecentTransactions = (): Promise<Transaction[]> => 
+    api.get(`${ADMIN_BASE}/transactions/recent/`);
 
-export const getAdminEnrollmentFeed = async () => {
-    const response = await api.get(`${ADMIN_BASE}/dashboard/enrollment-feed/`);
-    return response.data;
-};
+export const getAdminEnrollmentFeed = () => 
+    api.get(`${ADMIN_BASE}/dashboard/enrollment-feed/`);
 
 // --- Courses ---
-export const getAdminCourses = async (): Promise<Course[]> => {
-    const response = await api.get(`${ADMIN_BASE}/courses/`, {
-        params: { _t: new Date().getTime() }
-    });
-    return response.data;
-};
+export const getAdminCourses = (): Promise<Course[]> => 
+    api.get(`${ADMIN_BASE}/courses/`);
 
-export const createAdminCourse = async (courseData: any): Promise<Course> => {
-    const isFormData = courseData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/courses/`, courseData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminCourse = (courseData: any): Promise<Course> => 
+    api.post(`${ADMIN_BASE}/courses/`, courseData);
 
-export const updateAdminCourse = async (id: string, courseData: any): Promise<Course> => {
-    const isFormData = courseData instanceof FormData;
-    const response = await api.put(`${ADMIN_BASE}/courses/${id}/`, courseData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminCourse = (id: string, courseData: any): Promise<Course> => 
+    api.put(`${ADMIN_BASE}/courses/${id}/`, courseData);
 
-export const deleteAdminCourse = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/courses/${id}/`);
-};
+export const deleteAdminCourse = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/courses/${id}/`);
 
 // --- Support Tickets ---
-export const getAdminTickets = async (): Promise<SupportTicket[]> => {
-    const response = await api.get(`${ADMIN_BASE}/tickets/`);
-    return response.data;
-};
+export const getAdminTickets = (): Promise<SupportTicket[]> => 
+    api.get(`${ADMIN_BASE}/tickets/`);
 
-export const updateAdminTicketStatus = async (id: string, status: string): Promise<SupportTicket> => {
-    const response = await api.patch(`${ADMIN_BASE}/tickets/${id}/`, { status });
-    return response.data;
-};
+export const updateAdminTicketStatus = (id: string, status: string): Promise<SupportTicket> => 
+    api.patch(`${ADMIN_BASE}/tickets/${id}/`, { status });
 
-export const getAdminTicketDetail = async (id: string): Promise<SupportTicket> => {
-    const response = await api.get(`${ADMIN_BASE}/tickets/${id}/`);
-    return response.data;
-};
+export const getAdminTicketDetail = (id: string): Promise<SupportTicket> => 
+    api.get(`${ADMIN_BASE}/tickets/${id}/`);
 
-export const replyToAdminTicket = async (id: string, replyData: FormData): Promise<void> => {
-    await api.post(`${ADMIN_BASE}/tickets/${id}/reply/`, replyData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-    });
-};
+export const replyToAdminTicket = (id: string, replyData: FormData): Promise<void> => 
+    api.post(`${ADMIN_BASE}/tickets/${id}/reply/`, replyData);
 
 // --- Books ---
-export const getAdminBooks = async (): Promise<Book[]> => {
-    const response = await api.get(`${ADMIN_BASE}/books/`);
-    return response.data;
-};
+export const getAdminBooks = (): Promise<Book[]> => 
+    api.get(`${ADMIN_BASE}/books/`);
 
-export const createAdminBook = async (bookData: any): Promise<Book> => {
-    const isFormData = bookData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/books/`, bookData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminBook = (bookData: any): Promise<Book> => 
+    api.post(`${ADMIN_BASE}/books/`, bookData);
 
-export const updateAdminBook = async (id: string, bookData: any): Promise<Book> => {
-    const isFormData = bookData instanceof FormData;
-    const response = await api.put(`${ADMIN_BASE}/books/${id}/`, bookData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminBook = (id: string, bookData: any): Promise<Book> => 
+    api.put(`${ADMIN_BASE}/books/${id}/`, bookData);
 
-export const deleteAdminBook = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/books/${id}/`);
-};
+export const deleteAdminBook = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/books/${id}/`);
 
 // --- Students ---
-export const getAdminStudents = async (): Promise<Student[]> => {
-    const response = await api.get(`${ADMIN_BASE}/students/`);
-    return response.data;
-};
+export const getAdminStudents = (): Promise<Student[]> => 
+    api.get(`${ADMIN_BASE}/students/`);
 
-export const createAdminStudent = async (studentData: Partial<Student>): Promise<Student> => {
-    const response = await api.post(`${ADMIN_BASE}/students/`, studentData);
-    return response.data;
-};
+export const createAdminStudent = (studentData: Partial<Student>): Promise<Student> => 
+    api.post(`${ADMIN_BASE}/students/`, studentData);
 
-export const updateAdminStudent = async (id: string, studentData: Partial<Student>): Promise<Student> => {
-    const response = await api.put(`${ADMIN_BASE}/students/${id}/`, studentData);
-    return response.data;
-};
+export const updateAdminStudent = (id: string, studentData: Partial<Student>): Promise<Student> => 
+    api.put(`${ADMIN_BASE}/students/${id}/`, studentData);
 
-export const deleteAdminStudent = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/students/${id}/`);
-};
+export const deleteAdminStudent = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/students/${id}/`);
 
 // --- Instructors ---
-export const getAdminInstructors = async (): Promise<Instructor[]> => {
-    // Matches path('instructors/', UserInstructorListView...)
-    const response = await api.get(`${ADMIN_BASE}/instructors/`);
-    return response.data;
-};
+export const getAdminInstructors = (): Promise<Instructor[]> => 
+    api.get(`${ADMIN_BASE}/instructors/`);
 
-export const createAdminInstructorAccount = async (instructorData: any): Promise<Instructor> => {
-    // Matches path('instructors/', UserInstructorListView...) post
-    const response = await api.post(`${ADMIN_BASE}/instructors/`, instructorData);
-    return response.data;
-};
+export const createAdminInstructorAccount = (instructorData: any): Promise<Instructor> => 
+    api.post(`${ADMIN_BASE}/instructors/`, instructorData);
 
-export const updateAdminInstructor = async (id: string, instructorData: any): Promise<Instructor> => {
-    const isFormData = instructorData instanceof FormData;
-    const response = await api.put(`${ADMIN_BASE}/catalog/instructors/${id}/`, instructorData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminInstructor = (id: string, instructorData: any): Promise<Instructor> => 
+    api.put(`${ADMIN_BASE}/catalog/instructors/${id}/`, instructorData);
 
-export const deleteAdminInstructor = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/catalog/instructors/${id}/`);
-};
+export const deleteAdminInstructor = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/catalog/instructors/${id}/`);
 
 // --- Orders ---
-export const getAdminOrders = async (): Promise<Order[]> => {
-    const response = await api.get(`${ADMIN_BASE}/orders/`);
-    return response.data;
-};
+export const getAdminOrders = (): Promise<Order[]> => 
+    api.get(`${ADMIN_BASE}/orders/`);
 
-export const updateAdminOrder = async (id: string, orderData: Partial<Order>): Promise<Order> => {
-    const response = await api.put(`${ADMIN_BASE}/orders/${id}/`, orderData);
-    return response.data;
-};
+export const updateAdminOrder = (id: string, orderData: Partial<Order>): Promise<Order> => 
+    api.put(`${ADMIN_BASE}/orders/${id}/`, orderData);
 
-export const deleteAdminOrder = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/orders/${id}/`);
-};
+export const deleteAdminOrder = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/orders/${id}/`);
 
 // --- Consultations ---
-export const getAdminConsultations = async (): Promise<Consultation[]> => {
-    const response = await api.get(`${ADMIN_BASE}/consultations/`);
-    return response.data;
-};
+export const getAdminConsultations = (): Promise<Consultation[]> => 
+    api.get(`${ADMIN_BASE}/consultations/`);
 
-export const updateAdminConsultation = async (id: string, consultationData: Partial<Consultation>): Promise<Consultation> => {
-    const response = await api.put(`${ADMIN_BASE}/consultations/${id}/`, consultationData);
-    return response.data;
-};
+export const updateAdminConsultation = (id: string, consultationData: Partial<Consultation>): Promise<Consultation> => 
+    api.put(`${ADMIN_BASE}/consultations/${id}/`, consultationData);
 
-export const deleteAdminConsultation = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/consultations/${id}/`);
-};
+export const deleteAdminConsultation = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/consultations/${id}/`);
 
 // --- Course Categories ---
-export const getAdminCourseCategories = async (): Promise<CourseCategory[]> => {
-    const response = await api.get(`${ADMIN_BASE}/course-categories/`);
-    return response.data;
-};
+export const getAdminCourseCategories = (): Promise<CourseCategory[]> => 
+    api.get(`${ADMIN_BASE}/course-categories/`);
 
-export const createAdminCourseCategory = async (categoryData: Partial<CourseCategory>): Promise<CourseCategory> => {
-    const response = await api.post(`${ADMIN_BASE}/course-categories/`, categoryData);
-    return response.data;
-};
+export const createAdminCourseCategory = (categoryData: Partial<CourseCategory>): Promise<CourseCategory> => 
+    api.post(`${ADMIN_BASE}/course-categories/`, categoryData);
 
-export const updateAdminCourseCategory = async (id: string, categoryData: Partial<CourseCategory>): Promise<CourseCategory> => {
-    const response = await api.put(`${ADMIN_BASE}/course-categories/${id}/`, categoryData);
-    return response.data;
-};
+export const updateAdminCourseCategory = (id: string, categoryData: Partial<CourseCategory>): Promise<CourseCategory> => 
+    api.put(`${ADMIN_BASE}/course-categories/${id}/`, categoryData);
 
-export const deleteAdminCourseCategory = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/course-categories/${id}/`);
-};
+export const deleteAdminCourseCategory = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/course-categories/${id}/`);
 
 // --- Book Categories ---
-export const getAdminBookCategories = async (): Promise<BookCategory[]> => {
-    const response = await api.get(`${ADMIN_BASE}/book-categories/`);
-    return response.data;
-};
+export const getAdminBookCategories = (): Promise<BookCategory[]> => 
+    api.get(`${ADMIN_BASE}/book-categories/`);
 
-export const createAdminBookCategory = async (categoryData: Partial<BookCategory>): Promise<BookCategory> => {
-    const response = await api.post(`${ADMIN_BASE}/book-categories/`, categoryData);
-    return response.data;
-};
+export const createAdminBookCategory = (categoryData: Partial<BookCategory>): Promise<BookCategory> => 
+    api.post(`${ADMIN_BASE}/book-categories/`, categoryData);
 
-export const updateAdminBookCategory = async (id: string, categoryData: Partial<BookCategory>): Promise<BookCategory> => {
-    const response = await api.put(`${ADMIN_BASE}/book-categories/${id}/`, categoryData);
-    return response.data;
-};
+export const updateAdminBookCategory = (id: string, categoryData: Partial<BookCategory>): Promise<BookCategory> => 
+    api.put(`${ADMIN_BASE}/book-categories/${id}/`, categoryData);
 
-export const deleteAdminBookCategory = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/book-categories/${id}/`);
-};
+export const deleteAdminBookCategory = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/book-categories/${id}/`);
 
 // --- Ticket Categories ---
-export const getAdminTicketCategories = async (): Promise<TicketCategory[]> => {
-    const response = await api.get(`${ADMIN_BASE}/ticket-categories/`);
-    return response.data;
-};
+export const getAdminTicketCategories = (): Promise<TicketCategory[]> => 
+    api.get(`${ADMIN_BASE}/ticket-categories/`);
 
-export const createAdminTicketCategory = async (categoryData: Partial<TicketCategory>): Promise<TicketCategory> => {
-    const response = await api.post(`${ADMIN_BASE}/ticket-categories/`, categoryData);
-    return response.data;
-};
+export const createAdminTicketCategory = (categoryData: Partial<TicketCategory>): Promise<TicketCategory> => 
+    api.post(`${ADMIN_BASE}/ticket-categories/`, categoryData);
 
-export const updateAdminTicketCategory = async (id: string, categoryData: Partial<TicketCategory>): Promise<TicketCategory> => {
-    const response = await api.put(`${ADMIN_BASE}/ticket-categories/${id}/`, categoryData);
-    return response.data;
-};
+export const updateAdminTicketCategory = (id: string, categoryData: Partial<TicketCategory>): Promise<TicketCategory> => 
+    api.put(`${ADMIN_BASE}/ticket-categories/${id}/`, categoryData);
 
-export const deleteAdminTicketCategory = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/ticket-categories/${id}/`);
-};
+export const deleteAdminTicketCategory = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/ticket-categories/${id}/`);
 
 // --- Quiz Attempts ---
-export const getAdminQuizAttempts = async (): Promise<QuizAttempt[]> => {
-    const response = await api.get(`${ADMIN_BASE}/quiz-attempts/`);
-    return response.data;
-};
+export const getAdminQuizAttempts = (): Promise<QuizAttempt[]> => 
+    api.get(`${ADMIN_BASE}/quiz-attempts/`);
 
-export const getAdminQuizAttemptDetail = async (id: string): Promise<QuizAttempt> => {
-    const response = await api.get(`${ADMIN_BASE}/quiz-attempts/${id}/`);
-    return response.data;
-};
+export const getAdminQuizAttemptDetail = (id: string): Promise<QuizAttempt> => 
+    api.get(`${ADMIN_BASE}/quiz-attempts/${id}/`);
 
-export const deleteAdminQuizAttempt = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/quiz-attempts/${id}/`);
-};
+export const deleteAdminQuizAttempt = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/quiz-attempts/${id}/`);
 
 // --- Enrollments ---
-export const getAdminEnrollments = async (): Promise<Enrollment[]> => {
-    const response = await api.get(`${ADMIN_BASE}/enrollments/`);
-    return response.data;
-};
+export const getAdminEnrollments = (): Promise<Enrollment[]> => 
+    api.get(`${ADMIN_BASE}/enrollments/`);
 
-export const createAdminEnrollment = async (enrollmentData: Partial<Enrollment>): Promise<Enrollment> => {
-    const response = await api.post(`${ADMIN_BASE}/enrollments/`, enrollmentData);
-    return response.data;
-};
+export const createAdminEnrollment = (enrollmentData: Partial<Enrollment>): Promise<Enrollment> => 
+    api.post(`${ADMIN_BASE}/enrollments/`, enrollmentData);
 
-export const updateAdminEnrollment = async (id: string, enrollmentData: Partial<Enrollment>): Promise<Enrollment> => {
-    const response = await api.put(`${ADMIN_BASE}/enrollments/${id}/`, enrollmentData);
-    return response.data;
-};
+export const updateAdminEnrollment = (id: string, enrollmentData: Partial<Enrollment>): Promise<Enrollment> => 
+    api.put(`${ADMIN_BASE}/enrollments/${id}/`, enrollmentData);
 
-export const toggleAdminEnrollmentRestriction = async (id: string): Promise<any> => {
-    const response = await api.post(`${ADMIN_BASE}/enrollments/${id}/toggle-restriction/`);
-    return response.data;
-};
+export const toggleAdminEnrollmentRestriction = (id: string): Promise<any> => 
+    api.post(`${ADMIN_BASE}/enrollments/${id}/toggle-restriction/`);
 
 // --- Course Details (Curriculum & Batches) ---
-export const getAdminCourseDetails = async (id: string): Promise<Course & { modules: Module[], batches: Batch[] }> => {
-    const response = await api.get(`${ADMIN_BASE}/courses/${id}/`);
-    return response.data;
-};
+export const getAdminCourseDetails = (id: string): Promise<Course & { modules: Module[], batches: Batch[] }> => 
+    api.get(`${ADMIN_BASE}/courses/${id}/`);
 
-export const createAdminModule = async (courseId: string, moduleData: any): Promise<Module> => {
-    const isFormData = moduleData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/courses/${courseId}/modules/`, moduleData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminModule = (courseId: string, moduleData: any): Promise<Module> => 
+    api.post(`${ADMIN_BASE}/courses/${courseId}/modules/`, moduleData);
 
-export const updateAdminModule = async (moduleId: string, moduleData: any): Promise<Module> => {
-    const response = await api.put(`${ADMIN_BASE}/modules/${moduleId}/`, moduleData);
-    return response.data;
-};
+export const updateAdminModule = (moduleId: string, moduleData: any): Promise<Module> => 
+    api.put(`${ADMIN_BASE}/modules/${moduleId}/`, moduleData);
 
-export const deleteAdminModule = async (moduleId: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/modules/${moduleId}/`);
-};
+export const deleteAdminModule = (moduleId: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/modules/${moduleId}/`);
 
-export const createAdminLesson = async (moduleId: string, lessonData: any): Promise<Lesson> => {
-    const isFormData = lessonData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/modules/${moduleId}/lessons/`, lessonData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminLesson = (moduleId: string, lessonData: any): Promise<Lesson> => 
+    api.post(`${ADMIN_BASE}/modules/${moduleId}/lessons/`, lessonData);
 
-export const updateAdminLesson = async (lessonId: string, lessonData: any): Promise<Lesson> => {
-    const isFormData = lessonData instanceof FormData;
-    const response = await api.put(`${ADMIN_BASE}/lessons/${lessonId}/`, lessonData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminLesson = (lessonId: string, lessonData: any): Promise<Lesson> => 
+    api.put(`${ADMIN_BASE}/lessons/${lessonId}/`, lessonData);
 
-export const deleteAdminLesson = async (lessonId: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/lessons/${lessonId}/`);
-};
+export const deleteAdminLesson = (lessonId: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/lessons/${lessonId}/`);
 
-export const createAdminBatch = async (courseId: string, batchData: any): Promise<Batch> => {
-    const isFormData = batchData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/courses/${courseId}/batches/`, batchData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminBatch = (courseId: string, batchData: any): Promise<Batch> => 
+    api.post(`${ADMIN_BASE}/courses/${courseId}/batches/`, batchData);
 
-export const updateAdminBatch = async (batchId: string, batchData: any): Promise<Batch> => {
-    const response = await api.put(`${ADMIN_BASE}/batches/${batchId}/`, batchData);
-    return response.data;
-};
+export const updateAdminBatch = (batchId: string, batchData: any): Promise<Batch> => 
+    api.put(`${ADMIN_BASE}/batches/${batchId}/`, batchData);
 
-export const getAdminBatches = async (): Promise<Batch[]> => {
-    const response = await api.get(`${ADMIN_BASE}/batches/`);
-    return response.data;
-};
+export const getAdminBatches = (): Promise<Batch[]> => 
+    api.get(`${ADMIN_BASE}/batches/`);
 
-export const deleteAdminBatch = async (batchId: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/batches/${batchId}/`);
-};
+export const deleteAdminBatch = (batchId: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/batches/${batchId}/`);
 
 // --- Live Sessions ---
-export const createAdminLiveSession = async (batchId: string, sessionData: any): Promise<LiveSession> => {
-    const response = await api.post(`${ADMIN_BASE}/batches/${batchId}/sessions/`, sessionData);
-    return response.data;
-};
+export const createAdminLiveSession = (batchId: string, sessionData: any): Promise<LiveSession> => 
+    api.post(`${ADMIN_BASE}/batches/${batchId}/sessions/`, sessionData);
 
-export const updateAdminLiveSession = async (sessionId: string, sessionData: any): Promise<LiveSession> => {
-    const response = await api.put(`${ADMIN_BASE}/sessions/${sessionId}/`, sessionData);
-    return response.data;
-};
+export const updateAdminLiveSession = (sessionId: string, sessionData: any): Promise<LiveSession> => 
+    api.put(`${ADMIN_BASE}/sessions/${sessionId}/`, sessionData);
 
-export const deleteAdminLiveSession = async (sessionId: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/sessions/${sessionId}/`);
-};
+export const deleteAdminLiveSession = (sessionId: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/sessions/${sessionId}/`);
 
-export const deleteAdminEnrollment = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/enrollments/${id}/`);
-};
+export const deleteAdminEnrollment = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/enrollments/${id}/`);
 
 // --- Quiz Questions ---
-export const getAdminQuizQuestions = async (lessonId: string): Promise<QuizQuestion[]> => {
-    const response = await api.get(`${ADMIN_BASE}/quiz-questions/`, { 
-        params: { 
-            lesson_id: lessonId,
-            _t: new Date().getTime() // Cache busting
-        } 
-    });
-    return response.data;
-};
+export const getAdminQuizQuestions = (lessonId: string): Promise<QuizQuestion[]> => 
+    api.get(`${ADMIN_BASE}/quiz-questions/`, { params: { lesson_id: lessonId } });
 
-export const createAdminQuizQuestion = async (questionData: any): Promise<QuizQuestion> => {
-    const isFormData = questionData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/quiz-questions/`, questionData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminQuizQuestion = (questionData: any): Promise<QuizQuestion> => 
+    api.post(`${ADMIN_BASE}/quiz-questions/`, questionData);
 
-export const updateAdminQuizQuestion = async (id: string, questionData: any): Promise<QuizQuestion> => {
-    const isFormData = questionData instanceof FormData;
-    const response = await api.put(`${ADMIN_BASE}/quiz-questions/${id}/`, questionData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminQuizQuestion = (id: string, questionData: any): Promise<QuizQuestion> => 
+    api.put(`${ADMIN_BASE}/quiz-questions/${id}/`, questionData);
 
-export const deleteAdminQuizQuestion = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/quiz-questions/${id}/`);
-};
+export const deleteAdminQuizQuestion = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/quiz-questions/${id}/`);
 
 // --- Blog Categories ---
-export const getAdminBlogCategories = async (): Promise<BlogCategory[]> => {
-    const response = await api.get(`${ADMIN_BASE}/blog-categories/`);
-    return response.data;
-};
+export const getAdminBlogCategories = (): Promise<BlogCategory[]> => 
+    api.get(`${ADMIN_BASE}/blog-categories/`);
 
-export const createAdminBlogCategory = async (categoryData: Partial<BlogCategory>): Promise<BlogCategory> => {
-    const response = await api.post(`${ADMIN_BASE}/blog-categories/`, categoryData);
-    return response.data;
-};
+export const createAdminBlogCategory = (categoryData: Partial<BlogCategory>): Promise<BlogCategory> => 
+    api.post(`${ADMIN_BASE}/blog-categories/`, categoryData);
 
-export const updateAdminBlogCategory = async (id: string, categoryData: Partial<BlogCategory>): Promise<BlogCategory> => {
-    const response = await api.put(`${ADMIN_BASE}/blog-categories/${id}/`, categoryData);
-    return response.data;
-};
+export const updateAdminBlogCategory = (id: string, categoryData: Partial<BlogCategory>): Promise<BlogCategory> => 
+    api.put(`${ADMIN_BASE}/blog-categories/${id}/`, categoryData);
 
-export const deleteAdminBlogCategory = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/blog-categories/${id}/`);
-};
+export const deleteAdminBlogCategory = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/blog-categories/${id}/`);
 
 // --- Blogs ---
-export const getAdminBlogs = async (): Promise<BlogPost[]> => {
-    const response = await api.get(`${ADMIN_BASE}/blogs/`);
-    return response.data;
-};
+export const getAdminBlogs = (): Promise<BlogPost[]> => 
+    api.get(`${ADMIN_BASE}/blogs/`);
 
-export const createAdminBlog = async (blogData: any): Promise<BlogPost> => {
-    const isFormData = blogData instanceof FormData;
-    const response = await api.post(`${ADMIN_BASE}/blogs/`, blogData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const createAdminBlog = (blogData: any): Promise<BlogPost> => 
+    api.post(`${ADMIN_BASE}/blogs/`, blogData);
 
-export const updateAdminBlog = async (id: string, blogData: any): Promise<BlogPost> => {
-    const isFormData = blogData instanceof FormData;
-    const response = await api.patch(`${ADMIN_BASE}/blogs/${id}/`, blogData, {
-        headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-};
+export const updateAdminBlog = (id: string, blogData: any): Promise<BlogPost> => 
+    api.patch(`${ADMIN_BASE}/blogs/${id}/`, blogData);
 
-export const deleteAdminBlog = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/blogs/${id}/`);
-};
+export const deleteAdminBlog = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/blogs/${id}/`);
 
 // --- Blog Comments ---
-export const getAdminBlogComments = async (): Promise<BlogComment[]> => {
-    const response = await api.get(`${ADMIN_BASE}/blog-comments/`);
-    return response.data;
-};
+export const getAdminBlogComments = (): Promise<BlogComment[]> => 
+    api.get(`${ADMIN_BASE}/blog-comments/`);
 
-export const updateAdminBlogComment = async (id: string, commentData: Partial<BlogComment>): Promise<BlogComment> => {
-    const response = await api.put(`${ADMIN_BASE}/blog-comments/${id}/`, commentData);
-    return response.data;
-};
+export const updateAdminBlogComment = (id: string, commentData: Partial<BlogComment>): Promise<BlogComment> => 
+    api.put(`${ADMIN_BASE}/blog-comments/${id}/`, commentData);
 
-export const deleteAdminBlogComment = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/blog-comments/${id}/`);
-};
+export const deleteAdminBlogComment = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/blog-comments/${id}/`);
 
 // --- Promo Codes ---
-export const getAdminCoupons = async (): Promise<Coupon[]> => {
-    const response = await api.get(`${ADMIN_BASE}/promo-codes/`);
-    return response.data;
-};
+export const getAdminCoupons = (): Promise<Coupon[]> => 
+    api.get(`${ADMIN_BASE}/promo-codes/`);
 
-export const createAdminCoupon = async (couponData: Partial<Coupon>): Promise<Coupon> => {
-    const response = await api.post(`${ADMIN_BASE}/promo-codes/`, couponData);
-    return response.data;
-};
+export const createAdminCoupon = (couponData: Partial<Coupon>): Promise<Coupon> => 
+    api.post(`${ADMIN_BASE}/promo-codes/`, couponData);
 
-export const updateAdminCoupon = async (id: string, couponData: Partial<Coupon>): Promise<Coupon> => {
-    const response = await api.put(`${ADMIN_BASE}/promo-codes/${id}/`, couponData);
-    return response.data;
-};
+export const updateAdminCoupon = (id: string, couponData: Partial<Coupon>): Promise<Coupon> => 
+    api.put(`${ADMIN_BASE}/promo-codes/${id}/`, couponData);
 
-export const deleteAdminCoupon = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/promo-codes/${id}/`);
-};
+export const deleteAdminCoupon = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/promo-codes/${id}/`);
 
-export const getOverdueInstallments = async (): Promise<AdminInstallmentSchedule[]> => {
-    const response = await api.get(`${ADMIN_BASE}/installments/overdue/`);
-    return response.data;
-};
+export const getOverdueInstallments = (): Promise<AdminInstallmentSchedule[]> => 
+    api.get(`${ADMIN_BASE}/installments/overdue/`);
 
 // --- Service Requests ---
-export const getAdminServiceRequests = async (): Promise<ServiceRequest[]> => {
-    const response = await api.get(`${ADMIN_BASE}/service-requests/`);
-    return response.data;
-};
+export const getAdminServiceRequests = (): Promise<ServiceRequest[]> => 
+    api.get(`${ADMIN_BASE}/service-requests/`);
 
-export const updateAdminServiceRequest = async (id: string, requestData: Partial<ServiceRequest>): Promise<ServiceRequest> => {
-    const response = await api.put(`${ADMIN_BASE}/service-requests/${id}/`, requestData);
-    return response.data;
-};
+export const updateAdminServiceRequest = (id: string, requestData: Partial<ServiceRequest>): Promise<ServiceRequest> => 
+    api.put(`${ADMIN_BASE}/service-requests/${id}/`, requestData);
 
-export const deleteAdminServiceRequest = async (id: string): Promise<void> => {
-    await api.delete(`${ADMIN_BASE}/service-requests/${id}/`);
-};
+export const deleteAdminServiceRequest = (id: string): Promise<void> => 
+    api.delete(`${ADMIN_BASE}/service-requests/${id}/`);
 export const adminService = {
     getAdminStats,
     getRecentTransactions,

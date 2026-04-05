@@ -3,10 +3,12 @@ import { storage } from '../utils/storage';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
+
+// Create a custom event for global notifications
+export const emitGlobalError = (message: string) => {
+  window.dispatchEvent(new CustomEvent('gradleap-error', { detail: message }));
+};
 
 api.interceptors.request.use((config) => {
   const token = storage.getToken();
@@ -14,8 +16,14 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Token ${token}`;
   }
 
-  // 🚀 CACHE BUSTING: Automatically add a timestamp to all GET requests 
-  // to ensure we never serve stale data from the browser's disk cache.
+  // 🚀 AUTO-DETECT FORM DATA: If it's FormData, let the browser handle Content-Type
+  if (config.data instanceof FormData) {
+    if (config.headers) {
+      delete config.headers['Content-Type'];
+    }
+  }
+
+  // 🚀 CACHE BUSTING: Automatically add a timestamp to all GET requests
   if (config.method === 'get') {
     config.params = {
       ...config.params,
@@ -26,8 +34,29 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-api.interceptors.response.use((response) => {
-  return response;
-});
+api.interceptors.response.use(
+  (response) => response.data, // Strip .data everywhere
+  (error) => {
+    const status = error.response?.status;
+    const errorMessage = error.response?.data?.detail || error.response?.data?.message || "Something went wrong. Please try again.";
+
+    // 1. Handle Session Expiry (401)
+    if (status === 401) {
+      storage.removeToken();
+      storage.removeUser();
+      if (!window.location.pathname.includes('/login')) {
+         window.location.href = window.location.pathname.includes('admin') ? '/admin/login' : '/login';
+      }
+    }
+
+    // 2. Global "Auto-Nanny" Alerts for 400s and 500s
+    // Don't show for 401 as it redirects
+    if (status !== 401) {
+      emitGlobalError(errorMessage);
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default api;

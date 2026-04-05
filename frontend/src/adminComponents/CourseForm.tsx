@@ -3,6 +3,8 @@ import { Course, CourseCategory, Instructor } from '../utils/adminTypes';
 import { getAdminCourseCategories, getAdminInstructors } from '../api/adminService';
 import { Save, Plus, X, ExternalLink } from 'lucide-react';
 
+import { useAdminForm } from '../hooks/useAdminForm';
+
 interface CourseFormProps {
     initialData?: Partial<Course>;
     onSubmit: (data: Partial<Course>) => Promise<void>;
@@ -10,26 +12,34 @@ interface CourseFormProps {
 }
 
 export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps) => {
-    const [formData, setFormData] = useState<Partial<Course>>({
-        title: initialData?.title || '',
-        slug: initialData?.slug || '',
-        course_type: initialData?.course_type || 'RECORDED',
-        category: initialData?.category || '',
-        instructors: initialData?.instructors || [],
-        price: initialData?.price || 0,
-        discounted_price: initialData?.discounted_price || 0,
-        video_url: initialData?.video_url || '',
-        short_description: initialData?.short_description || '',
-        description: initialData?.description || '',
-        is_featured: initialData?.is_featured || false,
-        is_discounted: initialData?.is_discounted || false,
-        is_active: initialData?.is_active ?? true,
-        status: initialData?.status || 'Draft',
-        // Installment Data
-        allow_installments: initialData?.allow_installments || false,
-        installment_count: initialData?.installment_count || 1,
-        installment_duration_days: initialData?.installment_duration_days || 30,
-        installment_total_price: initialData?.installment_total_price || 0,
+    const {
+        formData,
+        setFormData,
+        handleChange,
+        handleFileChange,
+    } = useAdminForm<any>({
+        initialData: {
+            title: initialData?.title || '',
+            slug: initialData?.slug || '',
+            course_type: initialData?.course_type || 'RECORDED',
+            category: initialData?.category || '',
+            instructors: initialData?.instructors || [],
+            price: initialData?.price || 0,
+            discounted_price: initialData?.discounted_price || 0,
+            video_url: initialData?.video_url || '',
+            short_description: initialData?.short_description || '',
+            description: initialData?.description || '',
+            is_featured: initialData?.is_featured || false,
+            is_discounted: initialData?.is_discounted || false,
+            is_active: initialData?.is_active ?? true,
+            status: initialData?.status || 'Draft',
+            allow_installments: initialData?.allow_installments || false,
+            installment_count: initialData?.installment_count || 1,
+            installment_duration_days: initialData?.installment_duration_days || 30,
+            installment_total_price: initialData?.installment_total_price || 0,
+        },
+        autoSlug: true,
+        autoDiscount: true
     });
 
     const [categories, setCategories] = useState<CourseCategory[]>([]);
@@ -51,44 +61,13 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         loadDependencies();
     }, []);
 
-    useEffect(() => {
-        if (!initialData && formData.title) {
-            setFormData(prev => ({
-                ...prev,
-                slug: prev.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-            }));
-        }
-    }, [formData.title, initialData]);
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value, type } = e.target;
-        const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
-
-        setFormData(prev => ({
-            ...prev,
-            [name]: (name === 'price' || 
-                     name === 'discounted_price' || 
-                     name === 'installment_count' || 
-                     name === 'installment_duration_days' || 
-                     name === 'installment_total_price'
-                    ) ? Number(val) : val
-        }));
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            setFormData(prev => ({ ...prev, thumbnail: e.target.files![0] }));
-        }
-    };
-
-    const calculateDiscountPercentage = () => {
-        if (!formData.price || !formData.discounted_price || formData.price <= formData.discounted_price) return 0;
-        return Math.round(((formData.price - formData.discounted_price) / formData.price) * 100);
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         await onSubmit(formData);
+    };
+
+    const calculateDiscountPercentage = () => {
+        return formData.discount_percentage || 0;
     };
 
     return (
@@ -319,7 +298,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                         <div className="md:col-span-3">
                             <input
                                 type="file"
-                                onChange={handleFileChange}
+                                onChange={(e) => handleFileChange(e, 'thumbnail')}
                                 className="text-sm text-slate-500 file:mr-4 file:py-1 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
                             />
                         </div>

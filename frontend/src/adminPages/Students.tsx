@@ -22,96 +22,45 @@ const mockStudents: Student[] = [
   { id: 'STU-005', name: 'Kamrul Hasan', email: 'kamrul@example.com', joined: '2023-12-05', courses: 5, status: 'Active' },
 ];
 
+import { useAdminTable } from '../hooks/useAdminTable';
+
 export const Students = () => {
-  const { showNotification } = useNotification();
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All Status');
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-
-  const fetchStudents = async () => {
-    try {
-      const data = await getAdminStudents();
-      setStudents(data);
-    } catch (error) {
-      console.error("Failed to fetch students:", error);
-      showNotification("Failed to fetch students", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStudents();
-  }, []);
-
-  const handleAdd = () => {
-    setSelectedStudent(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEdit = (student: Student) => {
-    setSelectedStudent(student);
-    setIsModalOpen(true);
-  };
-
-  const handleDeleteClick = (student: Student) => {
-    setSelectedStudent(student);
-    setDeleteModalOpen(true);
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedStudent?.id) return;
-    setIsDeleting(true);
-    try {
-      await deleteAdminStudent(selectedStudent.id);
-      setStudents(students.filter(s => s.id !== selectedStudent.id));
-      setDeleteModalOpen(false);
-      showNotification("Student deleted successfully", "success");
-    } catch (error) {
-      console.error("Failed to delete student:", error);
-      showNotification("Failed to delete student", "error");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+  const {
+    items: students,
+    loading,
+    isModalOpen,
+    setIsModalOpen,
+    deleteModalOpen,
+    setDeleteModalOpen,
+    selectedItem: selectedStudent,
+    isSaving,
+    isDeleting,
+    handleAdd,
+    handleEdit,
+    handleDeleteClick,
+    handleFormSubmit: baseSubmit,
+    handleDeleteConfirm
+  } = useAdminTable<Student>({
+    fetchItems: getAdminStudents,
+    createItem: createAdminStudent,
+    updateItem: updateAdminStudent,
+    deleteItem: deleteAdminStudent,
+    itemName: 'Student'
+  });
 
   const handleFormSubmit = async (data: Partial<UserData>) => {
-    setIsSaving(true);
-    try {
-      const studentData: Partial<Student> = {
-        name: `${data.first_name} ${data.last_name}`.trim(),
-        email: data.email,
-        status: data.status as 'Active' | 'Inactive',
-      };
-
-      if (selectedStudent?.id) {
-        const updated = await updateAdminStudent(selectedStudent.id, studentData);
-        setStudents(students.map(s => s.id === selectedStudent.id ? updated : s));
-        showNotification("Student updated successfully", "success");
-      } else {
-        const created = await createAdminStudent(studentData);
-        setStudents([created, ...students]);
-        showNotification("Student invited successfully", "success");
-      }
-      setIsModalOpen(false);
-    } catch (error) {
-      console.error("Failed to save student:", error);
-      showNotification("Failed to save student", "error");
-    } finally {
-      setIsSaving(false);
-    }
+    const studentData: Partial<Student> = {
+      name: `${data.first_name} ${data.last_name}`.trim(),
+      email: data.email,
+      status: data.status as 'Active' | 'Inactive',
+    };
+    await baseSubmit(studentData);
   };
 
-  const currentStudents = students;
   const filteredStudents = statusFilter === 'All Status'
-    ? currentStudents
-    : currentStudents.filter(s => s.status === statusFilter);
+    ? students
+    : students.filter(s => s.status === statusFilter);
 
   return (
     <ManagementLayout

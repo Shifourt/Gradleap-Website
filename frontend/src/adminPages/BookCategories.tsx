@@ -19,84 +19,31 @@ const mockCategories: BookCategory[] = [
   { id: 'BCAT-002', name: 'Design', slug: 'design', booksCount: 10 },
   { id: 'BCAT-003', name: 'Business', slug: 'business', booksCount: 15 },
 ];
+import { useAdminTable } from '../hooks/useAdminTable';
+
 export const BookCategories = () => {
-  const { showNotification } = useNotification();
-  const [categories, setCategories] = useState<BookCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<BookCategory | null>(null);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-
-  const fetchCategories = async () => {
-    try {
-      const data = await getAdminBookCategories();
-      setCategories(data);
-    } catch (error) {
-      console.error("Failed to fetch book categories:", error);
-      showNotification("Failed to fetch book categories", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const handleAdd = () => {
-    setSelectedCategory(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEdit = (category: BookCategory) => {
-    setSelectedCategory(category);
-    setIsModalOpen(true);
-  };
-
-  const handleDeleteClick = (category: BookCategory) => {
-    setSelectedCategory(category);
-    setDeleteModalOpen(true);
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedCategory?.id) return;
-    setIsDeleting(true);
-    try {
-      await deleteAdminBookCategory(selectedCategory.id);
-      setCategories(categories.filter(c => c.id !== selectedCategory.id));
-      setDeleteModalOpen(false);
-      showNotification("Category deleted successfully", "success");
-    } catch (error) {
-      console.error("Failed to delete category:", error);
-      showNotification("Failed to delete category", "error");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const handleFormSubmit = async (data: Partial<CategoryData>) => {
-    setIsSaving(true);
-    try {
-      if (selectedCategory?.id) {
-        const updated = await updateAdminBookCategory(selectedCategory.id, data);
-        setCategories(categories.map(c => c.id === selectedCategory.id ? updated : c));
-        showNotification("Category updated successfully", "success");
-      } else {
-        const created = await createAdminBookCategory(data);
-        setCategories([created, ...categories]);
-        showNotification("Category created successfully", "success");
-      }
-      setIsModalOpen(false);
-    } catch (error) {
-      console.error("Failed to save category:", error);
-      showNotification("Failed to save category", "error");
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const {
+    items: categories,
+    loading,
+    isModalOpen,
+    setIsModalOpen,
+    deleteModalOpen,
+    setDeleteModalOpen,
+    selectedItem: selectedCategory,
+    isSaving,
+    isDeleting,
+    handleAdd,
+    handleEdit,
+    handleDeleteClick,
+    handleFormSubmit,
+    handleDeleteConfirm
+  } = useAdminTable<BookCategory>({
+    fetchItems: getAdminBookCategories,
+    createItem: createAdminBookCategory,
+    updateItem: updateAdminBookCategory,
+    deleteItem: deleteAdminBookCategory,
+    itemName: 'Category'
+  });
 
   return (
     <ManagementLayout
