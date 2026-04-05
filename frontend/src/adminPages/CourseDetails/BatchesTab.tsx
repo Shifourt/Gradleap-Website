@@ -31,7 +31,7 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                     onClick={() => {
                         setIsEditingBatch(false);
                         setBatchData({
-                            name: '', slug: '', start_date: '', end_date: '',
+                            name: '', start_date: '', end_date: '',
                             enrollment_start_date: '', enrollment_end_date: '',
                             capacity: 20, price: 0,
                             allow_installments: false,

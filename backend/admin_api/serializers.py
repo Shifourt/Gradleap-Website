@@ -287,6 +287,7 @@ class AdminLiveSessionSerializer(serializers.ModelSerializer):
 
 class AdminBatchSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source='batch_name')
+    slug = serializers.SlugField(required=False, allow_blank=True)
     capacity = serializers.IntegerField(source='max_students')
     status = serializers.ReadOnlyField(default='ACTIVE')
     sessions_count = serializers.SerializerMethodField()
