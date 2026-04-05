@@ -143,14 +143,14 @@ export const deleteAdminStudent = async (id: string): Promise<void> => {
 
 // --- Instructors ---
 export const getAdminInstructors = async (): Promise<Instructor[]> => {
-    // We fetch from the 'users' based view to see the actual user accounts
-    const response = await api.get(`${ADMIN_BASE}/users/instructors/`);
+    // Matches path('instructors/', UserInstructorListView...)
+    const response = await api.get(`${ADMIN_BASE}/instructors/`);
     return response.data;
 };
 
 export const createAdminInstructorAccount = async (instructorData: any): Promise<Instructor> => {
-    // Dedicated endpoint for auto-creating User + Profile + Catalog record
-    const response = await api.post(`${ADMIN_BASE}/users/instructors/`, instructorData);
+    // Matches path('instructors/', UserInstructorListView...) post
+    const response = await api.post(`${ADMIN_BASE}/instructors/`, instructorData);
     return response.data;
 };
 
