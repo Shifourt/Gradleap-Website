@@ -80,6 +80,9 @@ const MainLayout: React.FC = () => {
 /* -------------------- */
 /* App Component */
 /* -------------------- */
+// 🚀 MAINTENANCE TOGGLE (Switch to true to lock the site)
+const IS_MAINTENANCE = false;
+
 const MaintenanceMode: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
@@ -92,6 +95,11 @@ const MaintenanceMode: React.FC<{ children: React.ReactNode }> = ({ children }) 
   // But we want to handle login INSIDE the UnderDevelopment page as per user request.
 
   if (loading) return null;
+
+  // Bypass if maintenance is OFF
+  if (!IS_MAINTENANCE) {
+    return <>{children}</>;
+  }
 
   if (isAuthenticated && isPrivileged) {
     return <>{children}</>;
