@@ -77,6 +77,13 @@ class Batch(models.Model):
         return f"{self.course.title} - {self.batch_name}"
 
     def save(self, *args, **kwargs):
+        from django.utils.text import slugify
+
+        # Handle unique slug generation by prefixing with course slug
+        if not self.slug or (self.batch_name and not self.id):
+             base_slug = slugify(self.batch_name)
+             self.slug = f"{self.course.slug}-{base_slug}"
+
         # Inherit price and installment settings from course if not set (0 or None)
         if not self.price or self.price == 0:
             self.price = self.course.price

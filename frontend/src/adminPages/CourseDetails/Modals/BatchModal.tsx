@@ -38,15 +38,17 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                     </button>
                 </div>
                 <form onSubmit={onSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className={`${isEditing ? 'col-span-1' : 'col-span-2'}`}>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Batch Name</label>
                             <input required value={batchData.name} onChange={e => setBatchData({ ...batchData, name: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="e.g. Batch 04" />
                         </div>
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Slug</label>
-                            <input required value={batchData.slug} onChange={e => setBatchData({ ...batchData, slug: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="e.g. batch-04" />
-                        </div>
+                        {isEditing && (
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Slug</label>
+                                <input required value={batchData.slug} onChange={e => setBatchData({ ...batchData, slug: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black opacity-60" placeholder="e.g. batch-04" disabled />
+                            </div>
+                        )}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
