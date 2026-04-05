@@ -4,7 +4,6 @@ import HeroSection from '../../components/home/HeroSection';
 import FloatingContactBtn from '../../components/home/FloatingContactBtn';
 
 // 🚀 ADVANCED CODE SPLITTING: Lazy Load Everything Below the Fold
-const FeaturesSection = lazy(() => import('../../components/home/FeaturesSection'));
 const FeaturedCoursesSection = lazy(() => import('../../components/home/FeaturedCoursesSection'));
 const TrainerSection = lazy(() => import('../../components/home/TrainerSection'));
 const CareerServices = lazy(() => import('../../components/home/CareerServices'));
@@ -51,13 +50,12 @@ const LazySection = ({ children, offset = "200px" }: { children: React.ReactNode
 const Home = () => {
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-      
+
       {/* 1. PAGE CONTENT */}
       <div className="relative z-10">
         <HeroSection />
-        
+
         {/* Sections only load when user scrolls toward them (Zero-impact Init Load) */}
-        <LazySection offset="400px"><FeaturesSection /></LazySection>
         <LazySection offset="300px"><FeaturedCoursesSection /></LazySection>
         <LazySection offset="300px"><TrainerSection /></LazySection>
         <LazySection offset="300px"><CareerServices /></LazySection>
@@ -65,7 +63,7 @@ const Home = () => {
         <LazySection offset="300px"><LiveProgramsCarousel /></LazySection>
         <LazySection offset="300px"><ContactSection /></LazySection>
       </div>
-      
+
       {/* Floating Elements (highest z-index) */}
       <div className="relative z-20">
         <FloatingContactBtn />

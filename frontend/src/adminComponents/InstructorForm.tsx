@@ -60,7 +60,7 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // If it's a new instructor, we send simplified JSON data for auto-onboarding
         if (!initialData) {
             const data: any = {

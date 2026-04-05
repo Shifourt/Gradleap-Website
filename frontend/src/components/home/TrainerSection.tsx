@@ -78,10 +78,18 @@ const TrainersSection = () => {
   const fetchTrainers = async () => {
     try {
       setLoading(true);
-      const data = await instructorService.getInstructors();
-      // Ensure we only show active trainers
-      const activeTrainers = (data || []).filter((t: any) => t.is_active !== false);
-      setTrainers(activeTrainers);
+      console.log("DEBUG [TrainersSection]: Starting fetch...");
+      
+      const response = await instructorService.getInstructors();
+      
+      // Triple-check the data structure
+      const finalData = Array.isArray(response) ? response : (response?.results || []);
+      
+      console.log("DEBUG [TrainersSection]: Raw response:", response);
+      console.log("DEBUG [TrainersSection]: Processed list:", finalData);
+      console.log("DEBUG [TrainersSection]: Count:", finalData.length);
+
+      setTrainers(finalData);
       setHasFetched(true);
     } catch (err) {
       console.error("❌ Failed to fetch instructors:", err);
@@ -114,11 +122,13 @@ const TrainersSection = () => {
   if (loading) return (
     <div className="py-24 flex flex-col items-center justify-center">
       <Loader2 className="animate-spin text-primary mb-4" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Faculty...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Master Faculty...</p>
     </div>
   );
 
-  if (!hasFetched || trainers.length === 0) {
+  // LOG IF WE ARE HIDING THE SECTION
+  if (hasFetched && trainers.length === 0) {
+    console.warn("DEBUG [TrainersSection]: Section is hidden because trainers.length is empty.");
     return null;
   }
 

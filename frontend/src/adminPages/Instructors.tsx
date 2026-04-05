@@ -48,7 +48,7 @@ export const Instructors = () => {
     await baseSubmit(data);
     refresh(); // Refresh to ensure backend sync
     if (!selectedInstructor) {
-       showNotification("Instructor onboarding started! Welcome email sent.", "success");
+      showNotification("Instructor onboarding started! Welcome email sent.", "success");
     }
   };
 
