@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Course, CourseCategory, Instructor } from '../utils/adminTypes';
 import { getAdminCourseCategories, getAdminInstructors } from '../api/adminService';
-import { Save, Plus, X, ExternalLink } from 'lucide-react';
-
+import { Save, Plus, X, ExternalLink, BookOpen, Video, FileText } from 'lucide-react';
 import { useAdminForm } from '../hooks/useAdminForm';
 
 interface CourseFormProps {
     initialData?: Partial<Course>;
-    onSubmit: (data: Partial<Course>) => Promise<void>;
+    onSubmit: (data: FormData) => Promise<void>;
     isLoading?: boolean;
 }
 
@@ -17,6 +16,8 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         setFormData,
         handleChange,
         handleFileChange,
+        getFormData,
+        isEditing
     } = useAdminForm<any>({
         initialData: {
             title: initialData?.title || '',
@@ -26,6 +27,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
             instructors: initialData?.instructors || [],
             price: initialData?.price || 0,
             discounted_price: initialData?.discounted_price || 0,
+            discount_percentage: initialData?.discount_percentage || 0,
             video_url: initialData?.video_url || '',
             short_description: initialData?.short_description || '',
             description: initialData?.description || '',
@@ -37,6 +39,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
             installment_count: initialData?.installment_count || 1,
             installment_duration_days: initialData?.installment_duration_days || 30,
             installment_total_price: initialData?.installment_total_price || 0,
+            id: initialData?.id
         },
         autoSlug: true,
         autoDiscount: true
@@ -63,344 +66,238 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        await onSubmit(formData);
+        // Since getFormData yields FormData, we can pass it directly
+        // Backend expects FormData for courses because of thumbnails
+        await onSubmit(getFormData());
     };
 
-    // Discount percentage is now handled globally by useAdminForm
-
     return (
-        <form onSubmit={handleSubmit} className="relative">
-
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                <div className="p-6 space-y-6">
-                    {/* Title & Slug */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Title <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3">
-                            <input
-                                required
-                                type="text"
-                                name="title"
-                                value={formData.title}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                            />
+        <form onSubmit={handleSubmit} className="space-y-8 max-h-[80vh] overflow-y-auto px-1 pr-4 custom-scrollbar">
+            
+            <div className="bg-white border border-slate-200 rounded-[2rem] overflow-hidden shadow-sm">
+                <div className="p-8 space-y-8">
+                    {/* Basic Info Section */}
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                           <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><BookOpen size={20}/></div>
+                           <h3 className="text-sm font-black uppercase tracking-widest text-slate-400">Essential Details</h3>
                         </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Slug <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3">
-                            <input
-                                required
-                                type="text"
-                                name="slug"
-                                value={formData.slug}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm placeholder:italic placeholder:text-slate-400"
-                                placeholder="e.g. advanced-react-patterns"
-                            />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Course Title</label>
+                                <input required type="text" name="title" value={formData.title} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/10 outline-none text-sm font-bold" />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black uppercase text-slate-500 ml-1">URL Slug</label>
+                                <input required type="text" name="slug" value={formData.slug} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/10 outline-none text-sm font-bold" />
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Course type <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3">
-                            <select
-                                name="course_type"
-                                value={formData.course_type}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                            >
-                                <option value="RECORDED">Recorded</option>
-                                <option value="LIVE">Live</option>
-                            </select>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Course Type</label>
+                                <select name="course_type" value={formData.course_type} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/10 outline-none text-sm font-bold">
+                                    <option value="RECORDED">Recorded</option>
+                                    <option value="LIVE">Live</option>
+                                </select>
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Category</label>
+                                <select required name="category" value={formData.category} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/10 outline-none text-sm font-bold">
+                                    <option value="">Select Category</option>
+                                    {categories.map(cat => (
+                                        <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Category <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3 flex gap-2 items-center">
-                            <select
-                                required
-                                name="category"
-                                value={formData.category}
-                                onChange={handleChange}
-                                className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                            >
-                                <option value="">---------</option>
-                                {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                                ))}
-                            </select>
-                            <button type="button" className="p-2 text-yellow-600 hover:bg-yellow-50 rounded"><ExternalLink className="w-4 h-4" /></button>
-                            <button type="button" className="p-2 text-green-600 hover:bg-green-50 rounded"><Plus className="w-4 h-4" /></button>
-                            <button type="button" className="p-2 text-rose-600 hover:bg-rose-50 rounded"><X className="w-4 h-4" /></button>
-                        </div>
-                    </div>
+                        <div className="space-y-3">
+                            <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Assign Instructors</label>
+                            
+                            {/* Selected Instructors Tags */}
+                            <div className="flex flex-wrap gap-2 mb-3">
+                                {(formData.instructors || []).map((id: string) => {
+                                    const instructor = instructors.find(i => String(i.id) === String(id));
+                                    return (
+                                        <div key={id} className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-full text-[10px] font-black uppercase shadow-sm animate-in zoom-in-95 duration-200">
+                                            <span>{instructor?.name || 'Loading...'}</span>
+                                            <button 
+                                                type="button" 
+                                                onClick={() => {
+                                                    setFormData(prev => ({
+                                                        ...prev,
+                                                        instructors: (prev.instructors || []).filter((i: string) => i !== id)
+                                                    }));
+                                                }}
+                                                className="hover:text-rose-200 transition-colors"
+                                            >
+                                                <X size={12} />
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                                {(formData.instructors || []).length === 0 && (
+                                    <div className="text-[10px] font-bold text-slate-400 italic py-2">No instructors assigned yet...</div>
+                                )}
+                            </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Instructors <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3 flex flex-col gap-2">
-                            <select
-                                multiple
-                                required
-                                name="instructors"
-                                value={formData.instructors as any || []}
-                                onChange={(e) => {
-                                    const selectedOptions = Array.from((e.target as HTMLSelectElement).selectedOptions).map(opt => opt.value);
-                                    setFormData(prev => ({ ...prev, instructors: selectedOptions }));
-                                }}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm min-h-[120px]"
-                            >
-                                {instructors.map(inst => (
-                                    <option key={inst.id} value={inst.id}>{inst.name}</option>
-                                ))}
-                            </select>
-                            <p className="text-[10px] text-slate-400 font-medium">
-                                * Hold <kbd className="bg-slate-100 px-1 rounded">Ctrl</kbd> or <kbd className="bg-slate-100 px-1 rounded">Cmd</kbd> to select multiple mentors
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Pricing */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Price <span className="text-rose-500">*</span></label>
-                        <div className="md:col-span-3">
-                            <input
-                                required
-                                type="number"
-                                name="price"
-                                value={formData.price}
-                                onChange={handleChange}
-                                className="w-48 px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Is Featured</label>
-                        <div className="md:col-span-3">
-                            <input
-                                type="checkbox"
-                                name="is_featured"
-                                checked={!!formData.is_featured}
-                                onChange={handleChange}
-                                className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-500"
-                            />
-                            <span className="ml-2 text-xs text-slate-500">Show this course in featured sections</span>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700 text-rose-600">Is Discounted</label>
-                        <div className="md:col-span-3">
-                            <label className="flex items-center cursor-pointer group">
-                                <input
-                                    type="checkbox"
-                                    name="is_discounted"
-                                    checked={!!formData.is_discounted}
-                                    onChange={handleChange}
-                                    className="w-4 h-4 text-rose-600 bg-white border-slate-300 rounded focus:ring-rose-500 transition-all group-hover:scale-110"
-                                />
-                                <span className="ml-2 text-xs text-slate-500 group-hover:text-rose-600 transition-colors">Enable promotional pricing</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    {formData.is_discounted && (
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-rose-50/50 p-4 rounded-xl border border-rose-100 animate-in fade-in slide-in-from-top-2">
-                            <label className="text-sm font-bold text-rose-700">Discount Details</label>
-                            <div className="md:col-span-3 flex flex-wrap items-center gap-6">
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">Sale Price (৳)</span>
-                                    <input
-                                        type="number"
-                                        name="discounted_price"
-                                        value={formData.discounted_price}
-                                        onChange={handleChange}
-                                        className="w-32 px-3 py-2 bg-white border border-rose-200 rounded focus:ring-1 focus:ring-rose-500 outline-none text-sm font-bold text-rose-600"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">Off (%)</span>
-                                    <input
-                                        type="number"
-                                        name="discount_percentage"
-                                        value={formData.discount_percentage}
-                                        onChange={handleChange}
-                                        className="w-24 px-3 py-2 bg-rose-600 text-white rounded text-sm font-black shadow-sm ring-2 ring-rose-200 outline-none"
-                                    />
+                            {/* Dropdown Selector */}
+                            <div className="relative group">
+                                <select
+                                    name="instructor_selector"
+                                    value=""
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (val && !(formData.instructors || []).includes(val)) {
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                instructors: [...(prev.instructors || []), val]
+                                            }));
+                                        }
+                                    }}
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-500/5 outline-none text-sm font-bold appearance-none cursor-pointer hover:border-blue-300 transition-all"
+                                >
+                                    <option value="">+ Add Instructor...</option>
+                                    {instructors
+                                        .filter(inst => !(formData.instructors || []).includes(String(inst.id)))
+                                        .map(inst => (
+                                            <option key={inst.id} value={inst.id}>{inst.name}</option>
+                                        ))
+                                    }
+                                </select>
+                                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-hover:text-blue-500 transition-colors">
+                                    <Plus size={16} />
                                 </div>
                             </div>
                         </div>
-                    )}
-
-                    {/* Installments Section */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700 text-primary">Allow Installments</label>
-                        <div className="md:col-span-3">
-                             <label className="flex items-center cursor-pointer group">
-                                <input
-                                    type="checkbox"
-                                    name="allow_installments"
-                                    checked={!!formData.allow_installments}
-                                    onChange={handleChange}
-                                    className="w-4 h-4 text-primary bg-white border-slate-300 rounded focus:ring-primary transition-all group-hover:scale-110"
-                                />
-                                <span className="ml-2 text-xs text-slate-500 group-hover:text-primary transition-colors">Enable installment-based payment plans for this course</span>
-                            </label>
-                        </div>
                     </div>
 
-                    {formData.allow_installments && (
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-primary/5 p-4 rounded-xl border border-primary/10 animate-in fade-in slide-in-from-top-2">
-                            <label className="text-sm font-bold text-primary">Installment Details</label>
-                            <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plan Total Price (৳)</span>
-                                    <input
-                                        type="number"
-                                        name="installment_total_price"
-                                        value={formData.installment_total_price}
-                                        onChange={handleChange}
-                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Installment Count</span>
-                                    <input
-                                        type="number"
-                                        name="installment_count"
-                                        min={1}
-                                        value={formData.installment_count}
-                                        onChange={handleChange}
-                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gap (Days)</span>
-                                    <input
-                                        type="number"
-                                        name="installment_duration_days"
-                                        min={1}
-                                        value={formData.installment_duration_days}
-                                        onChange={handleChange}
-                                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded focus:ring-1 focus:ring-primary outline-none text-sm font-bold"
-                                    />
-                                </div>
-                            </div>
-                            <div className="md:col-start-2 md:col-span-3 mt-2">
-                                <p className="text-[10px] text-slate-400 italic">
-                                    Calculated monthly payment: <span className="text-primary font-bold">৳{((formData.installment_total_price || 0) / (formData.installment_count || 1)).toLocaleString()}</span> every {formData.installment_duration_days} days.
-                                </p>
+                    {/* Pricing & Featured */}
+                    <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 space-y-6">
+                        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                            <h3 className="text-sm font-black uppercase tracking-widest text-blue-900">Commercials & Status</h3>
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" name="is_featured" checked={!!formData.is_featured} onChange={handleChange} className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" />
+                                    <span className="text-[10px] font-black uppercase text-slate-600 group-hover:text-blue-600 transition-colors">Featured</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer group">
+                                    <input type="checkbox" name="is_active" checked={!!formData.is_active} onChange={handleChange} className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" />
+                                    <span className="text-[10px] font-black uppercase text-slate-600 group-hover:text-blue-600 transition-colors">Active</span>
+                                </label>
                             </div>
                         </div>
-                    )}
 
-                    {/* Media */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Thumbnail</label>
-                        <div className="md:col-span-3">
-                            <input
-                                type="file"
-                                onChange={(e) => handleFileChange(e, 'thumbnail')}
-                                className="text-sm text-slate-500 file:mr-4 file:py-1 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
-                            />
-                        </div>
-                    </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-4">
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Base Price (৳)</label>
+                                    <input required type="number" name="price" value={formData.price} onChange={handleChange} className="w-full px-6 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/5 transition-all outline-none text-lg font-black text-slate-900" />
+                                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                        <label className="text-sm font-bold text-slate-700">Video url</label>
-                        <div className="md:col-span-3">
-                            <input
-                                type="text"
-                                name="video_url"
-                                value={formData.video_url}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                            />
-                        </div>
-                    </div>
+                                <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                                    <label className="flex items-center gap-3 cursor-pointer group">
+                                        <input type="checkbox" name="is_discounted" checked={!!formData.is_discounted} onChange={handleChange} className="w-5 h-5 rounded-lg text-rose-600 focus:ring-0 border-slate-300 transition-all group-hover:scale-110" />
+                                        <span className="text-xs font-black uppercase text-slate-700 group-hover:text-rose-500 transition-colors">Enable Discount</span>
+                                    </label>
 
-                    {/* Rich Text / Description */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <label className="text-sm font-bold text-slate-700 pt-2">Description</label>
-                        <div className="md:col-span-3">
-                            {/* Toolbar Simulation */}
-                            <div className="border border-slate-300 rounded-t overflow-hidden bg-slate-50 flex flex-wrap p-1 gap-1 border-b-0">
-                                <button type="button" className="px-2 py-1 bg-white border border-slate-300 rounded font-bold text-xs">B</button>
-                                <button type="button" className="px-2 py-1 bg-white border border-slate-300 rounded italic text-xs">I</button>
-                                <button type="button" className="px-2 py-1 bg-white border border-slate-300 rounded underline text-xs">U</button>
-                                <span className="w-[1px] bg-slate-300 mx-1"></span>
-                                <button type="button" className="px-2 py-1 bg-white border border-slate-300 rounded text-xs">List</button>
-                                <button type="button" className="px-2 py-1 bg-white border border-slate-300 rounded text-xs">Link</button>
+                                    {formData.is_discounted && (
+                                        <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2">
+                                            <div className="space-y-1">
+                                                <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest ml-1">Sale Price</span>
+                                                <input type="number" name="discounted_price" value={formData.discounted_price} onChange={handleChange} className="w-full px-4 py-2 bg-rose-50 border border-rose-100 rounded-xl outline-none text-rose-600 font-black" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest ml-1">Off (%)</span>
+                                                <input type="number" name="discount_percentage" value={formData.discount_percentage} onChange={handleChange} className="w-full px-4 py-2 bg-rose-600 text-white rounded-xl outline-none font-black" />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                            <textarea
-                                name="description"
-                                value={formData.description}
-                                onChange={handleChange}
-                                rows={8}
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-b focus:ring-1 focus:ring-blue-500 outline-none text-sm resize-y"
-                            />
-                        </div>
-                    </div>
 
-                    {/* Short Description */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <label className="text-sm font-bold text-slate-700 pt-2">Short Description</label>
-                        <div className="md:col-span-3">
-                            <textarea
-                                name="short_description"
-                                value={formData.short_description}
-                                onChange={handleChange}
-                                rows={3}
-                                maxLength={500}
-                                placeholder="Brief summary for course cards (max 500 characters)..."
-                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm resize-none"
-                            />
-                            <div className="flex justify-end mt-1">
-                                <span className="text-[10px] text-slate-400">{(formData.short_description?.length || 0)}/500</span>
+                            <div className="p-8 bg-blue-600 rounded-[2.5rem] text-white shadow-xl shadow-blue-500/20 space-y-4">
+                                <label className="flex items-center gap-3 cursor-pointer group">
+                                    <input type="checkbox" name="allow_installments" checked={!!formData.allow_installments} onChange={handleChange} className="w-5 h-5 rounded-lg bg-blue-500 border-blue-400 focus:ring-0" />
+                                    <span className="text-xs font-black uppercase group-hover:text-blue-100 transition-colors">Installment Plans</span>
+                                </label>
+
+                                {formData.allow_installments && (
+                                    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
+                                        <div className="space-y-1.5">
+                                            <span className="text-[9px] font-black text-blue-200 uppercase tracking-widest ml-1">Total Plan Price</span>
+                                            <input type="number" name="installment_total_price" value={formData.installment_total_price} onChange={handleChange} className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl outline-none font-black text-white" />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="space-y-1.5">
+                                                <span className="text-[9px] font-black text-blue-200 uppercase tracking-widest ml-1">Installments</span>
+                                                <input type="number" name="installment_count" value={formData.installment_count} onChange={handleChange} className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl outline-none font-black text-white" />
+                                            </div>
+                                            <div className="space-y-1.5">
+                                                <span className="text-[9px] font-black text-blue-200 uppercase tracking-widest ml-1">Gap (Days)</span>
+                                                <input type="number" name="installment_duration_days" value={formData.installment_duration_days} onChange={handleChange} className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl outline-none font-black text-white" />
+                                            </div>
+                                        </div>
+                                        <div className="p-3 bg-blue-700/50 rounded-2xl border border-white/10">
+                                           <p className="text-[10px] font-bold text-blue-100 italic leading-tight text-center">
+                                              ৳{((formData.installment_total_price || 0) / (formData.installment_count || 1)).toLocaleString()} per {formData.installment_duration_days} days
+                                           </p>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center pb-6">
-                        <label className="text-sm font-bold text-slate-700">Is active</label>
-                        <div className="md:col-span-3">
-                            <input
-                                type="checkbox"
-                                name="is_active"
-                                checked={!!formData.is_active}
-                                onChange={handleChange}
-                                className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-500"
-                            />
-                        </div>
+                    {/* Media & Descriptions */}
+                    <div className="space-y-8">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 border-b border-slate-100 pb-2">
+                                   <Video size={18} className="text-blue-500"/>
+                                   <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Preview & Assets</h3>
+                                </div>
+                                <div className="space-y-4">
+                                   <div className="space-y-1.5">
+                                       <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Thumbnail Image</label>
+                                       <input type="file" onChange={(e) => handleFileChange(e, 'thumbnail')} className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-50 file:text-blue-600 cursor-pointer" />
+                                   </div>
+                                   <div className="space-y-1.5">
+                                       <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Video Intro URL</label>
+                                       <input type="text" name="video_url" value={formData.video_url} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none text-sm font-bold" placeholder="https://youtube.com/..." />
+                                   </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 border-b border-slate-100 pb-2">
+                                   <FileText size={18} className="text-blue-500"/>
+                                   <h3 className="text-xs font-black uppercase tracking-widest text-slate-400">Marketing Text</h3>
+                                </div>
+                                <div className="space-y-4">
+                                   <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Short Summary (500 chars)</label>
+                                   <textarea name="short_description" value={formData.short_description} onChange={handleChange} rows={4} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none text-sm font-bold resize-none" placeholder="Brief summary for catalog cards..." />
+                                </div>
+                            </div>
+                         </div>
+
+                         <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase text-slate-500 ml-1">Full Curriculum / Course Description</label>
+                            <textarea name="description" value={formData.description} onChange={handleChange} rows={12} className="w-full px-6 py-6 bg-slate-50 border border-slate-200 rounded-[2rem] outline-none text-sm font-bold leading-relaxed" placeholder="Detailed curriculum breakdown..." />
+                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Footer Actions - Matching the top bar */}
-            <div className="flex flex-wrap gap-2 mt-6 p-4 bg-slate-50 border border-slate-200 rounded-xl items-center justify-end">
+            <div className="pt-4 flex justify-end">
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="px-6 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                    className="px-12 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all disabled:opacity-50 hover:scale-105 active:scale-95"
                 >
-                    <Save className="w-4 h-4" />
-                    Save
-                </button>
-                <button
-                    type="button"
-                    className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition-all shadow-sm"
-                >
-                    Save and add another
-                </button>
-                <button
-                    type="button"
-                    className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition-all shadow-sm"
-                >
-                    Save and continue editing
+                    {isLoading ? 'Processing...' : isEditing ? 'Update Course' : 'Publish Course'}
                 </button>
             </div>
         </form>

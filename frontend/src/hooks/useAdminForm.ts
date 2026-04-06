@@ -11,7 +11,7 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
     const [files, setFiles] = useState<Record<string, File | null>>({});
     const [previews, setPreviews] = useState<Record<string, string>>({});
 
-    // Initialize previews if initial data has existing URLs
+    // 1. Initial State & Previews
     useEffect(() => {
         if (options.initialData) {
             const initialPreviews: Record<string, string> = {};
@@ -23,7 +23,11 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
                     }
                 }
             });
-            setPreviews(initialPreviews);
+            
+            // Only update if serialized object differs to avoid infinite loop
+            if (JSON.stringify(initialPreviews) !== JSON.stringify(previews)) {
+                setPreviews(initialPreviews);
+            }
         }
     }, [options.initialData]);
 
@@ -32,9 +36,9 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
             .toString()
             .toLowerCase()
             .trim()
-            .replace(/\s+/g, '-')     // Replace spaces with -
-            .replace(/[^\w-]+/g, '')  // Remove all non-word chars
-            .replace(/--+/g, '-');    // Replace multiple - with single -
+            .replace(/\s+/g, '-')     
+            .replace(/[^\w-]+/g, '')  
+            .replace(/--+/g, '-');    
     };
 
     const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -44,7 +48,6 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
         setFormData(prev => {
             let nextValue = type === 'checkbox' ? checked : value;
 
-            // Handle numeric fields
             const numericFields = ['price', 'discounted_price', 'discount_percentage', 'stock', 'pages', 'weight', 'capacity', 'installment_count', 'installment_duration_days', 'installment_total_price', 'order', 'point'];
             if (numericFields.includes(name)) {
                 nextValue = parseFloat(value) || 0;
@@ -52,27 +55,22 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
 
             const nextData = { ...prev, [name]: nextValue } as any;
 
-            // 1. Auto Slugify (only on title/name change during creation)
             if (options.autoSlug && !options.initialData?.id && (name === 'title' || name === 'name')) {
                 nextData.slug = slugify(value);
             }
 
-            // 2. Smart Discount Logic (Globally)
             if (options.autoDiscount) {
                 if (name === 'is_discounted') {
                     if (nextValue === true) {
-                         // Enabling discount: set a default if currently 0
                          if (!nextData.discount_percentage && !nextData.discounted_price) {
                              nextData.discount_percentage = 10;
                              nextData.discounted_price = Math.round(nextData.price * 0.9);
                          }
                     } else {
-                        // Disabling discount: clean up values so they don't leak to DB
                         nextData.discount_percentage = 0;
                         nextData.discounted_price = 0;
                     }
                 } else if (nextData.is_discounted) {
-                    // ONLY update discount numbers if the toggle is actually ON
                     const basePrice = (name === 'price') ? (nextValue as number) : (nextData.price || 0);
 
                     if (name === 'price' || name === 'discounted_price') {
@@ -107,6 +105,35 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
         }
     }, []);
 
+    // 2. HELPER: Convert state and files to FormData
+    const getFormData = useCallback(() => {
+        const data = new FormData();
+        
+        Object.entries(formData).forEach(([key, value]) => {
+            if (key === 'discounted_price' || key === 'discount_percentage') {
+                if (!formData.is_discounted) {
+                    data.append(key, '0');
+                } else {
+                    data.append(key, String(value ?? '0'));
+                }
+            } else {
+                // For all other fields, don't append if it's explicitly null or undefined
+                // This prevents sending strings like "undefined" to your Django backend
+                if (value !== undefined && value !== null) {
+                    data.append(key, String(value));
+                } else {
+                    data.append(key, '');
+                }
+            }
+        });
+
+        Object.entries(files).forEach(([key, file]) => {
+            if (file) data.append(key, file);
+        });
+
+        return data;
+    }, [formData, files]);
+
     const resetForm = useCallback(() => {
         setFormData(options.initialData as T || {} as T);
         setFiles({});
@@ -122,6 +149,8 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
         setPreviews,
         handleChange,
         handleFileChange,
-        resetForm
+        getFormData,
+        resetForm,
+        isEditing: !!options.initialData?.id
     };
 }

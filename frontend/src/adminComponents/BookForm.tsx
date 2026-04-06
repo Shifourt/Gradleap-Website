@@ -22,7 +22,9 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
         handleChange,
         handleFileChange,
         setPreviews,
-        setFiles
+        setFiles,
+        getFormData,
+        isEditing
     } = useAdminForm<any>({
         initialData: {
             title: initialData?.title || '',
@@ -44,6 +46,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
             preview_url: initialData?.preview_url || '',
             stock: initialData?.stock || 0,
             weight: initialData?.weight || 0,
+            id: initialData?.id
         },
         autoSlug: true,
         autoDiscount: true
@@ -66,17 +69,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const data = new FormData();
-
-        Object.entries(formData).forEach(([key, value]) => {
-            data.append(key, String(value ?? ''));
-        });
-
-        Object.entries(files).forEach(([key, file]) => {
-            if (file) data.append(key, file);
-        });
-
-        await onSubmit(data);
+        await onSubmit(getFormData());
     };
 
     return (
@@ -352,7 +345,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                             <span>PROCESSING...</span>
                         </div>
                     ) : (
-                        <span>PUBLISH BOOK TO CATALOG</span>
+                        <span>{isEditing ? 'UPDATE PRODUCT' : 'PUBLISH BOOK TO CATALOG'}</span>
                     )}
                 </button>
             </div>

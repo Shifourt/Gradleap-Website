@@ -7,7 +7,6 @@ import {
   UserRound,
   Ticket,
   CreditCard,
-  Settings,
   GraduationCap,
   ShoppingBag,
   MessageSquare,
@@ -19,7 +18,10 @@ import {
   MessageCircle,
   AlertCircle,
   FileText,
-  LogOut
+  LogOut,
+  BookMarked,
+  PackageCheck,
+  CreditCard as PaymentIcon
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useAuth } from '../context/AuthContext';
@@ -32,62 +34,44 @@ const ADMIN_ONLY: AdminRole[] = ['SUPERADMIN'];
 
 const menuGroups = [
   {
-    title: 'Dashboard',
+    title: 'Core',
     items: [
       { icon: LayoutDashboard, label: 'Overview', path: '/', roles: STAFF_ROLES },
-    ]
-  },
-  {
-    title: 'Accounts',
-    items: [
       { icon: UserRound, label: 'Instructors', path: '/instructors', roles: ADMIN_ONLY },
+      { icon: Users, label: 'Student Directory', path: '/students', roles: STAFF_ROLES },
     ]
   },
   {
     title: 'Academic',
     items: [
       { icon: BookOpen, label: 'Courses', path: '/courses', roles: ALL_ROLES },
-      { icon: Tags, label: 'Course Categories', path: '/course-categories', roles: STAFF_ROLES },
+      { icon: BookMarked, label: 'Course Categories', path: '/course-categories', roles: STAFF_ROLES },
+      { icon: UserPlus, label: 'Direct Enrollments', path: '/enrollments', roles: STAFF_ROLES },
+      { icon: ClipboardCheck, label: 'Quiz Management', path: '/quiz-attempts', roles: ALL_ROLES },
     ]
   },
   {
-    title: 'Shop',
+    title: 'Commerce',
     items: [
-      { icon: ShoppingBag, label: 'Books', path: '/books', roles: STAFF_ROLES },
-      { icon: Tags, label: 'Book Categories', path: '/book-categories', roles: STAFF_ROLES },
+      { icon: ShoppingBag, label: 'Book Store', path: '/books', roles: STAFF_ROLES },
+      { icon: PackageCheck, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
+      { icon: Ticket, label: 'Marketing Promo', path: '/promo-codes', roles: STAFF_ROLES },
+      { icon: AlertCircle, label: 'Installments', path: '/overdue-installments', roles: STAFF_ROLES },
     ]
   },
   {
-    title: 'Students',
+    title: 'Community',
     items: [
-      { icon: Users, label: 'Students List', path: '/students', roles: STAFF_ROLES },
-      { icon: UserPlus, label: 'Enrollments', path: '/enrollments', roles: STAFF_ROLES },
-      { icon: ClipboardCheck, label: 'Quiz Attempts', path: '/quiz-attempts', roles: ALL_ROLES },
+      { icon: PenTool, label: 'Blog Posts', path: '/blogs', roles: ALL_ROLES },
+      { icon: MessageCircle, label: 'Member Comments', path: '/blog-comments', roles: ALL_ROLES },
     ]
   },
   {
     title: 'Support',
     items: [
-      { icon: Ticket, label: 'Support Tickets', path: '/tickets', roles: STAFF_ROLES },
-      { icon: Tags, label: 'Ticket Categories', path: '/ticket-categories', roles: STAFF_ROLES },
+      { icon: Ticket, label: 'Tickets', path: '/tickets', roles: STAFF_ROLES },
       { icon: MessageSquare, label: 'Consultations', path: '/consultations', roles: STAFF_ROLES },
-      { icon: FileText, label: 'Service Requests', path: '/service-requests', roles: STAFF_ROLES },
-    ]
-  },
-  {
-    title: 'Financials',
-    items: [
-      { icon: CreditCard, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
-      { icon: Ticket, label: 'Promo Codes', path: '/promo-codes', roles: STAFF_ROLES },
-      { icon: AlertCircle, label: 'Overdue Installments', path: '/overdue-installments', roles: STAFF_ROLES },
-    ]
-  },
-  {
-    title: 'Content',
-    items: [
-      { icon: PenTool, label: 'Blogs', path: '/blogs', roles: ALL_ROLES },
-      { icon: Tags, label: 'Blog Categories', path: '/blog-categories', roles: ALL_ROLES },
-      { icon: MessageCircle, label: 'Blog Comments', path: '/blog-comments', roles: ALL_ROLES },
+      { icon: FileText, label: 'Services', path: '/service-requests', roles: STAFF_ROLES },
     ]
   }
 ];
@@ -145,17 +129,13 @@ export const Sidebar = () => {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-slate-800 space-y-2">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-900 transition-colors text-sm">
-          <Settings className="w-5 h-5" />
-          <span className="font-medium">Settings</span>
-        </button>
+      <div className="p-4 border-t border-slate-800">
         <button 
           onClick={logout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-500 transition-colors text-sm font-bold"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-600 transition-colors text-sm font-black uppercase tracking-widest"
         >
-          <LogOut className="w-5 h-5" />
-          <span className="font-medium">Logout</span>
+          <LogOut className="w-4 h-4" />
+          <span>Exit Session</span>
         </button>
       </div>
     </aside>

@@ -18,13 +18,7 @@ import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { Link } from 'react-router-dom';
 import { useNotification } from '../components/NotificationContext';
 
-const mockCourses: Course[] = [
-  { id: 'CRS-001', title: 'Advanced React Patterns', slug: 'adv-react', course_type: 'RECORDED', category: 'Web Development', price: 4500, instructors: [], instructor_name: 'John Doe', status: 'Published', is_featured: true, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
-  { id: 'CRS-002', title: 'Python for Data Science', slug: 'py-ds', course_type: 'RECORDED', category: 'Data Science', price: 3500, instructors: [], instructor_name: 'Jane Smith', status: 'Published', is_featured: false, is_discounted: true, discounted_price: 2500, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
-  { id: 'CRS-003', title: 'UI/UX Design Masterclass', slug: 'ui-ux', course_type: 'LIVE', category: 'Design', price: 2800, instructors: [], instructor_name: 'Alex Johnson', status: 'Draft', is_featured: false, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
-  { id: 'CRS-004', title: 'Digital Marketing 101', slug: 'dg-mkt', course_type: 'RECORDED', category: 'Marketing', price: 1500, instructors: [], instructor_name: 'Sarah Wilson', status: 'Published', is_featured: false, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
-  { id: 'CRS-005', title: 'Full Stack Web Dev', slug: 'fs-web', course_type: 'LIVE', category: 'Web Development', price: 8500, instructors: [], instructor_name: 'Mike Brown', status: 'Draft', is_featured: true, is_discounted: false, allow_installments: false, installment_count: 1, installment_duration_days: 30, installment_total_price: 0 },
-];
+
 
 export const Courses = () => {
   const { user } = useAuth();
