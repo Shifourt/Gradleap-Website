@@ -22,13 +22,15 @@ const BookCard = ({
 }: any) => {
 
   const addToCart = useCartStore((state) => state.addToCart);
+  const removeFromCart = useCartStore((state) => state.removeFromCart);
   const cart = useCartStore((state) => state.cart);
   const setIsOpen = useCartStore((state: any) => state.setIsOpen);
   const navigate = useNavigate();
 
-  const isItemInCart = Array.isArray(cart) && cart.some(
+  const cartItem = Array.isArray(cart) && cart.find(
     (item) => String(item.item_id) === String(id) && item.item_type === 'BOOK'
   );
+  const isItemInCart = !!cartItem;
 
   const isOwnedEbook = useMemo(() => {
     if (product_type !== 'DIGITAL' || !Array.isArray(enrolledEbooks)) return false;
@@ -54,6 +56,15 @@ const BookCard = ({
       return;
     }
 
+    if (isItemInCart && cartItem) {
+      try {
+        await removeFromCart(cartItem.id);
+      } catch (error) {
+        console.error("Failed to remove from cart:", error);
+      }
+      return;
+    }
+
     try {
       const fallbackDetails = {
         title,
@@ -63,7 +74,6 @@ const BookCard = ({
         product_type
       };
       
-      // Use 'BOOK' as the category for all book-related items
       await addToCart(id, 'BOOK', fallbackDetails);
       if (typeof setIsOpen === 'function') {
         setIsOpen(true);
@@ -136,8 +146,8 @@ const BookCard = ({
 
           <button
             onClick={handleActionClick}
-            disabled={(!is_in_stock && !isOwnedEbook) || (isItemInCart && !isOwnedEbook)}
-            title={isOwnedEbook ? "Read Book" : "Add to Cart"}
+            disabled={!is_in_stock && !isOwnedEbook}
+            title={isOwnedEbook ? "Read Book" : isItemInCart ? "Remove from Cart" : "Add to Cart"}
             className={`
               w-9 h-9 rounded-xl transition-all flex items-center justify-center z-20
               ${isOwnedEbook
@@ -145,12 +155,20 @@ const BookCard = ({
                 : !is_in_stock
                   ? "bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
                   : isItemInCart
-                    ? "bg-emerald-500 text-white cursor-default"
+                    ? "bg-rose-500 text-white hover:bg-rose-600 active:scale-95 shadow-md shadow-rose-500/20"
                     : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white active:scale-95 shadow-md hover:shadow-primary/20"
               }
             `}
           >
-            {isOwnedEbook ? <BookOpen size={16} /> : !is_in_stock ? <XCircle size={16} /> : isItemInCart ? <Check size={16} strokeWidth={3} /> : <ShoppingCart size={16} />}
+            {isOwnedEbook ? (
+              <BookOpen size={16} />
+            ) : !is_in_stock ? (
+              <XCircle size={16} />
+            ) : isItemInCart ? (
+              <XCircle size={16} strokeWidth={2.5} />
+            ) : (
+              <ShoppingCart size={16} />
+            )}
           </button>
         </div>
       </div>
