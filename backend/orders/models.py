@@ -130,27 +130,37 @@ class Enrollment(models.Model):
 
     @property
     def progress_percentage(self):
-        from courses.models import UserLessonProgress, Lesson
-        course = None
-        if self.course:
-            course = self.course
-        elif self.batch and self.batch.course:
-            course = self.batch.course
-            
-        if not course:
-            return 0
-            
-        total_lessons = Lesson.objects.filter(module__course=course).count()
-        if total_lessons == 0:
-            return 0
-            
-        completed_lessons = UserLessonProgress.objects.filter(
-            user=self.user,
-            lesson__module__course=course,
-            is_completed=True
-        ).count()
+        from courses.models import UserLessonProgress, Lesson, LiveSession
         
-        return int((completed_lessons / total_lessons) * 100)
+        # 1. Gather all items to complete
+        total_items = 0
+        completed_items = 0
+        
+        # Case A: Recorded Course
+        if self.course:
+            total_items = Lesson.objects.filter(module__course=self.course).count()
+            completed_items = UserLessonProgress.objects.filter(
+                user=self.user,
+                lesson__module__course=self.course,
+                is_completed=True
+            ).count()
+            
+        # Case B: Live Batch
+        elif self.batch:
+            # Maybe include curriculum lessons too? 
+            # For now, let's focus on the LiveSessions in the batch
+            sessions = LiveSession.objects.filter(batch=self.batch)
+            total_items = sessions.count()
+            completed_items = UserLessonProgress.objects.filter(
+                user=self.user,
+                live_session__in=sessions,
+                is_completed=True
+            ).count()
+            
+        if total_items == 0:
+            return 0
+            
+        return int((completed_items / total_items) * 100)
 
 class InstallmentSchedule(models.Model):
     STATUS_CHOICES = (

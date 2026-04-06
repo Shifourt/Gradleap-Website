@@ -125,7 +125,7 @@ const CourseClasses = () => {
     <div className="min-h-screen bg-white dark:bg-slate-950 flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden font-sans">
       
       {/* ================= LEFT: PLAYER CANVAS ================= */}
-      <div className="flex-1 flex flex-col overflow-y-auto no-scrollbar bg-white dark:bg-slate-950 relative">
+      <div className="flex-1 flex flex-col overflow-y-auto no-scrollbar bg-white dark:bg-slate-950 relative h-full">
         
         {/* Top Bar (Mobile Only) */}
         <div className="lg:hidden flex items-center justify-between p-4 border-b dark:border-slate-800 bg-white dark:bg-slate-950 sticky top-0 z-30">
@@ -155,14 +155,16 @@ const CourseClasses = () => {
           </div>
         ) : (
           <>
-            <LessonPlayer 
-              loadingContent={loadingContent} 
-              lessonContent={lessonContent} 
-              onLessonComplete={() => lessonContent?.id && handleMarkAsCompleted(lessonContent.id, true)}
-            />
+            <div className="w-full bg-black">
+              <LessonPlayer 
+                loadingContent={loadingContent} 
+                lessonContent={lessonContent} 
+                onLessonComplete={() => lessonContent?.id && handleMarkAsCompleted(lessonContent.id, true)}
+              />
+            </div>
 
             {/* --- DESCRIPTION AREA --- */}
-            <div className="p-6 lg:p-10 max-w-4xl mx-auto w-full">
+            <div className="p-6 lg:p-10 w-full">
               <div className="flex items-center gap-3 mb-4">
                 <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 text-[9px] font-black uppercase rounded-md">
                     {activeLessonBasicInfo?.lesson_type || 'LESSON'}

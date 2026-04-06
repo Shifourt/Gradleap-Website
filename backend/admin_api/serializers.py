@@ -278,12 +278,24 @@ class AdminModuleSerializer(serializers.ModelSerializer):
 
 class AdminLiveSessionSerializer(serializers.ModelSerializer):
     batch = serializers.PrimaryKeyRelatedField(queryset=Batch.objects.all(), required=False)
+    quiz_details = serializers.SerializerMethodField()
+
     class Meta:
         model = LiveSession
         fields = [
-            'id', 'batch', 'title', 'date', 'start_time', 'end_time', 
-            'meeting_link', 'recording_url', 'description', 'is_completed'
+            'id', 'batch', 'title', 'session_type', 'date', 'start_time', 'end_time', 
+            'meeting_link', 'recording_url', 'document_file', 'quiz', 'quiz_details',
+            'quiz_duration', 'quiz_pass_percentage', 'total_questions', 'order',
+            'description', 'is_completed'
         ]
+
+    def get_quiz_details(self, obj):
+        if obj.quiz:
+            return {
+                "id": obj.quiz.id,
+                "title": obj.quiz.title
+            }
+        return None
 
 class AdminBatchSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source='batch_name')
@@ -311,7 +323,7 @@ class AdminQuizQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuizQuestion
         fields = [
-            'id', 'lesson', 'type', 'question', 'description', 
+            'id', 'lesson', 'live_session', 'type', 'question', 'description', 
             'image', 'options', 'correct_answers', 'point', 'order'
         ]
 

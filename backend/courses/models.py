@@ -156,18 +156,39 @@ class Lesson(models.Model):
         return self.title
 
 class LiveSession(models.Model):
+    SESSION_TYPES = (
+        ('LIVE', 'Live Session'),
+        ('DOCUMENT', 'Resource/Doc'),
+        ('QUIZ', 'Assessment'),
+    )
     batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name='live_sessions')
     title = models.CharField(max_length=255)
-    date = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    meeting_link = models.URLField(blank=True, null=True)
-    recording_url = models.URLField(blank=True, null=True)
+    session_type = models.CharField(max_length=20, choices=SESSION_TYPES, default='LIVE')
+    
+    # Timing fields: Mandatory ONLY for LIVE sessions
+    date = models.DateField(null=True, blank=True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    
+    # Specific content fields
+    meeting_link = models.URLField(blank=True, null=True, help_text="Zoom/Meet Link")
+    recording_url = models.URLField(blank=True, null=True, help_text="Vimeo/YouTube/External URL")
+    document_file = models.FileField(upload_to='live_sessions/documents/', blank=True, null=True)
+    
+    # Linked Quiz (optional if using external assessment)
+    quiz = models.ForeignKey(Lesson, on_delete=models.SET_NULL, null=True, blank=True, limit_choices_to={'lesson_type': 'QUIZ'}, related_name='linked_sessions')
+    
+    # Standalone Quiz fields (matching Lesson model)
+    quiz_duration = models.PositiveIntegerField(blank=True, null=True, help_text="Duration in minutes")
+    quiz_pass_percentage = models.PositiveIntegerField(default=50)
+    total_questions = models.PositiveIntegerField(default=0)
+    order = models.PositiveIntegerField(default=0)
+    
     description = models.TextField(blank=True)
     is_completed = models.BooleanField(default=False)
     
     class Meta:
-        ordering = ['date', 'start_time']
+        ordering = ['order', 'date', 'start_time']
 
     def __str__(self):
         return f"{self.batch.batch_name} - {self.title}"
@@ -180,7 +201,8 @@ class QuizQuestion(models.Model):
         ('MULTIPLE', 'Multiple Choice'),
         ('TRUE_FALSE', 'True/False'),
     )
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='questions')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='questions', null=True, blank=True)
+    live_session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='live_questions', null=True, blank=True)
     type = models.CharField(max_length=20, choices=QUESTION_TYPES, default='SINGLE')
     question = models.TextField()
     description = models.TextField(blank=True, help_text="Explanation shown after answering")
@@ -199,7 +221,8 @@ class QuizQuestion(models.Model):
         return f"{self.lesson.title} - {self.question[:30]}"
 
 class QuizAttempt(models.Model):
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='attempts')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='attempts', null=True, blank=True)
+    live_session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='attempts', null=True, blank=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='quiz_attempts')
     total_score = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
     earned_score = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
@@ -207,7 +230,8 @@ class QuizAttempt(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.user.username} - {self.lesson.title}"
+        title = self.lesson.title if self.lesson else self.live_session.title
+        return f"{self.user.username} - {title}"
 
 class QuizAttemptQuestion(models.Model):
     attempt = models.ForeignKey(QuizAttempt, on_delete=models.CASCADE, related_name='answers')
@@ -221,7 +245,8 @@ class QuizAttemptQuestion(models.Model):
 
 class UserLessonProgress(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='lesson_progresses')
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='progresses')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='progresses', null=True, blank=True)
+    live_session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='progresses', null=True, blank=True)
     is_completed = models.BooleanField(default=False)
     completed_at = models.DateTimeField(auto_now=True)
 

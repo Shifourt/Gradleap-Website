@@ -631,20 +631,27 @@ class QuizQuestionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         lesson_id = self.request.query_params.get('lesson_id')
+        live_session_id = self.request.query_params.get('live_session_id')
         if lesson_id:
             return QuizQuestion.objects.filter(lesson_id=lesson_id).order_by('order')
+        if live_session_id:
+            return QuizQuestion.objects.filter(live_session_id=live_session_id).order_by('order')
         return QuizQuestion.objects.all().order_by('order')
 
     def perform_create(self, serializer):
         lesson_id = self.request.data.get('lesson')
+        live_session_id = self.request.data.get('live_session')
         if lesson_id:
             serializer.save(lesson_id=lesson_id)
+        elif live_session_id:
+            serializer.save(live_session_id=live_session_id)
         else:
             serializer.save()
 
 class LiveSessionListView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = AdminLiveSessionSerializer
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
     def get_queryset(self):
         batch_id = self.kwargs.get('batch_id')
@@ -663,6 +670,7 @@ class LiveSessionDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
     serializer_class = AdminLiveSessionSerializer
     queryset = LiveSession.objects.all()
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
 # Blog Views
 class AdminBlogCategoryListView(generics.ListCreateAPIView):

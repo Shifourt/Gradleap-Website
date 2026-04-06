@@ -218,34 +218,128 @@ class LiveSessionDetailView(APIView):
             "end_time": session.end_time,
             "meeting_link": session.meeting_link,
             "recording_url": session.recording_url,
+            "document_file": session.document_file.url if session.document_file else None,
             "description": session.description,
             "is_completed": session.is_completed,
+            "session_type": session.session_type,
+            "quiz_duration": session.quiz_duration,
+            "quiz_pass_percentage": session.quiz_pass_percentage,
+            "quiz_questions_count": session.live_questions.count() if session.session_type == 'QUIZ' else 0,
         }
+        
+        # Bring previous attempt result if exists
+        if session.session_type == 'QUIZ':
+            last_attempt = QuizAttempt.objects.filter(live_session=session, user=request.user).order_by('-created_at').first()
+            if last_attempt:
+                data['is_quiz_attemt'] = True
+                data['result'] = QuizAttemptSerializer(last_attempt).data
+                
         return Response(data, status=status.HTTP_200_OK)
+
+class LiveSessionQuizQuestionsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        session = get_object_or_404(LiveSession, pk=pk)
+        if session.session_type != 'QUIZ':
+            return Response({"detail": "This session is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check enrollment
+        if not session.batch.enrollments.filter(user=request.user).exists():
+            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+            
+        questions = session.live_questions.all()
+        serializer = QuizQuestionSerializer(questions, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+class LiveSessionQuizSubmitView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        session = get_object_or_404(LiveSession, pk=pk)
+        if session.session_type != 'QUIZ':
+            return Response({"detail": "This session is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
+            
+        if not session.batch.enrollments.filter(user=request.user).exists():
+            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+
+        answers = request.data.get('answers', {})
+        total_score = 0
+        earned_score = 0
+        attempt_questions = []
+        
+        for q in session.live_questions.all():
+            total_score += q.point
+            user_answer = answers.get(str(q.id), [])
+            if isinstance(user_answer, str):
+                user_answer = [user_answer]
+                
+            is_correct = sorted(user_answer) == sorted(q.correct_answers)
+            points = q.point if is_correct else 0
+            earned_score += points
+            
+            attempt_questions.append({
+                "question": q,
+                "user_answer": user_answer,
+                "is_correct": is_correct,
+                "earned_points": points
+            })
+            
+        percentage = (earned_score / total_score * 100) if total_score > 0 else 0
+        passed = percentage >= session.quiz_pass_percentage
+        
+        attempt = QuizAttempt.objects.create(
+            live_session=session,
+            user=request.user,
+            total_score=total_score,
+            earned_score=earned_score,
+            passed=passed
+        )
+        for aq in attempt_questions:
+            QuizAttemptQuestion.objects.create(
+                attempt=attempt,
+                question=aq["question"],
+                user_answer=aq["user_answer"],
+                is_correct=aq["is_correct"],
+                earned_points=aq["earned_points"]
+            )
+            
+        return Response(QuizAttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 
 class UpdateProgressView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         lesson_id = request.data.get('lesson_id')
+        live_session_id = request.data.get('live_session_id')
         is_completed = request.data.get('is_completed', True)
         
-        lesson = get_object_or_404(Lesson, id=lesson_id)
-        
-        # Check enrollment
-        course = lesson.module.course
-        if not Enrollment.objects.filter(user=request.user, course=course).exists() and \
-           not Enrollment.objects.filter(user=request.user, batch__course=course).exists():
-            return Response({"detail": "You are not enrolled in this course."}, status=status.HTTP_403_FORBIDDEN)
-            
-        progress, created = UserLessonProgress.objects.get_or_create(
-            user=request.user,
-            lesson=lesson,
-            defaults={'is_completed': is_completed}
-        )
-        if not created:
-            progress.is_completed = is_completed
-            progress.save()
+        if lesson_id:
+            lesson = get_object_or_404(Lesson, id=lesson_id)
+            # Check enrollment
+            course = lesson.module.course
+            if not Enrollment.objects.filter(user=request.user, course=course).exists() and \
+               not Enrollment.objects.filter(user=request.user, batch__course=course).exists():
+                return Response({"detail": "You are not enrolled in this course."}, status=status.HTTP_403_FORBIDDEN)
+                
+            progress, created = UserLessonProgress.objects.update_or_create(
+                user=request.user,
+                lesson=lesson,
+                defaults={'is_completed': is_completed}
+            )
+        elif live_session_id:
+            session = get_object_or_404(LiveSession, id=live_session_id)
+            # Check enrollment
+            if not Enrollment.objects.filter(user=request.user, batch=session.batch).exists():
+                return Response({"detail": "You are not enrolled in this batch."}, status=status.HTTP_403_FORBIDDEN)
+                
+            progress, created = UserLessonProgress.objects.update_or_create(
+                user=request.user,
+                live_session=session,
+                defaults={'is_completed': is_completed}
+            )
+        else:
+            return Response({"detail": "No lesson or session ID provided."}, status=status.HTTP_400_BAD_REQUEST)
             
         return Response({"status": "success", "is_completed": progress.is_completed})
 

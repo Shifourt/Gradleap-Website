@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { Plus } from 'lucide-react';
+import { Plus, Video, FileText, HelpCircle } from 'lucide-react';
 
 interface LiveSessionModalProps {
     isEditing: boolean;
@@ -28,37 +28,139 @@ export const LiveSessionModal: React.FC<LiveSessionModalProps> = ({
                         <Plus className="w-6 h-6 rotate-45" />
                     </button>
                 </div>
-                <form onSubmit={onSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Session Title</label>
-                        <input required value={sessionData.title || ''} onChange={e => setSessionData({ ...sessionData, title: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="e.g. Introduction to React" />
-                    </div>
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Date</label>
-                        <input type="date" required value={sessionData.date || ''} onChange={e => setSessionData({ ...sessionData, date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
-                    </div>
+                <form 
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        const formData = new FormData();
+                        Object.entries(sessionData).forEach(([key, value]) => {
+                            // SKIP: null, undefined
+                            if (value === null || value === undefined) return;
+
+                            // FILE SPECIAL HANDLING: If it's a string (legacy URL from DB), don't send it back as a field
+                            // only send if it's a real File object.
+                            if (key === 'document_file') {
+                                if (value instanceof File) {
+                                    formData.append(key, value);
+                                }
+                                return;
+                            }
+
+                            // DEFAULT: Append as string
+                            formData.append(key, value instanceof File ? value : String(value));
+                        });
+                        onSubmit(formData as any);
+                    }} 
+                    className="space-y-4"
+                >
                     <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Start Time</label>
-                            <input type="time" required value={sessionData.start_time || ''} onChange={e => setSessionData({ ...sessionData, start_time: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                        <div className="col-span-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Session Title</label>
+                            <input required value={sessionData.title || ''} onChange={e => setSessionData({ ...sessionData, title: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold dark:text-white text-black" placeholder="e.g. Introduction to React" />
                         </div>
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">End Time</label>
-                            <input type="time" required value={sessionData.end_time || ''} onChange={e => setSessionData({ ...sessionData, end_time: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                        <div className="col-span-1">
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Order (1, 2, 3...)</label>
+                            <input type="number" value={sessionData.order || 0} onChange={e => setSessionData({ ...sessionData, order: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold dark:text-white text-black" />
+                        </div>
+                        {(!sessionData.session_type || sessionData.session_type === 'LIVE') && (
+                            <>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Date</label>
+                                    <input type="date" required value={sessionData.date || ''} onChange={e => setSessionData({ ...sessionData, date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">From</label>
+                                        <input type="time" required value={sessionData.start_time || ''} onChange={e => setSessionData({ ...sessionData, start_time: e.target.value })} className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs text-black" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">To</label>
+                                        <input type="time" required value={sessionData.end_time || ''} onChange={e => setSessionData({ ...sessionData, end_time: e.target.value })} className="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-xs text-black" />
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Session Type</label>
+                        <div className="grid grid-cols-3 gap-2">
+                            {[
+                                { id: 'LIVE', label: 'Live', icon: Video },
+                                { id: 'DOCUMENT', label: 'Doc', icon: FileText },
+                                { id: 'QUIZ', label: 'Quiz', icon: HelpCircle },
+                            ].map((type) => (
+                                <button
+                                    key={type.id}
+                                    type="button"
+                                    onClick={() => setSessionData({ ...sessionData, session_type: type.id as any })}
+                                    className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-[10px] font-black px-2 transition-all ${
+                                        (sessionData.session_type || 'LIVE') === type.id
+                                            ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/20'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:border-blue-300'
+                                    }`}
+                                >
+                                    <type.icon className="w-3 h-3" />
+                                    {type.label}
+                                </button>
+                            ))}
                         </div>
                     </div>
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Meeting Link</label>
-                        <input value={sessionData.meeting_link || ''} onChange={e => setSessionData({ ...sessionData, meeting_link: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="Zoom/Google Meet link" />
+
+                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                        {(!sessionData.session_type || sessionData.session_type === 'LIVE') && (
+                            <>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Meeting Link</label>
+                                    <input value={sessionData.meeting_link || ''} onChange={e => setSessionData({ ...sessionData, meeting_link: e.target.value })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="Zoom/Google Meet link" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Recording URL (Optional)</label>
+                                    <input value={sessionData.recording_url || ''} onChange={e => setSessionData({ ...sessionData, recording_url: e.target.value })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="Link to session recording" />
+                                </div>
+                            </>
+                        )}
+
+                        {sessionData.session_type === 'DOCUMENT' && (
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Document File</label>
+                                <input 
+                                    type="file" 
+                                    onChange={e => setSessionData({ ...sessionData, document_file: e.target.files?.[0] || null })} 
+                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-xs" 
+                                />
+                                {typeof sessionData.document_file === 'string' && (
+                                    <div className="mt-2 text-[8px] font-black text-blue-600 uppercase">
+                                        Current: {sessionData.document_file.split('/').pop()}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {sessionData.session_type === 'QUIZ' && (
+                            <div className="space-y-4">
+                                <div className="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Mins</label>
+                                        <input type="number" value={sessionData.quiz_duration || 0} onChange={e => setSessionData({ ...sessionData, quiz_duration: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Pass %</label>
+                                        <input type="number" value={sessionData.quiz_pass_percentage || 50} onChange={e => setSessionData({ ...sessionData, quiz_pass_percentage: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Total Qs</label>
+                                        <input type="number" value={sessionData.total_questions || 0} onChange={e => setSessionData({ ...sessionData, total_questions: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Session Notes / Description</label>
+                            <textarea value={sessionData.description || ''} onChange={e => setSessionData({ ...sessionData, description: e.target.value })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold min-h-[100px] dark:text-white text-black text-sm" placeholder="Add session notes or description..." />
+                        </div>
                     </div>
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Recorded URL (Optional)</label>
-                        <input value={sessionData.recording_url || ''} onChange={e => setSessionData({ ...sessionData, recording_url: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="Link to session recording" />
-                    </div>
-                    <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Description</label>
-                        <textarea value={sessionData.description || ''} onChange={e => setSessionData({ ...sessionData, description: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold min-h-[100px] text-black" placeholder="What will be covered in this session?" />
-                    </div>
+
                     <div className="flex gap-3 pt-4">
                         <button type="button" onClick={onClose} className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
                         <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">

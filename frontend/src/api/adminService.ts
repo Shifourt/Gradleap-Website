@@ -233,8 +233,12 @@ export const deleteAdminEnrollment = (id: string): Promise<void> =>
     api.delete(`${ADMIN_BASE}/enrollments/${id}/`);
 
 // --- Quiz Questions ---
-export const getAdminQuizQuestions = (lessonId: string): Promise<QuizQuestion[]> => 
-    api.get(`${ADMIN_BASE}/quiz-questions/`, { params: { lesson_id: lessonId } });
+export const getAdminQuizQuestions = (lessonId?: string, liveSessionId?: string): Promise<QuizQuestion[]> => {
+    const params: any = {};
+    if (lessonId) params.lesson_id = lessonId;
+    if (liveSessionId) params.live_session_id = liveSessionId;
+    return api.get(`${ADMIN_BASE}/quiz-questions/`, { params });
+};
 
 export const createAdminQuizQuestion = (questionData: any): Promise<QuizQuestion> => 
     api.post(`${ADMIN_BASE}/quiz-questions/`, questionData);

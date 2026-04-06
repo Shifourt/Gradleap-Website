@@ -1,5 +1,6 @@
 import React from 'react';
-import { Plus, Users, Calendar, Edit, Trash2, CheckCircle2, Video } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Users, Calendar, Edit, Trash2, CheckCircle2, Video, FileText, HelpCircle } from 'lucide-react';
 import { Batch } from '../../utils/adminTypes';
 
 interface BatchesTabProps {
@@ -117,7 +118,22 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                                         onClick={() => {
                                             setSelectedBatchId(batch.id);
                                             setIsEditingSession(false);
-                                            setSessionData({ title: '', date: '', start_time: '', end_time: '', meeting_link: '', recording_url: '', description: '' });
+                                            setSessionData({ 
+                                                title: '', 
+                                                date: '', 
+                                                start_time: '', 
+                                                end_time: '', 
+                                                meeting_link: '', 
+                                                recording_url: '', 
+                                                description: '',
+                                                session_type: 'LIVE',
+                                                document_file: null,
+                                                quiz: '',
+                                                quiz_duration: 0,
+                                                quiz_pass_percentage: 50,
+                                                total_questions: 0,
+                                                order: (batch.live_sessions?.length || 0) + 1
+                                            });
                                             setIsSessionModalOpen(true);
                                         }}
                                         className="text-indigo-600 hover:text-indigo-700 font-black"
@@ -131,14 +147,47 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                                         batch.live_sessions.map(session => (
                                             <div key={session.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-100 group/session">
                                                 <div className="flex items-center gap-3">
-                                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${session.is_completed ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600'}`}>
-                                                        {session.is_completed ? <CheckCircle2 className="w-4 h-4" /> : <Video className="w-4 h-4" />}
+                                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                                                        session.is_completed 
+                                                            ? 'bg-emerald-100 text-emerald-600' 
+                                                            : session.session_type === 'DOCUMENT'
+                                                            ? 'bg-amber-100 text-amber-600'
+                                                            : session.session_type === 'QUIZ'
+                                                            ? 'bg-rose-100 text-rose-600'
+                                                            : 'bg-indigo-100 text-indigo-600'
+                                                    }`}>
+                                                        {session.is_completed ? (
+                                                            <CheckCircle2 className="w-4 h-4" />
+                                                        ) : session.session_type === 'DOCUMENT' ? (
+                                                            <FileText className="w-4 h-4" />
+                                                        ) : session.session_type === 'QUIZ' ? (
+                                                            <HelpCircle className="w-4 h-4" />
+                                                        ) : (
+                                                            <Video className="w-4 h-4" />
+                                                        )}
                                                     </div>
                                                     <div>
-                                                        <div className="text-xs font-bold text-slate-900">{session.title}</div>
-                                                        <div className="text-[10px] text-slate-400 font-medium">
-                                                            {new Date(session.date).toLocaleDateString()} • {session.start_time} - {session.end_time}
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="text-xs font-bold text-slate-900">{session.title}</div>
+                                                            <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1 rounded">
+                                                                {session.session_type || 'LIVE'}
+                                                            </span>
                                                         </div>
+                                                        <div className="text-[10px] text-slate-400 font-medium">
+                                                            {session.date ? new Date(session.date).toLocaleDateString() : 'No date set'} 
+                                                            {session.start_time && ` • ${session.start_time}`} 
+                                                            {session.end_time && ` - ${session.end_time}`}
+                                                        </div>
+                                                        {session.session_type === 'QUIZ' && (
+                                                            <div className="mt-2">
+                                                                <Link
+                                                                    to={`/courses/quiz/${session.id}/questions?type=live`}
+                                                                    className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 text-[9px] font-black uppercase tracking-wider bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 transition-all hover:shadow-md"
+                                                                >
+                                                                    <HelpCircle className="w-3 h-3" /> Manage Questions
+                                                                </Link>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-1 opacity-0 group-hover/session:opacity-100 transition-opacity">
@@ -153,7 +202,14 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                                                                 end_time: session.end_time,
                                                                 meeting_link: session.meeting_link || '',
                                                                 recording_url: session.recording_url || '',
-                                                                description: session.description || ''
+                                                                description: session.description || '',
+                                                                session_type: session.session_type || 'LIVE',
+                                                                document_file: session.document_file || null,
+                                                                quiz: session.quiz || '',
+                                                                quiz_duration: session.quiz_duration || 0,
+                                                                quiz_pass_percentage: session.quiz_pass_percentage || 50,
+                                                                total_questions: session.total_questions || 0,
+                                                                order: session.order || 0
                                                             });
                                                             setIsEditingSession(true);
                                                             setIsSessionModalOpen(true);

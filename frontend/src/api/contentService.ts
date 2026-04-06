@@ -47,8 +47,16 @@ export interface LiveSessionDetails {
   end_time: string;
   meeting_link?: string | null;
   recording_url?: string | null;
+  document_file?: string | null;
   description?: string;
   is_completed: boolean;
+  session_type: 'LIVE' | 'DOCUMENT' | 'QUIZ';
+  quiz_duration?: number;
+  quiz_pass_percentage?: number;
+  quiz_questions_count?: number;
+  is_quiz_attemt?: boolean;
+  result?: QuizResult | null;
+  order: number;
 }
 
 /**
@@ -102,25 +110,30 @@ export const downloadBookPdf = async (enrollmentId: number | string, title: stri
 /**
  * 5. FETCH QUIZ QUESTIONS
  */
-export const getQuizQuestions = async (lessonId: number | string): Promise<QuizQuestion[]> => {
-  return await api.get(`/lessons/${lessonId}/questions/`) as any;
+export const getQuizQuestions = async (id: number | string, isLive: boolean = false): Promise<QuizQuestion[]> => {
+  const endpoint = isLive ? `/live-sessions/${id}/questions/` : `/lessons/${id}/questions/`;
+  return await api.get(endpoint) as any;
 };
 
 /**
  * 6. SUBMIT QUIZ ANSWERS
  */
-export const submitQuizAnswers = async (lessonId: number | string, answers: Record<string, string | string[]>): Promise<QuizResult> => {
-  return await api.post(`/lessons/${lessonId}/submit_quiz/`, { answers }) as any;
+export const submitQuizAnswers = async (id: number | string, answers: Record<string, string | string[]>, isLive: boolean = false): Promise<QuizResult> => {
+  const endpoint = isLive ? `/live-sessions/${id}/submit_quiz/` : `/lessons/${id}/submit_quiz/`;
+  return await api.post(endpoint, { answers }) as any;
 };
 
 /**
  * 7. UPDATE LESSON PROGRESS
  */
-export const updateLessonProgress = async (lessonId: number | string, isCompleted: boolean = true) => {
-  return await api.post('/progress/update/', {
-    lesson_id: lessonId,
-    is_completed: isCompleted
-  }) as any;
+export const updateLessonProgress = async (id: number | string, isCompleted: boolean = true, isLive: boolean = false) => {
+  const payload: any = { is_completed: isCompleted };
+  if (isLive) {
+    payload.live_session_id = id;
+  } else {
+    payload.lesson_id = id;
+  }
+  return await api.post('/progress/update/', payload) as any;
 };
 
 /**

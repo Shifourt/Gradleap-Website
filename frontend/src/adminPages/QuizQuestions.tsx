@@ -17,7 +17,10 @@ import { useNotification } from '../components/NotificationContext';
 
 export const QuizQuestions = () => {
     const { showNotification } = useNotification();
-    const { id: lessonId } = useParams<{ id: string }>();
+    const { id: targetId } = useParams<{ id: string }>();
+    const query = new URLSearchParams(window.location.search);
+    const isLive = query.get('type') === 'live';
+    
     const [questions, setQuestions] = useState<QuizQuestion[]>([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,14 +40,16 @@ export const QuizQuestions = () => {
     });
 
     useEffect(() => {
-        if (lessonId) {
+        if (targetId) {
             fetchData();
         }
-    }, [lessonId]);
+    }, [targetId]);
 
     const fetchData = async () => {
         try {
-            const qs = await getAdminQuizQuestions(lessonId!);
+            const qs = isLive 
+                ? await getAdminQuizQuestions(undefined, targetId!)
+                : await getAdminQuizQuestions(targetId!);
             setQuestions(qs);
         } catch (error) {
             console.error("Failed to fetch questions:", error);
@@ -120,7 +125,11 @@ export const QuizQuestions = () => {
         setIsSubmitting(true);
         try {
             const data = new FormData();
-            data.append('lesson', lessonId!);
+            if (isLive) {
+                data.append('live_session', targetId!);
+            } else {
+                data.append('lesson', targetId!);
+            }
             data.append('type', formData.type);
             data.append('question', formData.question);
             data.append('description', formData.description);
@@ -175,7 +184,7 @@ export const QuizQuestions = () => {
                     </button>
                     <div>
                         <h1 className="text-2xl font-black text-slate-900">Manage Questions</h1>
-                        <p className="text-sm text-slate-500 uppercase tracking-widest font-black opacity-50">Quiz ID: {lessonId}</p>
+                        <p className="text-sm text-slate-500 uppercase tracking-widest font-black opacity-50">{isLive ? 'Live Session' : 'Lesson'} ID: {targetId}</p>
                     </div>
                 </div>
                 <button

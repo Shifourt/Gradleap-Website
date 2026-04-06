@@ -8,9 +8,32 @@ class CourseCategorySerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class LiveSessionSerializer(serializers.ModelSerializer):
+    quiz_details = serializers.SerializerMethodField()
     class Meta:
         model = LiveSession
-        fields = '__all__'
+        fields = [
+            'id', 'title', 'session_type', 'date', 'start_time', 'end_time', 
+            'meeting_link', 'recording_url', 'document_file', 'quiz', 'quiz_details',
+            'quiz_duration', 'quiz_pass_percentage', 'total_questions', 'order',
+            'description', 'is_completed'
+        ]
+
+    def get_quiz_details(self, obj):
+        if obj.quiz:
+            return {
+                "id": obj.quiz.id,
+                "title": obj.quiz.title,
+                "pass_percentage": obj.quiz.quiz_pass_percentage,
+                "questions_count": obj.quiz.questions.count()
+            }
+        elif obj.session_type == 'QUIZ':
+            return {
+                "id": f"session-{obj.id}",
+                "title": obj.title,
+                "pass_percentage": obj.quiz_pass_percentage,
+                "questions_count": obj.total_questions
+            }
+        return None
 
 class BatchCourseSerializer(serializers.ModelSerializer):
     class Meta:

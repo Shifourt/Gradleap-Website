@@ -250,11 +250,22 @@ export interface LiveSession {
     id: string;
     batch: string;
     title: string;
+    session_type: 'LIVE' | 'DOCUMENT' | 'QUIZ';
     date: string;
     start_time: string;
     end_time: string;
     meeting_link?: string;
     recording_url?: string;
+    document_file?: string | File;
+    quiz?: string;
+    quiz_details?: {
+        id: string;
+        title: string;
+    };
+    quiz_duration?: number;
+    quiz_pass_percentage?: number;
+    total_questions?: number;
+    order: number;
     description?: string;
     is_completed: boolean;
 }
@@ -305,6 +316,7 @@ export interface Enrollment {
 export interface QuizQuestion {
     id: string;
     lesson: string;
+    live_session?: string;
     type: 'SINGLE' | 'MULTIPLE' | 'TRUE_FALSE';
     question: string;
     description?: string;

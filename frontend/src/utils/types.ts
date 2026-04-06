@@ -20,7 +20,7 @@ export interface Lesson {
   id: number;
   title: string;
   slug: string;
-  lesson_type: 'VIDEO' | 'QUIZ' | 'TEXT';
+  lesson_type: 'VIDEO' | 'QUIZ' | 'TEXT' | 'LIVE' | 'DOCUMENT';
   is_preview: boolean;
   order: number;
 }
@@ -36,9 +36,19 @@ export interface Module {
 export interface LiveSession {
   id: number;
   title: string;
+  session_type: 'LIVE' | 'DOCUMENT' | 'QUIZ';
   date: string;       // Format: "YYYY-MM-DD"
   start_time: string; // Format: "HH:MM:SS"
   end_time: string;   // Format: "HH:MM:SS"
+  meeting_link?: string;
+  recording_url?: string;
+  document_file?: string;
+  quiz_details?: {
+    id: string;
+    title: string;
+    pass_percentage: number;
+    questions_count: number;
+  };
   is_completed: boolean;
 }
 

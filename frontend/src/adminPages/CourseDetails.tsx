@@ -61,7 +61,14 @@ export const CourseDetails: React.FC = () => {
     });
     const [sessionData, setSessionData] = useState({
         title: '', date: '', start_time: '', end_time: '',
-        meeting_link: '', recording_url: '', description: ''
+        meeting_link: '', recording_url: '', description: '',
+        session_type: 'LIVE' as 'LIVE' | 'DOCUMENT' | 'QUIZ',
+        document_file: null as File | null | string,
+        quiz: '',
+        quiz_duration: 0,
+        quiz_pass_percentage: 50,
+        total_questions: 0,
+        order: 0
     });
 
     useEffect(() => {
@@ -99,6 +106,20 @@ export const CourseDetails: React.FC = () => {
             lesson_type: 'VIDEO', video_duration: '', is_preview: false, video_url: '',
             live_link: '', document_file: null, quiz_duration: 0, quiz_pass_percentage: 50,
             total_questions: 0, content: ''
+        });
+    };
+
+    const resetSessionForm = () => {
+        setSessionData({
+            title: '', date: '', start_time: '', end_time: '',
+            meeting_link: '', recording_url: '', description: '',
+            session_type: 'LIVE',
+            document_file: null,
+            quiz: '',
+            quiz_duration: 0,
+            quiz_pass_percentage: 50,
+            total_questions: 0,
+            order: 0
         });
     };
 
@@ -184,9 +205,20 @@ export const CourseDetails: React.FC = () => {
             setIsSubmitting(true);
             const formData = new FormData();
             Object.entries(lessonData).forEach(([key, value]) => {
-                if (value !== null) formData.append(key, value instanceof File ? value : String(value));
+                if (value === null || value === undefined) return;
+                
+                // Special handling for files: Only append if it's a real File object
+                if (key === 'document_file') {
+                    if (value instanceof File) {
+                        formData.append(key, value);
+                    }
+                    // If it's a string (URL) or null, we don't append it to avoid backend validation issues
+                    return;
+                }
+                
+                formData.append(key, value instanceof File ? value : String(value));
             });
-            formData.append('module', selectedModuleId!);
+            if (selectedModuleId) formData.append('module', selectedModuleId);
 
             const updated = await adminService.updateAdminLesson(selectedLessonId!, formData);
             setCourse(prev => prev ? {
@@ -270,11 +302,12 @@ export const CourseDetails: React.FC = () => {
     };
 
     // --- Session Handlers ---
-    const handleAddSession = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleAddSession = async (e: any) => {
+        // e can be Event or FormData from our Modal
+        const data = e instanceof FormData ? e : sessionData;
         try {
             setIsSubmitting(true);
-            const newSession = await adminService.createAdminLiveSession(selectedBatchId!, sessionData);
+            const newSession = await adminService.createAdminLiveSession(selectedBatchId!, data);
             setCourse(prev => prev ? {
                 ...prev,
                 batches: prev.batches.map(b => b.id === selectedBatchId ? {
@@ -284,6 +317,7 @@ export const CourseDetails: React.FC = () => {
                 } : b)
             } : null);
             setIsSessionModalOpen(false);
+            resetSessionForm();
             showNotification('Session added successfully', 'success');
         } catch (error) {
             console.error(error);
@@ -291,11 +325,11 @@ export const CourseDetails: React.FC = () => {
         } finally { setIsSubmitting(false); }
     };
 
-    const handleUpdateSession = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleUpdateSession = async (e: any) => {
+        const data = e instanceof FormData ? e : { ...sessionData, batch: parseInt(selectedBatchId!) };
         try {
             setIsSubmitting(true);
-            const updated = await adminService.updateAdminLiveSession(selectedSessionId!, { ...sessionData, batch: parseInt(selectedBatchId!) });
+            const updated = await adminService.updateAdminLiveSession(selectedSessionId!, data);
             setCourse(prev => prev ? {
                 ...prev,
                 batches: prev.batches.map(b => ({
@@ -305,6 +339,7 @@ export const CourseDetails: React.FC = () => {
             } : null);
             setIsSessionModalOpen(false);
             setIsEditingSession(false);
+            resetSessionForm();
             showNotification('Session updated successfully', 'success');
         } catch (error) {
             console.error(error);
@@ -460,7 +495,7 @@ export const CourseDetails: React.FC = () => {
                     sessionData={sessionData}
                     setSessionData={setSessionData}
                     onSubmit={isEditingSession ? handleUpdateSession : handleAddSession}
-                    onClose={() => setIsSessionModalOpen(false)}
+                    onClose={() => { setIsSessionModalOpen(false); setIsEditingSession(false); resetSessionForm(); }}
                 />
             )}
         </div>
