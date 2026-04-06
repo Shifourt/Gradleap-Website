@@ -57,22 +57,35 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
                 nextData.slug = slugify(value);
             }
 
-            // 2. Smart Discount Logic
+            // 2. Smart Discount Logic (Globally)
             if (options.autoDiscount) {
-                if (name === 'price' || name === 'discounted_price') {
-                    const price = name === 'price' ? (nextValue as number) : (prev.price || 0);
-                    const discPrice = name === 'discounted_price' ? (nextValue as number) : (prev.discounted_price || 0);
-                    
-                    if (price > 0 && discPrice > 0 && discPrice < price) {
-                        nextData.discount_percentage = Math.round(((price - discPrice) / price) * 100);
-                    } else if (discPrice === 0 || discPrice >= price) {
+                if (name === 'is_discounted') {
+                    if (nextValue === true) {
+                         // Enabling discount: set a default if currently 0
+                         if (!nextData.discount_percentage && !nextData.discounted_price) {
+                             nextData.discount_percentage = 10;
+                             nextData.discounted_price = Math.round(nextData.price * 0.9);
+                         }
+                    } else {
+                        // Disabling discount: clean up values so they don't leak to DB
                         nextData.discount_percentage = 0;
+                        nextData.discounted_price = 0;
                     }
-                } else if (name === 'discount_percentage') {
-                    const price = prev.price || 0;
-                    const percentage = nextValue as number;
-                    if (price > 0 && percentage > 0) {
-                        nextData.discounted_price = Math.round(price - (price * (percentage / 100)));
+                } else if (nextData.is_discounted) {
+                    // ONLY update discount numbers if the toggle is actually ON
+                    const basePrice = (name === 'price') ? (nextValue as number) : (nextData.price || 0);
+
+                    if (name === 'price' || name === 'discounted_price') {
+                        const discPrice = (name === 'discounted_price') ? (nextValue as number) : (nextData.discounted_price || 0);
+                        
+                        if (basePrice > 0 && discPrice >= 0 && discPrice <= basePrice) {
+                            nextData.discount_percentage = Math.round(((basePrice - discPrice) / basePrice) * 100);
+                        }
+                    } else if (name === 'discount_percentage') {
+                        const percentage = nextValue as number;
+                        if (basePrice > 0 && percentage >= 0) {
+                            nextData.discounted_price = Math.round(basePrice - (basePrice * (percentage / 100)));
+                        }
                     }
                 }
             }

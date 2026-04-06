@@ -66,9 +66,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
         await onSubmit(formData);
     };
 
-    const calculateDiscountPercentage = () => {
-        return formData.discount_percentage || 0;
-    };
+    // Discount percentage is now handled globally by useAdminForm
 
     return (
         <form onSubmit={handleSubmit} className="relative">
@@ -186,7 +184,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                             <input
                                 type="checkbox"
                                 name="is_featured"
-                                checked={formData.is_featured}
+                                checked={!!formData.is_featured}
                                 onChange={handleChange}
                                 className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-500"
                             />
@@ -197,14 +195,16 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                         <label className="text-sm font-bold text-slate-700 text-rose-600">Is Discounted</label>
                         <div className="md:col-span-3">
-                            <input
-                                type="checkbox"
-                                name="is_discounted"
-                                checked={formData.is_discounted}
-                                onChange={handleChange}
-                                className="w-4 h-4 text-rose-600 bg-white border-slate-300 rounded focus:ring-rose-500"
-                            />
-                            <span className="ml-2 text-xs text-slate-500">Enable promotional pricing</span>
+                            <label className="flex items-center cursor-pointer group">
+                                <input
+                                    type="checkbox"
+                                    name="is_discounted"
+                                    checked={!!formData.is_discounted}
+                                    onChange={handleChange}
+                                    className="w-4 h-4 text-rose-600 bg-white border-slate-300 rounded focus:ring-rose-500 transition-all group-hover:scale-110"
+                                />
+                                <span className="ml-2 text-xs text-slate-500 group-hover:text-rose-600 transition-colors">Enable promotional pricing</span>
+                            </label>
                         </div>
                     </div>
 
@@ -224,9 +224,13 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                                 </div>
                                 <div className="space-y-1.5">
                                     <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">Off (%)</span>
-                                    <div className="h-9 px-4 flex items-center bg-rose-600 text-white rounded text-sm font-black shadow-sm ring-2 ring-rose-200">
-                                        -{calculateDiscountPercentage()}%
-                                    </div>
+                                    <input
+                                        type="number"
+                                        name="discount_percentage"
+                                        value={formData.discount_percentage}
+                                        onChange={handleChange}
+                                        className="w-24 px-3 py-2 bg-rose-600 text-white rounded text-sm font-black shadow-sm ring-2 ring-rose-200 outline-none"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -236,14 +240,16 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                         <label className="text-sm font-bold text-slate-700 text-primary">Allow Installments</label>
                         <div className="md:col-span-3">
-                            <input
-                                type="checkbox"
-                                name="allow_installments"
-                                checked={formData.allow_installments}
-                                onChange={handleChange}
-                                className="w-4 h-4 text-primary bg-white border-slate-300 rounded focus:ring-primary"
-                            />
-                            <span className="ml-2 text-xs text-slate-500">Enable installment-based payment plans for this course</span>
+                             <label className="flex items-center cursor-pointer group">
+                                <input
+                                    type="checkbox"
+                                    name="allow_installments"
+                                    checked={!!formData.allow_installments}
+                                    onChange={handleChange}
+                                    className="w-4 h-4 text-primary bg-white border-slate-300 rounded focus:ring-primary transition-all group-hover:scale-110"
+                                />
+                                <span className="ml-2 text-xs text-slate-500 group-hover:text-primary transition-colors">Enable installment-based payment plans for this course</span>
+                            </label>
                         </div>
                     </div>
 
@@ -365,7 +371,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                             <input
                                 type="checkbox"
                                 name="is_active"
-                                checked={formData.is_active}
+                                checked={!!formData.is_active}
                                 onChange={handleChange}
                                 className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-500"
                             />

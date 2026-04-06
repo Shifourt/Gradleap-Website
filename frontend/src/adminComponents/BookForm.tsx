@@ -69,13 +69,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
         const data = new FormData();
 
         Object.entries(formData).forEach(([key, value]) => {
-            if (key === 'discounted_price' && !formData.is_discounted) {
-                data.append(key, '0');
-            } else if (key === 'discount_percentage' && !formData.is_discounted) {
-                data.append(key, '0');
-            } else {
-                data.append(key, String(value || ''));
-            }
+            data.append(key, String(value ?? ''));
         });
 
         Object.entries(files).forEach(([key, file]) => {
@@ -217,12 +211,24 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                     <h3 className="text-sm font-black text-blue-900 uppercase tracking-widest">Pricing & Status</h3>
                     <div className="flex items-center gap-6">
                         <label className="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" name="is_featured" checked={formData.is_featured} onChange={handleChange} className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" />
-                            <span className="text-[10px] font-black uppercase text-slate-600">Featured Product</span>
+                            <input 
+                                type="checkbox" 
+                                name="is_featured" 
+                                checked={!!formData.is_featured} 
+                                onChange={handleChange} 
+                                className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" 
+                            />
+                            <span className="text-[10px] font-black uppercase text-slate-600">Featured</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" name="is_active" checked={formData.is_active} onChange={handleChange} className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" />
-                            <span className="text-[10px] font-black uppercase text-slate-600">Is Active</span>
+                            <input 
+                                type="checkbox" 
+                                name="is_active" 
+                                checked={!!formData.is_active} 
+                                onChange={handleChange} 
+                                className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" 
+                            />
+                            <span className="text-[10px] font-black uppercase text-slate-600">Active</span>
                         </label>
                     </div>
                 </div>
@@ -237,9 +243,15 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
 
                     <div className="md:col-span-2 p-6 bg-white border border-blue-100 rounded-3xl space-y-4 shadow-sm">
                         <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="is_discounted" checked={formData.is_discounted} onChange={handleChange} className="w-5 h-5 rounded-lg text-blue-600" />
-                                <span className="text-[10px] font-black uppercase text-slate-600 underline decoration-blue-200 decoration-2 underline-offset-4">Enable Discount</span>
+                            <label className="flex items-center gap-2 cursor-pointer group">
+                                <input 
+                                    type="checkbox" 
+                                    name="is_discounted" 
+                                    checked={!!formData.is_discounted} 
+                                    onChange={handleChange} 
+                                    className="w-5 h-5 rounded-lg text-blue-600 transition-all group-hover:scale-110" 
+                                />
+                                <span className="text-[10px] font-black uppercase text-slate-600 group-hover:text-blue-600 transition-colors">Enable Discount</span>
                             </label>
                         </div>
 
@@ -250,7 +262,7 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                                     <input type="number" name="discount_percentage" value={formData.discount_percentage} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5">Discount Price (৳)</label>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5">Sale Price (৳)</label>
                                     <input type="number" name="discounted_price" value={formData.discounted_price} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
                                 </div>
                             </div>
