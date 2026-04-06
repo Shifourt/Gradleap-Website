@@ -1,19 +1,29 @@
 import React from 'react';
 import { Sidebar } from './Sidebar';
-import { Bell, Search, User, LogOut } from 'lucide-react';
+import { Bell, Search, User, LogOut, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { m, AnimatePresence } from 'framer-motion';
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   const { user, logout } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = React.useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <Sidebar />
-      <main className="flex-1 ml-64 flex flex-col">
-        <header className="h-16 bg-white border-b border-slate-100 px-8 flex items-center justify-between sticky top-0 z-40">
+      <Sidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+      />
+      <main className="flex-1 lg:ml-64 flex flex-col min-w-0">
+        <header className="h-16 bg-white border-b border-slate-100 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-40">
           <div className="flex items-center gap-4 flex-1 max-w-md">
+            <button 
+              onClick={() => setIsSidebarOpen(true)}
+              className="lg:hidden p-2 hover:bg-slate-50 rounded-xl transition-colors text-slate-600"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input 
@@ -85,7 +95,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </header>
         
-        <div className="p-8">
+        <div className="p-4 lg:p-8">
           {children}
         </div>
       </main>

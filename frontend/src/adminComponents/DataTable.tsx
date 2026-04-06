@@ -21,15 +21,15 @@ export function DataTable<T extends { id: string | number }>({
   className
 }: DataTableProps<T>) {
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-slate-100", className)}>
-      <table className="w-full text-left border-collapse">
+    <div className={cn("overflow-x-auto rounded-xl border border-slate-100 bg-white no-scrollbar md:custom-scrollbar shadow-sm", className)}>
+      <table className="w-full text-left border-collapse min-w-max md:min-w-full">
         <thead className="bg-slate-50 border-b border-slate-100">
           <tr>
             {columns.map((col, idx) => (
               <th
                 key={idx}
                 className={cn(
-                  "px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider",
+                  "px-4 md:px-6 py-4 text-[10px] md:text-xs font-black text-slate-400 uppercase tracking-[0.2em]",
                   col.className
                 )}
               >
@@ -44,14 +44,14 @@ export function DataTable<T extends { id: string | number }>({
               key={item.id}
               onClick={() => onRowClick?.(item)}
               className={cn(
-                "hover:bg-slate-50/50 transition-colors",
-                onRowClick && "cursor-pointer"
+                "hover:bg-blue-50/30 transition-all duration-200",
+                onRowClick && "cursor-pointer active:bg-blue-50"
               )}
             >
               {columns.map((col, idx) => (
                 <td
                   key={idx}
-                  className={cn("px-6 py-4 text-sm text-slate-600", col.className)}
+                  className={cn("px-4 md:px-6 py-4 text-xs md:text-sm font-bold text-slate-600 truncate max-w-[200px] md:max-w-none", col.className)}
                 >
                   {typeof col.accessor === 'function'
                     ? col.accessor(item)
