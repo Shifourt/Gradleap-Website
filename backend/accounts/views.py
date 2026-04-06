@@ -40,11 +40,12 @@ class RegisterView(APIView):
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.name = name
                 profile.phone = phone
+                profile.role = 'STUDENT'  # Explicitly ensure role is set
                 profile.save()
             else:
                 # New user creation
                 user = User.objects.create_user(username=username, email=email, password=password, is_active=False)
-                UserProfile.objects.create(user=user, name=name, phone=phone, is_verified=False)
+                UserProfile.objects.create(user=user, name=name, phone=phone, role='STUDENT', is_verified=False)
 
             # Generate/Refresh OTP
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
@@ -100,6 +101,8 @@ class VerifyOTPView(APIView):
                 
                 profile, _ = UserProfile.objects.get_or_create(user=user)
                 profile.is_verified = True
+                if not profile.role:
+                    profile.role = 'STUDENT'
                 profile.save()
 
                 otp_record.delete()
