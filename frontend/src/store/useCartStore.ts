@@ -7,12 +7,14 @@ interface CartItem {
   item_type: string;
   item_id: number;
   item_details: any;
+  requires_shipping: boolean;
 }
 
 interface CartStore {
   cart: CartItem[];
   isOpen: boolean;
   isLoading: boolean;
+  requiresShipping: boolean;
   setIsOpen: (open: boolean) => void;
   fetchCart: () => Promise<void>;
   addToCart: (productId: any, type: string, fallbackDetails?: any) => Promise<void>;
@@ -39,27 +41,31 @@ export const useCartStore = create<CartStore>((set, get) => ({
   cart: getGuestCart(),
   isOpen: false,
   isLoading: false,
+  requiresShipping: getGuestCart().some(i => i.requires_shipping),
   setIsOpen: (open: boolean) => set({ isOpen: open }),
 
   fetchCart: async () => {
     if (!storage.getToken()) {
-      set({ cart: getGuestCart() });
+      const guestCart = getGuestCart();
+      set({ cart: guestCart, requiresShipping: guestCart.some(i => i.requires_shipping) });
       return;
     }
     set({ isLoading: true });
     try {
       console.group("🛒 [useCartStore] Fetching Cart");
-      const res = await api.get('/order/cart/', { params: { _t: Date.now() } });
+      const res = await api.get('/order/cart/', { params: { _t: Date.now() } }) as any;
       console.log("Unpacked Cart Data:", res);
 
-      const extractedCart = ensureArray(res);
-      console.log("Final Cart Array:", extractedCart);
+      const items = res.items || [];
+      const requiresShipping = !!res.requires_shipping;
+      
+      console.log("Final Cart Array:", items);
       console.groupEnd();
 
-      set({ cart: extractedCart });
+      set({ cart: items, requiresShipping });
     } catch (error) {
       console.error("❌ [useCartStore] Fetch error:", error);
-      set({ cart: [] });
+      set({ cart: [], requiresShipping: false });
     } finally {
       set({ isLoading: false });
     }
@@ -67,8 +73,12 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
   addToCart: async (productId, type, fallbackDetails = {}) => {
     const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' :
-      type.toUpperCase() === 'EBOOK' ? 'BOOK' : 'BATCH';
+      type.toUpperCase() === 'EBOOK' ? 'BOOK' : 
+      type.toUpperCase() === 'BOOK' ? 'BOOK' : 'BATCH';
     const item_id = parseInt(productId, 10);
+    
+    // Explicitly check if it's a physical book from fallbackDetails if provided
+    const isPhysical = fallbackDetails?.product_type === 'PHYSICAL';
 
     console.log(`➕ [useCartStore] Attempting to add ${item_type} (ID: ${item_id}) to cart`);
 
@@ -80,33 +90,35 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
 
     if (!storage.getToken()) {
-      const newGuestItem = {
+      const newGuestItem: CartItem = {
         id: `guest_${Date.now()}`,
         item_type,
         item_id,
-        item_details: fallbackDetails
+        item_details: fallbackDetails,
+        requires_shipping: isPhysical
       };
       const updatedCart = [...currentCart, newGuestItem];
       storage.setJSON(STORAGE_KEYS.GUEST_CART, updatedCart);
-      set({ cart: updatedCart, isOpen: true });
+      set({ cart: updatedCart, requiresShipping: updatedCart.some(i => i.requires_shipping), isOpen: true });
       return;
     }
 
     set({ isLoading: true });
     try {
       await api.post('/order/cart/', { item_type, item_id });
-      const res = await api.get('/order/cart/');
+      const res = await api.get('/order/cart/') as any;
 
-      const newCart = ensureArray(res);
-      console.log(`✅ [useCartStore] Successfully added. New Cart:`, newCart);
+      const items = res.items || [];
+      const requiresShipping = !!res.requires_shipping;
+      
+      console.log(`✅ [useCartStore] Successfully added. New Cart:`, items);
 
-      set({ cart: newCart, isOpen: true });
+      set({ cart: items, requiresShipping, isOpen: true });
     } catch (error: any) {
       console.error(`❌ [useCartStore] Add to cart failed:`, error.response?.data || error);
       if (error.response?.status === 400 || error.response?.status === 500) {
-        // If 400 (already in cart) or 500 (unexpected), force a fresh sync
-        const syncRes = await api.get('/order/cart/', { params: { _t: Date.now() } });
-        set({ cart: ensureArray(syncRes), isOpen: true });
+        const syncRes = await api.get('/order/cart/', { params: { _t: Date.now() } }) as any;
+        set({ cart: syncRes.items || [], requiresShipping: !!syncRes.requires_shipping, isOpen: true });
       }
     } finally {
       set({ isLoading: false });
@@ -116,8 +128,9 @@ export const useCartStore = create<CartStore>((set, get) => ({
   removeFromCart: async (cartItemId) => {
     const previousCart = get().cart;
     const newCart = previousCart.filter(i => i.id !== cartItemId);
+    const requiresShipping = newCart.some(i => i.requires_shipping);
 
-    set({ cart: newCart });
+    set({ cart: newCart, requiresShipping });
 
     if (!storage.getToken()) {
       storage.setJSON(STORAGE_KEYS.GUEST_CART, newCart);
@@ -129,12 +142,12 @@ export const useCartStore = create<CartStore>((set, get) => ({
       console.log(`🗑️ [useCartStore] Successfully removed item ID: ${cartItemId}`);
     } catch (error) {
       console.error("❌ [useCartStore] Remove failed, reverting...", error);
-      set({ cart: previousCart });
+      set({ cart: previousCart, requiresShipping: previousCart.some(i => i.requires_shipping) });
     }
   },
 
   clearCart: async () => {
-    set({ cart: [] });
+    set({ cart: [], requiresShipping: false });
 
     if (!storage.getToken()) {
       storage.remove(STORAGE_KEYS.GUEST_CART);
@@ -169,8 +182,8 @@ export const useCartStore = create<CartStore>((set, get) => ({
       );
 
       storage.remove(STORAGE_KEYS.GUEST_CART);
-      const res = await api.get('/order/cart/');
-      set({ cart: ensureArray(res) });
+      const res = await api.get('/order/cart/') as any;
+      set({ cart: res.items || [], requiresShipping: !!res.requires_shipping });
     } catch (error) {
       console.error("❌ [useCartStore] Sync failed", error);
     } finally {

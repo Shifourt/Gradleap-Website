@@ -14,7 +14,7 @@ const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const { showNotification } = useNotification();
-  const { cart, removeFromCart, getTotal, clearCart } = useCartStore();
+  const { cart, removeFromCart, getTotal, clearCart, requiresShipping } = useCartStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [promoData, setPromoData] = useState<{ code: string; discountAmount: number } | null>(null);
@@ -120,8 +120,13 @@ const CheckoutPage: React.FC = () => {
       return;
     }
 
-    if (!formData.userPhone || !formData.address || !formData.city || !formData.postcode || !formData.country) {
-      showNotification("Please fill in all shipping details.", "error");
+    if (!formData.userPhone) {
+      showNotification("Please provide your phone number.", "error");
+      return;
+    }
+
+    if (requiresShipping && (!formData.address || !formData.city || !formData.postcode || !formData.country)) {
+      showNotification("Please provide your full shipping address for the physical book.", "error");
       return;
     }
 
@@ -196,6 +201,7 @@ const CheckoutPage: React.FC = () => {
             <CheckoutForm
               pricing={pricing}
               isProcessing={isProcessing}
+              requiresShipping={requiresShipping}
               isAuthenticated={isAuthenticated}
               initialName={user?.name || ''}
               initialEmail={user?.username || ''}

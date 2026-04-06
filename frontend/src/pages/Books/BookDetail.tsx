@@ -61,14 +61,20 @@ const BookDetail: React.FC = () => {
 
   const handleAddToCart = async () => {
     if (!book) return;
+    
+    // Check if it's a physical book
+    const isPhysical = book.product_type === 'PHYSICAL';
+
     const fallbackDetails = {
       title: book.title,
       thumbnail: book.thumbnail || book.cover_image,
       price: book.price,
-      discounted_price: book.discounted_price
+      discounted_price: book.discounted_price,
+      product_type: book.product_type // Pass the actual product type
     };
     try {
-      await addToCart(book.id, 'EBOOK', fallbackDetails);
+      // Use 'BOOK' if it's a book (which it is here)
+      await addToCart(book.id, 'BOOK', fallbackDetails);
       if (typeof setIsOpen === 'function') setIsOpen(true);
     } catch (error) {
       console.error("Failed to add to cart:", error);

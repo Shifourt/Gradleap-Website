@@ -55,7 +55,16 @@ const BookCard = ({
     }
 
     try {
-      await addToCart(id, 'EBOOK');
+      const fallbackDetails = {
+        title,
+        thumbnail: imageSrc,
+        price,
+        discounted_price,
+        product_type
+      };
+      
+      // Use 'BOOK' as the category for all book-related items
+      await addToCart(id, 'BOOK', fallbackDetails);
       if (typeof setIsOpen === 'function') {
         setIsOpen(true);
       }

@@ -49,6 +49,12 @@ class CartItem(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property
+    def requires_shipping(self):
+        if self.item_type == 'BOOK' and self.book:
+            return self.book.product_type == 'PHYSICAL'
+        return False
+
+    @property
     def item_id(self):
         if self.item_type == 'COURSE' and self.course:
             return self.course.id

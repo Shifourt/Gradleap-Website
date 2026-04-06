@@ -21,7 +21,11 @@ class CartView(APIView):
     def get(self, request):
         items = CartItem.objects.filter(user=request.user)
         serializer = CartItemSerializer(items, many=True, context={'request': request})
-        return Response(serializer.data)
+        requires_shipping = any(item.requires_shipping for item in items)
+        return Response({
+            "items": serializer.data,
+            "requires_shipping": requires_shipping
+        })
 
     def post(self, request):
         item_type = request.data.get('item_type')
@@ -171,11 +175,14 @@ class CheckoutView(APIView):
         email = data.get('email')
         name = data.get('shipping_name', 'Customer')
         
+        # Calculate shipping requirement server-side
         cart_items_data = [] # For guests
         cart_items_db = [] # For authenticated users
+        requires_shipping = False
         
         if user:
             cart_items_db = CartItem.objects.filter(user=user)
+            requires_shipping = any(item.requires_shipping for item in cart_items_db)
             if not cart_items_db.exists():
                 return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
         else:
@@ -184,8 +191,20 @@ class CheckoutView(APIView):
             cart_items_data = data.get('cart_items', [])
             if not cart_items_data:
                 return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
-                
-            # Lookup or create user
+            
+            # Check requires_shipping for guest items
+            for item in cart_items_data:
+                if item.get('item_type') == 'BOOK':
+                    try:
+                        book = Book.objects.get(id=item.get('item_id'))
+                        if book.product_type == 'PHYSICAL':
+                            requires_shipping = True
+                            break
+                    except:
+                        continue
+
+        # Lookup or create user for guest checkout
+        if not user:
             user = User.objects.filter(email=email).first()
             if not user:
                 # generate_random_password (alternative to deprecated make_random_password)
@@ -213,6 +232,11 @@ class CheckoutView(APIView):
                     print(f"Failed to send email to {email}: {str(e)}")
             else:
                 print(f"--- [Guest Checkout] User already exists for {email} ---")
+        
+        # Enforce shipping details if required
+        if requires_shipping:
+            if not all([data.get('shipping_address'), data.get('shipping_city'), data.get('shipping_postcode')]):
+                return Response({"message": "Shipping information is required for physical products."}, status=status.HTTP_400_BAD_REQUEST)
         
         # Calculate total
         total = 0

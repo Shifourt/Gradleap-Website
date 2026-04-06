@@ -15,6 +15,7 @@ interface CheckoutFormData {
 interface CheckoutFormProps {
   pricing: { total: number; subtotal: number; fee: number; discount?: number; isInstallment?: boolean };
   isProcessing: boolean;
+  requiresShipping: boolean;
   isAuthenticated: boolean;
   initialName?: string;
   initialEmail?: string;
@@ -24,7 +25,7 @@ interface CheckoutFormProps {
   onSubmit: (data: CheckoutFormData) => void;
 }
 
-const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, isAuthenticated, initialName, initialEmail, promoData, onApplyPromo, onRemovePromo, onSubmit }) => {
+const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, requiresShipping, isAuthenticated, initialName, initialEmail, promoData, onApplyPromo, onRemovePromo, onSubmit }) => {
   const [userPhone, setUserPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
@@ -91,7 +92,6 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, isAu
           </div>
         )}
 
-        {/* Shipping Information Fields */}
         <div className="group">
           <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
             <Phone size={12}/> Phone Number
@@ -105,59 +105,63 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, isAu
           />
         </div>
 
-        <div className="group">
-          <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
-            <MapPin size={12}/> Street Address
-          </label>
-          <input
-            type="text"
-            placeholder="House, Road, Area"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
-          />
-        </div>
+        {requiresShipping && (
+          <>
+            <div className="group">
+              <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                <MapPin size={12}/> Street Address
+              </label>
+              <input
+                type="text"
+                placeholder="House, Road, Area"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+              />
+            </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="group">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
-              <Building2 size={12}/> City
-            </label>
-            <input
-              type="text"
-              placeholder="City"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
-            />
-          </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="group">
+                <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                  <Building2 size={12}/> City
+                </label>
+                <input
+                  type="text"
+                  placeholder="City"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+                />
+              </div>
 
-          <div className="group">
-            <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
-              <Mailbox size={12}/> Postcode
-            </label>
-            <input
-              type="text"
-              placeholder="Postcode"
-              value={postcode}
-              onChange={(e) => setPostcode(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
-            />
-          </div>
-        </div>
+              <div className="group">
+                <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                  <Mailbox size={12}/> Postcode
+                </label>
+                <input
+                  type="text"
+                  placeholder="Postcode"
+                  value={postcode}
+                  onChange={(e) => setPostcode(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+                />
+              </div>
+            </div>
 
-        <div className="group">
-          <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
-            <Globe size={12}/> Country
-          </label>
-          <input
-            type="text"
-            placeholder="Country"
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
-          />
-        </div>
+            <div className="group">
+              <label className="text-[10px] font-black uppercase text-slate-400 ml-2 mb-2 flex items-center gap-2">
+                <Globe size={12}/> Country
+              </label>
+              <input
+                type="text"
+                placeholder="Country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl py-3 px-5 outline-none focus:border-primary text-slate-900 dark:text-white font-bold transition-all"
+              />
+            </div>
+          </>
+        )}
 
         {/* Promo Code Section */}
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800">

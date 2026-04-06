@@ -9,7 +9,7 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CartItem
-        fields = ['id', 'item_type', 'item_id', 'item_details']
+        fields = ['id', 'item_type', 'item_id', 'item_details', 'requires_shipping']
 
     def get_item_details(self, obj):
         context = self.context
