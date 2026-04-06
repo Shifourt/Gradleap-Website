@@ -1,8 +1,8 @@
 import React from 'react';
 import { m } from 'framer-motion';
-import { ROUTES } from '../../routes/routes'; 
-import { 
-  FileText, Video, Globe2, ArrowRight, 
+import { ROUTES } from '../../routes/routes';
+import {
+  FileText, Video, Globe2, ArrowRight,
   FileSearch, UserCheck, Sparkles
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -50,7 +50,7 @@ const CareerServices = () => {
   return (
     <section className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16">
           <div className="max-w-2xl">
@@ -61,7 +61,7 @@ const CareerServices = () => {
               </h2>
             </div>
             <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white">
-              We don't just teach. <br/> 
+              We don't just teach. <br />
               <span className="text-blue-600">We get you hired.</span>
             </h3>
           </div>
@@ -73,7 +73,7 @@ const CareerServices = () => {
         {/* Simplified Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map((service, index) => (
-            <m.div 
+            <m.div
               key={index}
               // Simple single fade-in animation
               initial={{ opacity: 0, y: 20 }}
@@ -95,17 +95,17 @@ const CareerServices = () => {
                       </span>
                     ))}
                   </div>
-                  
+
                   <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                     {service.title}
                   </h4>
-                  
+
                   <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
                     {service.description}
                   </p>
-                  
-                  <Link 
-                    to={service.link} 
+
+                  <Link
+                    to={service.link}
                     className={`inline-flex items-center gap-2 text-sm font-bold ${service.color} hover:underline`}
                   >
                     Explore Service <ArrowRight size={16} />
@@ -115,31 +115,6 @@ const CareerServices = () => {
             </m.div>
           ))}
         </div>
-
-        {/* CTA Section */}
-        <m.div 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="mt-16 bg-slate-900 rounded-[2rem] p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8"
-        >
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-full border-2 border-blue-500 flex items-center justify-center text-2xl font-black">
-              92%
-            </div>
-            <div>
-              <h4 className="text-xl font-bold">Placement Success Rate</h4>
-              <p className="text-slate-400 text-sm">GradLeap students secure roles within 6 months.</p>
-            </div>
-          </div>
-          
-          <Link 
-            to={ROUTES.CONSULTANCY}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold transition-colors flex items-center gap-3"
-          >
-             Book a Career Session <UserCheck size={20} />
-          </Link>
-        </m.div>
 
       </div>
     </section>
