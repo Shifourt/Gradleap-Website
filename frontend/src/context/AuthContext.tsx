@@ -4,6 +4,7 @@ import api from '@/src/api/axios';
 import { storage } from '../utils/storage';
 
 interface User {
+  id?: number | string;
   username: string;
   name: string;
   email: string;

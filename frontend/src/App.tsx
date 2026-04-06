@@ -19,6 +19,7 @@ const LiveRecordingClasses = lazy(() => import('./pages/PersonalContent/LiveReco
 const TicketChat = lazy(() => import('./pages/Support/TicketChat'));
 const SupportDashboard = lazy(() => import('./pages/Support/SupportDashboard'));
 const Installments = lazy(() => import('./pages/Dashboard/Installments'));
+const Settings = lazy(() => import('./pages/Dashboard/Settings'));
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Main/Home'));
@@ -172,6 +173,7 @@ const App: React.FC = () => {
                       <Route path="/dashboard/live-recordings/:courseSlug/:batchId" element={<LiveRecordingClasses />} />
                       <Route path="library" element={<MyLibrary />} />
                       <Route path="installments" element={<Installments />} />
+                      <Route path="settings" element={<Settings />} />
                       <Route path="/dashboard/support" element={<SupportDashboard />} />
                       <Route path="/dashboard/support/:id" element={<TicketChat />} />
                     </Route>

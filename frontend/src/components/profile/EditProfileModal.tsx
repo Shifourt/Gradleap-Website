@@ -9,9 +9,12 @@ interface EditProfileModalProps {
   closeModal: () => void;
   updateProfile: (data: any) => Promise<void>;
   getMediaUrl: (path: string | undefined) => string | null;
+  isInline?: boolean; // 👈 Add this
 }
 
-const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, closeModal, updateProfile, getMediaUrl }) => {
+const EditProfileModal: React.FC<EditProfileModalProps> = ({ 
+  user, closeModal, updateProfile, getMediaUrl, isInline = false 
+}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [cropSource, setCropSource] = useState<{ url: string; field: 'photo' | 'cover_photo'; aspect: number } | null>(null);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
@@ -92,15 +95,21 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, closeModal, u
 
   return (
     <>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className={isInline ? "w-full" : "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"}>
+        <div className={
+           isInline 
+           ? "bg-white dark:bg-slate-900 w-full rounded-[2.5rem] overflow-hidden flex flex-col pt-4" 
+           : "bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        }>
           
-          <div className="px-8 py-6 border-b dark:border-slate-800 flex justify-between items-center">
-            <h2 className="text-sm font-black uppercase tracking-[0.2em] dark:text-white">Edit Your Profile</h2>
-            <button onClick={closeModal} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all">
-              <X size={20} className="text-slate-500" />
-            </button>
-          </div>
+          {!isInline && (
+            <div className="px-8 py-6 border-b dark:border-slate-800 flex justify-between items-center">
+              <h2 className="text-sm font-black uppercase tracking-[0.2em] dark:text-white">Edit Your Profile</h2>
+              <button onClick={closeModal} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-all">
+                <X size={20} className="text-slate-500" />
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="p-8 overflow-y-auto space-y-6">
             <div className="grid grid-cols-2 gap-4">

@@ -1,13 +1,13 @@
-import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy, CreditCard } from "lucide-react";
+import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy, CreditCard, Settings, LogOut, User as UserIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 // ... (keep your other imports same)
 import NavLogo from '../../components/navbar/NavLogo';
 import ThemeToggle from "@/src/components/navbar/ThemeToggle";
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from '../../context/AuthContext';
 import { UserAvatar } from "../../components/common/UserAvatar";
 
 const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname.startsWith(path);
@@ -42,51 +42,88 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-grow px-4 space-y-1 mt-2">
-        <div className="text-[11px] font-semibold text-slate-400 dark:text-slate-600 uppercase tracking-wider mb-2 px-2">Menu</div>
+      <nav className="flex-grow px-4 space-y-6 mt-6 overflow-y-auto custom-scrollbar italic-scroll">
+        
+        {/* SECTION: Overview */}
+        <div>
+          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Main</div>
+          <div className="space-y-1">
+            <Link to="/dashboard" className={navItemClass(location.pathname === '/dashboard')}>
+              <LayoutDashboard size={18} />
+              <span className="text-sm font-bold">Overview</span>
+            </Link>
+          </div>
+        </div>
 
-        <Link to="/dashboard" className={navItemClass(location.pathname === '/dashboard')}>
-          <LayoutDashboard className="w-4.5 h-4.5" />
-          <span>Overview</span>
-        </Link>
+        {/* SECTION: Learning */}
+        <div>
+          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Learning Hub</div>
+          <div className="space-y-1">
+            <Link to="/dashboard/courses" className={navItemClass(isActive('/dashboard/courses'))}>
+              <BookOpen size={18} />
+              <span className="text-sm font-bold">My Courses</span>
+            </Link>
 
-        <Link to="/dashboard/courses" className={navItemClass(isActive('/dashboard/courses'))}>
-          <BookOpen className="w-4.5 h-4.5" />
-          <span>My Courses</span>
-        </Link>
+            <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
+              <Library size={18} />
+              <span className="text-sm font-bold">My E-Books</span>
+            </Link>
+          </div>
+        </div>
 
-        <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
-          <Library className="w-4.5 h-4.5" />
-          <span>My Books</span>
-        </Link>
+        {/* SECTION: Account & Support */}
+        <div>
+          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Account & Billing</div>
+          <div className="space-y-1">
+             <Link to="/dashboard/installments" className={navItemClass(isActive('/dashboard/installments'))}>
+               <CreditCard size={18} />
+               <span className="text-sm font-bold">Installments</span>
+             </Link>
 
-        {/* 🚀 NEW SUPPORT LINK */}
-        <Link to="/dashboard/support" className={navItemClass(isActive('/dashboard/support'))}>
-          <LifeBuoy className="w-4.5 h-4.5" />
-          <span>Support Tickets</span>
-        </Link>
+             <Link to="/dashboard/support" className={navItemClass(isActive('/dashboard/support'))}>
+               <LifeBuoy size={18} />
+               <span className="text-sm font-bold">Support Center</span>
+             </Link>
 
-        {/* 💰 NEW INSTALLMENTS LINK */}
-        <Link to="/dashboard/installments" className={navItemClass(isActive('/dashboard/installments'))}>
-          <CreditCard className="w-4.5 h-4.5" />
-          <span>My Installments</span>
-        </Link>
+             <Link to="/dashboard/settings" className={navItemClass(isActive('/dashboard/settings'))}>
+               <Settings size={18} />
+               <span className="text-sm font-bold">Settings</span>
+             </Link>
+          </div>
+        </div>
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <Link to="/" className="w-full px-3 py-2 rounded-lg flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
-          <Home className="w-4.5 h-4.5" />
-          <span className="text-sm">Back to Website</span>
+      <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <Link to="/" className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-blue-500/5 transition-all font-bold text-sm">
+          <Home size={18} />
+          <span>Return Home</span>
         </Link>
 
-        <Link to="/dashboard/profile" className="flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all group">
-          <UserAvatar user={user} size="sm" className="ring-1 ring-slate-200 dark:ring-slate-700" />
-          <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">{user?.name || 'Guest User'}</span>
-            <span className="text-[11px] text-slate-400 truncate">@{user?.username || 'student'}</span>
-          </div>
+        <Link 
+           to="/dashboard/profile" 
+           className={`w-full px-3 py-2.5 rounded-xl flex items-center gap-3 transition-all font-bold text-sm mb-2 ${isActive('/dashboard/profile') ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-blue-500/5'}`}
+        >
+          <UserIcon size={18} />
+          <span>Public Profile</span>
         </Link>
+
+        <div className="pt-2">
+           <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
+              <UserAvatar user={user} size="sm" />
+              <div className="flex flex-col min-w-0 flex-1">
+                 <span className="text-xs font-black text-slate-900 dark:text-white truncate leading-tight">{user?.name || 'Student'}</span>
+                 <span className="text-[10px] text-slate-400 truncate tracking-wide">ID: {user?.id?.toString().slice(-6) || 'GRAD-2024'}</span>
+              </div>
+              <button 
+                title="Sign Out"
+                className="p-2 ml-1 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-all"
+                onClick={logout}
+              >
+                 <LogOut size={16} />
+              </button>
+           </div>
+        </div>
       </div>
     </aside>
   );
