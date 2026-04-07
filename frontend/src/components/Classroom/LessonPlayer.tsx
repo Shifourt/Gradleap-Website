@@ -40,31 +40,15 @@ const LessonPlayer: React.FC<LessonPlayerProps> = ({ loadingContent, lessonConte
               <FileText size={64} className="text-slate-700 mx-auto mb-6" />
               <h2 className="text-2xl text-white font-bold mb-6">{lessonContent.title}</h2>
               {lessonContent.document_file && (
-                <button 
-                  onClick={async () => {
-                    try {
-                      const fileUrl = getMediaUrl(lessonContent.document_file) || '';
-                      const response = await fetch(fileUrl);
-                      const blob = await response.blob();
-                      const url = window.URL.createObjectURL(blob);
-                      const link = document.createElement('a');
-                      link.href = url;
-                      
-                      const extension = lessonContent.document_file.split('.').pop();
-                      const safeTitle = lessonContent.title.toLowerCase().replace(/[^a-z0-9]/g, '_');
-                      link.setAttribute('download', `${safeTitle}.${extension}`);
-                      
-                      document.body.appendChild(link);
-                      link.click();
-                      link.parentNode?.removeChild(link);
-                    } catch (error) {
-                      console.error("Download failed", error);
-                    }
-                  }}
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-lg shadow-primary/20"
+                <a 
+                  href={getMediaUrl(lessonContent.document_file) || ''}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-lg shadow-primary/20 cursor-pointer"
                 >
                   <Download size={16} /> Download Material
-                </button>
+                </a>
               )}
             </div>
           )}
