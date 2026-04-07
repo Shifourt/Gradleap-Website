@@ -116,6 +116,12 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
                 } else {
                     data.append(key, String(value ?? '0'));
                 }
+            } else if (Array.isArray(value)) {
+                // IMPORTANT: For Many-to-Many fields like 'instructors', 
+                // Django MultiPartParser expects multiple appends with the same key
+                value.forEach(item => {
+                    data.append(key, String(item));
+                });
             } else {
                 // For all other fields, don't append if it's explicitly null or undefined
                 // This prevents sending strings like "undefined" to your Django backend
