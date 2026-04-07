@@ -138,9 +138,10 @@ const App: React.FC = () => {
                     <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp />} />
                     <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
                     <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
-                    <Route path={ROUTES.SHOP} element={<Shop />} />
+                     <Route path={ROUTES.SHOP} element={<Shop />} />
                     <Route path={ROUTES.COURSES} element={<Shop />} /> 
                     <Route path={ROUTES.EBOOKS} element={<Shop />} />
+                    <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
                     <Route path="/courses/recorded/:slug" element={<CourseDetail />} />
                     <Route path="/courses/live/:slug" element={<CourseDetail />} />
                     <Route path={ROUTES.EbookDetail} element={<BookDetail />} />
