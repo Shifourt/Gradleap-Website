@@ -20,6 +20,10 @@ const TicketChat = lazy(() => import('./pages/Support/TicketChat'));
 const SupportDashboard = lazy(() => import('./pages/Support/SupportDashboard'));
 const Installments = lazy(() => import('./pages/Dashboard/Installments'));
 const Settings = lazy(() => import('./pages/Dashboard/Settings'));
+const InstructorBatches = lazy(() => import('./pages/Dashboard/Instructor/InstructorBatches'));
+const StudentManagement = lazy(() => import('./pages/Dashboard/Instructor/StudentManagement'));
+const BatchContentManager = lazy(() => import('./pages/Dashboard/Instructor/BatchContentManager').then(m => ({ default: m.BatchContentManager })));
+const QuizQuestions = lazy(() => import('./adminPages/QuizQuestions').then(m => ({ default: m.QuizQuestions })));
 
 // Lazy Load Pages (Code Splitting)
 const Home = lazy(() => import('../src/pages/Main/Home'));
@@ -174,6 +178,12 @@ const App: React.FC = () => {
                       <Route path="settings" element={<Settings />} />
                       <Route path="/dashboard/support" element={<SupportDashboard />} />
                       <Route path="/dashboard/support/:id" element={<TicketChat />} />
+                      
+                      {/* Instructor Specific */}
+                      <Route path="teaching/batches" element={<InstructorBatches />} />
+                      <Route path="teaching/batches/:batchId/content" element={<BatchContentManager />} />
+                      <Route path="teaching/students" element={<StudentManagement />} />
+                      <Route path="teaching/quiz/:id/questions" element={<QuizQuestions />} />
                     </Route>
                   </Route>
                 </Routes>

@@ -273,18 +273,22 @@ export interface LiveSession {
 export interface Batch {
     id: string;
     course: string;
-    name: string;
+    name: string; // Alias for batch_name, kept for backwards compatibility
+    batch_name: string; // Primary field from backend
     slug?: string;
     start_date: string;
     end_date: string;
     enrollment_start_date: string;
     enrollment_end_date: string;
     sessions_count: number;
-    capacity: number;
+    capacity: number; // Alias for max_students
+    max_students: number; // Primary field from backend
     price: number;
     discounted_price?: number;
     status: 'ACTIVE' | 'UPCOMING' | 'COMPLETED';
     live_sessions?: LiveSession[];
+    instructors?: string[];
+    instructor_names?: string;
     // Installment Data for Batches
     allow_installments: boolean;
     installment_count: number;

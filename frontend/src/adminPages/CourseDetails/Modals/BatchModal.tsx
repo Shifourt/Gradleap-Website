@@ -1,12 +1,14 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { Plus, AlertCircle } from 'lucide-react';
+import { Plus, AlertCircle, X, Users as UsersIcon } from 'lucide-react';
+import { getAdminInstructors } from '../../../api/adminService';
+import { Instructor } from '../../../utils/adminTypes';
 
 interface BatchModalProps {
     isEditing: boolean;
     isSubmitting: boolean;
     batchData: any;
-    setBatchData: (data: any) => void;
+    setBatchData: (data: any | ((prev: any) => any)) => void;
     onSubmit: (e: React.FormEvent) => void;
     onClose: () => void;
 }
@@ -14,12 +16,26 @@ interface BatchModalProps {
 export const BatchModal: React.FC<BatchModalProps> = ({
     isEditing, isSubmitting, batchData, setBatchData, onSubmit, onClose
 }) => {
+    const [instructors, setInstructors] = React.useState<Instructor[]>([]);
+
+    React.useEffect(() => {
+        const loadInstructors = async () => {
+            try {
+                const data = await getAdminInstructors();
+                setInstructors(data);
+            } catch (err) {
+                console.error("Failed to load instructors", err);
+            }
+        };
+        loadInstructors();
+    }, []);
+
     React.useEffect(() => {
         if (!isEditing && batchData.name) {
-            setBatchData({
-                ...batchData,
+            setBatchData((prev: any) => ({
+                ...prev,
                 slug: batchData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-            });
+            }));
         }
     }, [batchData.name, isEditing]);
 
@@ -70,6 +86,67 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                             <input type="date" required value={batchData.enrollment_end_date} onChange={e => setBatchData({ ...batchData, enrollment_end_date: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
                     </div>
+                    {/* Instructor Assignment Section */}
+                    <div className="space-y-3 pt-2">
+                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest flex items-center justify-between">
+                            <span>Assign Instructors</span>
+                            <span className="text-[8px] text-blue-500 lowercase italic">Optional: defaults to course instructors</span>
+                        </label>
+                        
+                        {/* Selected Tags */}
+                        <div className="flex flex-wrap gap-2 mb-2">
+                            {(batchData.instructors || []).map((id: string) => {
+                                const inst = instructors.find(i => String(i.id) === String(id));
+                                return (
+                                    <div key={id} className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-600 text-white rounded-lg text-[9px] font-black uppercase shadow-sm">
+                                        <span>{inst?.name || 'Loading...'}</span>
+                                        <button 
+                                            type="button" 
+                                            onClick={() => setBatchData((prev: any) => ({
+                                                ...prev,
+                                                instructors: (prev.instructors || []).filter((i: string) => i !== id)
+                                            }))}
+                                            className="hover:text-rose-200 transition-colors"
+                                        >
+                                            <X size={10} />
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                            {(batchData.instructors || []).length === 0 && (
+                                <div className="text-[9px] font-bold text-slate-400 italic">No specific instructors assigned...</div>
+                            )}
+                        </div>
+
+                        {/* Dropdown */}
+                        <div className="relative">
+                            <select
+                                value=""
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (val && !(batchData.instructors || []).includes(val)) {
+                                        setBatchData((prev: any) => ({
+                                            ...prev,
+                                            instructors: [...(prev.instructors || []), val]
+                                        }));
+                                    }
+                                }}
+                                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs appearance-none cursor-pointer hover:border-blue-300 transition-all dark:text-white"
+                            >
+                                <option value="">+ Add Instructor...</option>
+                                {instructors
+                                    .filter(inst => !(batchData.instructors || []).includes(String(inst.id)))
+                                    .map(inst => (
+                                        <option key={inst.id} value={inst.id}>{inst.name}</option>
+                                    ))
+                                }
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                <Plus size={14} />
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest flex items-center justify-between">

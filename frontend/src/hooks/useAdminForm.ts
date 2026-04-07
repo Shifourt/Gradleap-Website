@@ -48,9 +48,14 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
         setFormData(prev => {
             let nextValue = type === 'checkbox' ? checked : value;
 
-            const numericFields = ['price', 'discounted_price', 'discount_percentage', 'stock', 'pages', 'weight', 'capacity', 'installment_count', 'installment_duration_days', 'installment_total_price', 'order', 'point'];
+            const numericFields = [
+                'price', 'discounted_price', 'discount_percentage', 'stock', 'pages', 'weight', 
+                'capacity', 'installment_count', 'installment_duration_days', 'installment_total_price', 
+                'order', 'point', 'discount_value', 'min_purchase', 'usage_limit', 'total_questions',
+                'quiz_duration', 'quiz_pass_percentage'
+            ];
             if (numericFields.includes(name)) {
-                nextValue = parseFloat(value) || 0;
+                nextValue = value === '' ? 0 : parseFloat(value) || 0;
             }
 
             const nextData = { ...prev, [name]: nextValue } as any;

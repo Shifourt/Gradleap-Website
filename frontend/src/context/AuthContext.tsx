@@ -14,7 +14,7 @@ interface User {
   photo?: string;
   cover_photo?: string;
   bio?: string;
-  role?: string;
+  role?: 'STUDENT' | 'INSTRUCTOR' | 'STAFF' | string;
 }
 
 interface AuthContextType {

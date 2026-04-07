@@ -1,4 +1,4 @@
-import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, LifeBuoy, CreditCard, Settings, LogOut, User as UserIcon } from "lucide-react";
+import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, Settings, LogOut, User as UserIcon, Users, Presentation, Calendar } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 // ... (keep your other imports same)
 import NavLogo from '../../components/navbar/NavLogo';
@@ -10,7 +10,9 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
 
-  const isActive = (path: string) => location.pathname.startsWith(path);
+  const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
+  
+  const userRole = user?.role?.toUpperCase() || 'STUDENT';
 
   const navItemClass = (active: boolean) => `
     relative w-full px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200 group
@@ -55,36 +57,46 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
           </div>
         </div>
 
-        {/* SECTION: Learning */}
-        <div>
-          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Learning Hub</div>
-          <div className="space-y-1">
-            <Link to="/dashboard/courses" className={navItemClass(isActive('/dashboard/courses'))}>
-              <BookOpen size={18} />
-              <span className="text-sm font-bold">My Courses</span>
-            </Link>
+        {/* SECTION: Learning (Students Only) */}
+        {userRole === 'STUDENT' && (
+          <div>
+            <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Learning Hub</div>
+            <div className="space-y-1">
+              <Link to="/dashboard/courses" className={navItemClass(isActive('/dashboard/courses'))}>
+                <BookOpen size={18} />
+                <span className="text-sm font-bold">My Courses</span>
+              </Link>
 
-            <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
-              <Library size={18} />
-              <span className="text-sm font-bold">My E-Books</span>
-            </Link>
+              <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
+                <Library size={18} />
+                <span className="text-sm font-bold">My E-Books</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* SECTION: Account & Support */}
+        {/* SECTION: Teaching (Instructors Only) */}
+        {userRole === 'INSTRUCTOR' && (
+          <div>
+            <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Teaching Hub</div>
+            <div className="space-y-1">
+              <Link to="/dashboard/teaching/batches" className={navItemClass(isActive('/dashboard/teaching/batches'))}>
+                <Presentation size={18} />
+                <span className="text-sm font-bold">My Batches</span>
+              </Link>
+
+              <Link to="/dashboard/teaching/students" className={navItemClass(isActive('/dashboard/teaching/students'))}>
+                <Users size={18} />
+                <span className="text-sm font-bold">My Students</span>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* SECTION: Settings */}
         <div>
-          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Account & Billing</div>
+          <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Account Settings</div>
           <div className="space-y-1">
-             <Link to="/dashboard/installments" className={navItemClass(isActive('/dashboard/installments'))}>
-               <CreditCard size={18} />
-               <span className="text-sm font-bold">Installments</span>
-             </Link>
-
-             <Link to="/dashboard/support" className={navItemClass(isActive('/dashboard/support'))}>
-               <LifeBuoy size={18} />
-               <span className="text-sm font-bold">Support Center</span>
-             </Link>
-
              <Link to="/dashboard/settings" className={navItemClass(isActive('/dashboard/settings'))}>
                <Settings size={18} />
                <span className="text-sm font-bold">Settings</span>

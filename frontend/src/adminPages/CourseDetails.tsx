@@ -15,7 +15,7 @@ import { DescriptionTab } from './CourseDetails/DescriptionTab';
 import { ModuleModal } from './CourseDetails/Modals/ModuleModal';
 import { LessonModal } from './CourseDetails/Modals/LessonModal';
 import { BatchModal } from './CourseDetails/Modals/BatchModal';
-import { LiveSessionModal } from './CourseDetails/Modals/LiveSessionModal';
+import { SharedLiveSessionModal } from '../components/shared/Modals/SharedLiveSessionModal';
 
 export const CourseDetails: React.FC = () => {
     const { showNotification } = useNotification();
@@ -493,7 +493,7 @@ export const CourseDetails: React.FC = () => {
             )}
 
             {isSessionModalOpen && (
-                <LiveSessionModal
+                <SharedLiveSessionModal
                     isEditing={isEditingSession}
                     isSubmitting={isSubmitting}
                     sessionData={sessionData}

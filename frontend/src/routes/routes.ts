@@ -18,6 +18,11 @@ export const ROUTES = {
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
   CHECKOUT: '/checkout',
+  
+  // Instructor Specific
+  TEACHING: '/dashboard/teaching',
+  MY_BATCHES: '/dashboard/teaching/batches',
+  STUDENT_ROSTER: '/dashboard/teaching/students',
   ONDEVELOPMENT: '/on-development',
   FAQ: "/faq",
   //Courses

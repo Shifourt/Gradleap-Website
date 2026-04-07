@@ -1,13 +1,15 @@
+import { Loader2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import InstructorDashboard from "./Instructor/InstructorDashboard";
 import DashboardStats from "@/src/components/dashboard/DashboardStats";
 import DashboardCharts from "@/src/components/dashboard/DashboardCharts";
 import { useAuth } from "@/src/context/AuthContext";
 import { useEnrolledCourses } from "@/src/hooks/useEnrolledCourses";
-import { Loader2, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
 
 const DashboardHome = () => {
   const { user } = useAuth();
   const { loading, recordedCourses, liveCourses, enrolledEbooks } = useEnrolledCourses(user);
+  const userRole = user?.role?.toUpperCase() || 'STUDENT';
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-20">
@@ -16,9 +18,15 @@ const DashboardHome = () => {
     </div>
   );
 
+  // 👨‍🏫 INSTRUCTOR VIEW
+  if (userRole === 'INSTRUCTOR') {
+    return <InstructorDashboard />;
+  }
+
+  // 🎓 STUDENT VIEW (Existing)
   return (
     <>
-      <div className="mb-8">
+      <div className="mb-8 p-1">
         <h1 className="text-3xl font-black tracking-tight dark:text-white">Welcome back, {user?.name?.split(' ')[0]} 👋</h1>
         <p className="text-slate-500 font-medium">Here is your learning overview.</p>
       </div>

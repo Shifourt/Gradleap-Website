@@ -14,6 +14,7 @@ import {
     HelpCircle, Save, X, Sparkles
 } from 'lucide-react';
 import { useNotification } from '../components/NotificationContext';
+import { useManagementFilter } from '../hooks/management/useManagementFilter';
 
 export const QuizQuestions = () => {
     const { showNotification } = useNotification();
@@ -44,6 +45,12 @@ export const QuizQuestions = () => {
             fetchData();
         }
     }, [targetId]);
+
+    const filteredQuestions = useManagementFilter(
+        questions,
+        '', // Questions list doesn't have a search bar yet, but hook is ready for it
+        ['question']
+    );
 
     const fetchData = async () => {
         try {
@@ -204,7 +211,7 @@ export const QuizQuestions = () => {
                         <button onClick={() => handleOpenModal()} className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold">Add First Question</button>
                     </div>
                 ) : (
-                    questions.map((q, idx) => (
+                    filteredQuestions.map((q, idx) => (
                         <div key={q.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
                             <div className="p-6 flex items-start gap-6">
                                 <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 font-black text-slate-400">

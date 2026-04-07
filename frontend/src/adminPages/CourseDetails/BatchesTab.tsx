@@ -181,7 +181,7 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                                                         {session.session_type === 'QUIZ' && (
                                                             <div className="mt-2">
                                                                 <Link
-                                                                    to={`/courses/quiz/${session.id}/questions?type=live`}
+                                                                    to={`/dashboard/teaching/quiz/${session.id}/questions?type=live`}
                                                                     className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 text-[9px] font-black uppercase tracking-wider bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 transition-all hover:shadow-md"
                                                                 >
                                                                     <HelpCircle className="w-3 h-3" /> Manage Questions
