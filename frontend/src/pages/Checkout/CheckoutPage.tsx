@@ -83,9 +83,6 @@ const CheckoutPage: React.FC = () => {
     let subtotal = getTotal();
     
     // If installment plan is active, the 'subtotal' due today is different
-    // Note: This logic assumes only one course can be bought via installment at a time 
-    // or the backend handles the split. For now we match backend logic: 
-    // if payment_plan is installment, it applies to applicable items.
     if (paymentPlan === 'installment') {
        subtotal = cart.reduce((sum, item) => {
          const details = item.item_details || {};

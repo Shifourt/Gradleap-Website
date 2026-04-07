@@ -47,7 +47,12 @@ class BatchSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Batch
-        fields = '__all__'
+        fields = [
+            'id', 'batch_name', 'slug', 'start_date', 'end_date', 'enrollment_start_date', 
+            'enrollment_end_date', 'max_students', 'price', 'discounted_price',
+            'allow_installments', 'installment_count', 'installment_duration_days', 
+            'installment_total_price', 'is_discounted', 'live_sessions', 'course'
+        ]
 class PublicLessonSerializer(serializers.ModelSerializer):
     """ Excludes secure content """
     is_completed = serializers.SerializerMethodField()

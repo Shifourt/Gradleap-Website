@@ -34,8 +34,17 @@ const CheckoutOrderSummary: React.FC<CheckoutOrderSummaryProps> = ({ groupedCart
                   ? `${details.course_title || 'Live Course'} - ${details.batch_name || ''}`
                   : details.title || "Untitled Item";
                 
-                const displayPrice = details.final_price ?? details.discounted_price ?? details.price ?? '0.00';
+                let displayPrice = details.final_price ?? details.discounted_price ?? details.price ?? '0.00';
                 
+                // If it's an installment plan, show the installment price in the summary item line
+                const isPlanInstallment = sessionStorage.getItem('selected_payment_plan') === 'installment';
+                if (isPlanInstallment && (item.item_type === 'BATCH' || item.item_type === 'COURSE')) {
+                    if (details.allow_installments && details.installment_count > 1) {
+                        const totalInstPrice = details.installment_total_price || displayPrice;
+                        displayPrice = (parseFloat(totalInstPrice.toString()) / details.installment_count).toString();
+                    }
+                }
+
                 // ✅ ADDED `course_thumbnail` here as well
                 const displayThumbnail = details.thumbnail || details.course_thumbnail || details.cover_image || details.image;
 
@@ -66,7 +75,12 @@ const CheckoutOrderSummary: React.FC<CheckoutOrderSummaryProps> = ({ groupedCart
                           <Trash2 size={16} />
                         </button>
                       </div>
-                      <p className="text-primary font-black mt-3">৳{parseFloat(displayPrice.toString()).toLocaleString()}</p>
+                      <div className="flex flex-col mt-3">
+                        <p className="text-primary font-black">৳{parseFloat(displayPrice.toString()).toLocaleString()}</p>
+                        {isPlanInstallment && details.allow_installments && details.installment_count > 1 && (
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">1st Installment</p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );

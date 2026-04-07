@@ -23,7 +23,11 @@ class CartItemSerializer(serializers.ModelSerializer):
                 "title": obj.batch.course.title if obj.batch.course else "Unknown Course",
                 "price": obj.batch.price,
                 "discounted_price": obj.batch.discounted_price,
-                "final_price": obj.batch.discounted_price or obj.batch.price
+                "final_price": obj.batch.discounted_price or obj.batch.price,
+                "allow_installments": obj.batch.allow_installments,
+                "installment_count": obj.batch.installment_count,
+                "installment_total_price": obj.batch.installment_total_price,
+                "course_thumbnail": obj.batch.course.thumbnail.url if obj.batch.course and obj.batch.course.thumbnail else None
             }
         elif obj.item_type == 'BOOK' and obj.book:
             return BookSerializer(obj.book, context=context).data
