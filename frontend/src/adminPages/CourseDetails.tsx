@@ -55,7 +55,7 @@ export const CourseDetails: React.FC = () => {
         content: ''
     });
     const [batchData, setBatchData] = useState({
-        name: '', start_date: '', end_date: '',
+        name: '', slug: '', start_date: '', end_date: '',
         enrollment_start_date: '', enrollment_end_date: '',
         capacity: 20, price: 0,
         allow_installments: false,
@@ -440,7 +440,7 @@ export const CourseDetails: React.FC = () => {
                 {activeTab === 'batches' && (
                     <BatchesTab
                         batches={course.batches}
-                        setIsBatchModalOpen={(val) => { console.log('Opening Batch Modal:', val); setIsBatchModalOpen(val); }}
+                        setIsBatchModalOpen={(val) => setIsBatchModalOpen(val)}
                         setIsEditingBatch={setIsEditingBatch}
                         setSelectedBatchId={setSelectedBatchId}
                         setBatchData={setBatchData}
@@ -505,5 +505,3 @@ export const CourseDetails: React.FC = () => {
         </div>
     );
 };
-
-

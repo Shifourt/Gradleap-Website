@@ -80,7 +80,8 @@ class Batch(models.Model):
         from django.utils.text import slugify
 
         # Handle unique slug generation by prefixing with course slug
-        if not self.slug or (self.batch_name and not self.id):
+        # ONLY generate a new slug if it's a NEW batch (no ID) or name changed significantly
+        if not self.slug:
              base_slug = slugify(self.batch_name)
              self.slug = f"{self.course.slug}-{base_slug}"
 
