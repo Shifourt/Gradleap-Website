@@ -74,7 +74,7 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest flex items-center justify-between">
                                 <span>Price (৳)</span>
-                                <span className="text-[8px] text-blue-500 lowercase">Leave 0 to use course price</span>
+                                <span className="text-[8px] text-blue-500 lowercase">0 for course price</span>
                             </label>
                             <input type="number" value={batchData.price} onChange={e => setBatchData({ ...batchData, price: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="0" />
                         </div>
@@ -82,6 +82,45 @@ export const BatchModal: React.FC<BatchModalProps> = ({
                             <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Student Capacity</label>
                             <input type="number" required value={batchData.capacity} onChange={e => setBatchData({ ...batchData, capacity: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black" />
                         </div>
+                    </div>
+
+                    {/* Installment Settings */}
+                    <div className="pt-4 border-t border-slate-100">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">Installment Plan</h4>
+                                <p className="text-[10px] text-slate-400">Enable installment payments for this batch</p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer">
+                                <input 
+                                    type="checkbox" 
+                                    checked={batchData.allow_installments} 
+                                    onChange={e => setBatchData({ ...batchData, allow_installments: e.target.checked })}
+                                    className="sr-only peer" 
+                                />
+                                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+
+                        {batchData.allow_installments && (
+                            <div className="grid grid-cols-3 gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                                <div className="col-span-3">
+                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest flex items-center justify-between">
+                                        <span>Total Price (Installment)</span>
+                                        <span className="text-[8px] text-blue-500 lowercase">0 for course setting</span>
+                                    </label>
+                                    <input type="number" value={batchData.installment_total_price} onChange={e => setBatchData({ ...batchData, installment_total_price: parseFloat(e.target.value) })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black text-sm" placeholder="0" />
+                                </div>
+                                <div className="col-span-1">
+                                    <label className="block text-[8px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Count</label>
+                                    <input type="number" value={batchData.installment_count} onChange={e => setBatchData({ ...batchData, installment_count: parseInt(e.target.value) })} className="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black text-xs text-center" />
+                                </div>
+                                <div className="col-span-2">
+                                    <label className="block text-[8px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Interval (Days)</label>
+                                    <input type="number" value={batchData.installment_duration_days} onChange={e => setBatchData({ ...batchData, installment_duration_days: parseInt(e.target.value) })} className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-black text-xs" />
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex gap-3 pt-4">

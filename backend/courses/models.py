@@ -91,17 +91,21 @@ class Batch(models.Model):
         if self.discounted_price is None or self.discounted_price == 0:
             self.discounted_price = self.course.discounted_price
 
-        # Inherit installment settings
-        # If batch installments are not manually enabled, check course settings
+        # Inherit installment settings from course if not explicitly defined on batch
         if not self.allow_installments:
             self.allow_installments = self.course.allow_installments
             self.installment_count = self.course.installment_count
             self.installment_duration_days = self.course.installment_duration_days
             self.installment_total_price = self.course.installment_total_price
-        
-        # Double check: if installments are explicitly on but total price is missing/0, fallback
-        if self.allow_installments and (not self.installment_total_price or self.installment_total_price == 0):
-             self.installment_total_price = self.course.installment_total_price or self.price
+        else:
+            # If batch has installments enabled but individual fields are empty/zero, inherit them
+            if not self.installment_count or self.installment_count == 0:
+                self.installment_count = self.course.installment_count
+            if not self.installment_duration_days or self.installment_duration_days == 0:
+                self.installment_duration_days = self.course.installment_duration_days
+            if not self.installment_total_price or self.installment_total_price == 0:
+                # Use course installment price OR fallback to batch price if course also has 0
+                self.installment_total_price = self.course.installment_total_price or self.price
 
         super().save(*args, **kwargs)
 

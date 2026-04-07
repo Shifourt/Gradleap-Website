@@ -57,7 +57,11 @@ export const CourseDetails: React.FC = () => {
     const [batchData, setBatchData] = useState({
         name: '', start_date: '', end_date: '',
         enrollment_start_date: '', enrollment_end_date: '',
-        capacity: 20, price: 0
+        capacity: 20, price: 0,
+        allow_installments: false,
+        installment_count: 1,
+        installment_duration_days: 30,
+        installment_total_price: 0
     });
     const [sessionData, setSessionData] = useState({
         title: '', date: '', start_time: '', end_time: '',

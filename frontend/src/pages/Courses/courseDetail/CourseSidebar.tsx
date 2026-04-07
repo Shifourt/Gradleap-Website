@@ -54,131 +54,116 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-
-        {/* Sleek Video Preview Trigger */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden sticky top-24">
+        {/* Compact Header / Video Trigger */}
         <div
-          className="relative aspect-video group cursor-pointer bg-slate-100 dark:bg-slate-800 overflow-hidden"
-          // ✅ FIX: Opens the modal instead of a new tab
+          className="relative aspect-video group cursor-pointer bg-slate-100 overflow-hidden"
           onClick={() => course.video_preview_url && setIsVideoModalOpen(true)}
         >
-          <SmartImage src={course.thumbnail} alt={course.title} maxSizeKB={100} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-
+          <SmartImage src={course.thumbnail} alt={course.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
           {course.video_preview_url && (
-            <div className="absolute inset-0 bg-slate-900/30 flex items-center justify-center transition-all duration-300 group-hover:bg-slate-900/50">
-              <div className="bg-white/90 backdrop-blur-sm text-primary px-5 py-3 rounded-full font-black text-[10px] uppercase tracking-[0.2em] flex items-center gap-2 shadow-2xl transform transition-transform duration-300 group-hover:scale-110">
-                <Play size={14} fill="currentColor" /> Preview
+            <div className="absolute inset-0 bg-slate-900/20 group-hover:bg-slate-900/40 flex items-center justify-center transition-all">
+              <div className="w-12 h-12 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-primary shadow-xl transform group-hover:scale-110 transition-transform">
+                <Play size={20} fill="currentColor" className="ml-1" />
               </div>
             </div>
           )}
         </div>
 
-        <div className="p-6 lg:p-8">
-
-          {/* Live Batch Selector */}
-          {course.course_type === 'LIVE' && !isEnrolled && course.batches && course.batches.length > 0 && (
-            <div className="mb-6 p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 mb-2">
-                <Users size={12} className="text-primary" /> Select Batch
-              </label>
-              <select
-                className="w-full bg-transparent text-sm font-bold text-slate-900 dark:text-white outline-none cursor-pointer"
-                value={selectedBatch?.id || ''}
-                onChange={(e) => {
-                  if (setSelectedBatch) setSelectedBatch(course.batches?.find((b: any) => b.id.toString() === e.target.value));
-                }}
-              >
-                {course.batches.map((batch: any) => (
-                  <option key={batch.id} value={batch.id} className="dark:bg-slate-900">{batch.batch_name}</option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Clean Pricing */}
-          <div className="mb-8">
+        <div className="p-5">
+          {/* Pricing & Enrollment State */}
+          <div className="flex items-center justify-between mb-4">
             {isEnrolled ? (
-              <div className="flex items-center gap-2 text-emerald-500 bg-emerald-500/10 px-4 py-3 rounded-xl border border-emerald-500/20">
-                <CheckCircle2 size={20} /> <span className="text-sm font-black uppercase tracking-widest">Already Enrolled</span>
+              <div className="w-full flex items-center gap-2 text-emerald-600 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100">
+                <CheckCircle2 size={16} /> <span className="text-[10px] font-black uppercase tracking-wider">Already Enrolled</span>
               </div>
             ) : (
-              <div className="flex items-baseline gap-3">
-                <span className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
-                  ৳{Number(displayPrice || 0).toLocaleString()}
-                </span>
-                {isDiscounted && originalPrice && (
-                  <span className="text-lg text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>
-                )}
+              <div className="flex flex-col">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
+                    ৳{Number(displayPrice || 0).toLocaleString()}
+                  </span>
+                  {isDiscounted && originalPrice && (
+                    <span className="text-sm text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
-          {/* Installment Plan Selection */}
-          {canInstallment && !isEnrolled && (
-            <div className="mb-8 p-4 bg-primary/5 rounded-[1.5rem] border border-primary/20">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Payment Plan</span>
-                <div className="flex bg-white dark:bg-slate-800 p-1 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
-                  <button 
-                    onClick={() => setPaymentPlan('full')}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${paymentPlan === 'full' ? 'bg-primary text-white' : 'text-slate-400'}`}
+          {!isEnrolled && (
+            <div className="space-y-4">
+              {/* Split Batch Selector - Simple */}
+              {course.course_type === 'LIVE' && course.batches && course.batches.length > 0 && (
+                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+                  <Users size={14} className="text-slate-400" />
+                  <select
+                    className="flex-1 bg-transparent text-[11px] font-bold text-slate-700 dark:text-slate-300 outline-none cursor-pointer"
+                    value={selectedBatch?.id || ''}
+                    onChange={(e) => {
+                      if (setSelectedBatch) setSelectedBatch(course.batches?.find((b: any) => b.id.toString() === e.target.value));
+                    }}
                   >
-                    Full
-                  </button>
-                  <button 
-                    onClick={() => setPaymentPlan('installment')}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all ${paymentPlan === 'installment' ? 'bg-primary text-white' : 'text-slate-400'}`}
-                  >
-                    Installment
-                  </button>
+                    {course.batches.map((batch: any) => (
+                      <option key={batch.id} value={batch.id}>{batch.batch_name}</option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-
-              {paymentPlan === 'installment' ? (
-                <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-2xl font-black text-slate-900 dark:text-white">৳{installmentAmount.toLocaleString()}</span>
-                    <span className="text-[10px] font-bold text-slate-500">per month</span>
-                  </div>
-                  <p className="text-[9px] font-bold text-primary uppercase tracking-widest">
-                    {currentPlanSource.installment_count} Months Plan • ৳{parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()).toLocaleString()} Total
-                  </p>
-                </div>
-              ) : (
-                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
-                  Pay full amount today and get <span className="text-emerald-500">instant lifetime access</span> to all course materials.
-                </p>
               )}
+
+              {/* Installments - Compact */}
+              {canInstallment && (
+                <div className="p-3 bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-900/30">
+                  <div className="flex items-center justify-between gap-4 mb-2">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-blue-600">Payment Plan</span>
+                    <div className="flex bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                      <button onClick={() => setPaymentPlan('full')} className={`px-2 py-1 rounded-md text-[8px] font-black uppercase transition-all ${paymentPlan === 'full' ? 'bg-primary text-white' : 'text-slate-400'}`}>Full</button>
+                      <button onClick={() => setPaymentPlan('installment')} className={`px-2 py-1 rounded-md text-[8px] font-black uppercase transition-all ${paymentPlan === 'installment' ? 'bg-primary text-white' : 'text-slate-400'}`}>Part</button>
+                    </div>
+                  </div>
+                  {paymentPlan === 'installment' ? (
+                    <div className="text-center">
+                      <div className="text-lg font-black text-slate-900 dark:text-blue-100">৳{installmentAmount.toLocaleString()}<span className="text-[9px] font-bold text-slate-400 ml-1">/mo</span></div>
+                      <div className="text-[8px] font-bold text-blue-500 uppercase tracking-tighter mt-0.5">
+                        {currentPlanSource.installment_count} Mo • ৳{parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()).toLocaleString()} Total
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-[8px] text-slate-400 font-bold uppercase tracking-wider text-center leading-tight">Pay full for lifetime access</div>
+                  )}
+                </div>
+              )}
+
+              {/* Action Block */}
+              <div className="grid grid-cols-1 gap-2 pt-2">
+                <button
+                  onClick={handleEnrollNow} disabled={course.course_type === 'LIVE' && !selectedBatch}
+                  className="w-full bg-primary text-white py-4 font-black rounded-2xl uppercase tracking-widest text-[11px] shadow-lg shadow-primary/10 transition-transform active:scale-[0.98] disabled:opacity-50"
+                >
+                  Buy Now
+                </button>
+                <button
+                  onClick={handleAddToCart} disabled={course.course_type === 'LIVE' && !selectedBatch}
+                  className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 border
+                    ${isItemInCart ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"}`}
+                >
+                  {isItemInCart ? <><Check size={14} /> In Cart</> : <><ShoppingCart size={14} /> Add to Cart</>}
+                </button>
+              </div>
             </div>
           )}
 
-          {/* Action Buttons */}
-          {isEnrolled ? (
-            <button onClick={() => navigate('/dashboard')} className="w-full py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-2xl uppercase tracking-widest text-xs transition-transform active:scale-95 shadow-xl">
-              Go to Dashboard
+          {isEnrolled && (
+            <button onClick={() => navigate('/dashboard')} className="w-full py-4 mt-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-2xl uppercase tracking-widest text-[10px] transition-transform active:scale-95">
+              Access Course
             </button>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={handleEnrollNow} disabled={course.course_type === 'LIVE' && !selectedBatch}
-                className="w-full bg-primary text-white py-5 font-black rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-primary/20 transition-transform active:scale-95 disabled:opacity-50"
-              >
-                Enroll Now
-              </button>
-              <button
-                onClick={handleAddToCart} disabled={course.course_type === 'LIVE' && !selectedBatch}
-                className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 border-2
-                  ${isItemInCart ? "bg-emerald-500 border-emerald-500 text-white" : "bg-transparent border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white hover:border-primary disabled:opacity-50"}`}
-              >
-                {isItemInCart ? <><Check size={16} /> Added to Cart</> : <><ShoppingCart size={16} /> Add to Cart</>}
-              </button>
-            </div>
           )}
 
-          {/* Minimal Features List */}
-          <div className="mt-8 space-y-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-            <div className="flex items-center gap-3"><Clock size={16} className="text-primary" /> {course.course_type === 'LIVE' ? 'Interactive Live Sessions' : 'Full Lifetime Access'}</div>
-            <div className="flex items-center gap-3"><ShieldCheck size={16} className="text-primary" /> Completion Certificate</div>
+          {/* Icon Features - Micro */}
+          <div className="mt-6 flex items-center justify-around text-[9px] font-black text-slate-400 uppercase tracking-widest border-t border-slate-50 dark:border-slate-800/50 pt-4">
+            <div className="flex flex-col items-center gap-1.5"><Clock size={14} className="text-primary" /> <span>{course.course_type === 'LIVE' ? 'LIVE' : 'LIFETIME'}</span></div>
+            <div className="flex flex-col items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> <span>CERTIFIED</span></div>
+            <div className="flex flex-col items-center gap-1.5"><Users size={14} className="text-primary" /> <span>{course.course_type === 'LIVE' ? 'BATCH' : 'OPEN'}</span></div>
           </div>
         </div>
       </div>
