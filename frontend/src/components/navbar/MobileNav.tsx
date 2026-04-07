@@ -71,7 +71,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
             {/* Courses */}
             <MobileAccordion title="Courses" icon={GraduationCap}>
               <Link
-                to={ROUTES.COURSES}
+                to={ROUTES.SHOP}
                 onClick={closeAll}
                 className="
                   block pl-11 pr-4 py-2.5 text-sm
@@ -83,7 +83,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
               </Link>
 
               <Link
-                to={ROUTES.COURSES}
+                to={ROUTES.SHOP}
                 onClick={closeAll}
                 className="
                   block pl-11 pr-4 py-2.5 text-sm
@@ -94,6 +94,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
                 Recorded Sessions
               </Link>
             </MobileAccordion>
+
 
             {/* Services */}
             <MobileAccordion title="Services" icon={Briefcase}>
@@ -163,7 +164,7 @@ const MobileNav = ({ open, setOpen, isAuthenticated, user, onLogout }: Props) =>
 
             {/* E-Books */}
             <Link
-              to={ROUTES.EBOOKS}
+              to={ROUTES.SHOP + "?type=books"}
               onClick={closeAll}
               className="
                 block px-4 py-3 rounded-lg

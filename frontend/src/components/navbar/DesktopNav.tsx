@@ -1,7 +1,7 @@
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Sparkles } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 const ExploreMegaMenu = React.lazy(() => import('./ExploreMegaMenu'));
 const CourseMegaMenu = React.lazy(() => import('./CourseMegaMenu'));
@@ -15,6 +15,7 @@ interface DesktopNavProps {
 
 const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <nav className="hidden md:flex items-center gap-6 ml-6 lg:gap-8 lg:ml-8">
@@ -51,7 +52,7 @@ const DesktopNav: React.FC<DesktopNavProps> = ({ active, setActive }) => {
       </div>
 
       {/* 3. NAV LINKS */}
-      <SimpleNavLink to={ROUTES.EBOOKS} label="Books" active={location.pathname === ROUTES.EBOOKS} />
+      <SimpleNavLink to={ROUTES.EBOOKS} label="Books" active={location.pathname === ROUTES.SHOP && new URLSearchParams(location.search).get('type') === 'books'} />
 
       {/* 1. EXPLORE TRIGGER */}
       <div

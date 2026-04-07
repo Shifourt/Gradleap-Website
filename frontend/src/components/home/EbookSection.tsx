@@ -77,7 +77,7 @@ const EbookSection = () => {
             </m.div>
 
             <Link 
-              to={ROUTES.EBOOKS} 
+              to={ROUTES.SHOP} 
               className="group flex items-center gap-3 px-8 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all hover:border-primary hover:shadow-xl hover:shadow-primary/5"
             >
               Explore Full Library 

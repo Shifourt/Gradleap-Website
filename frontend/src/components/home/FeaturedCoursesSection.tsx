@@ -183,7 +183,7 @@ const FeaturedCoursesSection = () => {
         {/* --- Bottom CTA --- */}
         <div className="text-center mt-20 pt-10 border-t border-slate-200 dark:border-slate-800/50">
           <Link 
-            to={ROUTES.COURSES}
+            to={ROUTES.SHOP}
             className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 dark:hover:bg-white dark:hover:text-slate-900 transition-all shadow-xl shadow-primary/25 overflow-hidden"
           >
             <span className="relative z-10 flex items-center gap-2">

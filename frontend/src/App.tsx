@@ -29,6 +29,7 @@ const CoursesPage = lazy(() => import('../src/pages/Courses/Courses'));
 const CourseDetail = lazy(() => import('../src/pages/Courses/courseDetail/CourseDetail'));
 const Books = lazy(() => import('../src/pages/Books/books'));
 const BookDetail = lazy(() => import('../src/pages/Books/BookDetail'));
+const Shop = lazy(() => import('./pages/Main/Shop'));
 const Consultation = lazy(() => import('../src/pages/Services/Consultation'));
 const Profile = lazy(() => import('../src/pages/Dashboard/Profile'));
 const DashboardLayout = lazy(() => import('./pages/Dashboard/DashboardLayout'));
@@ -139,13 +140,11 @@ const App: React.FC = () => {
                     <Route path={ROUTES.VERIFYOTP} element={<VerifyOtp />} />
                     <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
                     <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
-                    <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-                    <Route path={ROUTES.CHECKOUT} element={<CheckoutPage />} />
-                    <Route path={ROUTES.CONSULTANCY} element={<Consultation />} />
-                    <Route path={ROUTES.CORPORATE_TRAINING} element={<CorporateTraining />} />
+                    <Route path={ROUTES.SHOP} element={<Shop />} />
+                    <Route path={ROUTES.COURSES} element={<Shop />} /> 
+                    <Route path={ROUTES.EBOOKS} element={<Shop />} />
                     <Route path="/courses/recorded/:slug" element={<CourseDetail />} />
                     <Route path="/courses/live/:slug" element={<CourseDetail />} />
-                    <Route path={ROUTES.EBOOKS} element={<Books />} />
                     <Route path={ROUTES.EbookDetail} element={<BookDetail />} />
                     <Route path={ROUTES.RESEARCH} element={<ResearchPage />} />
                     <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
