@@ -27,15 +27,12 @@ export const AdminLogin: React.FC = () => {
 
             // The login was successful, now check if role is allowed
             // We need to get the user from storage or context since it was just set
+            // Role check - Only allow Superadmins and Staff
             const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
-            const allowedRoles = ['SUPERADMIN', 'STAFF', 'INSTRUCTOR'];
+            const allowedRoles = ['SUPERADMIN', 'STAFF'];
 
-            if (savedUser.role && allowedRoles.includes(savedUser.role)) {
-                if (savedUser.role.toUpperCase() === 'INSTRUCTOR') {
-                    navigate('/courses', { replace: true });
-                } else {
-                    navigate('/', { replace: true });
-                }
+            if (savedUser.role && allowedRoles.includes(savedUser.role.toUpperCase())) {
+                navigate('/', { replace: true });
             } else {
                 setError('Access Denied. You do not have permission to access the control center.');
             }

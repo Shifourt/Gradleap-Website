@@ -55,7 +55,7 @@ const CourseCard = ({
           maxSizeKB={100}
           className={`w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110 ${isOwned ? 'opacity-85 grayscale-[0.2]' : ''}`}
         />
-        
+
         <div className="absolute top-4 left-4 z-20">
           <span className="px-3 py-1 text-[8px] font-black tracking-widest text-white bg-black/40 backdrop-blur-xl rounded-lg uppercase border border-white/10">
             {course.category?.name || "Learning"}
@@ -89,7 +89,7 @@ const CourseCard = ({
       <div className="flex flex-col flex-grow p-6">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-5 h-5 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-             <User size={10} className="text-slate-400" />
+            <User size={10} className="text-slate-400" />
           </div>
           <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 transition-colors">
             {course.instructor_name || "Academic Expert"}
@@ -115,8 +115,8 @@ const CourseCard = ({
       {/* 💰 Footer Area */}
       <div className="px-6 pb-6 relative z-20">
         <div className={`flex items-center justify-between p-2 rounded-2xl transition-all duration-500
-          ${isOwned 
-            ? "bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-500/20 shadow-sm" 
+          ${isOwned
+            ? "bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-500/20 shadow-sm"
             : "bg-slate-50/80 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800/50"}`}
         >
           <div className="pl-3">
@@ -139,14 +139,6 @@ const CourseCard = ({
                 </>
               )}
             </div>
-          </div>
-
-          <div className={`relative h-10 w-10 flex items-center justify-center rounded-xl transition-all duration-500 pointer-events-none shadow-sm
-            ${isOwned
-              ? "bg-emerald-500 text-white shadow-emerald-500/20"
-              : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 group-hover:bg-blue-600 group-hover:text-white"}`}
-          >
-             {isOwned ? <PlayCircle size={18} /> : <ArrowRight size={16} />}
           </div>
         </div>
       </div>

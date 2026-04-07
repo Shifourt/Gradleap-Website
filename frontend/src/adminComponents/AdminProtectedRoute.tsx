@@ -21,24 +21,12 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
         return <Navigate to="/login" replace />;
     }
 
-    // Redirect instructors from root to courses
-    // In React Router with basename='/admin', window.location.pathname might be '/admin' or '/admin/'
     const currentPath = window.location.pathname;
-    if (isInstructor && (currentPath === '/admin' || currentPath === '/admin/')) {
-        return <Navigate to="/courses" replace />;
-    }
-    
-    // Safety check for root if basename behavior varies
-    if (isInstructor && (currentPath === '/' || currentPath === '')) {
-        return <Navigate to="/courses" replace />;
-    }
 
-    // Role check - Get current user from context or storage
-    const savedUser = JSON.parse(localStorage.getItem('user') || '{}');
-    const roleString = (user.role || savedUser.role || '').toUpperCase();
-    const currentRole = roleString as 'SUPERADMIN' | 'STAFF' | 'INSTRUCTOR';
+    const currentRole = userRole;
 
-    const allowedRoles = ['SUPERADMIN', 'STAFF', 'INSTRUCTOR'];
+    // Role check - Only allow Superadmins and Staff in the Control Center
+    const allowedRoles = ['SUPERADMIN', 'STAFF'];
     if (!currentRole || !allowedRoles.includes(currentRole)) {
         return (
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50">
