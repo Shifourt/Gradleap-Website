@@ -30,36 +30,35 @@ export const CorporateHowItWorks = () => {
     ];
 
     return (
-        <section className="py-24 relative bg-slate-50 dark:bg-slate-900/50 overflow-hidden">
+        <section className="py-16 relative bg-white dark:bg-slate-950 overflow-hidden">
             <div className="container mx-auto px-6 lg:px-12 relative z-10">
-                <div className="flex flex-col items-center text-center mb-16 lg:mb-24">
-                    <span className="px-3 py-1 bg-primary/10 text-primary border border-primary/10 rounded-full text-[10px] font-black uppercase tracking-widest mb-4">The Process</span>
-                    <h2 className="text-4xl lg:text-6xl font-black text-slate-900 mb-6">How It <span className="text-primary">Works</span></h2>
-                    <p className="text-slate-500 max-w-2xl leading-relaxed text-lg">
-                        A structured methodological approach to ensure your team's transformation 
-                        is measurable, impactful, and sustainable.
+                <div className="mb-12">
+                    <h2 className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white mb-4">How It Works</h2>
+                    <p className="text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed text-base">
+                        A structured approach to ensure your team's transformation 
+                        is measurable and impactful.
                     </p>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {steps.map((step, idx) => (
                         <m.div
                             key={idx}
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 10 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: idx * 0.1 }}
-                            className={`p-10 rounded-[3rem] border-2 border-white shadow-2xl shadow-slate-200/50 flex flex-col group hover:bg-white transition-all duration-500 ${step.color}`}
+                            className={`p-6 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col bg-slate-50 dark:bg-slate-900/40 group hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300`}
                         >
-                            <span className="text-4xl font-black text-slate-200 group-hover:text-primary/20 transition-colors mb-12">
+                            <span className="text-2xl font-black text-primary/20 mb-4 group-hover:text-primary transition-colors">
                                 {step.num}
                             </span>
                             
-                            <h4 className="text-xl lg:text-2xl font-black text-slate-900 mb-4 leading-tight">
+                            <h4 className="text-lg font-black text-slate-900 dark:text-white mb-2 leading-tight">
                                 {step.title}
                             </h4>
                             
-                            <p className="text-sm text-slate-500 leading-relaxed group-hover:text-slate-600 transition-colors">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                                 {step.description}
                             </p>
                         </m.div>

@@ -42,78 +42,67 @@ export const CorporateTrainings = () => {
     };
 
     return (
-        <section className="py-24 relative bg-white overflow-hidden">
+        <section className="py-16 relative bg-white dark:bg-slate-950 overflow-hidden">
             <div className="container mx-auto px-6 lg:px-12">
-                <div className="flex flex-col items-center text-center mb-16 lg:mb-20">
-                    <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest mb-4">Domain Selection</span>
-                    <h2 className="text-4xl lg:text-6xl font-black text-slate-900 mb-6">Trainings we provide</h2>
-                    <p className="text-slate-500 max-w-2xl leading-relaxed text-lg">
+                <div className="mb-12">
+                    <h2 className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white mb-4">Trainings we provide</h2>
+                    <p className="text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed text-base">
                         Tailored training solutions to build competencies across every facet 
                         of your modern organization.
                     </p>
                 </div>
 
-                <div className="grid lg:grid-cols-12 gap-12 lg:gap-20">
+                <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
                     {/* Selectors Sidebar */}
-                    <div className="lg:col-span-4 space-y-3">
+                    <div className="lg:col-span-4 space-y-2">
                         {Object.entries(trainingData).map(([key, data]) => (
                             <button
                                 key={key}
                                 onClick={() => setActiveTab(key)}
-                                className={`w-full text-left p-6 rounded-[2rem] border-2 transition-all duration-300 group flex items-center justify-between ${
+                                className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-300 group flex items-center justify-between ${
                                     activeTab === key 
                                     ? 'border-primary bg-primary/5 text-primary' 
-                                    : 'border-transparent bg-slate-50 text-slate-400 hover:bg-slate-100'
+                                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                                 }`}
                             >
-                                <span className={`text-lg font-black tracking-tight ${activeTab === key ? 'text-slate-900' : ''}`}>
+                                <span className={`text-base font-black tracking-tight ${activeTab === key ? 'text-slate-900 dark:text-white' : ''}`}>
                                     {data.title.split(' & ')[0]}
                                 </span>
-                                <ArrowUpRight className={`w-5 h-5 transition-transform ${activeTab === key ? 'rotate-45' : 'opacity-0'}`} />
+                                <ArrowUpRight className={`w-4 h-4 transition-transform ${activeTab === key ? 'rotate-45' : 'opacity-0'}`} />
                             </button>
                         ))}
                     </div>
 
                     {/* Content Area */}
-                    <div className="lg:col-span-8 bg-slate-950 p-10 lg:p-14 rounded-[3rem] shadow-2xl shadow-slate-900/10">
+                    <div className="lg:col-span-8 bg-slate-50 dark:bg-slate-900/40 p-8 lg:p-10 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
                         <AnimatePresence mode="wait">
                             <m.div
                                 key={activeTab}
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -20 }}
-                                transition={{ duration: 0.4 }}
-                                className="space-y-8"
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -10 }}
+                                transition={{ duration: 0.3 }}
+                                className="space-y-6"
                             >
-                                <div className="space-y-4">
-                                    <h3 className="text-3xl lg:text-4xl font-black text-white leading-tight">
+                                <div className="space-y-2">
+                                    <h3 className="text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-tight">
                                         {trainingData[activeTab as keyof typeof trainingData].title}
                                     </h3>
-                                    <p className="text-slate-400 leading-relaxed text-lg">
+                                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed text-base">
                                         Empower your workforce with specific competencies in 
                                         {activeTab === 'technical' ? ' technical innovation.' : activeTab === 'leadership' ? ' strategic management.' : ' cultural excellence.'}
                                     </p>
                                 </div>
 
-                                <div className="grid md:grid-cols-2 gap-4">
+                                <div className="grid md:grid-cols-2 gap-3">
                                     {trainingData[activeTab as keyof typeof trainingData].items.map((item, idx) => (
-                                        <div key={idx} className="p-5 rounded-2xl bg-white/5 flex items-start gap-4 group hover:bg-white/10 transition-all border border-white/5">
-                                            <div className="w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center text-primary mt-0.5">
-                                                <CheckCircle2 size={16} />
+                                        <div key={idx} className="p-4 rounded-xl bg-white dark:bg-slate-800 flex items-start gap-3 border border-slate-100 dark:border-slate-700 shadow-sm">
+                                            <div className="w-5 h-5 rounded bg-primary/10 flex items-center justify-center text-primary mt-0.5">
+                                                <CheckCircle2 size={14} />
                                             </div>
-                                            <span className="text-white font-bold text-sm lg:text-base leading-tight">{item}</span>
+                                            <span className="text-slate-700 dark:text-slate-200 font-bold text-sm leading-tight">{item}</span>
                                         </div>
                                     ))}
-                                </div>
-
-                                <div className="pt-6 border-t border-white/5 flex items-center justify-between">
-                                    <div className="flex -space-x-3">
-                                        {[1,2,3,4].map(idx => (
-                                            <img key={idx} src={`https://i.pravatar.cc/100?u=${idx + activeTab}`} alt="" className="w-10 h-10 rounded-full border-4 border-slate-950" />
-                                        ))}
-                                        <div className="w-10 h-10 rounded-full bg-primary border-4 border-slate-950 flex items-center justify-center text-[10px] font-black text-white">12+</div>
-                                    </div>
-                                    <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Industry Expert Trainers</p>
                                 </div>
                             </m.div>
                         </AnimatePresence>

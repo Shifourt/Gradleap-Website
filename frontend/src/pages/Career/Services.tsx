@@ -15,90 +15,69 @@ const Services: React.FC = () => {
   }));
 
   return (
-    <div className="relative bg-white dark:bg-[#020617] transition-colors min-h-screen overflow-hidden pt-24 pb-40">
-      
-      {/* Background Accents - Matching your Detail Page */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-primary/5 blur-[140px] rounded-full" />
-        <div className="absolute bottom-0 left-0 w-[40%] h-[40%] bg-blue-500/5 blur-[140px] rounded-full" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div className="relative bg-white dark:bg-slate-950 transition-colors min-h-screen overflow-hidden pt-16 pb-24">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12">
         
         {/* HEADER SECTION */}
-        <header className="max-w-3xl mb-24">
+        <header className="max-w-3xl mb-12">
           <m.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full mb-8 border border-primary/20"
+            className="inline-flex items-center gap-2 px-3 py-1 bg-primary text-white rounded-lg mb-6 shadow-sm"
           >
-            <Layers size={14} className="text-primary" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">
-              Our Expertise
+            <span className="text-[10px] font-black uppercase tracking-widest leading-none">
+              Professional Services
             </span>
           </m.div>
           
           <m.h1 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-5xl lg:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-8"
+            className="text-4xl lg:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-6"
           >
             Solutions for the <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
-              Modern Career.
-            </span>
+            <span className="text-primary">Modern Career.</span>
           </m.h1>
           
           <m.p 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl"
+            className="text-base text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl"
           >
-            We combine strategic positioning with high-end design to help you 
-            stand out in the world's most competitive markets.
+            Strategic positioning and professional design to help you stand out in competitive markets.
           </m.p>
         </header>
 
         {/* SERVICES GRID */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, idx) => {
             
             return (
               <m.div
                 key={service.slug}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1 }}
               >
                 <Link 
                   to={`/services/${service.slug}`}
-                  className="group relative flex flex-col h-full p-8 lg:p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800/40 hover:border-primary/40 transition-all duration-500 overflow-hidden"
+                  className="group relative flex flex-col h-full p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl hover:bg-white dark:hover:bg-slate-800 hover:border-primary/50 transition-all duration-300 shadow-sm"
                 >
-                  {/* Decorative Gradient Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
                   <div className="relative z-10">
-
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white mb-3 tracking-tight">
                       {service.title}
                     </h3>
                     
-                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-8 line-clamp-3">
+                    <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-6 line-clamp-2">
                       {service.subtitle}
                     </p>
 
-                    <div className="mt-auto flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest group-hover:gap-4 transition-all">
-                      Explore Service 
-                      <ArrowRight size={16} />
+                    <div className="flex items-center gap-2 text-primary font-black text-[10px] uppercase tracking-widest">
+                      Details <ArrowRight size={14} />
                     </div>
-                  </div>
-
-                  {/* Ghost Numbering */}
-                  <div className="absolute -bottom-4 -right-2 text-[100px] font-black opacity-[0.03] dark:opacity-[0.05] pointer-events-none group-hover:opacity-[0.08] transition-opacity">
-                    {idx + 1}
                   </div>
                 </Link>
               </m.div>

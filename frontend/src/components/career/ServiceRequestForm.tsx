@@ -108,36 +108,36 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
 
   return (
     <m.form
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="space-y-8 w-full bg-slate-50 dark:bg-slate-900/20 rounded-3xl p-6 md:p-8 border-2 border-slate-100 dark:border-slate-800/50"
+      className="space-y-4 w-full bg-white dark:bg-slate-900 overflow-hidden"
     >
       {apiError && (
         <m.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-start gap-3"
+          className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 text-red-600 dark:text-red-400 rounded-xl flex items-start gap-2"
         >
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <p className="text-xs font-bold uppercase tracking-wider">{apiError}</p>
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <p className="text-[10px] font-black uppercase tracking-wider">{apiError}</p>
         </m.div>
       )}
 
       {/* 1. SERVICE SELECTION */}
       <div className="relative group">
-        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">
-          Select Service
+        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1.5 block">
+          Service
         </label>
         <div className="relative">
-          <div className="absolute left-6 top-1/2 -translate-y-1/2 text-primary pointer-events-none">
-            <Briefcase size={18} />
+          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary pointer-events-none">
+            <Briefcase size={14} />
           </div>
           <select
             name="serviceType"
             value={formData.serviceType}
             onChange={handleChange}
-            className="w-full pl-16 pr-12 py-5 rounded-[2rem] bg-white dark:bg-slate-800/50 border-2 border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all appearance-none cursor-pointer text-slate-900 dark:text-white font-bold text-sm"
+            className="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all appearance-none cursor-pointer text-slate-900 dark:text-white font-bold text-xs"
           >
             {SERVICE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value} className="dark:bg-slate-900">
@@ -145,24 +145,19 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
               </option>
             ))}
           </select>
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-            <m.div animate={{ y: [0, 2, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-              <ArrowRight size={16} className="rotate-90" />
-            </m.div>
-          </div>
         </div>
       </div>
 
       {/* 2. USER DETAILS GRID */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-4">
         {/* Full Name */}
         <div className="relative">
-          <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">
+          <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1.5 block">
             Full Name
           </label>
           <div className="relative group">
-            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
-              <User size={18} />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
+              <User size={14} />
             </div>
             <input
               required
@@ -170,20 +165,20 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
               name="fullName"
               value={formData.fullName}
               onChange={handleChange}
-              placeholder="Enter your name"
-              className="w-full pl-16 pr-6 py-5 rounded-[2rem] bg-white dark:bg-slate-800/50 border-2 border-slate-100 dark:border-slate-800 focus:border-primary focus:bg-white dark:focus:bg-slate-800 outline-none transition-all text-sm font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
+              placeholder="Name"
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all text-xs font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
             />
           </div>
         </div>
 
         {/* Email Address */}
         <div className="relative">
-          <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">
-            Email Address
+          <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1.5 block">
+            Email
           </label>
           <div className="relative group">
-            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
-              <Mail size={18} />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
+              <Mail size={14} />
             </div>
             <input
               required
@@ -191,21 +186,21 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="name@email.com"
-              className="w-full pl-16 pr-6 py-5 rounded-[2rem] bg-white dark:bg-slate-800/50 border-2 border-slate-100 dark:border-slate-800 focus:border-primary focus:bg-white dark:focus:bg-slate-800 outline-none transition-all text-sm font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
+              placeholder="Email"
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all text-xs font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
             />
           </div>
         </div>
       </div>
 
-      {/* 3. PHONE FIELD (New Addition) */}
+      {/* 3. PHONE FIELD */}
       <div className="relative">
-        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">
-          WhatsApp / Phone Number
+        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1.5 block">
+          Phone Number
         </label>
         <div className="relative group">
-          <div className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
-            <Phone size={18} />
+          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">
+            <Phone size={14} />
           </div>
           <input
             required
@@ -214,57 +209,52 @@ const ServiceRequestForm: React.FC<Props> = ({ serviceType: initialServiceType }
             value={formData.phone}
             onChange={handleChange}
             placeholder="+880 1XXX XXXXXX"
-            className="w-full pl-16 pr-6 py-5 rounded-[2rem] bg-white dark:bg-slate-800/50 border-2 border-slate-100 dark:border-slate-800 focus:border-primary focus:bg-white dark:focus:bg-slate-800 outline-none transition-all text-sm font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all text-xs font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600"
           />
         </div>
       </div>
 
       {/* 4. MESSAGE AREA */}
       <div className="relative">
-        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-5 mb-3 block">
-          Specific Requirements
+        <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-2 mb-1.5 block">
+          Requirements
         </label>
         <div className="relative group">
-          <div className="absolute left-6 top-7 text-slate-400 group-focus-within:text-primary transition-colors">
-            <MessageSquare size={18} />
+          <div className="absolute left-4 top-3 text-slate-400 group-focus-within:text-primary transition-colors">
+            <MessageSquare size={14} />
           </div>
           <textarea
             name="message"
-            rows={5}
+            rows={3}
             value={formData.message}
             onChange={handleChange}
-            placeholder="Tell us about your goals or specific deadlines..."
-            className="w-full pl-16 pr-6 py-6 rounded-[2.5rem] bg-white dark:bg-slate-800/50 border-2 border-slate-100 dark:border-slate-800 focus:border-primary focus:bg-white dark:focus:bg-slate-800 outline-none transition-all text-sm font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 resize-none"
+            placeholder="Goal, deadline, etc..."
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 focus:border-primary outline-none transition-all text-xs font-bold dark:text-white placeholder:text-slate-300 dark:placeholder:text-slate-600 resize-none"
           />
         </div>
       </div>
 
       {/* 5. SUBMIT BUTTON */}
       <m.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
         disabled={isSubmitting}
         type="submit"
-        className="group relative w-full py-6 bg-primary text-white font-black text-[11px] uppercase tracking-[0.3em] rounded-[2.5rem] transition-all shadow-xl shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+        className="relative w-full py-4 bg-primary text-white font-black text-[10px] uppercase tracking-widest rounded-xl transition-all shadow-md shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <span className="relative z-10 flex items-center justify-center gap-3">
+        <span className="relative z-10 flex items-center justify-center gap-2">
           {isSubmitting ? (
             <m.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, ease: "linear", duration: 1 }}>
-              <Sparkles size={18} />
+              <Sparkles size={14} />
             </m.div>
           ) : (
-            <>Initialize Request <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
+            <>Initialize Request <ArrowRight size={14} /></>
           )}
         </span>
-        <m.div
-          className="absolute inset-0 bg-gradient-to-r from-primary via-blue-400 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-          animate={{ x: ['-100%', '100%'] }}
-          transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
-        />
       </m.button>
 
-      <p className="text-[9px] font-bold text-slate-400 text-center uppercase tracking-widest px-10">
-        By submitting, you agree to our terms. Our consultants will reach out via the provided phone or email.
+      <p className="text-[8px] font-bold text-slate-400 text-center uppercase tracking-widest leading-relaxed">
+        Our consultants will reach out shortly.
       </p>
     </m.form>
   );
