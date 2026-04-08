@@ -8,6 +8,7 @@ class CourseCategory(models.Model):
 
     class Meta:
         verbose_name_plural = "Course Categories"
+        ordering = ['id']
         
     def __str__(self):
         return self.name
@@ -51,6 +52,9 @@ class Course(models.Model):
         if self.is_discounted and self.discounted_price:
             return self.discounted_price
         return self.price
+
+    class Meta:
+        ordering = ['-created_at']
 
     def is_discounted_display(self):
         return self.is_discounted

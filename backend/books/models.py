@@ -6,6 +6,7 @@ class BookCategory(models.Model):
 
     class Meta:
         verbose_name_plural = "Book Categories"
+        ordering = ['id']
         
     def __str__(self):
         return self.name
@@ -54,6 +55,9 @@ class Book(models.Model):
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        ordering = ['-created_at']
 
     @property
     def final_price(self):
