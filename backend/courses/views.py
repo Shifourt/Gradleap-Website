@@ -8,10 +8,13 @@ from django.http import HttpResponse
 from django.template.loader import get_template
 from xhtml2pdf import pisa
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
+from django.core.cache import cache
 from orders.models import Enrollment
 
 class StandardResultsSetPagination(PageNumberPagination):
-    page_size = 10
+    page_size = 12
     page_size_query_param = 'page_size'
     max_page_size = 100
 
@@ -19,14 +22,21 @@ class CourseCategoryListView(generics.ListAPIView):
     queryset = CourseCategory.objects.all()
     serializer_class = CourseCategorySerializer
     permission_classes = [AllowAny]
-    # Assuming frontend expects a straight list without pagination
     pagination_class = None
+
+    @method_decorator(cache_page(60 * 60 * 24)) # Cache categories for 24 hours
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
 
 class CourseListView(generics.ListAPIView):
     queryset = Course.objects.filter(is_active=True).select_related('category').prefetch_related('instructors')
     serializer_class = CourseSerializer
     permission_classes = [AllowAny]
     pagination_class = StandardResultsSetPagination
+
+    @method_decorator(cache_page(60 * 60)) # Cache course list for 1 hour
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
 
 from rest_framework.permissions import AllowAny, IsAuthenticated
 

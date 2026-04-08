@@ -11,6 +11,8 @@ from .serializers import (
     UserSerializer, ProfileUpdateSerializer
 )
 from django.conf import settings
+from django_q.tasks import async_task
+from .tasks import send_otp_email
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -51,21 +53,8 @@ class RegisterView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
             
-            # Send Professional HTML Email
-            from django.core.mail import EmailMultiAlternatives
-            from django.template.loader import render_to_string
-            from django.utils.html import strip_tags
-
-            subject = 'Verify Your GradLeap Account'
-            html_content = render_to_string('emails/otp.html', {'otp': code})
-            text_content = strip_tags(html_content)
-            
-            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
-            email_msg.attach_alternative(html_content, "text/html")
-            try:
-                email_msg.send(fail_silently=True)
-            except Exception as e:
-                print(f"Failed to send email: {str(e)}")
+            # Offload Email to Background Task
+            async_task(send_otp_email, email, code)
             
             print(f"--- OTP for {username} is: {code} ---")
             
@@ -133,21 +122,8 @@ class ResendOTPView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
 
-            # Send Professional HTML Email
-            from django.core.mail import EmailMultiAlternatives
-            from django.template.loader import render_to_string
-            from django.utils.html import strip_tags
-
-            subject = 'Verify Your GradLeap Account (Resent)'
-            html_content = render_to_string('emails/otp.html', {'otp': code})
-            text_content = strip_tags(html_content)
-            
-            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
-            email_msg.attach_alternative(html_content, "text/html")
-            try:
-                email_msg.send(fail_silently=True)
-            except Exception as e:
-                print(f"Failed to send email: {str(e)}")
+            # Offload Email to Background Task
+            async_task(send_otp_email, user.email, code, is_resend=True)
 
             print(f"--- Resent OTP for {user.username} is: {code} ---")
             return Response({"detail": "OTP resent successfully."}, status=status.HTTP_200_OK)
@@ -176,21 +152,8 @@ class LoginView(APIView):
                     otp_record, _ = OTPRecord.objects.get_or_create(user=user_obj)
                     code = otp_record.generate_otp()
 
-                    # Send Professional HTML Email
-                    from django.core.mail import EmailMultiAlternatives
-                    from django.template.loader import render_to_string
-                    from django.utils.html import strip_tags
-
-                    subject = 'Action Required: Verify Your GradLeap Account'
-                    html_content = render_to_string('emails/otp.html', {'otp': code})
-                    text_content = strip_tags(html_content)
-                    
-                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user_obj.email])
-                    email_msg.attach_alternative(html_content, "text/html")
-                    try:
-                        email_msg.send(fail_silently=True)
-                    except Exception as e:
-                        print(f"Failed to send email: {str(e)}")
+                    # Offload Email to Background Task
+                    async_task(send_otp_email, user_obj.email, code, is_resend=True)
 
                     print(f"--- Login attempt: Account unverified. Sent new OTP for {user_obj.username}: {code} ---")
                     
@@ -254,22 +217,8 @@ class ForgotPasswordView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
 
-            # Send Professional HTML Email
-            from django.core.mail import EmailMultiAlternatives
-            from django.template.loader import render_to_string
-            from django.utils.html import strip_tags
-
-            subject = 'Password Reset Code'
-            # (Reuse OTP template or create a specific one if needed)
-            html_content = render_to_string('emails/otp.html', {'otp': code})
-            text_content = strip_tags(html_content)
-            
-            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
-            email_msg.attach_alternative(html_content, "text/html")
-            try:
-                email_msg.send(fail_silently=True)
-            except Exception as e:
-                print(f"Failed to send email: {str(e)}")
+            # Offload Email to Background Task
+            async_task(send_otp_email, user.email, code, is_password_reset=True)
 
             print(f"--- Password Reset OTP for {user.username} is: {code} ---")
             return Response({"detail": "Password reset OTP sent successfully."}, status=status.HTTP_200_OK)

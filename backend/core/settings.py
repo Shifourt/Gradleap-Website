@@ -57,12 +57,15 @@ INSTALLED_APPS = [
     'django_summernote',
     'support',
     'admin_api',
+    'django_q',
 ]
 
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'compression_middleware.middleware.CompressionMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -143,6 +146,21 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+# ⚡️ PHASE 3: PRODUCTION STORAGE HARDENING
+# WhiteNoise serves static files directly from Django with extreme efficiency
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+# 🚀 SCALE-READY S3 LOGIC (Keep commented until you get a bucket)
+# if not DEBUG and os.getenv('AWS_ACCESS_KEY_ID'):
+#     STORAGES["default"]["BACKEND"] = "storages.backends.s3boto3.S3Boto3Storage"
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -200,3 +218,23 @@ REST_FRAMEWORK = {
     ],
 }
 
+# Caching Configuration (Redis)
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1'),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        }
+    }
+}
+
+# Documentation for background tasks: https://django-q2.readthedocs.io/
+Q_CLUSTER = {
+    'name': 'GradLeapQueue',
+    'workers': 4,
+    'recycle': 500,
+    'timeout': 60,
+    'retry': 120,
+    'redis': os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0'),
+}
