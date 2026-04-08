@@ -54,9 +54,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           }
         } catch {
           handleLogoutCleanup();
+        } finally {
+          setLoading(false);
         }
+      } else {
+        setLoading(false);
       }
-      setLoading(false);
     };
     validateToken();
   }, []);
@@ -116,10 +119,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const confirmPasswordReset = async (username: string, otp: string, newPassword: string) => {
-    await api.post('/password-reset/confirm/', { 
-        username, 
-        otp, 
-        new_password: newPassword 
+    await api.post('/password-reset/confirm/', {
+      username,
+      otp,
+      new_password: newPassword
     });
   };
 
@@ -141,9 +144,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
 
   const changePassword = async (oldPassword: string, newPassword: string) => {
-    await api.post('/change-password/', { 
-        old_password: oldPassword, 
-        new_password: newPassword 
+    await api.post('/change-password/', {
+      old_password: oldPassword,
+      new_password: newPassword
     });
   };
 
