@@ -157,6 +157,10 @@ STORAGES = {
     },
 }
 
+# 🛡️ PRODUCTION STABILITY FIX
+# Don't crash if a minor static file (like a .map file) is missing
+WHITENOISE_MANIFEST_STRICT = False
+
 # 🚀 SCALE-READY S3 LOGIC (Keep commented until you get a bucket)
 # if not DEBUG and os.getenv('AWS_ACCESS_KEY_ID'):
 #     STORAGES["default"]["BACKEND"] = "storages.backends.s3boto3.S3Boto3Storage"
