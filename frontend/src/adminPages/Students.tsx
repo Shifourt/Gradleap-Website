@@ -25,8 +25,11 @@ const mockStudents: Student[] = [
 import { useAdminTable } from '../hooks/useAdminTable';
 
 export const Students = () => {
+  const { showNotification } = useNotification();
   const [statusFilter, setStatusFilter] = useState('All Status');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
+
   const {
     items: students,
     loading,
@@ -41,7 +44,8 @@ export const Students = () => {
     handleEdit,
     handleDeleteClick,
     handleFormSubmit: baseSubmit,
-    handleDeleteConfirm
+    handleDeleteConfirm,
+    setItems: setStudents
   } = useAdminTable<Student>({
     fetchItems: getAdminStudents,
     createItem: createAdminStudent,
@@ -59,6 +63,19 @@ export const Students = () => {
     await baseSubmit(studentData);
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Delete ${selectedIds.size} students? This is permanent.`)) return;
+    try {
+      await Promise.all(Array.from(selectedIds).map(id => deleteAdminStudent(id as string)));
+      setStudents(prev => prev.filter(s => !selectedIds.has(s.id)));
+      setSelectedIds(new Set());
+      showNotification(`${selectedIds.size} students removed`, "success");
+    } catch (e) {
+      showNotification("Bulk delete failed", "error");
+    }
+  };
+
   const filteredStudents = students.filter(s => {
     const matchesStatus = statusFilter === 'All Status' || s.status === statusFilter;
     const search = searchTerm.toLowerCase();
@@ -71,12 +88,19 @@ export const Students = () => {
   return (
     <ManagementLayout
       title="Students"
-      description="Manage your student community and their learning progress."
+      description="Manage your student community and progress."
       addButtonText="Invite Student"
       onAdd={handleAdd}
       searchPlaceholder="Search by name or email..."
       onSearch={setSearchTerm}
       searchValue={searchTerm}
+      bulkActions={selectedIds.size > 0 ? (
+        <>
+          <span className="text-[10px] font-black uppercase text-blue-400">{selectedIds.size} Selected</span>
+          <div className="h-4 w-px bg-white/10" />
+          <button onClick={handleBulkDelete} className="text-[10px] font-black uppercase text-rose-400 hover:text-rose-300">Delete All</button>
+        </>
+      ) : null}
       filters={
         <select
           className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all"
@@ -90,17 +114,20 @@ export const Students = () => {
       }
     >
       <DataTable
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onRowClick={handleEdit}
         columns={[
           {
             header: 'Student',
             accessor: (item) => (
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-xs ring-2 ring-white shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-[10px] ring-2 ring-white shadow-sm">
                   {item.name.split(' ').map(n => n[0]).join('')}
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-semibold text-slate-900">{item.name}</span>
-                  <span className="text-xs text-slate-400 mt-0.5">{item.email}</span>
+                  <span className="font-bold text-slate-900">{item.name}</span>
+                  <span className="text-[10px] text-slate-400">{item.email}</span>
                 </div>
               </div>
             )
@@ -108,8 +135,8 @@ export const Students = () => {
           {
             header: 'Joined',
             accessor: (item) => (
-              <div className="flex items-center gap-2 text-slate-500">
-                <Calendar className="w-4 h-4" />
+              <div className="flex items-center gap-2 text-slate-500 text-xs">
+                <Calendar className="w-3.5 h-3.5" />
                 <span>{item.joined}</span>
               </div>
             )
@@ -117,17 +144,16 @@ export const Students = () => {
           {
             header: 'Courses',
             accessor: (item) => (
-              <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-blue-500" />
-                <span className="font-medium">{item.courses} Enrolled</span>
+              <div className="flex items-center gap-2 text-xs">
+                <Award className="w-3.5 h-3.5 text-blue-500" />
+                <span className="font-bold">{item.courses} Items</span>
               </div>
             )
           },
           {
             header: 'Status',
             accessor: (item) => (
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'
-                }`}>
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
                 {item.status}
               </span>
             )
@@ -137,13 +163,7 @@ export const Students = () => {
             accessor: (item) => (
               <div className="flex items-center gap-1 justify-end">
                 <button
-                  onClick={() => handleEdit(item as Student)}
-                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                >
-                  <Edit className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDeleteClick(item as Student)}
+                  onClick={(e) => { e.stopPropagation(); handleDeleteClick(item as Student); }}
                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -159,6 +179,7 @@ export const Students = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={selectedStudent ? "Edit Student" : "Invite New Student"}
+        mode="drawer"
       >
         <UserForm
           initialData={selectedStudent ? {
@@ -176,7 +197,7 @@ export const Students = () => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
         title="Delete Student"
-        description={`Are you sure you want to delete "${selectedStudent?.name}"? Action cannot be undone.`}
+        description={`Permanently delete student "${selectedStudent?.name}"?`}
         isDeleting={isDeleting}
       />
     </ManagementLayout>

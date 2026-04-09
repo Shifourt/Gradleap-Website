@@ -12,19 +12,57 @@ interface DataTableProps<T> {
   data: T[];
   onRowClick?: (item: T) => void;
   className?: string;
+  // Selection Props
+  selectedIds?: Set<string | number>;
+  onSelectionChange?: (ids: Set<string | number>) => void;
 }
 
 export function DataTable<T extends { id: string | number }>({
   columns,
   data,
   onRowClick,
-  className
+  className,
+  selectedIds,
+  onSelectionChange
 }: DataTableProps<T>) {
+  const isAllSelected = data.length > 0 && selectedIds?.size === data.length;
+  
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!onSelectionChange) return;
+    if (e.target.checked) {
+      onSelectionChange(new Set(data.map(item => item.id)));
+    } else {
+      onSelectionChange(new Set());
+    }
+  };
+
+  const handleSelectItem = (e: React.MouseEvent, id: string | number) => {
+    e.stopPropagation();
+    if (!onSelectionChange || !selectedIds) return;
+    const newSelection = new Set(selectedIds);
+    if (newSelection.has(id)) {
+      newSelection.delete(id);
+    } else {
+      newSelection.add(id);
+    }
+    onSelectionChange(newSelection);
+  };
+
   return (
     <div className={cn("overflow-x-auto rounded-xl border border-slate-100 bg-white no-scrollbar md:custom-scrollbar shadow-sm", className)}>
       <table className="w-full text-left border-collapse min-w-max md:min-w-full">
         <thead className="bg-slate-50 border-b border-slate-100">
           <tr>
+            {onSelectionChange && (
+              <th className="px-4 py-4 w-10">
+                <input 
+                  type="checkbox" 
+                  checked={isAllSelected}
+                  onChange={handleSelectAll}
+                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
+                />
+              </th>
+            )}
             {columns.map((col, idx) => (
               <th
                 key={idx}
@@ -45,9 +83,21 @@ export function DataTable<T extends { id: string | number }>({
               onClick={() => onRowClick?.(item)}
               className={cn(
                 "hover:bg-blue-50/30 transition-all duration-200",
-                onRowClick && "cursor-pointer active:bg-blue-50"
+                onRowClick && "cursor-pointer active:bg-blue-50",
+                selectedIds?.has(item.id) && "bg-blue-50/50"
               )}
             >
+              {onSelectionChange && (
+                <td className="px-4 py-4 w-10">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedIds?.has(item.id)}
+                    onClick={(e) => handleSelectItem(e, item.id)}
+                    onChange={() => {}} // Controlled by onClick to prevent propagation issues
+                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
+                  />
+                </td>
+              )}
               {columns.map((col, idx) => (
                 <td
                   key={idx}

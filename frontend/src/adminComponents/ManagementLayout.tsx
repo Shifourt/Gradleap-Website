@@ -12,6 +12,7 @@ interface ManagementLayoutProps {
   onSearch?: (term: string) => void;
   searchValue?: string;
   filters?: React.ReactNode;
+  bulkActions?: React.ReactNode;
 }
 
 export const ManagementLayout = ({
@@ -23,7 +24,8 @@ export const ManagementLayout = ({
   searchPlaceholder = 'Search...',
   onSearch,
   searchValue,
-  filters
+  filters,
+  bulkActions
 }: ManagementLayoutProps) => {
   return (
     <div className="space-y-4">
@@ -43,22 +45,33 @@ export const ManagementLayout = ({
         )}
       </div>
 
-      <div className="bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 items-center">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-          <input 
-            type="text" 
-            placeholder={searchPlaceholder} 
-            value={searchValue}
-            onChange={(e) => onSearch?.(e.target.value)}
-            className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border-none rounded-lg text-xs focus:ring-1 focus:ring-blue-500/20 transition-all font-medium"
-          />
-        </div>
-        {filters && (
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            {filters}
+      <div className="flex flex-col gap-3">
+        {/* Bulk Action Bar */}
+        {bulkActions && (
+          <div className="flex items-center gap-3 px-4 py-2 bg-slate-900 rounded-lg text-white shadow-lg shadow-black/10 animate-in slide-in-from-top-2">
+            <div className="flex-1 flex items-center gap-4">
+              {bulkActions}
+            </div>
           </div>
         )}
+
+        <div className="bg-white p-2 text-xs rounded-xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 items-center">
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <input 
+              type="text" 
+              placeholder={searchPlaceholder} 
+              value={searchValue}
+              onChange={(e) => onSearch?.(e.target.value)}
+              className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border-none rounded-lg text-xs focus:ring-1 focus:ring-blue-500/20 transition-all font-medium"
+            />
+          </div>
+          {filters && (
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              {filters}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">

@@ -28,6 +28,9 @@ export const Enrollments = () => {
   const [itemTypeFilter, setItemTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Selection State for Bulk Actions
+  const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
 
   const fetchEnrollments = async () => {
     try {
@@ -58,6 +61,23 @@ export const Enrollments = () => {
   const handleDeleteClick = (enrollment: Enrollment) => {
     setSelectedEnrollment(enrollment);
     setDeleteModalOpen(true);
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Are you sure you want to delete ${selectedIds.size} enrollments?`)) return;
+    
+    setIsDeleting(true);
+    try {
+      await Promise.all(Array.from(selectedIds).map(id => deleteAdminEnrollment(id as string)));
+      setEnrollments(prev => prev.filter(e => !selectedIds.has(e.id)));
+      setSelectedIds(new Set());
+      showNotification(`${selectedIds.size} enrollments deleted`, "success");
+    } catch (error) {
+      showNotification("Failed to complete bulk deletion", "error");
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -97,6 +117,23 @@ export const Enrollments = () => {
     }
   };
 
+  const filteredEnrollments = enrollments.filter(e => {
+    const search = searchTerm.toLowerCase();
+    const matchesSearch = searchTerm === '' || 
+      e.student_name.toLowerCase().includes(search) ||
+      e.student_email.toLowerCase().includes(search) ||
+      (e.course_name || '').toLowerCase().includes(search) ||
+      (e.batch_name || '').toLowerCase().includes(search) ||
+      (e.book_name || '').toLowerCase().includes(search);
+
+    const matchesType = itemTypeFilter === 'ALL' ||
+      (itemTypeFilter === 'COURSE' && e.course) ||
+      (itemTypeFilter === 'BATCH' && e.batch) ||
+      (itemTypeFilter === 'BOOK' && e.book);
+    const matchesStatus = statusFilter === 'ALL' || e.status === statusFilter;
+    return matchesSearch && matchesType && matchesStatus;
+  });
+
   return (
     <ManagementLayout
       title="Enrollments"
@@ -106,6 +143,19 @@ export const Enrollments = () => {
       searchPlaceholder="Search by student or course..."
       onSearch={setSearchTerm}
       searchValue={searchTerm}
+      bulkActions={selectedIds.size > 0 ? (
+        <>
+          <span className="text-[10px] font-black uppercase text-blue-400">{selectedIds.size} Selected</span>
+          <div className="h-4 w-px bg-white/10" />
+          <button 
+            onClick={handleBulkDelete}
+            className="flex items-center gap-1.5 text-[10px] font-black uppercase text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-white/5 transition-colors"
+          >
+            <Trash2 size={12}/>
+            Delete All
+          </button>
+        </>
+      ) : null}
       filters={
         <>
           <select
@@ -131,6 +181,9 @@ export const Enrollments = () => {
       }
     >
       <DataTable
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onRowClick={handleEdit}
         columns={[
           {
             header: 'Student',
@@ -197,7 +250,8 @@ export const Enrollments = () => {
             header: 'Certificate',
             accessor: (item) => (
               <button
-                onClick={async () => {
+                onClick={async (e) => {
+                  e.stopPropagation();
                   try {
                     const newStatus = !item.is_eligible_for_certificate;
                     await updateAdminEnrollment(item.id, { is_eligible_for_certificate: newStatus } as any);
@@ -221,7 +275,8 @@ export const Enrollments = () => {
             header: 'Restriction',
             accessor: (item) => (
               <button
-                onClick={async () => {
+                onClick={async (e) => {
+                  e.stopPropagation();
                   try {
                     const res = await toggleAdminEnrollmentRestriction(item.id);
                     setEnrollments(prev => prev.map(e => e.id === item.id ? { 
@@ -259,13 +314,10 @@ export const Enrollments = () => {
             accessor: (item) => (
               <div className="flex items-center gap-1 justify-end">
                 <button
-                  onClick={() => handleEdit(item as Enrollment)}
-                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                >
-                  <Edit className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDeleteClick(item as Enrollment)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(item as Enrollment);
+                  }}
                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -275,27 +327,13 @@ export const Enrollments = () => {
             className: 'text-right'
           }
         ]}
-        data={loading ? [] : enrollments.filter(e => {
-          const search = searchTerm.toLowerCase();
-          const matchesSearch = searchTerm === '' || 
-            e.student_name.toLowerCase().includes(search) ||
-            e.student_email.toLowerCase().includes(search) ||
-            (e.course_name || '').toLowerCase().includes(search) ||
-            (e.batch_name || '').toLowerCase().includes(search) ||
-            (e.book_name || '').toLowerCase().includes(search);
-
-          const matchesType = itemTypeFilter === 'ALL' ||
-            (itemTypeFilter === 'COURSE' && e.course) ||
-            (itemTypeFilter === 'BATCH' && e.batch) ||
-            (itemTypeFilter === 'BOOK' && e.book);
-          const matchesStatus = statusFilter === 'ALL' || e.status === statusFilter;
-          return matchesSearch && matchesType && matchesStatus;
-        })}
+        data={loading ? [] : filteredEnrollments}
       />
       <AdminModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={selectedEnrollment ? "Edit Enrollment" : "Add New Enrollment"}
+        mode="drawer"
       >
         <EnrollmentForm
           initialData={selectedEnrollment || undefined}

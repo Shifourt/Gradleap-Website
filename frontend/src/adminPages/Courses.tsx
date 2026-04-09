@@ -36,6 +36,9 @@ export const Courses = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Selection State
+  const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
 
   const fetchCourses = async () => {
     setLoading(true);
@@ -57,6 +60,19 @@ export const Courses = () => {
   const handleDeleteClick = (course: Course) => {
     setSelectedCourse(course);
     setDeleteModalOpen(true);
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Delete ${selectedIds.size} courses?`)) return;
+    try {
+      await Promise.all(Array.from(selectedIds).map(id => deleteAdminCourse(id as string)));
+      setCourses(prev => prev.filter(c => !selectedIds.has(c.id)));
+      setSelectedIds(new Set());
+      showNotification(`${selectedIds.size} courses removed`, "success");
+    } catch (e) {
+      showNotification("Bulk delete failed", "error");
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -84,9 +100,16 @@ export const Courses = () => {
         setSelectedCourse(null);
         setIsModalOpen(true);
       }}
-      searchPlaceholder="Search courses by title or instructor..."
+      searchPlaceholder="Search courses..."
       onSearch={setSearchTerm}
       searchValue={searchTerm}
+      bulkActions={selectedIds.size > 0 ? (
+        <>
+          <span className="text-[10px] font-black uppercase text-blue-400">{selectedIds.size} Selected</span>
+          <div className="h-4 w-px bg-white/10" />
+          <button onClick={handleBulkDelete} className="text-[10px] font-black uppercase text-rose-400 hover:text-rose-300">Delete All</button>
+        </>
+      ) : null}
       filters={
         <>
           <select
@@ -97,16 +120,6 @@ export const Courses = () => {
             <option value="ALL">All Types</option>
             <option value="RECORDED">Recorded</option>
             <option value="LIVE">Live</option>
-          </select>
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="Web Development">Web Development</option>
-            <option value="Data Science">Data Science</option>
-            <option value="Design">Design</option>
           </select>
           <select
             value={statusFilter}
@@ -121,17 +134,23 @@ export const Courses = () => {
       }
     >
       <DataTable
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onRowClick={(item) => {
+          setSelectedCourse(item as Course);
+          setIsModalOpen(true);
+        }}
         columns={[
           {
             header: 'Course',
             accessor: (item: Course) => (
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                  <BookOpen className="w-5 h-5" />
+                <div className="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-blue-600">
+                  <BookOpen className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-semibold text-slate-900">{item.title}</span>
-                  <span className="text-xs text-slate-400 mt-0.5">{item.category_name || item.category}</span>
+                  <span className="font-bold text-slate-900">{item.title}</span>
+                  <span className="text-[10px] text-slate-400">{item.category_name || item.category}</span>
                 </div>
               </div>
             )
@@ -140,8 +159,7 @@ export const Courses = () => {
           {
             header: 'Type',
             accessor: (item: Course) => (
-              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-tighter ${item.course_type === 'LIVE' ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-600'
-                }`}>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-tighter ${item.course_type === 'LIVE' ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-600'}`}>
                 {item.course_type || 'RECORDED'}
               </span>
             )
@@ -149,19 +167,7 @@ export const Courses = () => {
           {
             header: 'Price',
             accessor: (item) => `৳ ${item.price.toLocaleString()}`,
-            className: 'font-semibold text-slate-900'
-          },
-          {
-            header: 'Status',
-            accessor: (item: Course) => {
-              const status = item.status || 'Draft';
-              return (
-                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${status === 'Published' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'
-                  }`}>
-                  {status}
-                </span>
-              );
-            }
+            className: 'font-bold text-slate-900'
           },
           {
             header: 'Actions',
@@ -169,21 +175,16 @@ export const Courses = () => {
               <div className="flex items-center gap-1 justify-end">
                 <Link
                   to={`/courses/${item.id}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
                 >
                   <Eye className="w-4 h-4" />
                 </Link>
                 <button
-                  onClick={() => {
-                    setSelectedCourse(item);
-                    setIsModalOpen(true);
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(item);
                   }}
-                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                >
-                  <Edit className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDeleteClick(item)}
                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -201,10 +202,9 @@ export const Courses = () => {
             (c.instructor_name || '').toLowerCase().includes(search);
 
           const matchesType = typeFilter === 'ALL' || c.course_type === typeFilter;
-          const matchesCategory = categoryFilter === 'ALL' || c.category === categoryFilter || c.category_name === categoryFilter;
           const status = c.status || 'Draft';
           const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
-          return matchesSearch && matchesType && matchesCategory && matchesStatus;
+          return matchesSearch && matchesType && matchesStatus;
         })}
       />
 
@@ -212,6 +212,7 @@ export const Courses = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={selectedCourse ? `Edit Course: ${selectedCourse.title}` : "Create New Course"}
+        mode="drawer"
       >
         <CourseForm
           isLoading={isSaving}
@@ -244,7 +245,7 @@ export const Courses = () => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
         title="Delete Course"
-        description={`Are you sure you want to delete "${selectedCourse?.title}"? This action cannot be undone.`}
+        description={`Permanently delete "${selectedCourse?.title}"?`}
         isDeleting={isDeleting}
       />
     </ManagementLayout >

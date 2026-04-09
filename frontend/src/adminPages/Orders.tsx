@@ -21,6 +21,8 @@ export const Orders = () => {
   const { showNotification } = useNotification();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -52,6 +54,19 @@ export const Orders = () => {
   const handleDeleteClick = (order: Order) => {
     setSelectedOrder(order);
     setDeleteModalOpen(true);
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!window.confirm(`Delete ${selectedIds.size} records?`)) return;
+    try {
+      await Promise.all(Array.from(selectedIds).map(id => deleteAdminOrder(id as string)));
+      setOrders(prev => prev.filter(o => !selectedIds.has(o.id)));
+      setSelectedIds(new Set());
+      showNotification(`${selectedIds.size} records removed`, "success");
+    } catch (e) {
+      showNotification("Bulk delete failed", "error");
+    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -88,11 +103,20 @@ export const Orders = () => {
 
   return (
     <ManagementLayout
-      title="Orders & Enrollments"
-      description="Track all financial transactions and student enrollments."
-      searchPlaceholder="Search by Order ID or student name..."
+      title="Transactions"
+      description="Track financial orders and course access."
+      searchPlaceholder="Search order or student..."
+      onSearch={setSearchTerm}
+      searchValue={searchTerm}
+      bulkActions={selectedIds.size > 0 ? (
+        <>
+          <span className="text-[10px] font-black uppercase text-blue-400">{selectedIds.size} Selected</span>
+          <div className="h-4 w-px bg-white/10" />
+          <button onClick={handleBulkDelete} className="text-[10px] font-black uppercase text-rose-400 hover:text-rose-300">Delete All</button>
+        </>
+      ) : null}
       filters={
-        <select className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all">
+        <select className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium">
           <option>All Status</option>
           <option>Completed</option>
           <option>Pending</option>
@@ -101,50 +125,45 @@ export const Orders = () => {
       }
     >
       <DataTable
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+        onRowClick={handleEdit}
         columns={[
-          { header: 'Order ID', accessor: 'id', className: 'font-mono text-xs' },
+          { header: 'ID', accessor: 'id', className: 'font-mono text-[10px]' },
           {
             header: 'Student',
             accessor: (item) => (
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-slate-400" />
-                <span className="font-medium text-slate-900">{item.student}</span>
+                <span className="font-bold text-slate-900">{item.student}</span>
               </div>
             )
           },
-          { header: 'Item', accessor: 'item', className: 'max-w-[200px] truncate' },
+          { header: 'Item', accessor: 'item', className: 'max-w-[150px] truncate' },
           {
             header: 'Amount',
             accessor: (item) => `৳ ${item.amount.toLocaleString()}`,
-            className: 'font-semibold text-slate-900'
+            className: 'font-bold text-slate-900'
           },
           {
             header: 'Status',
             accessor: (item) => (
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${item.status === 'Completed' ? 'bg-emerald-50 text-emerald-600' :
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${item.status === 'Completed' ? 'bg-emerald-50 text-emerald-600' :
                 item.status === 'Pending' ? 'bg-amber-50 text-amber-600' :
                   'bg-rose-50 text-rose-600'
                 }`}>
-                {item.status === 'Completed' ? <CheckCircle2 className="w-3 h-3" /> :
-                  item.status === 'Pending' ? <Clock className="w-3 h-3" /> :
-                    <XCircle className="w-3 h-3" />}
                 {item.status}
               </span>
             )
           },
-          { header: 'Date', accessor: 'date', className: 'text-xs' },
           {
             header: 'Actions',
             accessor: (item) => (
               <div className="flex items-center gap-1 justify-end">
                 <button
-                  onClick={() => handleEdit(item as Order)}
-                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                >
-                  <Edit className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDeleteClick(item as Order)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(item as Order);
+                  }}
                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -154,12 +173,17 @@ export const Orders = () => {
             className: 'text-right'
           }
         ]}
-        data={loading ? [] : orders}
+        data={loading ? [] : orders.filter(o => 
+          searchTerm === '' || 
+          o.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) || 
+          o.student.toLowerCase().includes(searchTerm.toLowerCase())
+        )}
       />
       <AdminModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={`Update Order ${selectedOrder?.id}`}
+        mode="drawer"
       >
         <OrderStatusModal
           currentStatus={selectedOrder?.status || 'Pending'}
@@ -173,7 +197,7 @@ export const Orders = () => {
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
         title="Delete Order"
-        description={`Are you sure you want to delete order ${selectedOrder?.id}? This will not automatically refund the student. Action cannot be undone.`}
+        description={`Permanently delete order ${selectedOrder?.id}?`}
         isDeleting={isDeleting}
       />
     </ManagementLayout>
