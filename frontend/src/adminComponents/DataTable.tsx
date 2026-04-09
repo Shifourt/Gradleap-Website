@@ -51,15 +51,15 @@ export function DataTable<T extends { id: string | number }>({
   return (
     <div className={cn("overflow-x-auto rounded-xl border border-slate-100 bg-white no-scrollbar md:custom-scrollbar shadow-sm", className)}>
       <table className="w-full text-left border-collapse min-w-max md:min-w-full">
-        <thead className="bg-slate-50 border-b border-slate-100">
+        <thead className="bg-slate-50/50 border-b border-slate-100">
           <tr>
             {onSelectionChange && (
-              <th className="px-4 py-4 w-10">
+              <th className="px-3 py-2 w-8">
                 <input 
                   type="checkbox" 
                   checked={isAllSelected}
                   onChange={handleSelectAll}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
+                  className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
                 />
               </th>
             )}
@@ -67,7 +67,7 @@ export function DataTable<T extends { id: string | number }>({
               <th
                 key={idx}
                 className={cn(
-                  "px-4 md:px-6 py-4 text-[10px] md:text-xs font-black text-slate-400 uppercase tracking-[0.2em]",
+                  "px-3 md:px-4 py-2 text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-wider",
                   col.className
                 )}
               >
@@ -76,32 +76,32 @@ export function DataTable<T extends { id: string | number }>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-50">
           {Array.isArray(data) && data.map((item) => (
             <tr
               key={item.id}
               onClick={() => onRowClick?.(item)}
               className={cn(
-                "hover:bg-blue-50/30 transition-all duration-200",
+                "hover:bg-blue-50/40 transition-colors duration-100",
                 onRowClick && "cursor-pointer active:bg-blue-50",
-                selectedIds?.has(item.id) && "bg-blue-50/50"
+                selectedIds?.has(item.id) && "bg-blue-50/60"
               )}
             >
               {onSelectionChange && (
-                <td className="px-4 py-4 w-10">
+                <td className="px-3 py-2 w-8">
                   <input 
                     type="checkbox" 
                     checked={selectedIds?.has(item.id)}
                     onClick={(e) => handleSelectItem(e, item.id)}
                     onChange={() => {}} // Controlled by onClick to prevent propagation issues
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
+                    className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer" 
                   />
                 </td>
               )}
               {columns.map((col, idx) => (
                 <td
                   key={idx}
-                  className={cn("px-4 md:px-6 py-4 text-xs md:text-sm font-bold text-slate-600 truncate max-w-[200px] md:max-w-none", col.className)}
+                  className={cn("px-3 md:px-4 py-2 text-[11px] md:text-xs font-bold text-slate-600 truncate max-w-[150px] md:max-w-none", col.className)}
                 >
                   {typeof col.accessor === 'function'
                     ? col.accessor(item)
