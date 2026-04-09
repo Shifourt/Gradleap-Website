@@ -163,25 +163,42 @@
 
   <script type="module" src="/src/main.tsx"></script>
 
-  <!-- 🛡️ FAIL-SAFE: 10-Second Infinite Loading Guard -->
+  <!-- 🛡️ FAIL-SAFE: 7-Second Infinite Loading Guard -->
   <script>
-    setTimeout(() => {
-      const root = document.getElementById('root');
-      if (root && root.innerHTML.includes('skeleton-text')) {
-        // App hasn't replaced the skeleton in 10s
-        root.innerHTML = `
-          <div style="background: #019E71; height: 100vh; width: 100vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; font-family: sans-serif;">
-            <div style="font-size: 40px; margin-bottom: 20px;">🧗</div>
-            <h2 style="font-weight: 900; margin-bottom: 10px;">SLIGHT DELAY?</h2>
-            <p style="opacity: 0.8; font-size: 14px; max-width: 300px; margin-bottom: 30px; line-height: 1.5;">It's taking longer than usual to sync your profile. This can happen on slower networks.</p>
-            <button onclick="localStorage.clear(); sessionStorage.clear(); window.location.reload();" 
-                    style="background: white; color: #019E71; border: none; padding: 15px 30px; rounded: 12px; font-weight: 900; letter-spacing: 0.1em; cursor: pointer; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-              RETRY CONNECTION
-            </button>
-          </div>
-        `;
-      }
-    }, 10000);
+    (function () {
+      var startTime = Date.now();
+      var checkInterval = setInterval(function () {
+        var root = document.getElementById('root');
+        var now = Date.now();
+
+        // If JS has loaded, root should have been modified and not just contain the skeleton
+        if (root && !root.innerHTML.includes('skeleton-text')) {
+          clearInterval(checkInterval);
+          return;
+        }
+
+        // If 7 seconds passed and still showing skeleton or empty
+        if (now - startTime > 7000) {
+          clearInterval(checkInterval);
+          if (root) {
+            // Apply heavy inline styles to force visibility regardless of parent CSS
+            root.style.all = 'initial';
+            root.innerHTML = `
+              <div style="background: #019E71 !important; height: 100vh !important; width: 100vw !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center !important; color: white !important; padding: 20px !important; font-family: sans-serif !important; position: fixed !important; inset: 0 !important; z-index: 999999 !important; box-sizing: border-box !important;">
+                <div style="font-size: 50px !important; margin-bottom: 20px !important; filter: drop-shadow(0 0 10px rgba(0,0,0,0.1)) !important;">⚡</div>
+                <h2 style="font-weight: 900 !important; margin-bottom: 10px !important; letter-spacing: -0.02em !important; font-size: 24px !important; color: white !important;">CONNECTION TIMEOUT</h2>
+                <p style="opacity: 0.9 !important; font-size: 14px !important; max-width: 320px !important; margin-bottom: 30px !important; line-height: 1.6 !important; color: white !important;">Your browser is taking longer than usual to load the GradLeap engine. A quick refresh usually fixes this.</p>
+                <button onclick="localStorage.clear(); sessionStorage.clear(); window.location.reload(true);" 
+                        style="background: white !important; color: #019E71 !important; border: none !important; padding: 16px 32px !important; font-size: 13px !important; font-weight: 900 !important; letter-spacing: 0.1em !important; cursor: pointer !important; border-radius: 12px !important; box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important; transition: transform 0.2s !important; text-transform: uppercase !important;">
+                  RELOAD CONNECTION
+                </button>
+                <p style="margin-top: 20px !important; font-size: 10px !important; opacity: 0.5 !important; color: white !important; text-transform: uppercase !important; letter-spacing: 0.1em !important;">GradLeap Fail-Safe System Active</p>
+              </div>
+            `;
+          }
+        }
+      }, 1000);
+    })();
   </script>
 </body>
 
