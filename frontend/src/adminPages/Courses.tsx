@@ -35,13 +35,12 @@ export const Courses = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchCourses = async () => {
     setLoading(true);
     try {
-      console.log('--- DEBUG: FETCHING COURSES ---');
       const data = await getAdminCourses();
-      console.log('--- DEBUG: COURSES DATA RECEIVED ---', data);
       setCourses(data);
     } catch (error) {
       console.error("Failed to fetch courses:", error);
@@ -80,12 +79,14 @@ export const Courses = () => {
     <ManagementLayout
       title="Courses"
       description="Manage your course catalog and curriculum."
-    addButtonText={isInstructor ? undefined : "Create Course"}
-    onAdd={isInstructor ? undefined : () => {
-      setSelectedCourse(null);
-      setIsModalOpen(true);
-    }}
+      addButtonText={isInstructor ? undefined : "Create Course"}
+      onAdd={isInstructor ? undefined : () => {
+        setSelectedCourse(null);
+        setIsModalOpen(true);
+      }}
       searchPlaceholder="Search courses by title or instructor..."
+      onSearch={setSearchTerm}
+      searchValue={searchTerm}
       filters={
         <>
           <select
@@ -192,17 +193,19 @@ export const Courses = () => {
             className: 'text-right'
           }
         ]}
-        data={loading ? [] : (() => {
-          const filtered = courses.filter(c => {
-            const matchesType = typeFilter === 'ALL' || c.course_type === typeFilter;
-            const matchesCategory = categoryFilter === 'ALL' || c.category === categoryFilter || c.category_name === categoryFilter;
-            const status = c.status || 'Draft';
-            const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
-            return matchesType && matchesCategory && matchesStatus;
-          });
-          console.log('--- DEBUG: FILTERED COURSES ---', filtered.length, 'out of', courses.length);
-          return filtered;
-        })()}
+        data={loading ? [] : courses.filter(c => {
+          const search = searchTerm.toLowerCase();
+          const matchesSearch = searchTerm === '' || 
+            (c.title || '').toLowerCase().includes(search) ||
+            (c.category_name || '').toLowerCase().includes(search) ||
+            (c.instructor_name || '').toLowerCase().includes(search);
+
+          const matchesType = typeFilter === 'ALL' || c.course_type === typeFilter;
+          const matchesCategory = categoryFilter === 'ALL' || c.category === categoryFilter || c.category_name === categoryFilter;
+          const status = c.status || 'Draft';
+          const matchesStatus = statusFilter === 'ALL' || status === statusFilter;
+          return matchesSearch && matchesType && matchesCategory && matchesStatus;
+        })}
       />
 
       <AdminModal

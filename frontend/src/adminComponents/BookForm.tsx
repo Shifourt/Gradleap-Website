@@ -73,16 +73,16 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-8 max-h-[80vh] overflow-y-auto px-1 pr-4 custom-scrollbar">
+        <form onSubmit={handleSubmit} className="space-y-4 max-h-[85vh] overflow-y-auto px-1 pr-1 custom-scrollbar">
             {/* Type Selector */}
-            <div className="flex gap-1 bg-slate-100 p-1 rounded-2xl w-fit">
+            <div className="flex gap-1 bg-slate-100 p-1 rounded-lg w-fit">
                 {['DIGITAL', 'PHYSICAL'].map(type => (
                     <button
                         key={type}
                         type="button"
                         onClick={() => setFormData(prev => ({ ...prev, product_type: type }))}
-                        className={`px-6 py-2 rounded-xl border border-slate-200 text-xs font-black transition-all ${formData.product_type === type
-                            ? 'bg-white text-blue-600 shadow-sm'
+                        className={`px-4 py-1.5 rounded-md text-[10px] font-black transition-all ${formData.product_type === type
+                            ? 'bg-white text-slate-900 shadow-sm'
                             : 'text-slate-400 hover:text-slate-600'
                             }`}
                     >
@@ -91,86 +91,86 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Basic Section */}
-                <div className="space-y-4">
-                    <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <Layers className="w-4 h-4" /> Basic Information
+                <div className="space-y-3">
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                         Basic Information
                     </h3>
 
-                    <div className="space-y-4 p-6 bg-slate-50/50 border border-slate-100 rounded-3xl">
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Book Title</label>
-                            <input required name="title" value={formData.title} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all" />
+                    <div className="space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-slate-500">Book Title</label>
+                            <input required name="title" value={formData.title} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none" />
                         </div>
 
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Slug</label>
-                            <input required name="slug" value={formData.slug} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all" />
+                        <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-slate-500">URL Slug</label>
+                            <input required name="slug" value={formData.slug} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none" />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Category</label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">Category</label>
                                 <select
                                     required
                                     name="category"
                                     value={formData.category}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/10 transition-all font-bold appearance-none cursor-pointer"
+                                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold outline-none"
                                 >
-                                    <option value="">{fetchingCategories ? "Loading..." : "Select Category"}</option>
+                                    <option value="">{fetchingCategories ? "..." : "Select"}</option>
                                     {categories.map(cat => (
                                         <option key={cat.id} value={cat.id}>{cat.name}</option>
                                     ))}
                                 </select>
                             </div>
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Author</label>
-                                <input required name="author" value={formData.author} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">Author</label>
+                                <input required name="author" value={formData.author} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Details Section */}
-                <div className="space-y-4">
-                    <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <FileText className="w-4 h-4" /> Technical Details
+                <div className="space-y-3">
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        Technical Details
                     </h3>
 
-                    <div className="space-y-4 p-6 bg-slate-50/50 border border-slate-100 rounded-3xl">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">ISBN (Optional)</label>
-                                <input name="isbn" value={formData.isbn} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                    <div className="space-y-3 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">ISBN</label>
+                                <input name="isbn" value={formData.isbn} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                             </div>
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Release Date</label>
-                                <input required type="date" name="released_date" value={formData.released_date} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">Release</label>
+                                <input required type="date" name="released_date" value={formData.released_date} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Pages</label>
-                                <input required type="number" name="pages" value={formData.pages} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">Pages</label>
+                                <input required type="number" name="pages" value={formData.pages} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                             </div>
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Language</label>
-                                <input required name="language" value={formData.language} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-bold uppercase text-slate-500">Language</label>
+                                <input required name="language" value={formData.language} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                             </div>
                         </div>
 
                         {formData.product_type === 'PHYSICAL' && (
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Stock</label>
-                                    <input required type="number" name="stock" value={formData.stock} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1">
+                                    <label className="text-[10px] font-bold uppercase text-slate-500">Stock</label>
+                                    <input required type="number" name="stock" value={formData.stock} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                                 </div>
-                                <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Weight (kg)</label>
-                                    <input required type="number" step="0.01" name="weight" value={formData.weight} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold" />
+                                <div className="space-y-1">
+                                    <label className="text-[10px] font-bold uppercase text-slate-500">Weight (kg)</label>
+                                    <input required type="number" step="0.01" name="weight" value={formData.weight} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                                 </div>
                             </div>
                         )}
@@ -178,85 +178,61 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                 </div>
             </div>
 
-            {/* Description Area */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
-                <div className="space-y-4">
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Description</label>
-                    <textarea required name="description" value={formData.description} onChange={handleChange} rows={4} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-3xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all resize-none" placeholder="Write a compelling description..." />
+            {/* Description & Preview */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">Product Description</label>
+                    <textarea required name="description" value={formData.description} onChange={handleChange} rows={3} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold outline-none resize-none" />
                 </div>
-                <div className="space-y-4">
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Preview URL (External Link)</label>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">Preview Link</label>
                     <input
                         type="url"
                         name="preview_url"
                         value={formData.preview_url}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-3xl text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
-                        placeholder="https://example.com/preview"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold outline-none"
                     />
-                    <p className="text-[9px] text-slate-400 font-medium italic ml-2">Students can view a sample or partial content via this link.</p>
                 </div>
             </div>
 
-            {/* Pricing Section */}
-            <div className="p-8 bg-blue-50/30 border border-blue-100/50 rounded-[40px] space-y-6">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-black text-blue-900 uppercase tracking-widest">Pricing & Status</h3>
-                    <div className="flex items-center gap-6">
+            {/* Pricing Section - Flattened */}
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h3 className="text-[10px] font-black tracking-widest text-slate-500 uppercase">Pricing & Visibility</h3>
+                    <div className="flex items-center gap-4">
                         <label className="flex items-center gap-2 cursor-pointer">
-                            <input 
-                                type="checkbox" 
-                                name="is_featured" 
-                                checked={!!formData.is_featured} 
-                                onChange={handleChange} 
-                                className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" 
-                            />
-                            <span className="text-[10px] font-black uppercase text-slate-600">Featured</span>
+                            <input type="checkbox" name="is_featured" checked={!!formData.is_featured} onChange={handleChange} className="w-4 h-4 rounded text-blue-600 focus:ring-0" />
+                            <span className="text-[9px] font-black uppercase">Featured</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
-                            <input 
-                                type="checkbox" 
-                                name="is_active" 
-                                checked={!!formData.is_active} 
-                                onChange={handleChange} 
-                                className="w-5 h-5 rounded-lg text-blue-600 focus:ring-0 border-slate-300" 
-                            />
-                            <span className="text-[10px] font-black uppercase text-slate-600">Active</span>
+                            <input type="checkbox" name="is_active" checked={!!formData.is_active} onChange={handleChange} className="w-4 h-4 rounded text-blue-600 focus:ring-0" />
+                            <span className="text-[9px] font-black uppercase">Active</span>
                         </label>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5 ml-1">Base Price (৳)</label>
-                            <input required type="number" name="price" value={formData.price} onChange={handleChange} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none ring-2 ring-blue-500/5" />
-                        </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-1">
+                        <label className="text-[10px] font-bold uppercase text-slate-500">Base Price (৳)</label>
+                        <input required type="number" name="price" value={formData.price} onChange={handleChange} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-black" />
                     </div>
 
-                    <div className="md:col-span-2 p-6 bg-white border border-blue-100 rounded-3xl space-y-4 shadow-sm">
-                        <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 cursor-pointer group">
-                                <input 
-                                    type="checkbox" 
-                                    name="is_discounted" 
-                                    checked={!!formData.is_discounted} 
-                                    onChange={handleChange} 
-                                    className="w-5 h-5 rounded-lg text-blue-600 transition-all group-hover:scale-110" 
-                                />
-                                <span className="text-[10px] font-black uppercase text-slate-600 group-hover:text-blue-600 transition-colors">Enable Discount</span>
-                            </label>
-                        </div>
+                    <div className="md:col-span-2 p-3 bg-white border border-slate-200 rounded-lg space-y-3">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="is_discounted" checked={!!formData.is_discounted} onChange={handleChange} className="w-4 h-4 rounded text-rose-600" />
+                            <span className="text-[10px] font-black uppercase text-slate-700">Apply Sale Price</span>
+                        </label>
 
                         {formData.is_discounted && (
-                            <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                                <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5">Discount %</label>
-                                    <input type="number" name="discount_percentage" value={formData.discount_percentage} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1">
+                                    <span className="text-[9px] font-black text-rose-500 uppercase">Off (%)</span>
+                                    <input type="number" name="discount_percentage" value={formData.discount_percentage} onChange={handleChange} className="w-full px-3 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-black text-rose-600" />
                                 </div>
-                                <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-1.5">Sale Price (৳)</label>
-                                    <input type="number" name="discounted_price" value={formData.discounted_price} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+                                <div className="space-y-1">
+                                    <span className="text-[9px] font-black text-rose-500 uppercase">Final Price</span>
+                                    <input type="number" name="discounted_price" value={formData.discounted_price} onChange={handleChange} className="w-full px-3 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-black text-rose-600" />
                                 </div>
                             </div>
                         )}
@@ -264,89 +240,51 @@ export const BookForm = ({ initialData, onSubmit, isLoading }: BookFormProps) =>
                 </div>
             </div>
 
-            {/* Media Section */}
-            <div className="space-y-6">
-                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4" /> Visual Assets
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                        <span className="text-[10px] font-black uppercase text-slate-500 ml-1">Thumbnail (Card View)</span>
-                        <div className="relative aspect-video rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-blue-300 transition-all group overflow-hidden">
-                            {previews.thumbnail ? (
-                                <>
-                                    <img src={previews.thumbnail} className="w-full h-full object-cover" />
-                                    <button onClick={() => setPreviews(prev => ({ ...prev, thumbnail: '' }))} className="absolute top-2 right-2 p-1 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-4 h-4 text-rose-500" /></button>
-                                </>
-                            ) : (
-                                <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
-                                    <Upload className="w-8 h-8 text-slate-300 mb-2" />
-                                    <span className="text-[10px] font-black text-slate-400">UPLOAD THUMBNAIL</span>
-                                    <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'thumbnail')} accept="image/*" />
-                                </label>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="space-y-3">
-                        <span className="text-[10px] font-black uppercase text-slate-500 ml-1">Cover Image (Detail View)</span>
-                        <div className="relative aspect-video rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-blue-300 transition-all group overflow-hidden">
-                            {previews.cover_image ? (
-                                <>
-                                    <img src={previews.cover_image} className="w-full h-full object-cover" />
-                                    <button onClick={() => setPreviews(prev => ({ ...prev, cover_image: '' }))} className="absolute top-2 right-2 p-1 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-4 h-4 text-rose-500" /></button>
-                                </>
-                            ) : (
-                                <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
-                                    <Upload className="w-8 h-8 text-slate-300 mb-2" />
-                                    <span className="text-[10px] font-black text-slate-400">UPLOAD COVER</span>
-                                    <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'cover_image')} accept="image/*" />
-                                </label>
-                            )}
-                        </div>
+            {/* Assets */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-3">
+                    <label className="text-[10px] font-black uppercase text-slate-400">Thumbnails</label>
+                    <div className="grid grid-cols-2 gap-2">
+                        <label className="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-slate-200 rounded-lg bg-slate-50 cursor-pointer hover:bg-slate-100">
+                             <Upload size={16} className="text-slate-300 mb-1"/>
+                             <span className="text-[8px] font-black uppercase">Card Thumb</span>
+                             <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'thumbnail')} />
+                        </label>
+                        <label className="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-slate-200 rounded-lg bg-slate-50 cursor-pointer hover:bg-slate-100">
+                             <Upload size={16} className="text-slate-300 mb-1"/>
+                             <span className="text-[8px] font-black uppercase">Detail Cover</span>
+                             <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'cover_image')} />
+                        </label>
                     </div>
                 </div>
 
                 {formData.product_type === 'DIGITAL' && (
-                    <div className="p-8 bg-slate-900 rounded-[40px] text-white">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                                <FileText className="w-6 h-6 text-blue-400" />
-                                <div>
-                                    <h4 className="text-sm font-black uppercase tracking-tight">E-Book File</h4>
-                                    <p className="text-[10px] text-slate-400 font-medium">PDF, EPUB or MOBI formats supported</p>
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-black uppercase text-slate-400">Asset File</label>
+                        <div className="p-4 bg-slate-900 rounded-xl text-white">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex-1">
+                                    <h4 className="text-[10px] font-black uppercase">E-Book File</h4>
+                                    <p className="text-[8px] text-slate-400 uppercase">PDF / EPUB / MOBI</p>
                                 </div>
+                                <label className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-md text-[9px] font-black uppercase cursor-pointer">
+                                    Browse
+                                    <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'ebook_file')} />
+                                </label>
                             </div>
-                            <label className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-xl text-[10px] font-black uppercase cursor-pointer transition-colors">
-                                Choose File
-                                <input type="file" className="hidden" onChange={(e) => handleFileChange(e, 'ebook_file')} accept=".pdf,.epub,.mobi" />
-                            </label>
+                            {files.ebook_file && <p className="text-[9px] mt-2 text-blue-300 truncate">{files.ebook_file.name}</p>}
                         </div>
-                        {files.ebook_file && (
-                            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between">
-                                <span className="text-xs font-medium text-slate-300">{files.ebook_file.name}</span>
-                                <button type="button" onClick={() => setFiles(prev => ({ ...prev, ebook_file: null }))}><X className="w-4 h-4 text-slate-500 hover:text-rose-400" /></button>
-                            </div>
-                        )}
                     </div>
                 )}
             </div>
 
-            <div className="pt-8 border-t border-slate-100">
+            <div className="pt-2">
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-[24px] font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
+                    className="w-full py-3 bg-slate-900 hover:bg-black text-white rounded-xl font-black uppercase tracking-widest text-xs shadow-md disabled:opacity-50"
                 >
-                    {isLoading ? (
-                        <div className="flex items-center justify-center gap-2">
-                            <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                            <span>PROCESSING...</span>
-                        </div>
-                    ) : (
-                        <span>{isEditing ? 'UPDATE PRODUCT' : 'PUBLISH BOOK TO CATALOG'}</span>
-                    )}
+                    {isLoading ? 'SAVING...' : isEditing ? 'UPDATE PRODUCT' : 'PUBLISH TO CATALOG'}
                 </button>
             </div>
         </form>

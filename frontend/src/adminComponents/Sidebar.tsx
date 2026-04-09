@@ -92,45 +92,43 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     items: group.items.filter(item => item.roles.includes(userRole))
   })).filter(group => group.items.length > 0);
 
-  return (
+    return (
     <>
       {/* Mobile Overlay */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] lg:hidden animate-in fade-in duration-300"
+          className="fixed inset-0 bg-slate-900/40 z-[60] lg:hidden"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Container */}
       <aside className={cn(
-        "bg-slate-950 text-slate-300 h-screen flex flex-col fixed left-0 top-0 z-[70] transition-all duration-300 ease-in-out",
-        "w-64 lg:translate-x-0", // Desktop: Always visible
+        "bg-slate-950 text-slate-300 h-screen flex flex-col fixed left-0 top-0 z-[70] transition-all duration-200 ease-in-out",
+        "w-60 lg:translate-x-0", // Desktop: Always visible
         isOpen ? "translate-x-0 shadow-2xl shadow-black/50" : "-translate-x-full" // Mobile: Toggle visibility
       )}>
-        <div className="p-6 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <GraduationCap className="text-white w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold text-white tracking-tight">GradLeap</span>
+        <div className="p-4 flex items-center justify-between border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 bg-blue-600 rounded flex items-center justify-center font-black text-white text-xs">GL</div>
+            <span className="text-lg font-bold text-white tracking-tight">AdminPanel</span>
           </div>
           {/* Mobile Close Button */}
           <button 
             onClick={onClose}
-            className="lg:hidden p-2 hover:bg-slate-900 rounded-xl transition-colors"
+            className="lg:hidden p-1.5 hover:bg-slate-900 rounded-lg transition-colors"
           >
             <X className="w-5 h-5 text-slate-400" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-8 custom-scrollbar">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4 custom-scrollbar">
           {filteredGroups.map((group) => (
-            <div key={group.title} className="space-y-2">
-              <p className="px-4 text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
+            <div key={group.title} className="space-y-1">
+              <p className="px-3 text-[9px] font-black text-slate-600 uppercase tracking-widest">
                 {group.title}
               </p>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {group.items.map((item) => (
                   <NavLink
                     key={item.path}
@@ -139,21 +137,15 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                         if (window.innerWidth < 1024) onClose?.();
                     }}
                     className={({ isActive }) => cn(
-                      "flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group",
+                      "flex items-center gap-2.5 px-3 py-1.5 rounded-lg transition-colors group",
                       isActive
-                        ? "bg-blue-600 text-white shadow-lg shadow-blue-900/20"
-                        : "hover:bg-slate-900 hover:text-white"
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-900/10"
+                        : "hover:bg-white/5 hover:text-white"
                     )}
                   >
-                    <item.icon className={cn(
-                      "w-4.5 h-4.5 transition-colors",
-                      "group-hover:text-white"
-                    )} />
-                    <span className="font-medium text-sm">{item.label}</span>
-                    <ChevronRight className={cn(
-                      "w-3.5 h-3.5 ml-auto opacity-0 -translate-x-2 transition-all",
-                      "group-hover:opacity-100 group-hover:translate-x-0"
-                    )} />
+                    <item.icon className="w-4 h-4" />
+                    <span className="font-semibold text-xs">{item.label}</span>
+                    <ChevronRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100" />
                   </NavLink>
                 ))}
               </div>
@@ -161,13 +153,13 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-3 border-t border-white/5">
           <button 
             onClick={logout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-500 transition-colors text-sm font-black uppercase tracking-widest"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-500 transition-colors text-xs font-black uppercase tracking-wider"
           >
-            <LogOut className="w-4 h-4" />
-            <span>Exit Session</span>
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>

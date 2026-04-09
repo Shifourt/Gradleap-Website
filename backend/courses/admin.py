@@ -19,6 +19,7 @@ class CourseAdmin(SummernoteModelAdmin):
 class BatchAdmin(admin.ModelAdmin):
     list_display = ('batch_name', 'course', 'start_date', 'max_students')
     list_filter = ('course', 'start_date')
+    search_fields = ('batch_name', 'course__title', 'slug')
     prepopulated_fields = {'slug': ('batch_name',)}
 
 @admin.register(CourseModule)

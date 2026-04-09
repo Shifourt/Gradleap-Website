@@ -9,6 +9,8 @@ interface ManagementLayoutProps {
   addButtonText?: string;
   children: React.ReactNode;
   searchPlaceholder?: string;
+  onSearch?: (term: string) => void;
+  searchValue?: string;
   filters?: React.ReactNode;
 }
 
@@ -19,33 +21,37 @@ export const ManagementLayout = ({
   addButtonText = 'Add New',
   children,
   searchPlaceholder = 'Search...',
+  onSearch,
+  searchValue,
   filters
 }: ManagementLayoutProps) => {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{title}</h1>
-          <p className="text-slate-500 mt-1 text-sm">{description}</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">{title}</h1>
+          <p className="text-slate-500 mt-0.5 text-xs">{description}</p>
         </div>
         {onAdd && (
           <button 
             onClick={onAdd}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-all shadow-lg shadow-blue-900/20"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-all shadow-md shadow-blue-900/10"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             {addButtonText}
           </button>
         )}
       </div>
 
-      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-4 items-center">
+      <div className="bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 items-center">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
           <input 
             type="text" 
             placeholder={searchPlaceholder} 
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 transition-all"
+            value={searchValue}
+            onChange={(e) => onSearch?.(e.target.value)}
+            className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border-none rounded-lg text-xs focus:ring-1 focus:ring-blue-500/20 transition-all font-medium"
           />
         </div>
         {filters && (
@@ -55,7 +61,7 @@ export const ManagementLayout = ({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
         {children}
       </div>
     </div>

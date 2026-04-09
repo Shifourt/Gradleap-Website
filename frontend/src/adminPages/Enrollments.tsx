@@ -27,6 +27,7 @@ export const Enrollments = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [itemTypeFilter, setItemTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchEnrollments = async () => {
     try {
@@ -103,6 +104,8 @@ export const Enrollments = () => {
       addButtonText="New Enrollment"
       onAdd={handleAdd}
       searchPlaceholder="Search by student or course..."
+      onSearch={setSearchTerm}
+      searchValue={searchTerm}
       filters={
         <>
           <select
@@ -273,12 +276,20 @@ export const Enrollments = () => {
           }
         ]}
         data={loading ? [] : enrollments.filter(e => {
+          const search = searchTerm.toLowerCase();
+          const matchesSearch = searchTerm === '' || 
+            e.student_name.toLowerCase().includes(search) ||
+            e.student_email.toLowerCase().includes(search) ||
+            (e.course_name || '').toLowerCase().includes(search) ||
+            (e.batch_name || '').toLowerCase().includes(search) ||
+            (e.book_name || '').toLowerCase().includes(search);
+
           const matchesType = itemTypeFilter === 'ALL' ||
             (itemTypeFilter === 'COURSE' && e.course) ||
             (itemTypeFilter === 'BATCH' && e.batch) ||
             (itemTypeFilter === 'BOOK' && e.book);
           const matchesStatus = statusFilter === 'ALL' || e.status === statusFilter;
-          return matchesType && matchesStatus;
+          return matchesSearch && matchesType && matchesStatus;
         })}
       />
       <AdminModal

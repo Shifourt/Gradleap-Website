@@ -51,55 +51,51 @@ export const UserForm = ({ initialData, onSubmit, isLoading, isInstructor = fals
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">First Name</label>
+        <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">First Name</label>
                     <input
                         required
                         type="text"
                         name="first_name"
                         value={formData.first_name || ''}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                        placeholder="e.g. John"
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none"
                     />
                 </div>
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Last Name</label>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold uppercase text-slate-500">Last Name</label>
                     <input
                         required
                         type="text"
                         name="last_name"
                         value={formData.last_name || ''}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                        placeholder="e.g. Doe"
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none"
                     />
                 </div>
             </div>
 
-            <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase text-slate-500">Email Address</label>
                 <input
                     required
                     type="email"
                     name="email"
                     value={formData.email || ''}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-                    placeholder="e.g. john@example.com"
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none"
                 />
             </div>
 
-
-            <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+            <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase text-slate-500">Account Status</label>
                 <select
                     name="status"
                     value={formData.status || 'Active'}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold focus:ring-1 focus:ring-blue-500/20 outline-none"
                 >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -107,13 +103,13 @@ export const UserForm = ({ initialData, onSubmit, isLoading, isInstructor = fals
                 </select>
             </div>
 
-            <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-6">
+            <div className="pt-3 flex justify-end">
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className={`px-6 py-2 text-white rounded-xl text-sm font-semibold transition-all shadow-lg disabled:opacity-50 ${isInstructor ? 'bg-purple-600 hover:bg-purple-700 shadow-purple-900/20' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-900/20'}`}
+                    className="w-full md:w-auto px-6 py-2 bg-slate-900 text-white rounded-lg text-xs font-black uppercase tracking-widest hover:bg-black transition-all shadow-md disabled:opacity-50"
                 >
-                    {isLoading ? 'Saving...' : `Save ${isInstructor ? 'Instructor' : 'Student'}`}
+                    {isLoading ? 'Saving...' : 'Save Member'}
                 </button>
             </div>
         </form>

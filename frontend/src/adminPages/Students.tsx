@@ -26,6 +26,7 @@ import { useAdminTable } from '../hooks/useAdminTable';
 
 export const Students = () => {
   const [statusFilter, setStatusFilter] = useState('All Status');
+  const [searchTerm, setSearchTerm] = useState('');
   const {
     items: students,
     loading,
@@ -58,9 +59,14 @@ export const Students = () => {
     await baseSubmit(studentData);
   };
 
-  const filteredStudents = statusFilter === 'All Status'
-    ? students
-    : students.filter(s => s.status === statusFilter);
+  const filteredStudents = students.filter(s => {
+    const matchesStatus = statusFilter === 'All Status' || s.status === statusFilter;
+    const search = searchTerm.toLowerCase();
+    const matchesSearch = searchTerm === '' || 
+      (s.name || '').toLowerCase().includes(search) ||
+      (s.email || '').toLowerCase().includes(search);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <ManagementLayout
@@ -69,6 +75,8 @@ export const Students = () => {
       addButtonText="Invite Student"
       onAdd={handleAdd}
       searchPlaceholder="Search by name or email..."
+      onSearch={setSearchTerm}
+      searchValue={searchTerm}
       filters={
         <select
           className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all"
