@@ -53,50 +53,50 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
             {!isEditing && (
-                <div className="bg-blue-50 border border-blue-100 p-4 rounded-2xl mb-6 shadow-sm">
-                    <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">Quick Onboarding Mode</p>
-                    <p className="text-xs text-blue-500 font-medium leading-relaxed">
-                        Enter basic details. We'll automatically create their login account and catalog profile, and send a welcome email.
+                <div className="bg-blue-50/50 border border-blue-100 p-3 rounded-xl mb-4">
+                    <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-0.5">Quick Onboarding Mode</p>
+                    <p className="text-[11px] text-blue-500 font-bold leading-relaxed">
+                        Enter basic details. We'll automatically create their login account and catalog profile.
                     </p>
                 </div>
             )}
 
             {isEditing && (
-                <div className="flex flex-col items-center gap-4 mb-6">
-                    <div className="relative w-32 h-32 rounded-full overflow-hidden bg-slate-100 border-4 border-white shadow-xl group">
+                <div className="flex flex-col items-center gap-3 mb-4">
+                    <div className="relative w-24 h-24 rounded-full overflow-hidden bg-slate-50 border-2 border-slate-100 shadow-sm group">
                         {previews.photo ? (
                             <img src={previews.photo} alt="Preview" className="w-full h-full object-cover" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-300 text-[10px] font-black uppercase text-center px-4">
+                            <div className="w-full h-full flex items-center justify-center text-slate-300 text-[9px] font-black uppercase text-center px-4">
                                 No Photo
                             </div>
                         )}
                         <label className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
                              <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'photo')} className="hidden" />
-                             <span className="text-[10px] font-black text-white uppercase tracking-widest">Update</span>
+                             <span className="text-[9px] font-black text-white uppercase tracking-widest">Update</span>
                         </label>
                     </div>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
-                    <input required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Dr. Jane Smith" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all" />
+                    <input required name="name" value={formData.name} onChange={handleChange} placeholder="Dr. Jane Smith" className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Email Address</label>
-                    <input required type="email" name="email" value={formData.email} onChange={handleChange} disabled={isEditing} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all disabled:opacity-50" />
+                    <input required type="email" name="email" value={formData.email} onChange={handleChange} disabled={isEditing} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all disabled:opacity-50" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Phone Number</label>
-                    <input name="phone" value={formData.phone} onChange={handleChange} placeholder="+880..." className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
+                    <input name="phone" value={formData.phone} onChange={handleChange} placeholder="+880..." className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Designation</label>
-                    <select required name="designation" value={formData.designation} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all font-bold cursor-pointer">
+                    <select required name="designation" value={formData.designation} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all cursor-pointer">
                         <option value="Instructor">Instructor</option>
                         <option value="Lead instructor">Lead instructor</option>
                         <option value="Corporate Coach">Corporate Coach</option>
@@ -107,25 +107,25 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
             </div>
 
             {isEditing && (
-                <div className="animate-in fade-in slide-in-from-top-4 duration-500 space-y-4">
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">About (Short Summary)</label>
-                        <textarea rows={2} name="about" value={formData.about} onChange={handleChange} placeholder="A short tagline for the profile..." className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all resize-none" />
+                <div className="space-y-3">
+                    <div className="space-y-1">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">About (Headline)</label>
+                        <textarea rows={1} name="about" value={formData.about} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all resize-none" />
                     </div>
 
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Bio (Detailed)</label>
-                        <textarea rows={4} name="bio" value={formData.bio} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
+                    <div className="space-y-1">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Bio (Full Profile)</label>
+                        <textarea rows={3} name="bio" value={formData.bio} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="space-y-1">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">LinkedIn URL</label>
-                            <input type="url" name="linkedin_url" value={formData.linkedin_url} onChange={handleChange} placeholder="https://linkedin.com/in/..." className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
+                            <input type="url" name="linkedin_url" value={formData.linkedin_url} onChange={handleChange} placeholder="https://linkedin.com/in/..." className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
                         </div>
-                        <div className="space-y-1.5">
+                        <div className="space-y-1">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Status</label>
-                            <select name="status" value={formData.status} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all font-bold cursor-pointer">
+                            <select name="status" value={formData.status} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all cursor-pointer">
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
                                 <option value="On Leave">On Leave</option>
@@ -135,13 +135,13 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                 </div>
             )}
 
-            <div className="pt-6 border-t border-slate-100 flex justify-end">
+            <div className="pt-4 border-t border-slate-100 flex justify-end">
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="px-10 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-blue-500/10 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/10 transition-all disabled:opacity-50"
                 >
-                    {isLoading ? 'Processing...' : isEditing ? 'Update Profile' : 'Onboard Instructor'}
+                    {isLoading ? 'Processing...' : isEditing ? 'Update Instructor' : 'Onboard Instructor'}
                 </button>
             </div>
         </form>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNotification } from '../components/NotificationContext';
+import { useConfirm } from '../context/ConfirmContext';
 
 interface UseAdminTableOptions<T> {
   fetchItems: () => Promise<T[]>;
@@ -9,7 +10,7 @@ interface UseAdminTableOptions<T> {
   itemName?: string;
 }
 
-export function useAdminTable<T extends { id: string | number; name?: string }>({
+export function useAdminTable<T extends { id: string | number; name?: string; title?: string }>({
   fetchItems,
   createItem,
   updateItem,
@@ -17,12 +18,12 @@ export function useAdminTable<T extends { id: string | number; name?: string }>(
   itemName = 'Item'
 }: UseAdminTableOptions<T>) {
   const { showNotification } = useNotification();
+  const { confirm } = useConfirm();
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   
   // UI State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<T | null>(null);
   
   // Action State
@@ -56,9 +57,28 @@ export function useAdminTable<T extends { id: string | number; name?: string }>(
     setIsModalOpen(true);
   };
 
-  const handleDeleteClick = (item: T) => {
-    setSelectedItem(item);
-    setDeleteModalOpen(true);
+  const handleDeleteClick = async (item: T) => {
+    if (!deleteItem) return;
+    
+    const label = item.name || item.title || itemName;
+    const ok = await confirm({
+      title: `Delete ${itemName}`,
+      description: `Permanently delete "${label}"? This action cannot be undone.`
+    });
+
+    if (ok) {
+        setIsDeleting(true);
+        try {
+            await deleteItem(item.id);
+            setItems(prev => prev.filter(i => i.id !== item.id));
+            showNotification(`${itemName} deleted successfully`, "success");
+        } catch (error) {
+            console.error(`Failed to delete ${itemName}:`, error);
+            showNotification(`Failed to delete ${itemName.toLowerCase()}`, "error");
+        } finally {
+            setIsDeleting(false);
+        }
+    }
   };
 
   const handleFormSubmit = async (data: any) => {
@@ -84,31 +104,12 @@ export function useAdminTable<T extends { id: string | number; name?: string }>(
     }
   };
 
-  const handleDeleteConfirm = async () => {
-    if (!deleteItem || !selectedItem?.id) return;
-    
-    setIsDeleting(true);
-    try {
-      await deleteItem(selectedItem.id);
-      setItems(prev => prev.filter(item => item.id !== selectedItem.id));
-      setDeleteModalOpen(false);
-      showNotification(`${itemName} deleted successfully`, "success");
-    } catch (error) {
-      console.error(`Failed to delete ${itemName}:`, error);
-      showNotification(`Failed to delete ${itemName.toLowerCase()}`, "error");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
   return {
     items,
     setItems,
     loading,
     isModalOpen,
     setIsModalOpen,
-    deleteModalOpen,
-    setDeleteModalOpen,
     selectedItem,
     setSelectedItem,
     isSaving,
@@ -117,7 +118,6 @@ export function useAdminTable<T extends { id: string | number; name?: string }>(
     handleEdit,
     handleDeleteClick,
     handleFormSubmit,
-    handleDeleteConfirm,
     refresh: fetchAll
   };
 }

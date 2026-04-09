@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import { X } from 'lucide-react';
 
 interface ModuleModalProps {
     isEditing: boolean;
@@ -23,39 +24,41 @@ export const ModuleModal: React.FC<ModuleModalProps> = ({
             
             {/* Main Content Box - No more framer-motion */}
             <div 
-                className="bg-white dark:bg-slate-900 rounded-[2rem] w-full max-w-md shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] p-8 relative z-[100001] border border-slate-200 dark:border-slate-800 opacity-100 visible"
+                className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] p-6 relative z-[100001] border border-slate-200 dark:border-slate-800"
             >
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-black text-slate-900 dark:text-white font-jakarta uppercase tracking-tight">
+                <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase tracking-tight">
                         {isEditing ? 'Edit Module' : 'Create Module'}
                     </h3>
+                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1">
+                        <X className="w-5 h-5" />
+                    </button>
                 </div>
 
-                <form onSubmit={onSubmit} className="space-y-4">
-                    <div className="grid grid-cols-4 gap-4">
+                <form onSubmit={onSubmit} className="space-y-3">
+                    <div className="grid grid-cols-4 gap-3">
                         <div className="col-span-3">
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Module Title</label>
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Title</label>
                             <input 
                                 required 
-                                autoFocus
                                 value={moduleData.title} 
                                 onChange={e => setModuleData({ ...moduleData, title: e.target.value })} 
-                                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold dark:text-white transition-all text-black" 
+                                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs dark:text-white" 
                             />
                         </div>
                         <div className="col-span-1">
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Order</label>
-                            <input type="number" required value={moduleData.order} onChange={e => setModuleData({ ...moduleData, order: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold dark:text-white transition-all text-black" />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Order</label>
+                            <input type="number" required value={moduleData.order} onChange={e => setModuleData({ ...moduleData, order: parseInt(e.target.value) })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs dark:text-white" />
                         </div>
                     </div>
                     <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Description</label>
-                        <textarea value={moduleData.description} onChange={e => setModuleData({ ...moduleData, description: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold min-h-[100px] dark:text-white transition-all text-black" />
+                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Description</label>
+                        <textarea value={moduleData.description} onChange={e => setModuleData({ ...moduleData, description: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs min-h-[80px] dark:text-white" />
                     </div>
-                    <div className="flex gap-3 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
-                        <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">
-                            {isSubmitting ? (isEditing ? 'Updating...' : 'Creating...') : (isEditing ? 'Update' : 'Create')}
+                    <div className="flex gap-2 pt-3">
+                        <button type="button" onClick={onClose} className="flex-1 py-2 text-[10px] font-black uppercase text-slate-400 hover:bg-slate-50 rounded-lg">Cancel</button>
+                        <button type="submit" disabled={isSubmitting} className="flex-1 py-2 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase shadow-lg shadow-blue-500/10 hover:bg-blue-700 transition-all">
+                            {isSubmitting ? 'Saving...' : (isEditing ? 'Update' : 'Create')}
                         </button>
                     </div>
                 </form>

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../routes/routes';
 import { ShieldCheck, Loader2, Timer, AlertCircle } from 'lucide-react';
 import { storage } from '../../utils/storage';
+import { useNotification } from '../../components/NotificationContext';
 
 // Configuration Constants
 const COOLDOWN_SECONDS = 120;
@@ -20,6 +21,7 @@ const VerifyOtp: React.FC = () => {
   const [attempts, setAttempts] = useState(0);
 
   const { verifyOtp, resendOtp } = useAuth();
+  const { showNotification } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -87,7 +89,7 @@ const VerifyOtp: React.FC = () => {
 
   const handleResend = async () => {
     if (!resendOtp) {
-      alert("Resend OTP function is missing in AuthContext!");
+      showNotification("Resend OTP function is missing in AuthContext!", "error");
       return;
     }
 
@@ -111,7 +113,7 @@ const VerifyOtp: React.FC = () => {
       storage.set(`otp_attempts_${username}`, newAttempts.toString());
       storage.set(`otp_last_sent_${username}`, Date.now().toString());
 
-      alert("A new code has been sent to your email!");
+      showNotification("A new code has been sent to your email!", "success");
     } catch (err: any) {
       setError(err.response?.data?.detail || "Failed to resend code. Please try again later.");
     } finally {

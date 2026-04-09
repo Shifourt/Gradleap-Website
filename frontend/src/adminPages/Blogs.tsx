@@ -251,11 +251,11 @@ export const Blogs = () => {
         title={selectedBlog ? "Edit Blog Post" : "Create Blog Post"}
         maxWidth="max-w-6xl"
       >
-        <form onSubmit={handleFormSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
+        <form onSubmit={handleFormSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Title *</label>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Title *</label>
                 <input
                   type="text"
                   required
@@ -265,53 +265,53 @@ export const Blogs = () => {
                     const newSlug = slugify(newTitle);
                     setFormData({ ...formData, title: newTitle, slug: newSlug });
                   }}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900"
-                  placeholder="e.g. 10 Tips for Machine Learning"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-bold text-xs text-slate-900"
+                  placeholder="Post Title..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Slug *</label>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Slug (URL)</label>
                 <input
                   type="text"
                   required
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono text-sm text-slate-700"
-                  placeholder="e.g. 10-tips-machine-learning"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-mono text-slate-500"
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Category *</label>
-                <select
-                  required
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900"
-                >
-                  <option value="" disabled>Select a category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Author Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.author_name}
-                  onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Category</label>
+                  <select
+                    required
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900"
+                  >
+                    <option value="" disabled>Select...</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Author</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.author_name}
+                    onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Cover Image</label>
+                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Cover Image</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -320,71 +320,68 @@ export const Blogs = () => {
                       setCoverImageFile(e.target.files[0]);
                     }
                   }}
-                  className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all"
+                  className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                 />
-                {selectedBlog?.cover_image && !coverImageFile && (
-                  <div className="mt-2 text-xs text-slate-500">Current image keeps if empty.</div>
-                )}
               </div>
 
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value as 'DRAFT' | 'PUBLISHED' })}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900"
-                >
-                  <option value="DRAFT">Draft</option>
-                  <option value="PUBLISHED">Published</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-3 pt-6">
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    checked={formData.is_featured}
-                    onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
-                  />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                  <span className="ml-3 text-sm font-bold text-slate-700">Featured Post</span>
-                </label>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value as 'DRAFT' | 'PUBLISHED' })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900"
+                  >
+                    <option value="DRAFT">Draft</option>
+                    <option value="PUBLISHED">Published</option>
+                  </select>
+                </div>
+                <div className="flex items-center pt-5">
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="sr-only peer"
+                      checked={formData.is_featured}
+                      onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
+                    />
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                    <span className="ml-2 text-[10px] font-black uppercase text-slate-400">Featured</span>
+                  </label>
+                </div>
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1.5">Short Summary / Excerpt *</label>
+            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1">Summary (Excerpt) *</label>
             <textarea
               required
-              rows={3}
+              rows={2}
               value={formData.excerpt}
               onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm resize-none font-medium text-slate-900"
-              placeholder="A brief summary of the blog post..."
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 resize-none"
+              placeholder="Short summary..."
             />
           </div>
 
           <div className="border border-slate-200 rounded-xl overflow-hidden">
-            <label className="block text-sm font-bold text-slate-700 bg-slate-50 p-4 border-b border-slate-200">Full Content (HTML allowed) *</label>
             <div className="bg-white">
-              <Suspense fallback={<div className="h-64 flex items-center justify-center bg-slate-50 animate-pulse">Loading Editor...</div>}>
+              <Suspense fallback={<div className="h-48 flex items-center justify-center bg-slate-50 text-[10px] font-black uppercase text-slate-300">Loading Editor...</div>}>
                 <ReactQuill
                   theme="snow"
                   value={formData.content}
                   onChange={(val: string) => setFormData({ ...formData, content: val })}
-                  className="h-64 mb-12 border-none"
+                  className="h-48 mb-10 border-none"
                 />
               </Suspense>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-4 py-2 text-[10px] font-black uppercase text-slate-400 hover:bg-slate-50 rounded-lg"
               disabled={isSaving}
             >
               Cancel
@@ -392,7 +389,7 @@ export const Blogs = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-blue-600/20"
+              className="px-6 py-2 text-[10px] font-black uppercase text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-lg shadow-blue-500/10 disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : (selectedBlog ? 'Update Post' : 'Create Post')}
             </button>

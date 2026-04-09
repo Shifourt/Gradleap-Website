@@ -10,11 +10,12 @@ import {
   BookOpen,
   Edit,
   Trash2,
-  Eye,
+  Plus,
   Loader2,
   ExternalLink
 } from 'lucide-react';
-import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
+import { useConfirm } from '../context/ConfirmContext';
+import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal'; // Removing from JSX but keeping for other potential uses if needed, or just remove import if truly global. Actually, since it's global, we don't need to import it here anymore.
 import { Link } from 'react-router-dom';
 import { useNotification } from '../components/NotificationContext';
 
@@ -22,6 +23,7 @@ import { useNotification } from '../components/NotificationContext';
 
 export const Courses = () => {
   const { user } = useAuth();
+  const { confirm } = useConfirm();
   const { showNotification } = useNotification();
   const isInstructor = user?.role?.toUpperCase() === 'INSTRUCTOR';
   const [courses, setCourses] = useState<Course[]>([]);
@@ -32,8 +34,6 @@ export const Courses = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   
@@ -57,37 +57,39 @@ export const Courses = () => {
     fetchCourses();
   }, []);
 
-  const handleDeleteClick = (course: Course) => {
-    setSelectedCourse(course);
-    setDeleteModalOpen(true);
+  const handleDeleteClick = async (course: Course) => {
+    const ok = await confirm({
+      title: 'Delete Course',
+      description: `Are you sure you want to permanently delete "${course.title}"? This cannot be undone.`
+    });
+    
+    if (ok) {
+        try {
+            await deleteAdminCourse(course.id);
+            setCourses(courses.filter(c => c.id !== course.id));
+            showNotification("Course deleted successfully", "success");
+        } catch (error) {
+            showNotification("Failed to delete course", "error");
+        }
+    }
   };
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!window.confirm(`Delete ${selectedIds.size} courses?`)) return;
-    try {
-      await Promise.all(Array.from(selectedIds).map(id => deleteAdminCourse(id as string)));
-      setCourses(prev => prev.filter(c => !selectedIds.has(c.id)));
-      setSelectedIds(new Set());
-      showNotification(`${selectedIds.size} courses removed`, "success");
-    } catch (e) {
-      showNotification("Bulk delete failed", "error");
-    }
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedCourse?.id) return;
-    setIsDeleting(true);
-    try {
-      await deleteAdminCourse(selectedCourse.id);
-      setCourses(courses.filter(c => c.id !== selectedCourse.id));
-      setDeleteModalOpen(false);
-      showNotification("Course deleted successfully", "success");
-    } catch (error) {
-      console.error("Failed to delete course:", error);
-      showNotification("Failed to delete course", "error");
-    } finally {
-      setIsDeleting(false);
+    const ok = await confirm({
+      title: 'Bulk Delete',
+      description: `Delete ${selectedIds.size} selected courses permanently?`
+    });
+    
+    if (ok) {
+        try {
+            await Promise.all(Array.from(selectedIds).map(id => deleteAdminCourse(id as string)));
+            setCourses(prev => prev.filter(c => !selectedIds.has(c.id)));
+            setSelectedIds(new Set());
+            showNotification(`${selectedIds.size} courses removed`, "success");
+        } catch (e) {
+            showNotification("Bulk delete failed", "error");
+        }
     }
   };
 
@@ -176,9 +178,10 @@ export const Courses = () => {
                 <Link
                   to={`/courses/${item.id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                  className="px-3 py-1 bg-blue-600 text-white text-[10px] font-black uppercase rounded hover:bg-blue-700 transition-all flex items-center gap-1.5 shadow-sm"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Content
                 </Link>
                 <button
                   onClick={(e) => {
@@ -240,14 +243,6 @@ export const Courses = () => {
         />
       </AdminModal>
 
-      <DeleteConfirmModal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        title="Delete Course"
-        description={`Permanently delete "${selectedCourse?.title}"?`}
-        isDeleting={isDeleting}
-      />
     </ManagementLayout >
   );
 };

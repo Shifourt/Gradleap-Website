@@ -10,9 +10,9 @@ import { ManagementLayout } from '../adminComponents/ManagementLayout';
 import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
 import { UserForm, UserData } from '../adminComponents/UserForm';
-import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
 import { User, Mail, Calendar, Award, Edit, Trash2 } from 'lucide-react';
 import { useNotification } from '../components/NotificationContext';
+import { useConfirm } from '../context/ConfirmContext';
 
 const mockStudents: Student[] = [
   { id: 'STU-001', name: 'Rahat Islam', email: 'rahat@example.com', joined: '2024-01-15', courses: 4, status: 'Active' },
@@ -25,6 +25,7 @@ const mockStudents: Student[] = [
 import { useAdminTable } from '../hooks/useAdminTable';
 
 export const Students = () => {
+  const { confirm } = useConfirm();
   const { showNotification } = useNotification();
   const [statusFilter, setStatusFilter] = useState('All Status');
   const [searchTerm, setSearchTerm] = useState('');
@@ -35,8 +36,6 @@ export const Students = () => {
     loading,
     isModalOpen,
     setIsModalOpen,
-    deleteModalOpen,
-    setDeleteModalOpen,
     selectedItem: selectedStudent,
     isSaving,
     isDeleting,
@@ -44,7 +43,6 @@ export const Students = () => {
     handleEdit,
     handleDeleteClick,
     handleFormSubmit: baseSubmit,
-    handleDeleteConfirm,
     setItems: setStudents
   } = useAdminTable<Student>({
     fetchItems: getAdminStudents,
@@ -65,14 +63,20 @@ export const Students = () => {
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!window.confirm(`Delete ${selectedIds.size} students? This is permanent.`)) return;
-    try {
-      await Promise.all(Array.from(selectedIds).map(id => deleteAdminStudent(id as string)));
-      setStudents(prev => prev.filter(s => !selectedIds.has(s.id)));
-      setSelectedIds(new Set());
-      showNotification(`${selectedIds.size} students removed`, "success");
-    } catch (e) {
-      showNotification("Bulk delete failed", "error");
+    const ok = await confirm({
+      title: 'Bulk Delete',
+      description: `Delete ${selectedIds.size} students permanently?`
+    });
+    
+    if (ok) {
+        try {
+            await Promise.all(Array.from(selectedIds).map(id => deleteAdminStudent(id as string)));
+            setStudents(prev => prev.filter(s => !selectedIds.has(s.id)));
+            setSelectedIds(new Set());
+            showNotification(`${selectedIds.size} students removed`, "success");
+        } catch (e) {
+            showNotification("Bulk delete failed", "error");
+        }
     }
   };
 
@@ -192,14 +196,6 @@ export const Students = () => {
         />
       </AdminModal>
 
-      <DeleteConfirmModal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        title="Delete Student"
-        description={`Permanently delete student "${selectedStudent?.name}"?`}
-        isDeleting={isDeleting}
-      />
     </ManagementLayout>
   );
 };

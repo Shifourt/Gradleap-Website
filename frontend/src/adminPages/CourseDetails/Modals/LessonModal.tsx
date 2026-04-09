@@ -28,35 +28,35 @@ export const LessonModal: React.FC<LessonModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm cursor-pointer" onClick={onClose} />
             
             <div 
-                className="bg-white dark:bg-slate-900 rounded-[2rem] w-full max-w-lg shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] p-8 relative z-[100001] border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto no-scrollbar opacity-100 visible"
+                className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] p-6 relative z-[100001] border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto custom-scrollbar"
             >
-                <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 font-jakarta uppercase tracking-tight">{isEditing ? 'Edit Lesson' : 'Add Lesson Content'}</h3>
-                <form onSubmit={onSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">{isEditing ? 'Edit Lesson' : 'Add Content'}</h3>
+                <form onSubmit={onSubmit} className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
                         <div className="col-span-2">
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Lesson Title</label>
-                            <input required value={lessonData.title} onChange={e => setLessonData({ ...lessonData, title: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-bold dark:text-white text-black" />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Lesson Title</label>
+                            <input required value={lessonData.title} onChange={e => setLessonData({ ...lessonData, title: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs dark:text-white" />
                         </div>
                         <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Slug</label>
-                            <input required value={lessonData.slug} onChange={e => setLessonData({ ...lessonData, slug: e.target.value })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Slug</label>
+                            <input required value={lessonData.slug} onChange={e => setLessonData({ ...lessonData, slug: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-[10px] text-slate-500" />
                         </div>
                         <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Order</label>
-                            <input type="number" required value={lessonData.order} onChange={e => setLessonData({ ...lessonData, order: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Order</label>
+                            <input type="number" required value={lessonData.order} onChange={e => setLessonData({ ...lessonData, order: parseInt(e.target.value) })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-xs dark:text-white" />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Lesson Type</label>
+                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Lesson Type</label>
                         <div className="grid grid-cols-4 gap-2">
                             {['VIDEO', 'LIVE', 'DOCUMENT', 'QUIZ'].map((type) => (
                                 <button
                                     key={type}
                                     type="button"
                                     onClick={() => setLessonData({ ...lessonData, lesson_type: type as any })}
-                                    className={`py-2 text-[10px] font-black rounded-lg border transition-all ${lessonData.lesson_type === type
-                                        ? 'bg-blue-600 border-blue-600 text-white shadow-md'
+                                    className={`py-1.5 text-[9px] font-black rounded-lg border transition-all ${lessonData.lesson_type === type
+                                        ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
                                         : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:border-blue-200'
                                         }`}
                                 >
@@ -66,67 +66,69 @@ export const LessonModal: React.FC<LessonModalProps> = ({
                         </div>
                     </div>
 
-                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                    <div className="p-4 bg-slate-50/50 rounded-2xl border border-slate-100 space-y-3">
                         {lessonData.lesson_type === 'VIDEO' && (
                             <>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-2 gap-3">
                                     <div className="col-span-2">
-                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Video URL</label>
-                                        <input value={lessonData.video_url || ''} onChange={e => setLessonData({ ...lessonData, video_url: e.target.value })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="Vimeo/Youtube URL" />
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Video URL</label>
+                                        <input value={lessonData.video_url || ''} onChange={e => setLessonData({ ...lessonData, video_url: e.target.value })} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold" placeholder="Vimeo/Youtube URL" />
                                     </div>
                                     <div>
-                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Duration</label>
-                                        <input value={lessonData.video_duration || ''} onChange={e => setLessonData({ ...lessonData, video_duration: e.target.value })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" placeholder="12:30" />
+                                        <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Duration</label>
+                                        <input value={lessonData.video_duration || ''} onChange={e => setLessonData({ ...lessonData, video_duration: e.target.value })} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold" placeholder="12:30" />
                                     </div>
-                                    <label className="flex items-center gap-3 cursor-pointer pt-6">
-                                        <input type="checkbox" checked={lessonData.is_preview} onChange={e => setLessonData({ ...lessonData, is_preview: e.target.checked })} className="w-5 h-5 rounded-lg text-blue-600" />
-                                        <span className="text-[10px] font-black uppercase text-slate-600">Free Preview</span>
-                                    </label>
+                                    <div className="pt-5">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input type="checkbox" checked={lessonData.is_preview} onChange={e => setLessonData({ ...lessonData, is_preview: e.target.checked })} className="w-4 h-4 rounded text-blue-600" />
+                                            <span className="text-[10px] font-black uppercase text-slate-500">Free Preview</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </>
                         )}
 
                         {lessonData.lesson_type === 'LIVE' && (
                             <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Live Session Link</label>
-                                <input value={lessonData.live_link || ''} onChange={e => setLessonData({ ...lessonData, live_link: e.target.value })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" placeholder="Zoom/Meet Link" />
+                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Live Link</label>
+                                <input value={lessonData.live_link || ''} onChange={e => setLessonData({ ...lessonData, live_link: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold" placeholder="Zoom/Meet Link" />
                             </div>
                         )}
 
                         {lessonData.lesson_type === 'DOCUMENT' && (
                             <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Document File</label>
-                                <input type="file" onChange={e => setLessonData({ ...lessonData, document_file: e.target.files?.[0] || null })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-xs" />
+                                <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Document File</label>
+                                <input type="file" onChange={e => setLessonData({ ...lessonData, document_file: e.target.files?.[0] || null })} className="w-full text-[10px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-blue-50 file:text-blue-600" />
                             </div>
                         )}
 
                         {lessonData.lesson_type === 'QUIZ' && (
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Duration (min)</label>
-                                    <input type="number" value={lessonData.quiz_duration || 0} onChange={e => setLessonData({ ...lessonData, quiz_duration: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                                    <label className="block text-[9px] font-black uppercase text-slate-400 mb-1">Min</label>
+                                    <input type="number" value={lessonData.quiz_duration || 0} onChange={e => setLessonData({ ...lessonData, quiz_duration: parseInt(e.target.value) })} className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Pass %</label>
-                                    <input type="number" value={lessonData.quiz_pass_percentage || 50} onChange={e => setLessonData({ ...lessonData, quiz_pass_percentage: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-black" />
+                                    <label className="block text-[9px] font-black uppercase text-slate-400 mb-1">Pass %</label>
+                                    <input type="number" value={lessonData.quiz_pass_percentage || 50} onChange={e => setLessonData({ ...lessonData, quiz_pass_percentage: parseInt(e.target.value) })} className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Total Qs</label>
-                                    <input type="number" value={lessonData.total_questions || 0} onChange={e => setLessonData({ ...lessonData, total_questions: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold dark:text-white text-black" />
+                                    <label className="block text-[9px] font-black uppercase text-slate-400 mb-1">Qs</label>
+                                    <input type="number" value={lessonData.total_questions || 0} onChange={e => setLessonData({ ...lessonData, total_questions: parseInt(e.target.value) })} className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold" />
                                 </div>
                             </div>
                         )}
  
                         <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1.5 tracking-widest">Content / Notes</label>
-                            <textarea value={lessonData.content || ''} onChange={e => setLessonData({ ...lessonData, content: e.target.value })} className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold min-h-[100px] dark:text-white text-black" placeholder="Add lesson notes or description..." />
+                            <label className="block text-[10px] font-black uppercase text-slate-400 mb-1 ml-1 tracking-widest">Notes</label>
+                            <textarea value={lessonData.content || ''} onChange={e => setLessonData({ ...lessonData, content: e.target.value })} className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold min-h-[60px]" placeholder="Lesson notes..." />
                         </div>
                     </div>
 
-                    <div className="flex gap-3 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
-                        <button type="submit" disabled={isSubmitting} className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all">
-                            {isSubmitting ? (isEditing ? 'Updating...' : 'Adding...') : (isEditing ? 'Update' : 'Add Lesson')}
+                    <div className="flex gap-2 pt-3">
+                        <button type="button" onClick={onClose} className="flex-1 py-2 text-[10px] font-black uppercase text-slate-400 hover:bg-slate-50 rounded-lg">Cancel</button>
+                        <button type="submit" disabled={isSubmitting} className="flex-1 py-2 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase shadow-lg shadow-blue-500/10 hover:bg-blue-700 transition-all">
+                            {isSubmitting ? 'Saving...' : (isEditing ? 'Update' : 'Add Lesson')}
                         </button>
                     </div>
                 </form>
