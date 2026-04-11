@@ -53,11 +53,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, requ
           <p className="text-[10px] font-black uppercase text-slate-400 leading-none mb-1">
              {pricing.isInstallment ? 'Due Today' : 'Total Amount'}
           </p>
-          <p 
-            id="meta-total-price" 
-            data-value={String(pricing.total)} 
-            className="text-2xl font-black text-primary"
-          >
+          <p className="text-2xl font-black text-primary">
             ৳{parseFloat(pricing.total.toString()).toLocaleString()}
           </p>
           {pricing.isInstallment && (
@@ -218,6 +214,10 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, requ
           >
             {isProcessing ? "Redirecting..." : "Proceed to Payment"} 
             <CreditCard size={18} />
+            {/* 🎯 Meta Beacon: Hidden from eyes, visible to robots */}
+            <span className="sr-only">
+               ৳{parseFloat(pricing.total.toString()).toLocaleString()}
+            </span>
           </button>
           <p className="text-[9px] text-center text-slate-400 mt-4 uppercase font-bold">Secure SSL Encrypted Transaction</p>
         </div>
