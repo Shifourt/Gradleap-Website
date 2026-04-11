@@ -85,14 +85,14 @@ const PaymentVerification: React.FC = () => {
           setIsGuest(!!res.is_guest);
           setStatus('success');
           
-          // 🛠️ NEW: Update URL to show success status
-          navigate('/order-verify?status=success', { replace: true });
+          // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
+          window.history.replaceState(null, '', '/order-verify?status=success');
           
         } else {
           setStatus('failed');
           setErrorMessage(res.message || "The transaction was declined.");
-          // 🛠️ NEW: Update URL to show failed status
-          navigate('/order-verify?status=failed', { replace: true });
+          // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
+          window.history.replaceState(null, '', '/order-verify?status=failed');
         }
         console.groupEnd();
 
@@ -100,8 +100,8 @@ const PaymentVerification: React.FC = () => {
         console.error("🔥 Verification Error:", error);
         setStatus('failed');
         
-        // 🛠️ NEW: Update URL to show failed status on error
-        navigate('/order-verify?status=failed', { replace: true });
+        // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
+        window.history.replaceState(null, '', '/order-verify?status=failed');
 
         if (error.response?.status === 401) {
           setIsAuthError(true);
