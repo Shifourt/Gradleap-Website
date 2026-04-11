@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="facebook-domain-verification" content="wezw3dyc88sgcuaxz3agzi24hjlt7h" />
 
   <meta name="title" content="GradLeap | Advanced Learning" />
   <meta name="description" content="Master the latest tech stacks with GradLeap's advanced learning platform." />
@@ -149,29 +150,35 @@
 <body class="bg-gray-50 text-slate-900">
   <div id="root">
     <!-- 🛡️ GradLeap Ultra-Stable Shell: Instant UI that solves auth deadlocks -->
-    <div id="emergency-shell" style="background: #019E71; height: 100vh; width: 100vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; font-family: 'Inter', sans-serif; position: fixed; inset: 0; z-index: 999999; box-sizing: border-box;">
+    <div id="emergency-shell"
+      style="background: #019E71; height: 100vh; width: 100vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; font-family: 'Inter', sans-serif; position: fixed; inset: 0; z-index: 999999; box-sizing: border-box;">
       <div style="font-size: 40px; margin-bottom: 20px; animation: pulse 2s infinite;">⚡</div>
-      <h2 style="font-weight: 900; margin-bottom: 10px; letter-spacing: -0.02em; font-size: 26px;">INITIALIZING GRADLEAP</h2>
-      <p style="opacity: 0.8; font-size: 14px; max-width: 340px; margin-bottom: 35px; line-height: 1.6; font-weight: 500;">If the application doesn't load instantly, use the button below to reset your secure session.</p>
-      
+      <h2 style="font-weight: 900; margin-bottom: 10px; letter-spacing: -0.02em; font-size: 26px;">INITIALIZING GRADLEAP
+      </h2>
+      <p
+        style="opacity: 0.8; font-size: 14px; max-width: 340px; margin-bottom: 35px; line-height: 1.6; font-weight: 500;">
+        If the application doesn't load instantly, use the button below to reset your secure session.</p>
+
       <button id="reset-trigger"
-              style="background: white; color: #019E71; border: none; padding: 18px 40px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; cursor: pointer; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); text-transform: uppercase;">
+        style="background: white; color: #019E71; border: none; padding: 18px 40px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; cursor: pointer; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); text-transform: uppercase;">
         RESET & RELOAD
       </button>
-      
+
       <script>
-        document.getElementById('reset-trigger').onclick = function() {
+        document.getElementById('reset-trigger').onclick = function () {
           console.log('🛡️ Fail-safe: Purging session and forcing hard reload...');
           localStorage.clear();
           sessionStorage.clear();
-          document.cookie.split(";").forEach(function(c) { 
-            document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+          document.cookie.split(";").forEach(function (c) {
+            document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
           });
-          window.location.href = "/?reset=true"; 
+          window.location.href = "/?reset=true";
         };
       </script>
-      
-      <p style="margin-top: 25px; font-size: 10px; opacity: 0.4; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700;">Zero-Latency Fail-Safe Active</p>
+
+      <p
+        style="margin-top: 25px; font-size: 10px; opacity: 0.4; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700;">
+        Zero-Latency Fail-Safe Active</p>
     </div>
   </div>
 
