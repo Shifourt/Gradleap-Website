@@ -90,7 +90,7 @@ const CourseMegaMenu: React.FC<CourseMegaMenuProps> = ({ onClose }) => {
               ))}
             </div>
             <Link 
-              to="/shop" 
+              to="/shop?type=courses" 
               onClick={onClose}
               className="mt-6 flex items-center justify-center gap-2 py-3 border border-slate-200 dark:border-slate-800 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 hover:text-primary hover:border-primary/30 transition-all group"
             >
