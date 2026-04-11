@@ -212,8 +212,19 @@ const CartSidebar = () => {
                 <div className="flex justify-between items-end mb-6">
                   <span className="text-sm font-bold text-slate-400 uppercase">Subtotal</span>
                   <div className="text-right">
-                    <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">৳{getTotal().toFixed(2)}</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">Excluding taxes & fees</p>
+                    <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
+                      ৳{sessionStorage.getItem('selected_payment_plan') === 'installment' 
+                        ? (cart.reduce((sum: number, item: any) => {
+                            const details = item.item_details || {};
+                            const count = parseInt(details.installment_count || "1");
+                            const totalInstPrice = parseFloat(details.installment_total_price || details.final_price || details.price || "0");
+                            return sum + (details.allow_installments && count > 1 ? (totalInstPrice / count) : parseFloat((details.final_price || details.price || "0").toString()));
+                          }, 0)).toLocaleString()
+                        : getTotal().toLocaleString()}
+                    </p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase">
+                      {sessionStorage.getItem('selected_payment_plan') === 'installment' ? 'First Installment Due Today' : 'Subtotal'}
+                    </p>
                   </div>
                 </div>
                 

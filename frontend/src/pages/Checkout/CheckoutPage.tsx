@@ -28,15 +28,15 @@ const CheckoutPage: React.FC = () => {
 
     // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
     if (typeof window.fbq === 'function') {
-      const totalAmount = getTotal();
+      const displayTotal = pricing.total; // Uses the already calculated subtotal/total from pricing useMemo
       window.fbq('track', 'InitiateCheckout', {
-        value: Number(totalAmount),
+        value: Number(displayTotal),
         currency: 'BDT',
         num_items: cart.length,
         content_ids: cart.map(item => String(item.item_id)),
         content_type: 'product'
       });
-      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${totalAmount}`);
+      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${displayTotal}`);
     }
   }, []);
 

@@ -98,6 +98,19 @@ const BookDetail: React.FC = () => {
       product_type: book.product_type // Pass the actual product type
     };
     try {
+      // ⚡️ Meta Pixel: AddToCart (Dynamic Book Data)
+      if (typeof window.fbq === 'function') {
+        const finalPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
+        window.fbq('track', 'AddToCart', {
+          content_name: book.title,
+          content_ids: [String(book.id)],
+          content_type: 'product',
+          value: Number(finalPrice),
+          currency: 'BDT'
+        });
+        console.log(`🚀 Meta Pixel: Fired AddToCart for book: ${book.title} @ ৳${finalPrice}`);
+      }
+
       // Use 'BOOK' if it's a book (which it is here)
       await addToCart(book.id, 'BOOK', fallbackDetails);
       if (typeof setIsOpen === 'function') setIsOpen(true);
