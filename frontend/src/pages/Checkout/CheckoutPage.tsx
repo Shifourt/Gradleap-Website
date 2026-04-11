@@ -25,19 +25,6 @@ const CheckoutPage: React.FC = () => {
     if (savedPlan === 'installment') {
       setPaymentPlan('installment');
     }
-
-    // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
-    if (typeof window.fbq === 'function') {
-      const displayTotal = pricing.total; // Uses the already calculated subtotal/total from pricing useMemo
-      window.fbq('track', 'InitiateCheckout', {
-        value: Number(displayTotal),
-        currency: 'BDT',
-        num_items: cart.length,
-        content_ids: cart.map(item => String(item.item_id)),
-        content_type: 'product'
-      });
-      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${displayTotal}`);
-    }
   }, []);
 
   const handleApplyPromo = async (code: string) => {
@@ -113,6 +100,26 @@ const CheckoutPage: React.FC = () => {
     const discount = promoData?.discountAmount || 0;
     return { subtotal, fee: 0, discount, total: Math.max(0, subtotal - discount), isInstallment: paymentPlan === 'installment' };
   }, [cart, getTotal, promoData, paymentPlan]);
+
+  // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
+  // We use a separate effect to ensure it only fires ONCE when pricing is ready
+  const hasCheckedOut = React.useRef(false);
+  useEffect(() => {
+    if (pricing.total > 0 && !hasCheckedOut.current) {
+      if (typeof window.fbq === 'function') {
+        const displayTotal = pricing.total;
+        window.fbq('track', 'InitiateCheckout', {
+          value: Number(displayTotal),
+          currency: 'BDT',
+          num_items: cart.length,
+          content_ids: cart.map(item => String(item.item_id)),
+          content_type: 'product'
+        });
+        console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${displayTotal}`);
+        hasCheckedOut.current = true;
+      }
+    }
+  }, [pricing.total, cart.length, cart]);
 
   const groupedCart = useMemo(() => {
     return [
