@@ -168,57 +168,36 @@
   /></noscript>
   <!-- End Meta Pixel Code -->
   <div id="root">
-    <!-- ⚡️ APP SHELL: Visible before JS loads -->
-    <nav></nav>
-    <div class="hero-placeholder">
-      <div class="hero-content-skeleton">
-        <div class="skeleton-text" style="width: 80%; height: 80px;"></div>
-        <div class="skeleton-text" style="width: 60%; height: 30px;"></div>
-      </div>
+    <!-- 🛡️ GradLeap Ultra-Stable Shell: Instant UI that solves auth deadlocks -->
+    <div id="emergency-shell" style="background: #019E71; height: 100vh; width: 100vw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; font-family: 'Inter', sans-serif; position: fixed; inset: 0; z-index: 999999; box-sizing: border-box;">
+      <div style="font-size: 40px; margin-bottom: 20px; animation: pulse 2s infinite;">⚡</div>
+      <h2 style="font-weight: 900; margin-bottom: 10px; letter-spacing: -0.02em; font-size: 26px;">INITIALIZING GRADLEAP</h2>
+      <p style="opacity: 0.8; font-size: 14px; max-width: 340px; margin-bottom: 35px; line-height: 1.6; font-weight: 500;">If the application doesn't load instantly, use the button below to reset your secure session.</p>
+      
+      <button id="reset-trigger"
+              style="background: white; color: #019E71; border: none; padding: 18px 40px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; cursor: pointer; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); text-transform: uppercase;">
+        RESET & RELOAD
+      </button>
+      
+      <script>
+        document.getElementById('reset-trigger').onclick = function() {
+          console.log('🛡️ Fail-safe: Purging session and forcing hard reload...');
+          localStorage.clear();
+          sessionStorage.clear();
+          document.cookie.split(";").forEach(function(c) { 
+            document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+          });
+          window.location.href = "/?reset=true"; 
+        };
+      </script>
+      
+      <p style="margin-top: 25px; font-size: 10px; opacity: 0.4; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700;">Zero-Latency Fail-Safe Active</p>
     </div>
   </div>
 
   <noscript>You need to enable JavaScript to run this app.</noscript>
 
   <script type="module" src="/src/main.tsx"></script>
-
-  <!-- 🛡️ FAIL-SAFE: 7-Second Infinite Loading Guard -->
-  <script>
-    (function () {
-      var startTime = Date.now();
-      var checkInterval = setInterval(function () {
-        var root = document.getElementById('root');
-        var now = Date.now();
-
-        // If JS has loaded, root should have been modified and not just contain the skeleton
-        if (root && !root.innerHTML.includes('skeleton-text')) {
-          clearInterval(checkInterval);
-          return;
-        }
-
-        // If 7 seconds passed and still showing skeleton or empty
-        if (now - startTime > 7000) {
-          clearInterval(checkInterval);
-          if (root) {
-            // Apply heavy inline styles to force visibility regardless of parent CSS
-            root.style.all = 'initial';
-            root.innerHTML = `
-              <div style="background: #019E71 !important; height: 100vh !important; width: 100vw !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center !important; color: white !important; padding: 20px !important; font-family: sans-serif !important; position: fixed !important; inset: 0 !important; z-index: 999999 !important; box-sizing: border-box !important;">
-                <div style="font-size: 50px !important; margin-bottom: 20px !important; filter: drop-shadow(0 0 10px rgba(0,0,0,0.1)) !important;">⚡</div>
-                <h2 style="font-weight: 900 !important; margin-bottom: 10px !important; letter-spacing: -0.02em !important; font-size: 24px !important; color: white !important;">CONNECTION TIMEOUT</h2>
-                <p style="opacity: 0.9 !important; font-size: 14px !important; max-width: 320px !important; margin-bottom: 30px !important; line-height: 1.6 !important; color: white !important;">Your browser is taking longer than usual to load the GradLeap engine. A quick refresh usually fixes this.</p>
-                <button onclick="localStorage.clear(); sessionStorage.clear(); window.location.reload(true);" 
-                        style="background: white !important; color: #019E71 !important; border: none !important; padding: 16px 32px !important; font-size: 13px !important; font-weight: 900 !important; letter-spacing: 0.1em !important; cursor: pointer !important; border-radius: 12px !important; box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important; transition: transform 0.2s !important; text-transform: uppercase !important;">
-                  RELOAD CONNECTION
-                </button>
-                <p style="margin-top: 20px !important; font-size: 10px !important; opacity: 0.5 !important; color: white !important; text-transform: uppercase !important; letter-spacing: 0.1em !important;">GradLeap Fail-Safe System Active</p>
-              </div>
-            `;
-          }
-        }
-      }, 1000);
-    })();
-  </script>
 </body>
 
 </html>
