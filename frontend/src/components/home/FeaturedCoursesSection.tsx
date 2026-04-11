@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
-import { getCourses } from '../../api/courseService'; 
+import { getCourses } from '../../api/courseService';
 import CourseCard from '../../components/CourseCard';
 import { CourseCardSkeleton } from '../../components/shared/skeletons/CourseCardSkeleton';
 import { Link } from 'react-router-dom';
@@ -34,20 +34,20 @@ const FeaturedCoursesSection = () => {
   // 🛡️ OWNERSHIP CHECK HELPER
   const isOwned = (course: any) => {
     if (!user) return false;
-    
+
     const targetId = String(course.id);
     const isLive = course.course_type === "LIVE";
-    
+
     if (isLive) {
-      return Array.isArray(liveCourses) && liveCourses.some((item: any) => 
-        String(item.batch?.course?.id) === targetId || 
-        String(item.course?.id) === targetId || 
+      return Array.isArray(liveCourses) && liveCourses.some((item: any) =>
+        String(item.batch?.course?.id) === targetId ||
+        String(item.course?.id) === targetId ||
         item.batch?.course_title === course.title
       );
     } else {
-      return Array.isArray(recordedCourses) && recordedCourses.some((item: any) => 
-        String(item.course?.id) === targetId || 
-        String(item.id) === targetId || 
+      return Array.isArray(recordedCourses) && recordedCourses.some((item: any) =>
+        String(item.course?.id) === targetId ||
+        String(item.id) === targetId ||
         item.course?.title === course.title
       );
     }
@@ -68,7 +68,7 @@ const FeaturedCoursesSection = () => {
     // Step C: Prioritize Featured Courses, then slice to a maximum of 6
     const featured = searchFiltered.filter((c: any) => c.is_featured);
     return featured.length > 0 ? featured.slice(0, 6) : searchFiltered.slice(0, 6);
-    
+
   }, [allCourses, activeCategory, searchQuery, user, liveCourses, recordedCourses]);
 
   // 3. Extract unique category names from the unowned courses
@@ -85,17 +85,17 @@ const FeaturedCoursesSection = () => {
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        
+
         {/* --- Header --- */}
         <div className="flex flex-col items-center text-center mb-16">
-          <m.div 
+          <m.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-[0.2em] mb-6 border border-primary/10"
           >
             <Sparkles size={14} /> Knowledge Hub
           </m.div>
-          
+
           <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-10 tracking-tight">
             Transform your <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-primary to-purple-500">
@@ -128,8 +128,8 @@ const FeaturedCoursesSection = () => {
               onClick={() => setActiveCategory(cat)}
               className={`relative px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all duration-300 border-2
                 ${activeCategory === cat
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105'
-                    : 'bg-white dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:border-primary hover:text-primary'
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105'
+                  : 'bg-white dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:border-primary hover:text-primary'
                 }`}
             >
               {cat === 'All' ? '✨ Featured' : cat}
@@ -158,8 +158,8 @@ const FeaturedCoursesSection = () => {
                     transition={{ duration: 0.3 }}
                   >
                     {/* ✅ Passed enrolled data just in case the Card expects it */}
-                    <CourseCard 
-                      course={course} 
+                    <CourseCard
+                      course={course}
                       enrolledCourses={recordedCourses}
                       enrolledBatches={liveCourses}
                     />
@@ -182,12 +182,12 @@ const FeaturedCoursesSection = () => {
 
         {/* --- Bottom CTA --- */}
         <div className="text-center mt-20 pt-10 border-t border-slate-200 dark:border-slate-800/50">
-          <Link 
+          <Link
             to={ROUTES.SHOP}
             className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 dark:hover:bg-white dark:hover:text-slate-900 transition-all shadow-xl shadow-primary/25 overflow-hidden"
           >
             <span className="relative z-10 flex items-center gap-2">
-               Explore Full Catalog <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              Explore Full Catalog <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </span>
           </Link>
         </div>

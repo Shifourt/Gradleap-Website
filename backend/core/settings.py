@@ -222,23 +222,42 @@ REST_FRAMEWORK = {
     ],
 }
 
-# Caching Configuration (Redis)
-CACHES = {
-    "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1'),
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+# Caching Configuration
+# Use Redis in production, fallback to LocMemCache for local dev
+if os.getenv('REDIS_URL'):
+    CACHES = {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": os.getenv('REDIS_URL'),
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            }
         }
     }
-}
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "unique-snowflake",
+        }
+    }
 
-# Documentation for background tasks: https://django-q2.readthedocs.io/
-Q_CLUSTER = {
-    'name': 'GradLeapQueue',
-    'workers': 4,
-    'recycle': 500,
-    'timeout': 60,
-    'retry': 120,
-    'redis': os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0'),
-}
+# Background tasks: https://django-q2.readthedocs.io/
+# Use Redis broker in production, fallback to Django ORM for local dev stability
+if os.getenv('REDIS_URL'):
+    Q_CLUSTER = {
+        'name': 'GradLeapQueue',
+        'workers': 4,
+        'recycle': 500,
+        'timeout': 60,
+        'retry': 120,
+        'redis': os.getenv('REDIS_URL'),
+    }
+else:
+    Q_CLUSTER = {
+        'name': 'GradLeapQueue',
+        'workers': 4,
+        'timeout': 60,
+        'retry': 120,
+        'orm': 'default', # Use Django ORM broker if Redis is missing
+    }

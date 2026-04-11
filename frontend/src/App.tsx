@@ -124,13 +124,21 @@ const App: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // ⚡️ Meta Pixel PageView Tracking (SPA Optimized)
-    try {
+    // ⚡️ Meta Pixel Dynamic Tracking (Reliable Pulse)
+    const track = () => {
       if (typeof window.fbq === 'function') {
         window.fbq('track', 'PageView');
+        return true;
       }
-    } catch (err) {
-      console.warn('Meta Pixel tracking error:', err);
+      return false;
+    };
+
+    // Try instantly, if fails, start polling
+    if (!track()) {
+      const interval = setInterval(() => {
+        if (track()) clearInterval(interval);
+      }, 500);
+      setTimeout(() => clearInterval(interval), 5000); // Fail-safe: stop after 5s
     }
 
     setProgress(40);
