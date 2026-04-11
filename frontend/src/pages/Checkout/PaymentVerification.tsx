@@ -84,15 +84,24 @@ const PaymentVerification: React.FC = () => {
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
           setIsGuest(!!res.is_guest);
           setStatus('success');
+          
+          // 🛠️ NEW: Update URL to show success status
+          navigate('/order-verify?status=success', { replace: true });
+          
         } else {
           setStatus('failed');
           setErrorMessage(res.message || "The transaction was declined.");
+          // 🛠️ NEW: Update URL to show failed status
+          navigate('/order-verify?status=failed', { replace: true });
         }
         console.groupEnd();
 
       } catch (error: any) {
         console.error("🔥 Verification Error:", error);
         setStatus('failed');
+        
+        // 🛠️ NEW: Update URL to show failed status on error
+        navigate('/order-verify?status=failed', { replace: true });
 
         if (error.response?.status === 401) {
           setIsAuthError(true);
