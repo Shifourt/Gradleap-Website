@@ -9,7 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import { SmartImage } from './SmartImage';
 
 const CartSidebar = () => {
-  const { isOpen, setIsOpen, cart, removeFromCart, clearCart, getTotal } = useCartStore() as any;
+  const { cart, removeFromCart, clearCart, getPricing, paymentPlan, calculateItemPrice } = useCartStore();
+  const isOpen = useCartStore((state) => state.isOpen);
+  const setIsOpen = useCartStore((state) => state.setIsOpen);
   const navigate = useNavigate();
 
   // --- PREVENT SCROLL LOGIC ---
@@ -139,12 +141,7 @@ const CartSidebar = () => {
                           const details = item.item_details || {};
                           
                           const displayTitle = details.course_title || details.title || "Untitled Item";
-                          
-                          const displayPrice = details.final_price 
-                            ?? details.discounted_price 
-                            ?? details.price 
-                            ?? "0";
-
+                          const displayPrice = calculateItemPrice(item);
                           const displayThumbnail = details.thumbnail || details.course_thumbnail || details.cover_image || details.image;
 
                           return (
@@ -213,17 +210,10 @@ const CartSidebar = () => {
                   <span className="text-sm font-bold text-slate-400 uppercase">Subtotal</span>
                   <div className="text-right">
                     <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
-                      ৳{sessionStorage.getItem('selected_payment_plan') === 'installment' 
-                        ? (cart.reduce((sum: number, item: any) => {
-                            const details = item.item_details || {};
-                            const count = parseInt(details.installment_count || "1");
-                            const totalInstPrice = parseFloat(details.installment_total_price || details.final_price || details.price || "0");
-                            return sum + (details.allow_installments && count > 1 ? (totalInstPrice / count) : parseFloat((details.final_price || details.price || "0").toString()));
-                          }, 0)).toLocaleString()
-                        : getTotal().toLocaleString()}
+                      ৳{getPricing().total.toLocaleString()}
                     </p>
                     <p className="text-[10px] font-bold text-slate-400 uppercase">
-                      {sessionStorage.getItem('selected_payment_plan') === 'installment' ? 'First Installment Due Today' : 'Subtotal'}
+                      {useCartStore.getState().paymentPlan === 'installment' ? 'First Installment Due Today' : 'Subtotal'}
                     </p>
                   </div>
                 </div>

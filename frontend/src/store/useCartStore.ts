@@ -15,12 +15,16 @@ interface CartStore {
   isOpen: boolean;
   isLoading: boolean;
   requiresShipping: boolean;
+  paymentPlan: 'full' | 'installment';
   setIsOpen: (open: boolean) => void;
+  setPaymentPlan: (plan: 'full' | 'installment') => void;
   fetchCart: () => Promise<void>;
   addToCart: (productId: any, type: string, fallbackDetails?: any) => Promise<void>;
   removeFromCart: (cartItemId: number | string) => Promise<void>;
   clearCart: () => Promise<void>;
   syncCart: () => Promise<void>;
+  getPricing: () => { subtotal: number; fee: number; discount: number; total: number; isInstallment: boolean };
+  calculateItemPrice: (item: CartItem) => number;
   getTotal: () => number;
 }
 
@@ -42,7 +46,12 @@ export const useCartStore = create<CartStore>((set, get) => ({
   isOpen: false,
   isLoading: false,
   requiresShipping: getGuestCart().some(i => i.requires_shipping),
+  paymentPlan: (sessionStorage.getItem('selected_payment_plan') as any) || 'full',
   setIsOpen: (open: boolean) => set({ isOpen: open }),
+  setPaymentPlan: (plan: 'full' | 'installment') => {
+    sessionStorage.setItem('selected_payment_plan', plan);
+    set({ paymentPlan: plan });
+  },
 
   fetchCart: async () => {
     if (!storage.getToken()) {
@@ -191,15 +200,43 @@ export const useCartStore = create<CartStore>((set, get) => ({
     }
   },
 
-  getTotal: () => {
-    const items = get().cart || [];
-    return items.reduce((sum, item) => {
-      const details = item.item_details || {};
-      const activePrice = details.final_price ??
-        details.discounted_price ??
-        details.price ??
-        "0";
-      return sum + parseFloat(activePrice.toString());
-    }, 0);
-  }
+  calculateItemPrice: (item: CartItem) => {
+    const { paymentPlan } = get();
+    const details = item.item_details || {};
+    
+    // Resolve base price
+    const basePrice = parseFloat((details.final_price ?? details.discounted_price ?? details.price ?? "0").toString());
+    
+    // Resolve installment metadata (Check top level or batch)
+    const batch = details.batch || (details.batches && details.batches[0]) || {};
+    const count = parseInt(details.installment_count || batch.installment_count || "1");
+    const installmentTotal = parseFloat(details.installment_total_price || batch.installment_total_price || basePrice.toString());
+
+    if (paymentPlan === 'installment' && count > 1) {
+      return installmentTotal / count;
+    }
+    
+    return basePrice;
+  },
+
+  getPricing: () => {
+    const { cart, paymentPlan, calculateItemPrice } = get();
+    
+    // Calculate effective subtotal across all items
+    const subtotal = cart.reduce((sum, item) => sum + calculateItemPrice(item), 0);
+    
+    // Unified Discount Logic
+    const promoData = JSON.parse(sessionStorage.getItem('applied_promo') || '{}');
+    const discount = promoData?.discountAmount || 0;
+    
+    return {
+      subtotal,
+      fee: 0,
+      discount,
+      total: Math.max(0, subtotal - discount),
+      isInstallment: paymentPlan === 'installment'
+    };
+  },
+
+  getTotal: () => get().getPricing().total
 }));

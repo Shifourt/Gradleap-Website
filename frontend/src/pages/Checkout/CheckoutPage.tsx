@@ -14,31 +14,27 @@ const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const { showNotification } = useNotification();
-  const { cart, removeFromCart, getTotal, clearCart, requiresShipping } = useCartStore();
+  const { cart, removeFromCart, getTotal, getPricing, clearCart, requiresShipping } = useCartStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [promoData, setPromoData] = useState<{ code: string; discountAmount: number } | null>(null);
-  const [paymentPlan, setPaymentPlan] = useState<'full' | 'installment'>('full');
 
   useEffect(() => {
-    const savedPlan = sessionStorage.getItem('selected_payment_plan');
-    if (savedPlan === 'installment') {
-      setPaymentPlan('installment');
-    }
+    // 🔥 DYNAMIC PRICING SOURCE
+    const currentPrice = getPricing().total;
 
     // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
     if (typeof window.fbq === 'function') {
-      const displayTotal = pricing.total; // Uses the already calculated subtotal/total from pricing useMemo
       window.fbq('track', 'InitiateCheckout', {
-        value: Number(displayTotal),
+        value: Number(currentPrice),
         currency: 'BDT',
         num_items: cart.length,
         content_ids: cart.map(item => String(item.item_id)),
         content_type: 'product'
       });
-      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${displayTotal}`);
+      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${currentPrice}`);
     }
-  }, []);
+  }, [cart.length, getPricing]);
 
   const handleApplyPromo = async (code: string) => {
     try {
@@ -93,26 +89,8 @@ const CheckoutPage: React.FC = () => {
   }, [isAuthenticated, navigate, showNotification, clearCart]);
 
   const pricing = useMemo(() => {
-    let subtotal = getTotal();
-    
-    // If installment plan is active, the 'subtotal' due today is different
-    if (paymentPlan === 'installment') {
-       subtotal = cart.reduce((sum, item) => {
-         const details = item.item_details || {};
-         if (item.item_type === 'BATCH' || item.item_type === 'COURSE') {
-            const count = parseInt(details.installment_count || "1");
-            const totalInstPrice = parseFloat(details.installment_total_price || details.final_price || details.price || "0");
-            if (details.allow_installments && count > 1) {
-              return sum + (totalInstPrice / count);
-            }
-         }
-         return sum + parseFloat((details.final_price || details.price || "0").toString());
-       }, 0);
-    }
-
-    const discount = promoData?.discountAmount || 0;
-    return { subtotal, fee: 0, discount, total: Math.max(0, subtotal - discount), isInstallment: paymentPlan === 'installment' };
-  }, [cart, getTotal, promoData, paymentPlan]);
+    return getPricing();
+  }, [cart, getPricing, promoData]);
 
   const groupedCart = useMemo(() => {
     return [
@@ -154,7 +132,7 @@ const CheckoutPage: React.FC = () => {
         shipping_phone: formData.userPhone,
         promo_code: promoData?.code,
         payment_method: 'paystation', // ✅ Forced paystation internally
-        payment_plan: paymentPlan
+        payment_plan: 'full'
       };
 
       const res = await api.post('/order/orders/checkout/', orderPayload) as any;

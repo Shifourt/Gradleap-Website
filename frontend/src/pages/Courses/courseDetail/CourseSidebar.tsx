@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X, Loader2, User, BookOpen, Calendar, Info, Globe, BarChart, CheckCircle } from 'lucide-react';
+import { useCartStore } from '../../../store/useCartStore';
 import { Course } from '@/src/utils/types';
 import { SmartImage } from '../../../components/SmartImage';
 // Make sure this path points correctly to where you saved the VideoPlayer component
@@ -22,7 +23,9 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   const navigate = useNavigate();
   // ✅ State to control the video popup
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const [paymentPlan, setPaymentPlan] = useState<'full' | 'installment'>('full');
+  const { cart, addToCart, removeFromCart, clearCart, getTotal, getPricing, paymentPlan: storePlan, setPaymentPlan: setStorePlan } = useCartStore() as any;
+  const paymentPlan = storePlan;
+  const setPaymentPlan = setStorePlan;
 
   const currentPlanSource = (course.course_type === 'LIVE' && selectedBatch) ? selectedBatch : course;
   const canInstallment = currentPlanSource.allow_installments && currentPlanSource.installment_count > 1;
@@ -40,33 +43,33 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   const originalPrice = selectedBatch ? selectedBatch.price : course.price;
 
+  // 🏹 THE SOURCE OF TRUTH: The actual amount due today based on current selection
+  const actualPrice = (paymentPlan === 'installment' && canInstallment)
+    ? installmentAmount
+    : Number(displayPrice);
+
   const trackAddToCart = () => {
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'AddToCart', {
         content_name: course.title,
         content_ids: [String(course.id)],
         content_type: 'product',
-        value: Number(displayPrice),
+        value: Number(actualPrice),
         currency: 'BDT'
       });
-      console.log(`🚀 Meta Pixel: Fired AddToCart for ${course.title} @ ৳${displayPrice}`);
+      console.log(`🚀 Meta Pixel: Fired AddToCart for ${course.title} @ ৳${actualPrice}`);
     }
   };
 
   const handleEnrollNow = () => {
-    // We'll pass the plan to a navigating state or similar
-    // For now, the checkout page will handle it if we store it or pass it.
-    // Let's use session storage to persist the plan choice for checkout.
-    if (paymentPlan === 'installment') {
-      sessionStorage.setItem('selected_payment_plan', 'installment');
-    } else {
-      sessionStorage.removeItem('selected_payment_plan');
-    }
     trackAddToCart();
     handleBuyNow();
   };
 
   const onAddToCartWithTrack = () => {
+    // 🛡️ LOCK IN THE PLAN BEFORE ADDING TO CART
+    sessionStorage.removeItem('selected_payment_plan');
+    
     trackAddToCart();
     handleAddToCart();
   };
@@ -105,7 +108,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
               <div className="flex flex-col">
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
-                    ৳{Number(displayPrice || 0).toLocaleString()}
+                    ৳{Number(actualPrice || 0).toLocaleString()}
                   </span>
                   {isDiscounted && originalPrice && (
                     <span className="text-sm text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>
@@ -135,28 +138,12 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                 </div>
               )}
 
-              {/* Installments - Compact */}
+              {/* Installments - Hidden for now */}
+              {/* 
               {canInstallment && (
-                <div className="p-3 bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-900/30">
-                  <div className="flex items-center justify-between gap-4 mb-2">
-                    <span className="text-[9px] font-black uppercase tracking-widest text-blue-600">Payment Plan</span>
-                    <div className="flex bg-white dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                      <button onClick={() => setPaymentPlan('full')} className={`px-2 py-1 rounded-md text-[8px] font-black uppercase transition-all ${paymentPlan === 'full' ? 'bg-primary text-white' : 'text-slate-400'}`}>Full</button>
-                      <button onClick={() => setPaymentPlan('installment')} className={`px-2 py-1 rounded-md text-[8px] font-black uppercase transition-all ${paymentPlan === 'installment' ? 'bg-primary text-white' : 'text-slate-400'}`}>Part</button>
-                    </div>
-                  </div>
-                  {paymentPlan === 'installment' ? (
-                    <div className="text-center">
-                      <div className="text-lg font-black text-slate-900 dark:text-blue-100">৳{installmentAmount.toLocaleString()}<span className="text-[9px] font-bold text-slate-400 ml-1">/mo</span></div>
-                      <div className="text-[8px] font-bold text-blue-500 uppercase tracking-tighter mt-0.5">
-                        {currentPlanSource.installment_count} Mo • ৳{parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()).toLocaleString()} Total
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-[8px] text-slate-400 font-bold uppercase tracking-wider text-center leading-tight">Pay full for lifetime access</div>
-                  )}
-                </div>
+                ...
               )}
+              */}
 
               {/* Action Block */}
               <div className="grid grid-cols-1 gap-2 pt-2">
@@ -196,7 +183,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
       <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-4 z-50 flex items-center justify-between gap-4 pb-safe">
         {!isEnrolled && (
           <div className="flex flex-col">
-            <span className="text-xl font-black text-slate-900 dark:text-white leading-none">৳{Number(displayPrice || 0).toLocaleString()}</span>
+            <span className="text-xl font-black text-slate-900 dark:text-white leading-none">৳{Number(actualPrice || 0).toLocaleString()}</span>
             {isDiscounted && <span className="text-[10px] text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>}
           </div>
         )}
