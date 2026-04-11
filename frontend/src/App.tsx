@@ -125,8 +125,12 @@ const App: React.FC = () => {
 
   useEffect(() => {
     // ⚡️ Meta Pixel PageView Tracking (SPA Optimized)
-    if (window.fbq) {
-      window.fbq('track', 'PageView');
+    try {
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'PageView');
+      }
+    } catch (err) {
+      console.warn('Meta Pixel tracking error:', err);
     }
 
     setProgress(40);
