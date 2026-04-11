@@ -56,12 +56,6 @@ const CourseCard = ({
           className={`w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110 ${isOwned ? 'opacity-85 grayscale-[0.2]' : ''}`}
         />
 
-        <div className="absolute top-4 left-4 z-20">
-          <span className="px-3 py-1 text-[8px] font-black tracking-widest text-white bg-black/40 backdrop-blur-xl rounded-lg uppercase border border-white/10">
-            {course.category?.name || "Learning"}
-          </span>
-        </div>
-
         {/* Dynamic Mode Badge Bottom-Right */}
         <div className="absolute bottom-4 right-4 z-20">
           <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl backdrop-blur-3xl border border-white/10 shadow-2xl transition-all duration-500
@@ -87,29 +81,10 @@ const CourseCard = ({
 
       {/* 📝 Content Area */}
       <div className="flex flex-col flex-grow p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="w-5 h-5 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-            <User size={10} className="text-slate-400" />
-          </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 transition-colors">
-            {course.instructor_name || "Academic Expert"}
-          </span>
-        </div>
 
         <h3 className="text-base font-black text-slate-900 dark:text-white mb-4 line-clamp-2 leading-snug transition-transform duration-500">
           {course.title}
         </h3>
-
-        <div className="flex items-center gap-4 mt-auto pt-4 border-t border-slate-50 dark:border-slate-800/10">
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <BarChart size={12} />
-            <span className="text-[8px] font-black uppercase tracking-widest">{course.level}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Globe size={12} />
-            <span className="text-[8px] font-black uppercase tracking-widest">{course.language}</span>
-          </div>
-        </div>
       </div>
 
       {/* 💰 Footer Area */}

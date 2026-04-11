@@ -43,7 +43,17 @@ export const storage = {
     getJSON: <T>(key: string, fallback: T): T => {
         try {
             const item = localStorage.getItem(key) || sessionStorage.getItem(key);
-            return item ? JSON.parse(item) : fallback;
+            if (!item) return fallback;
+            
+            // 🛡️ Self-Healing Check: If JSON is corrupted, wipe it rather than crashing
+            try {
+                return JSON.parse(item);
+            } catch (e) {
+                console.warn(`🛡️ Storage: Corrupted data found for key "${key}". Purging...`);
+                localStorage.removeItem(key);
+                sessionStorage.removeItem(key);
+                return fallback;
+            }
         } catch {
             return fallback;
         }

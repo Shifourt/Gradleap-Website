@@ -1,11 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 
-// 🛡️ Declare Meta Pixel fbq globally for TypeScript
-declare global {
-  interface Window {
-    fbq: any;
-  }
-}
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -124,23 +118,6 @@ const App: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // ⚡️ Meta Pixel Dynamic Tracking (Reliable Pulse)
-    const track = () => {
-      if (typeof window.fbq === 'function') {
-        window.fbq('track', 'PageView');
-        return true;
-      }
-      return false;
-    };
-
-    // Try instantly, if fails, start polling
-    if (!track()) {
-      const interval = setInterval(() => {
-        if (track()) clearInterval(interval);
-      }, 500);
-      setTimeout(() => clearInterval(interval), 5000); // Fail-safe: stop after 5s
-    }
-
     setProgress(40);
     const timer = setTimeout(() => setProgress(100), 200);
     return () => clearTimeout(timer);

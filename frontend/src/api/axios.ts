@@ -42,10 +42,14 @@ api.interceptors.response.use(
 
     // 1. Handle Session Expiry (401)
     if (status === 401) {
+      console.warn("🛡️ Security: Unauthorized detected. Resetting session...");
       storage.removeToken();
       storage.removeUser();
+      
+      // Clear persistence and redirect
       if (!window.location.pathname.includes('/login')) {
-         window.location.href = window.location.pathname.includes('admin') ? '/admin/login' : '/login';
+        const isAppAdmin = window.location.pathname.includes('admin');
+        window.location.href = isAppAdmin ? '/admin/login' : '/'; 
       }
     }
 

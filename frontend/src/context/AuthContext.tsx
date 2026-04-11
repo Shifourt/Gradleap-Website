@@ -42,6 +42,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     const validateToken = async () => {
       const token = storage.getToken();
+      
+      // 🛡️ Pulse Fail-safe: If authentication takes longer than 7s, force-load the app anyway.
+      // This prevents students from getting stuck behind an infinite loader if the API is slow.
+      const safetyHandle = setTimeout(() => {
+        if (loading) {
+          console.warn("🛡️ Auth: Handshake timeout. Forcing application load...");
+          setLoading(false);
+        }
+      }, 7000);
+
       if (token) {
         try {
           const res = await api.get('/token-validator/');
@@ -52,12 +62,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           } else {
             handleLogoutCleanup();
           }
-        } catch {
+        } catch (e) {
+          console.error("🛡️ Auth: Validation failed.", e);
           handleLogoutCleanup();
         } finally {
+          clearTimeout(safetyHandle);
           setLoading(false);
         }
       } else {
+        clearTimeout(safetyHandle);
         setLoading(false);
       }
     };
