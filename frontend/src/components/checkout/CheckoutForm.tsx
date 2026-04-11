@@ -53,13 +53,13 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, requ
           <p className="text-[10px] font-black uppercase text-slate-400 leading-none mb-1">
              {pricing.isInstallment ? 'Due Today' : 'Total Amount'}
           </p>
-          <span 
-            id="checkout-total-value"
-            data-value={pricing.total}
+          <div 
+            id="meta-total-price" 
+            data-value={String(pricing.total)} 
             className="text-2xl font-black text-primary"
           >
             ৳{pricing.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </span>
+          </div>
           {pricing.isInstallment && (
             <p className="text-[10px] font-bold text-primary uppercase mt-1">Installment Plan Active</p>
           )}
