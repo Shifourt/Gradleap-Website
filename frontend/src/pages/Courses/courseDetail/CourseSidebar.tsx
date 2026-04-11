@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X } from 'lucide-react';
+import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X, Loader2, User, BookOpen, Calendar, Info, Globe, BarChart, CheckCircle } from 'lucide-react';
 import { Course } from '@/src/utils/types';
 import { SmartImage } from '../../../components/SmartImage';
 // Make sure this path points correctly to where you saved the VideoPlayer component
@@ -73,13 +73,18 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden sticky top-24">
+      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-800 overflow-hidden sticky top-24">
         {/* Compact Header / Video Trigger */}
         <div
           className="relative aspect-video group cursor-pointer bg-slate-100 overflow-hidden"
           onClick={() => course.video_preview_url && setIsVideoModalOpen(true)}
         >
           <SmartImage src={course.thumbnail} alt={course.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div className="absolute top-4 left-4 z-40">
+             <div className="px-3 py-1.5 rounded-xl bg-primary text-white font-black uppercase text-[8px] tracking-[0.2em] shadow-xl">
+               {course.category?.name || "Premium"}
+             </div>
+          </div>
           {course.video_preview_url && (
             <div className="absolute inset-0 bg-slate-900/20 group-hover:bg-slate-900/40 flex items-center justify-center transition-all">
               <div className="w-12 h-12 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-primary shadow-xl transform group-hover:scale-110 transition-transform">
