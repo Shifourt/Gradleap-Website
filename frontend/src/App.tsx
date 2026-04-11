@@ -1,4 +1,11 @@
 import React, { Suspense, lazy, useState, useEffect } from 'react';
+
+// 🛡️ Declare Meta Pixel fbq globally for TypeScript
+declare global {
+  interface Window {
+    fbq: any;
+  }
+}
 import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import LoadingBar from 'react-top-loading-bar';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -117,6 +124,11 @@ const App: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
+    // ⚡️ Meta Pixel PageView Tracking (SPA Optimized)
+    if (window.fbq) {
+      window.fbq('track', 'PageView');
+    }
+
     setProgress(40);
     const timer = setTimeout(() => setProgress(100), 200);
     return () => clearTimeout(timer);
