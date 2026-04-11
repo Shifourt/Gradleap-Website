@@ -25,6 +25,19 @@ const CheckoutPage: React.FC = () => {
     if (savedPlan === 'installment') {
       setPaymentPlan('installment');
     }
+
+    // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
+    if (typeof window.fbq === 'function') {
+      const totalAmount = getTotal();
+      window.fbq('track', 'InitiateCheckout', {
+        value: Number(totalAmount),
+        currency: 'BDT',
+        num_items: cart.length,
+        content_ids: cart.map(item => String(item.item_id)),
+        content_type: 'product'
+      });
+      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${totalAmount}`);
+    }
   }, []);
 
   const handleApplyPromo = async (code: string) => {

@@ -68,6 +68,18 @@ const PaymentVerification: React.FC = () => {
         console.log("📩 Backend Response Unpacked:", res);
 
         if (res.status === 'success') {
+          // ⚡️ Meta Pixel: Purchase (Only on Successful Verification)
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Purchase', {
+              value: Number(res.amount || 0),
+              currency: 'BDT',
+              content_ids: res.order_items?.map((item: any) => String(item.course_id || item.batch_id)) || [],
+              content_type: 'product',
+              transaction_id: String(res.tran_id)
+            });
+            console.log(`🚀 Meta Pixel: Fired Purchase for Order ${res.tran_id} @ ৳${res.amount}`);
+          }
+
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
           setIsGuest(!!res.is_guest);

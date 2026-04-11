@@ -40,6 +40,19 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   const originalPrice = selectedBatch ? selectedBatch.price : course.price;
 
+  const trackAddToCart = () => {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'AddToCart', {
+        content_name: course.title,
+        content_ids: [String(course.id)],
+        content_type: 'product',
+        value: Number(displayPrice),
+        currency: 'BDT'
+      });
+      console.log(`🚀 Meta Pixel: Fired AddToCart for ${course.title} @ ৳${displayPrice}`);
+    }
+  };
+
   const handleEnrollNow = () => {
     // We'll pass the plan to a navigating state or similar
     // For now, the checkout page will handle it if we store it or pass it.
@@ -49,7 +62,13 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
     } else {
       sessionStorage.removeItem('selected_payment_plan');
     }
+    trackAddToCart();
     handleBuyNow();
+  };
+
+  const onAddToCartWithTrack = () => {
+    trackAddToCart();
+    handleAddToCart();
   };
 
   return (
@@ -143,7 +162,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                   Buy Now
                 </button>
                 <button
-                  onClick={handleAddToCart} disabled={course.course_type === 'LIVE' && !selectedBatch}
+                  onClick={onAddToCartWithTrack} disabled={course.course_type === 'LIVE' && !selectedBatch}
                   className={`w-full py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center justify-center gap-2 border
                     ${isItemInCart ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"}`}
                 >

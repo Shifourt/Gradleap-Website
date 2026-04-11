@@ -99,6 +99,21 @@ const CourseDetail: React.FC = () => {
       getCourseBySlug(slug).then(data => {
         setCourse(data);
         if (data.course_type === 'LIVE' && data.batches?.length > 0) setSelectedBatch(data.batches[0]);
+        
+        // ⚡️ Meta Pixel: ViewContent (Dynamic Price & Metadata)
+        if (typeof window.fbq === 'function') {
+          const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+          window.fbq('track', 'ViewContent', {
+            content_name: data.title,
+            content_category: data.category?.name || 'Education',
+            content_ids: [String(data.id)],
+            content_type: 'product',
+            value: Number(finalPrice),
+            currency: 'BDT'
+          });
+          console.log(`🚀 Meta Pixel: Fired ViewContent for ${data.title} @ ৳${finalPrice}`);
+        }
+
         setLoading(false);
       }).catch(() => setLoading(false));
     }
