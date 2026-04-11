@@ -49,6 +49,31 @@ const BookDetail: React.FC = () => {
         if (slug) {
           const data = await bookService.getBookBySlug(slug);
           setBook(data);
+
+          // 🛡️ High-Availability Meta Tracker (Retries until Pixel is ready)
+          const fireMetaEvent = () => {
+            if (typeof window.fbq === 'function') {
+              const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+              window.fbq('track', 'ViewContent', {
+                content_name: data.title,
+                content_category: data.category?.name || 'Books',
+                content_ids: [String(data.id)],
+                content_type: 'product',
+                value: Number(finalPrice),
+                currency: 'BDT'
+              });
+              console.log(`🚀 Meta Pixel: SUCCESS - ViewContent fired for book: ${data.title}`);
+              return true;
+            }
+            return false;
+          };
+
+          if (!fireMetaEvent()) {
+            const retryInterval = setInterval(() => {
+              if (fireMetaEvent()) clearInterval(retryInterval);
+            }, 500);
+            setTimeout(() => clearInterval(retryInterval), 5000); // Stop after 5s
+          }
         }
       } catch (err) {
         console.error("Error fetching book:", err);

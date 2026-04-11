@@ -96,22 +96,33 @@ const CourseDetail: React.FC = () => {
     window.scrollTo(0, 0);
     if (slug) {
       setLoading(true);
-      getCourseBySlug(slug).then((data: any) => {
+      getCourseBySlug(slug).then(data => {
         setCourse(data);
         if (data.course_type === 'LIVE' && data.batches?.length > 0) setSelectedBatch(data.batches[0]);
         
-        // ⚡️ Meta Pixel: ViewContent (Dynamic Price & Metadata)
-        if (typeof window.fbq === 'function') {
-          const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
-          window.fbq('track', 'ViewContent', {
-            content_name: data.title,
-            content_category: data.category?.name || 'Education',
-            content_ids: [String(data.id)],
-            content_type: 'product',
-            value: Number(finalPrice),
-            currency: 'BDT'
-          });
-          console.log(`🚀 Meta Pixel: Fired ViewContent for ${data.title} @ ৳${finalPrice}`);
+        // 🛡️ High-Availability Meta Tracker (Retries until Pixel is ready)
+        const fireMetaEvent = () => {
+          if (typeof window.fbq === 'function') {
+            const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+            window.fbq('track', 'ViewContent', {
+              content_name: data.title,
+              content_category: data.category?.name || 'Education',
+              content_ids: [String(data.id)],
+              content_type: 'product',
+              value: Number(finalPrice),
+              currency: 'BDT'
+            });
+            console.log(`🚀 Meta Pixel: SUCCESS - ViewContent fired for ${data.title}`);
+            return true;
+          }
+          return false;
+        };
+
+        if (!fireMetaEvent()) {
+          const retryInterval = setInterval(() => {
+            if (fireMetaEvent()) clearInterval(retryInterval);
+          }, 500);
+          setTimeout(() => clearInterval(retryInterval), 5000); // Stop after 5s
         }
 
         setLoading(false);
@@ -255,9 +266,9 @@ const CourseDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Plain Grid Sidebar (Meta Setup Tool Compatible) */}
+          {/* Sticky Sidebar */}
           <div className="hidden lg:block lg:col-span-4">
-            <div className="relative">
+            <div className="sticky top-24">
               <CourseSidebar
                 course={course}
                 isEnrolled={isEnrolled}
