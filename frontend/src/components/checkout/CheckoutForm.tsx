@@ -53,8 +53,8 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ pricing, isProcessing, requ
           <p className="text-[10px] font-black uppercase text-slate-400 leading-none mb-1">
              {pricing.isInstallment ? 'Due Today' : 'Total Amount'}
           </p>
-          <div className="relative z-[100] cursor-pointer">
-            <p id="total-price-final" className="text-2xl font-black text-primary pointer-events-auto">
+          <div className="relative z-[999]">
+            <p id="total-price-final" className="text-2xl font-black" style={{ color: '#019E71' }}>
               ৳{parseFloat(pricing.total.toString()).toLocaleString()}
             </p>
           </div>
