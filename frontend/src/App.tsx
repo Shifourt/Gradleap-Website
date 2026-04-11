@@ -128,6 +128,7 @@ const App: React.FC = () => {
     // ⚡️ Meta Pixel Dynamic Tracking (Reliable Pulse)
     const track = () => {
       if (typeof window.fbq === 'function') {
+        console.log("🚀 Meta Pixel: Tracking PageView for", location.pathname);
         window.fbq('track', 'PageView');
         return true;
       }
