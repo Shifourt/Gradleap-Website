@@ -96,7 +96,7 @@ const CourseDetail: React.FC = () => {
     window.scrollTo(0, 0);
     if (slug) {
       setLoading(true);
-      getCourseBySlug(slug).then(data => {
+      getCourseBySlug(slug).then((data: any) => {
         setCourse(data);
         if (data.course_type === 'LIVE' && data.batches?.length > 0) setSelectedBatch(data.batches[0]);
         
@@ -255,9 +255,9 @@ const CourseDetail: React.FC = () => {
             </div>
           </div>
 
-          {/* Sticky Sidebar */}
+          {/* Plain Grid Sidebar (Meta Setup Tool Compatible) */}
           <div className="hidden lg:block lg:col-span-4">
-            <div className="sticky top-24">
+            <div className="relative">
               <CourseSidebar
                 course={course}
                 isEnrolled={isEnrolled}

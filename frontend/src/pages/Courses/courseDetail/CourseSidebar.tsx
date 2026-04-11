@@ -73,7 +73,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   return (
     <>
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden sticky top-24">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden relative">
         {/* Compact Header / Video Trigger */}
         <div
           className="relative aspect-video group cursor-pointer bg-slate-100 overflow-hidden"
