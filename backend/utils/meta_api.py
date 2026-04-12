@@ -35,16 +35,19 @@ def send_fb_purchase(request, order=None, installment=None):
     url = f"https://graph.facebook.com/v18.0/{pixel_id}/events"
 
     # 🏹 USER DATA (Hashed for privacy)
-    # For installments, the user is linked via enrollment
     user = target_obj.user if hasattr(target_obj, 'user') else target_obj.enrollment.user
     
-    # Secure Phone/Email extraction
-    email = user.email if user else (getattr(target_obj, 'shipping_name', 'customer') if order else 'customer@example.com')
-    phone = getattr(target_obj, 'shipping_phone', None) or getattr(user.profile, 'phone', '0000000000')
+    # Extract Raw Data
+    raw_email = (user.email if user else (target_obj.shipping_name if order else 'customer@example.com')).lower().strip()
+    raw_phone = (getattr(target_obj, 'shipping_phone', None) or getattr(user.profile, 'phone', '0000000000')).replace("+", "").replace(" ", "")
+
+    # 🏹 Prince's Requested Hashing Logic
+    hashed_email = hashlib.sha256(raw_email.encode()).hexdigest()
+    hashed_phone = hashlib.sha256(raw_phone.encode()).hexdigest()
 
     user_data = {
-        "em": [hash_data(email)],
-        "ph": [hash_data(phone)],
+        "em": [hashed_email],
+        "ph": [hashed_phone],
         "client_ip_address": request.META.get('REMOTE_ADDR'),
         "client_user_agent": request.META.get('HTTP_USER_AGENT'),
     }
@@ -90,7 +93,7 @@ def send_fb_purchase(request, order=None, installment=None):
     # 🚀 SEND TO META
     params = {
         "access_token": access_token,
-        "test_event_code": "TEST63248" # ADDED FOR MARKETER TESTING
+        "test_event_code": "TEST63248"
     }
 
     try:
