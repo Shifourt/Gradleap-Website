@@ -37,9 +37,20 @@ def send_fb_purchase(request, order=None, installment=None):
     # 🏹 USER DATA (Hashed for privacy)
     user = target_obj.user if hasattr(target_obj, 'user') else target_obj.enrollment.user
     
-    # Extract Raw Data
-    raw_email = (user.email if user else (target_obj.shipping_name if order else 'customer@example.com')).lower().strip()
-    raw_phone = (getattr(target_obj, 'shipping_phone', None) or getattr(user.profile, 'phone', '0000000000')).replace("+", "").replace(" ", "")
+    # 🕵️‍♂️ Robust Data Extraction (Prioritize direct fields over user profile)
+    email_val = "customer@example.com"
+    phone_val = "0000000000"
+    
+    if order:
+        email_val = getattr(order, 'shipping_email', None) or (user.email if user else 'customer@example.com')
+        phone_val = getattr(order, 'shipping_phone', None) or (getattr(user.profile, 'phone', None) if user and hasattr(user, 'profile') else '0000000000')
+    elif installment:
+        # For installments, we MUST have a user via the enrollment
+        email_val = user.email
+        phone_val = getattr(user.profile, 'phone', '0000000000') if hasattr(user, 'profile') else '0000000000'
+
+    raw_email = str(email_val).lower().strip()
+    raw_phone = str(phone_val).replace("+", "").replace(" ", "").replace("-", "")
 
     # 🏹 Prince's Requested Hashing Logic
     hashed_email = hashlib.sha256(raw_email.encode()).hexdigest()
@@ -51,6 +62,10 @@ def send_fb_purchase(request, order=None, installment=None):
         "client_ip_address": request.META.get('REMOTE_ADDR'),
         "client_user_agent": request.META.get('HTTP_USER_AGENT'),
     }
+
+    # Add External ID if user is logged in
+    if user:
+        user_data["external_id"] = [hashlib.sha256(str(user.id).encode()).hexdigest()]
 
     # 🍪 BROWSER MARKERS (Essential for High-Quality Matching)
     fbp = request.COOKIES.get('_fbp')
