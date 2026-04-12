@@ -14,6 +14,7 @@ import uuid
 import secrets
 import string
 from .utils import PaystationService
+from utils.meta_api import send_fb_purchase
 
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
@@ -456,6 +457,9 @@ class VerifyPaymentView(APIView):
         if is_verified:
             order.status = 'PAID'
             order.save()
+
+            # ⚡️ Facebook CAPI: Track Purchase (Server Side)
+            send_fb_purchase(request, order=order)
             
             # Update coupon usage if applicable
             if order.applied_coupon:
@@ -693,6 +697,9 @@ class VerifyInstallmentPaymentView(APIView):
             installment.status = 'PAID'
             installment.paid_at = timezone.now()
             installment.save()
+
+            # ⚡️ Facebook CAPI: Track Installment Purchase (Server Side)
+            send_fb_purchase(request, installment=installment)
             return Response({"status": "success"}, status=status.HTTP_200_OK)
             
         return Response({"status": "failed", "message": "Payment verification failed"}, status=status.HTTP_400_BAD_REQUEST)

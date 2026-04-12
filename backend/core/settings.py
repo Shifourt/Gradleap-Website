@@ -207,6 +207,10 @@ PAYSTATION_BASE_URL = os.getenv('PAYSTATION_BASE_URL', 'https://api.paystation.c
 # Use frontend URL from env or default to localhost for redirect
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
 
+# Facebook Conversions API (CAPI) Configuration
+FB_PIXEL_ID = os.getenv('FB_PIXEL_ID')
+FB_ACCESS_TOKEN = os.getenv('FB_ACCESS_TOKEN')
+
 # Jazzmin settings
 JAZZMIN_SETTINGS = {
     "site_title": "GradLeap Services",

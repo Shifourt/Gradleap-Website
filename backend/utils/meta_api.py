@@ -1,0 +1,98 @@
+import hashlib
+import time
+import requests
+import logging
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+def hash_data(data):
+    """
+    Hashes data using SHA256 as required by Facebook CAPI.
+    """
+    if not data:
+        return None
+    return hashlib.sha256(str(data).strip().lower().encode('utf-8')).hexdigest()
+
+def send_fb_purchase(request, order=None, installment=None):
+    """
+    Sends a Purchase event to Facebook Conversions API (CAPI).
+    Higher quality matching is achieved by combining user data + browser markers.
+    Accepts either an 'order' or an 'installment' object.
+    """
+    pixel_id = getattr(settings, 'FB_PIXEL_ID', None)
+    access_token = getattr(settings, 'FB_ACCESS_TOKEN', None)
+
+    if not pixel_id or not access_token:
+        logger.warning("[CAPI] FB_PIXEL_ID or FB_ACCESS_TOKEN not configured in settings.")
+        return False
+
+    # Determine the context (Order or Installment)
+    target_obj = order if order else installment
+    if not target_obj:
+        return False
+
+    url = f"https://graph.facebook.com/v18.0/{pixel_id}/events"
+
+    # 🏹 USER DATA (Hashed for privacy)
+    # For installments, the user is linked via enrollment
+    user = target_obj.user if hasattr(target_obj, 'user') else target_obj.enrollment.user
+    
+    # Secure Phone/Email extraction
+    email = user.email if user else (getattr(target_obj, 'shipping_name', 'customer') if order else 'customer@example.com')
+    phone = getattr(target_obj, 'shipping_phone', None) or getattr(user.profile, 'phone', '0000000000')
+
+    user_data = {
+        "em": [hash_data(email)],
+        "ph": [hash_data(phone)],
+        "client_ip_address": request.META.get('REMOTE_ADDR'),
+        "client_user_agent": request.META.get('HTTP_USER_AGENT'),
+    }
+
+    # 🍪 BROWSER MARKERS (Essential for High-Quality Matching)
+    fbp = request.COOKIES.get('_fbp')
+    fbc = request.COOKIES.get('_fbc')
+    if fbp: user_data["fbp"] = fbp
+    if fbc: user_data["fbc"] = fbc
+
+    # 💰 EVENT DATA
+    # Content IDs: Batch/Course IDs for orders, or the specific product for installments
+    content_ids = []
+    if order:
+        content_ids = [str(item.course.id if item.course else item.batch.id if item.batch else item.book.id) for item in order.items.all()]
+    else:
+        # For installments, link to the parent course/batch
+        enrollment = installment.enrollment
+        content_ids = [str(enrollment.course.id if enrollment.course else enrollment.batch.id if enrollment.batch else enrollment.book.id)]
+
+    event_data = {
+        "event_name": "Purchase",
+        "event_time": int(time.time()),
+        "action_source": "website",
+        "event_id": target_obj.transaction_id, # Deduplication ID
+        "event_source_url": request.build_absolute_uri(),
+        "user_data": user_data,
+        "custom_data": {
+            "value": float(target_obj.total_amount if order else target_obj.amount),
+            "currency": "BDT",
+            "content_ids": content_ids,
+            "content_type": "product"
+        }
+    }
+
+    payload = {"data": [event_data]}
+
+    try:
+        res = requests.post(url, params={"access_token": access_token}, json=payload, timeout=10)
+        json_res = res.json()
+        
+        if res.status_code == 200:
+            logger.info(f"✅ [CAPI] Successfully fired Purchase for {order.transaction_id}. FB ID: {json_res.get('fbtrace_id')}")
+            return True
+        else:
+            logger.error(f"❌ [CAPI] Facebook error: {json_res}")
+            return False
+            
+    except Exception as e:
+        logger.error(f"🔥 [CAPI] Critical failure sending event: {str(e)}")
+        return False

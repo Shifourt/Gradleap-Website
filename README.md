@@ -1,7 +1,6 @@
 # 🎓 GradLeap — The Ultimate Learning & Career Ecosystem
 
 <div align="center">
-  <img width="1200" alt="GradLeap Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
   
   <p align="center">
     <strong>A high-performance Learning Management System (LMS) and e-commerce platform built for the next generation of learners.</strong>
@@ -27,7 +26,6 @@ GradLeap is a full-stack Learning Management System (LMS) and e-commerce platfor
 - **📚 Course & Book Store:** Integrated e-commerce marketplace for digital courses and interactive books.
 - **🖥️ Student Dashboard:** A personalized "My Learning" hub to track enrollments (Recorded, Live, Books).
 - **🧪 Interactive Learning:** Secure lessons, automated quizzes, and live session integrations.
-- **🤖 LeapBot AI:** Advanced chatbot powered by Google Gemini for instant student support and career guidance.
 - **🛡️ Secure Payments:** Robust checkout flow with payment verification and installment management.
 - **🎫 Support System:** Full-featured ticketing system for student-instructor communication.
 - **📰 Blog Ecosystem:** Featured articles and industry insights to keep students updated.
@@ -105,7 +103,7 @@ npm run dev
 
 For detailed API definitions and integration guides, please refer to:
 - [GradLeap API Documentation](frontend/GradLeap_API_Documentation.md)
-- [Quiz Implementation Guide](frontend/QUIZ_API_DOCUMENTATION.md)
+- [Backend Documentation](backend/README.md)
 
 ---
 
