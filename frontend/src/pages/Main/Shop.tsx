@@ -79,7 +79,7 @@ const Shop = () => {
     const nextParams = new URLSearchParams(searchParams);
     if (value === "all" || !value) nextParams.delete(key);
     else nextParams.set(key, value);
-    setSearchParams(nextParams);
+    setSearchParams(nextParams, { replace: true });
   };
 
   const filteredItems = useMemo(() => {

@@ -67,6 +67,7 @@ const LoadingPage = () => {
           />
         </m.svg>
       </div>
+
       <div className="relative z-10 flex flex-col items-center mt-0">
         <m.div 
           initial={{ opacity: 0 }}
