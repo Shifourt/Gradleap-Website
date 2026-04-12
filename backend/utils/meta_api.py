@@ -49,35 +49,29 @@ def send_fb_purchase(request, order=None, installment=None):
         email_val = user.email
         phone_val = getattr(user.profile, 'phone', '0000000000') if hasattr(user, 'profile') else '0000000000'
 
-    raw_email = str(email_val).lower().strip()
-    raw_phone = str(phone_val).replace("+", "").replace(" ", "").replace("-", "")
+    raw_email = str(email_val or "").lower().strip()
+    raw_phone = str(phone_val or "").replace("+", "").replace(" ", "").replace("-", "")
 
-    # 🕵️‍♂️ Name Splitting Logic (Meta REQUIRES fn and ln, it doesn't accept Full Name)
+    # 🕵️‍♂️ Name Splitting Logic (Meta REQUIRES fn and ln)
     full_name_val = getattr(order, 'shipping_name', None) or (user.get_full_name() if user else 'Customer')
-    name_parts = str(full_name_val).strip().split(' ')
+    name_parts = str(full_name_val or "Customer").strip().split(' ')
     raw_fn = name_parts[0].lower() if len(name_parts) > 0 else "customer"
     raw_ln = name_parts[-1].lower() if len(name_parts) > 1 else ""
 
-    # 🏹 Prince's Requested Hashing Logic
-    hashed_email = hashlib.sha256(raw_email.encode()).hexdigest()
-    hashed_phone = hashlib.sha256(raw_phone.encode()).hexdigest()
-    hashed_fn = hashlib.sha256(raw_fn.encode()).hexdigest()
-    hashed_ln = hashlib.sha256(raw_ln.encode()).hexdigest() if raw_ln else None
-
     user_data = {
-        "em": [hashed_email],
-        "ph": [hashed_phone],
-        "fn": [hashed_fn],
+        "em": [hash_data(raw_email)],
+        "ph": [hash_data(raw_phone)],
+        "fn": [hash_data(raw_fn)],
         "client_ip_address": request.META.get('REMOTE_ADDR'),
         "client_user_agent": request.META.get('HTTP_USER_AGENT'),
     }
     
-    if hashed_ln:
-        user_data["ln"] = [hashed_ln]
+    if raw_ln:
+        user_data["ln"] = [hash_data(raw_ln)]
 
     # Add External ID if user is logged in
     if user:
-        user_data["external_id"] = [hashlib.sha256(str(user.id).encode()).hexdigest()]
+        user_data["external_id"] = [hash_data(str(user.id))]
 
     # 🍪 BROWSER MARKERS (Essential for High-Quality Matching)
     fbp = request.COOKIES.get('_fbp')
