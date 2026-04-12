@@ -44,10 +44,15 @@ const Shop = () => {
 
   useEffect(() => {
     const nextParams = new URLSearchParams(searchParams);
+    const currentSearch = nextParams.get("search") || "";
+    
+    if (debouncedSearch === currentSearch) return;
+
     if (!debouncedSearch) nextParams.delete("search");
     else nextParams.set("search", debouncedSearch);
-    setSearchParams(nextParams);
-  }, [debouncedSearch]);
+    
+    setSearchParams(nextParams, { replace: true });
+  }, [debouncedSearch, setSearchParams]);
 
   useEffect(() => {
     const fetchShopData = async () => {
@@ -57,11 +62,10 @@ const Shop = () => {
           getCourses(),
           bookService.getAllBooks()
         ]);
-        
         setCourses(courseData.map(c => ({ ...c, shopType: 'course' } as ShopItem)));
         setBooks(bookData.map(b => ({ ...b, shopType: 'book' } as ShopItem)));
       } catch (err) {
-        console.error("Failed to fetch shop items:", err);
+        console.error("Shop Fetch Error:", err);
       } finally {
         setLoading(false);
       }
@@ -70,38 +74,36 @@ const Shop = () => {
   }, []);
 
   const categories = useMemo(() => {
-    const courseCats = new Set(courses.map((c: any) => c.category?.name));
-    const bookCats = new Set(books.map((b: any) => b.category?.name));
-    return Array.from(new Set([...courseCats, ...bookCats])).filter(Boolean).sort();
+    return Array.from(new Set([
+      ...courses.map((c: any) => c.category?.name),
+      ...books.map((b: any) => b.category?.name)
+    ])).filter(Boolean).sort();
   }, [courses, books]);
 
   const updateParam = (key: string, value: string) => {
-    const nextParams = new URLSearchParams(searchParams);
-    if (value === "all" || !value) nextParams.delete(key);
-    else nextParams.set(key, value);
-    setSearchParams(nextParams, { replace: true });
+    const params = new URLSearchParams(searchParams);
+    if (!value || value === "all") params.delete(key);
+    else params.set(key, value);
+    setSearchParams(params, { replace: true });
   };
 
   const filteredItems = useMemo(() => {
-    const filteredCourses = activeType === "books" ? [] : courses.filter((c) => {
-      const matchCategory = activeCategory === "all" || (c as any).category?.name === activeCategory;
-      const matchSearch = (c as any).title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (c as any).instructor_name?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchMode = activeMode === "all" || (c as any).course_type?.toLowerCase() === activeMode.toLowerCase();
+    const term = debouncedSearch.toLowerCase();
+    
+    const items = [
+      ...(activeType === "books" ? [] : courses),
+      ...(activeType === "courses" ? [] : books)
+    ];
+
+    return items.filter(item => {
+      const matchCategory = activeCategory === "all" || (item as any).category?.name === activeCategory;
+      const matchSearch = item.title.toLowerCase().includes(term) || 
+                          (item.shopType === 'course' ? (item as any).instructor_name : (item as any).author)?.toLowerCase().includes(term);
+      const matchMode = item.shopType === 'book' || activeMode === "all" || (item as any).course_type?.toUpperCase() === activeMode.toUpperCase();
+      
       return matchCategory && matchSearch && matchMode;
-    }).map(c => ({ ...c, shopType: 'course' }));
-
-    const filteredBooks = activeType === "courses" ? [] : books.filter((b) => {
-      const matchCategory = activeCategory === "all" || (b as any).category?.name === activeCategory;
-      const matchSearch = (b as any).title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (b as any).author.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchCategory && matchSearch;
-    }).map(b => ({ ...b, shopType: 'book' }));
-
-    return [...filteredCourses, ...filteredBooks].sort((a, b) =>
-      ((a as any).title || '').localeCompare((b as any).title || '')
-    );
-  }, [activeType, activeCategory, searchTerm, activeMode, courses, books]);
+    }).sort((a, b) => a.title.localeCompare(b.title));
+  }, [activeType, activeCategory, debouncedSearch, activeMode, courses, books]);
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors selection:bg-blue-100 dark:selection:bg-blue-900/40">

@@ -74,16 +74,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
     set({ isLoading: true });
     try {
-      console.group("🛒 [useCartStore] Fetching Cart");
       const res = await api.get('/order/cart/', { params: { _t: Date.now() } }) as any;
-      
       const items = Array.isArray(res.items) ? res.items : [];
-      const requiresShipping = !!res.requires_shipping;
-      
-      set({ cart: items, requiresShipping });
-      console.groupEnd();
+      set({ cart: items, requiresShipping: !!res.requires_shipping });
     } catch (error) {
-      console.error("❌ [useCartStore] Fetch error:", error);
       set({ cart: [], requiresShipping: false });
     } finally {
       clearTimeout(timeoutId);
