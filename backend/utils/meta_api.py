@@ -87,12 +87,18 @@ def send_fb_purchase(request, order=None, installment=None):
 
     payload = {"data": [event_data]}
 
+    # 🚀 SEND TO META
+    params = {
+        "access_token": access_token,
+        "test_event_code": "TEST63248" # ADDED FOR MARKETER TESTING
+    }
+
     try:
-        res = requests.post(url, params={"access_token": access_token}, json=payload, timeout=10)
+        res = requests.post(url, params=params, json=payload, timeout=10)
         json_res = res.json()
         
         if res.status_code == 200:
-            logger.info(f"✅ [CAPI] Successfully fired Purchase for {order.transaction_id}. FB ID: {json_res.get('fbtrace_id')}")
+            logger.info("✅ [CAPI] Successfully fired Purchase event.")
             return True
         else:
             logger.error(f"❌ [CAPI] Facebook error: {json_res}")
