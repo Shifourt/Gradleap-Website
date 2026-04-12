@@ -220,17 +220,29 @@ class CheckoutView(APIView):
                     print(f"Failed to create profile: {str(e)}")
                     pass
                 print(f"--- [Guest Checkout] Created new user {email} with password: {password} ---")
-                # Send email logic (mocked or actual)
+                # 🚀 Send Premium HTML Email
                 try:
-                    send_mail(
-                        'Your Account Details',
-                        f'Your account has been created. Username: {email}, Password: {password}',
-                        settings.DEFAULT_FROM_EMAIL,
-                        [email],
-                        fail_silently=True,
+                    from django.core.mail import EmailMultiAlternatives
+                    from django.template.loader import render_to_string
+                    from django.utils.html import strip_tags
+                    
+                    subject = 'Welcome to GradLeap - Your Account Details'
+                    html_content = render_to_string('emails/account_details.html', {
+                        'email': email,
+                        'password': password
+                    })
+                    text_content = strip_tags(html_content)
+                    
+                    email_msg = EmailMultiAlternatives(
+                        subject, 
+                        text_content, 
+                        settings.DEFAULT_FROM_EMAIL, 
+                        [email]
                     )
+                    email_msg.attach_alternative(html_content, "text/html")
+                    email_msg.send(fail_silently=True)
                 except Exception as e:
-                    print(f"Failed to send email to {email}: {str(e)}")
+                    print(f"Failed to send premium email to {email}: {str(e)}")
             else:
                 print(f"--- [Guest Checkout] User already exists for {email} ---")
         
