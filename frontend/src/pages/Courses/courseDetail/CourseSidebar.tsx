@@ -23,6 +23,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   const navigate = useNavigate();
   // ✅ State to control the video popup
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const { fbEvent } = require('../../../utils/pixel');
   const { cart, addToCart, removeFromCart, clearCart, getTotal, getPricing, paymentPlan: storePlan, setPaymentPlan: setStorePlan, setActiveInstallmentCount } = useCartStore() as any;
   
   const paymentPlan = storePlan;
@@ -245,6 +246,15 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
           {/* Video Container */}
           <div className="relative w-full max-w-5xl aspect-video bg-black rounded-2xl lg:rounded-[2rem] shadow-2xl overflow-hidden ring-1 ring-white/10 z-10 scale-in-center">
+            {/* ⚡️ Meta Pixel: ViewPreview */}
+            {(() => {
+              fbEvent('ViewPreview', { 
+                content_name: course.title,
+                content_ids: [course.slug || String(course.id)],
+                content_type: 'product'
+              });
+              return null;
+            })()}
 
             {/* Close Button */}
             <button

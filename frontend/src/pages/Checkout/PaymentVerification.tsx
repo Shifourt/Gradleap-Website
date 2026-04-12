@@ -4,6 +4,7 @@ import { Loader2, CheckCircle2, XCircle, ArrowRight, RefreshCcw, LogIn, Mail } f
 import { useCartStore } from '../../store/useCartStore';
 import api from '../../api/axios';
 import { storage, STORAGE_KEYS } from '../../utils/storage';
+import { fbEvent } from '../../utils/pixel';
 
 const PaymentVerification: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -68,16 +69,19 @@ const PaymentVerification: React.FC = () => {
         console.log("📩 Backend Response Unpacked:", res);
 
         if (res.status === 'success') {
-          // ⚡️ Meta Pixel: Purchase (Only on Successful Verification)
-          if (typeof window.fbq === 'function') {
-            window.fbq('track', 'Purchase', {
+          // ⚡️ Meta Pixel: Purchase
+          // Fail-safe to prevent double counting on page refresh
+          const purchaseTrackedKey = `tracked_purchase_${res.tran_id}`;
+          if (!sessionStorage.getItem(purchaseTrackedKey)) {
+            fbEvent('Purchase', {
               value: Number(res.amount || 0),
               currency: 'BDT',
-              content_ids: res.order_items?.map((item: any) => String(item.course_id || item.batch_id)) || [],
+              content_ids: res.order_items?.map((item: any) => item.item_details?.slug || String(item.id)),
               content_type: 'product',
               transaction_id: String(res.tran_id)
             });
-            console.log(`🚀 Meta Pixel: Fired Purchase for Order ${res.tran_id} @ ৳${res.amount}`);
+            sessionStorage.setItem(purchaseTrackedKey, 'true');
+            console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${res.tran_id}`);
           }
 
           await clearCart();
@@ -89,6 +93,12 @@ const PaymentVerification: React.FC = () => {
           window.history.replaceState(null, '', '/order-verify?status=success');
           
         } else {
+          // ⚠️ Meta Pixel: PaymentFailure (Gateway/Validation Error)
+          fbEvent('PaymentFailure', {
+            error_message: res.message || "Transaction declined",
+            transaction_id: String(params.tran_id || params.invoice_number || "unknown")
+          });
+
           setStatus('failed');
           setErrorMessage(res.message || "The transaction was declined.");
           // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
@@ -98,6 +108,13 @@ const PaymentVerification: React.FC = () => {
 
       } catch (error: any) {
         console.error("🔥 Verification Error:", error);
+
+        // ⚠️ Meta Pixel: PaymentFailure (Server/Critical Error)
+        fbEvent('PaymentFailure', {
+          error_message: error.response?.data?.message || error.message || "Verification server error",
+          transaction_id: String(params.tran_id || params.invoice_number || "unknown")
+        });
+
         setStatus('failed');
         
         // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL

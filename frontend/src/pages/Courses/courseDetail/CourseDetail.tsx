@@ -11,6 +11,7 @@ import { getCourseBySlug } from '../../../api/courseService';
 import { useAuth } from '../../../context/AuthContext';
 import { useCartStore } from '../../../store/useCartStore';
 import { useEnrolledCourses } from '../../../hooks/useEnrolledCourses';
+import { fbEvent } from '../../../utils/pixel';
 
 // Components
 import CourseHeader from './CourseHeader';
@@ -100,30 +101,16 @@ const CourseDetail: React.FC = () => {
         setCourse(data);
         if (data.course_type === 'LIVE' && data.batches?.length > 0) setSelectedBatch(data.batches[0]);
         
-        // 🛡️ High-Availability Meta Tracker (Retries until Pixel is ready)
-        const fireMetaEvent = () => {
-          if (typeof window.fbq === 'function') {
-            const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
-            window.fbq('track', 'ViewContent', {
-              content_name: data.title,
-              content_category: data.category?.name || 'Education',
-              content_ids: [String(data.id)],
-              content_type: 'product',
-              value: Number(finalPrice),
-              currency: 'BDT'
-            });
-            console.log(`🚀 Meta Pixel: SUCCESS - ViewContent fired for ${data.title}`);
-            return true;
-          }
-          return false;
-        };
-
-        if (!fireMetaEvent()) {
-          const retryInterval = setInterval(() => {
-            if (fireMetaEvent()) clearInterval(retryInterval);
-          }, 500);
-          setTimeout(() => clearInterval(retryInterval), 5000); // Stop after 5s
-        }
+        // 🛡️ Meta Tracker
+        const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+        fbEvent('ViewContent', {
+          content_name: data.title,
+          content_category: data.category?.name || 'Education',
+          content_ids: [data.slug || String(data.id)],
+          content_type: 'product',
+          value: Number(finalPrice),
+          currency: 'BDT'
+        });
 
         setLoading(false);
       }).catch(() => setLoading(false));

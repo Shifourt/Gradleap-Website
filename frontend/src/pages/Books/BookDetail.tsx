@@ -11,6 +11,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 import { m } from 'framer-motion';
 import { SmartImage } from "../../components/SmartImage";
+import { storage, STORAGE_KEYS } from "../../utils/storage";
+import { fbEvent } from '../../utils/pixel';
 
 const BookDetail: React.FC = () => {
   const { slug } = useParams();
@@ -50,30 +52,16 @@ const BookDetail: React.FC = () => {
           const data = await bookService.getBookBySlug(slug);
           setBook(data);
 
-          // 🛡️ High-Availability Meta Tracker (Retries until Pixel is ready)
-          const fireMetaEvent = () => {
-            if (typeof window.fbq === 'function') {
-              const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
-              window.fbq('track', 'ViewContent', {
-                content_name: data.title,
-                content_category: data.category?.name || 'Books',
-                content_ids: [String(data.id)],
-                content_type: 'product',
-                value: Number(finalPrice),
-                currency: 'BDT'
-              });
-              console.log(`🚀 Meta Pixel: SUCCESS - ViewContent fired for book: ${data.title}`);
-              return true;
-            }
-            return false;
-          };
-
-          if (!fireMetaEvent()) {
-            const retryInterval = setInterval(() => {
-              if (fireMetaEvent()) clearInterval(retryInterval);
-            }, 500);
-            setTimeout(() => clearInterval(retryInterval), 5000); // Stop after 5s
-          }
+          // 🛡️ Meta Tracker
+          const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+          fbEvent('ViewContent', {
+            content_name: data.title,
+            content_category: data.category?.name || 'Books',
+            content_ids: [data.slug || String(data.id)],
+            content_type: 'product',
+            value: Number(finalPrice),
+            currency: 'BDT'
+          });
         }
       } catch (err) {
         console.error("Error fetching book:", err);
@@ -98,18 +86,25 @@ const BookDetail: React.FC = () => {
       product_type: book.product_type // Pass the actual product type
     };
     try {
-      // ⚡️ Meta Pixel: AddToCart (Dynamic Book Data)
-      if (typeof window.fbq === 'function') {
-        const finalPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
-        window.fbq('track', 'AddToCart', {
-          content_name: book.title,
-          content_ids: [String(book.id)],
-          content_type: 'product',
-          value: Number(finalPrice),
-          currency: 'BDT'
-        });
-        console.log(`🚀 Meta Pixel: Fired AddToCart for book: ${book.title} @ ৳${finalPrice}`);
-      }
+      // ⚡️ Meta Pixel: InitiateCheckout
+      const currentPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
+      fbEvent('InitiateCheckout', {
+        value: Number(currentPrice),
+        currency: 'BDT',
+        num_items: cart.length,
+        content_ids: cart.map(item => String(item.item_id)),
+        content_type: 'product'
+      });
+
+      // ⚡️ Meta Pixel: AddToCart
+      const finalPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
+      fbEvent('AddToCart', {
+        content_name: book.title,
+        content_ids: [book.slug || String(book.id)],
+        content_type: 'product',
+        value: Number(finalPrice),
+        currency: 'BDT'
+      });
 
       // Use 'BOOK' if it's a book (which it is here)
       await addToCart(book.id, 'BOOK', fallbackDetails);

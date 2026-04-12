@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ROUTES } from '../src/routes/routes';
 import { NotificationProvider } from '../src/components/NotificationContext';
 import { LazyMotion, domMax } from "framer-motion";
+import { fbEvent } from './utils/pixel';
 
 // Layouts & Components (Keep these static as they are small and used everywhere)
 import Navbar from '../src/components/navbar/Navbar';
@@ -125,23 +126,8 @@ const App: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    // ⚡️ Meta Pixel Dynamic Tracking (Reliable Pulse)
-    const track = () => {
-      if (typeof window.fbq === 'function') {
-        console.log("🚀 Meta Pixel: Tracking PageView for", location.pathname);
-        window.fbq('track', 'PageView');
-        return true;
-      }
-      return false;
-    };
-
-    // Try instantly, if fails, start polling
-    if (!track()) {
-      const interval = setInterval(() => {
-        if (track()) clearInterval(interval);
-      }, 500);
-      setTimeout(() => clearInterval(interval), 5000); // Fail-safe: stop after 5s
-    }
+    // ⚡️ Meta Pixel PageView Tracking
+    fbEvent('PageView');
 
     setProgress(40);
     const timer = setTimeout(() => setProgress(100), 200);

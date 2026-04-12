@@ -6,6 +6,7 @@ import { useNotification } from "../../components/NotificationContext";
 import { useCartStore } from "../../store/useCartStore";
 import api from "../../api/axios";
 import { storage, STORAGE_KEYS } from "../../utils/storage";
+import { fbEvent } from '../../utils/pixel';
 
 import CheckoutOrderSummary from "../../components/checkout/CheckoutOrderSummary";
 import CheckoutForm from "../../components/checkout/CheckoutForm";
@@ -23,17 +24,14 @@ const CheckoutPage: React.FC = () => {
     // 🔥 DYNAMIC PRICING SOURCE
     const currentPrice = getPricing().total;
 
-    // ⚡️ Meta Pixel: InitiateCheckout (Total Cart Value)
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'InitiateCheckout', {
-        value: Number(currentPrice),
-        currency: 'BDT',
-        num_items: cart.length,
-        content_ids: cart.map(item => String(item.item_id)),
-        content_type: 'product'
-      });
-      console.log(`🚀 Meta Pixel: Fired InitiateCheckout @ ৳${currentPrice}`);
-    }
+    // ⚡️ Meta Pixel: InitiateCheckout
+    fbEvent('InitiateCheckout', {
+      value: Number(currentPrice),
+      currency: 'BDT',
+      num_items: cart.length,
+      content_ids: cart.map(item => item.item_details?.slug || String(item.item_id)),
+      content_type: 'product'
+    });
   }, [cart.length, getPricing]);
 
   const handleApplyPromo = async (code: string) => {

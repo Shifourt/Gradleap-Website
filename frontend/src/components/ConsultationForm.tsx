@@ -3,6 +3,7 @@ import { m } from 'framer-motion';
 import { User, Mail, Phone, MessageSquare, Send } from 'lucide-react';
 import { useNotification } from './NotificationContext';
 import api from '../api/axios';
+import { fbEvent } from '../utils/pixel';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -26,6 +27,12 @@ const ConsultationForm: React.FC = () => {
       const response = await api.post(`/consultation-request/`, formData);
       
       if (response.status === 201 || response.status === 200) {
+        // ⚡️ Meta Pixel: Lead
+        fbEvent('Lead', {
+          content_name: 'Free Consultation',
+          content_category: 'Admissions'
+        });
+
         showNotification("Request Received! Our experts will call you within 24 hours.", "success");
         // Clear form on success
         setFormData({ name: '', email: '', phone: '', message: '' });
