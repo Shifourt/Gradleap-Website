@@ -10,7 +10,7 @@ const LoadingPage = () => {
       opacity: [0.3, 1, 0.3],
       transition: {
         duration: 4,
-        ease: "easeInOut",
+        ease: "easeInOut" as any,
         repeat: Infinity,
       },
     },
@@ -22,7 +22,7 @@ const LoadingPage = () => {
       rotate: 360,
       transition: {
         duration: 8,
-        ease: "linear",
+        ease: "linear" as any,
         repeat: Infinity,
       },
     },
@@ -66,6 +66,7 @@ const LoadingPage = () => {
             transform="translate(1000, 100)"
           />
         </m.svg>
+      </div>
       <div className="relative z-10 flex flex-col items-center mt-0">
         <m.div 
           initial={{ opacity: 0 }}
