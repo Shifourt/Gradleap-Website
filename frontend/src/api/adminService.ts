@@ -98,10 +98,10 @@ export const createAdminInstructorAccount = (instructorData: any): Promise<Instr
     api.post(`${ADMIN_BASE}/instructors/`, instructorData);
 
 export const updateAdminInstructor = (id: string, instructorData: any): Promise<Instructor> => 
-    api.put(`${ADMIN_BASE}/catalog/instructors/${id}/`, instructorData);
+    api.put(`${ADMIN_BASE}/instructors/${id}/`, instructorData);
 
 export const deleteAdminInstructor = (id: string): Promise<void> => 
-    api.delete(`${ADMIN_BASE}/catalog/instructors/${id}/`);
+    api.delete(`${ADMIN_BASE}/instructors/${id}/`);
 
 // --- Orders ---
 export const getAdminOrders = (): Promise<Order[]> => 

@@ -108,6 +108,7 @@ export interface Instructor {
     is_active: boolean;
     courses: number;
     rating: number;
+    order: number;
     status: 'Active' | 'On Leave' | 'Inactive';
 }
 

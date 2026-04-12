@@ -114,7 +114,17 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
     const getFormData = useCallback(() => {
         const data = new FormData();
         
+        // Fields that should be handled as files if they exist in state as strings (URLs)
+        const mediaFields = ['thumbnail', 'cover_image', 'photo', 'image', 'logo'];
+
         Object.entries(formData).forEach(([key, value]) => {
+            // SKIP: If this is a media field and the value is a string (existing URL), 
+            // DON'T append it to FormData. Django will keep the existing file if the field is missing/empty 
+            // OR we'll append the actual File object later if a new one was selected.
+            if (mediaFields.some(field => key.includes(field)) && typeof value === 'string') {
+                return;
+            }
+
             if (key === 'discounted_price' || key === 'discount_percentage') {
                 if (!formData.is_discounted) {
                     data.append(key, '0');

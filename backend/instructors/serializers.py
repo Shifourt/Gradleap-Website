@@ -11,7 +11,7 @@ class InstructorSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'name', 'email', 'phone', 'designation', 
             'about', 'bio', 'photo', 'linkedin_url', 
-            'is_active', 'courses', 'rating', 'status'
+            'is_active', 'order', 'courses', 'rating', 'status'
         ]
 
     def get_rating(self, obj):

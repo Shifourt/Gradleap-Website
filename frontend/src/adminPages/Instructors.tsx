@@ -23,8 +23,6 @@ export const Instructors = () => {
     loading,
     isModalOpen,
     setIsModalOpen,
-    deleteModalOpen,
-    setDeleteModalOpen,
     selectedItem: selectedInstructor,
     isSaving,
     isDeleting,
@@ -32,7 +30,6 @@ export const Instructors = () => {
     handleEdit,
     handleDeleteClick,
     handleFormSubmit: baseSubmit,
-    handleDeleteConfirm,
     refresh
   } = useAdminTable<Instructor>({
     fetchItems: getAdminInstructors,
@@ -62,6 +59,14 @@ export const Instructors = () => {
     >
       <DataTable
         columns={[
+          {
+            header: 'Order',
+            accessor: (item: Instructor) => (
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-50 text-slate-500 font-bold text-xs">
+                {item.order}
+              </div>
+            )
+          },
           {
             header: 'Instructor',
             accessor: (item: Instructor) => (
@@ -151,14 +156,6 @@ export const Instructors = () => {
         />
       </AdminModal>
 
-      <DeleteConfirmModal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        title="Delete Instructor"
-        description={`Are you sure you want to delete "${selectedInstructor?.name}"? Action cannot be undone.`}
-        isDeleting={isDeleting}
-      />
     </ManagementLayout>
   );
 };

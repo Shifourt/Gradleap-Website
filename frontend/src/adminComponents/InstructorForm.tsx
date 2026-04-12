@@ -25,6 +25,9 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
             about: initialData?.about || '',
             bio: initialData?.bio || '',
             linkedin_url: initialData?.linkedin_url || '',
+            order: initialData?.order || 0,
+            courses: initialData?.courses || 0,
+            rating: initialData?.rating || 0,
             status: initialData?.status || 'Active',
             photo: initialData?.photo || '',
             id: initialData?.id
@@ -85,6 +88,10 @@ export const InstructorForm = ({ initialData, onSubmit, isLoading }: InstructorF
                 <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Full Name</label>
                     <input required name="name" value={formData.name} onChange={handleChange} placeholder="Dr. Jane Smith" className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all" />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Display Order</label>
+                    <input type="number" name="order" value={formData.order} onChange={handleChange} placeholder="0" className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all" />
                 </div>
                 <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Email Address</label>

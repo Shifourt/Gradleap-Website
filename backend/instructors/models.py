@@ -19,9 +19,13 @@ class Instructor(models.Model):
     photo = models.ImageField(upload_to='instructors/photos/', blank=True, null=True)
     linkedin_url = models.URLField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0, help_text="Order of appearance on homepage")
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'id']
     
     def __str__(self):
         return self.name
