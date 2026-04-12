@@ -54,15 +54,15 @@ const CareerServices = () => {
   return (
     <section className="py-24 px-4 bg-slate-50/30 dark:bg-slate-950/20 relative overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        
+
         {/* Compact Header */}
         <div className="text-center mb-20">
-          <m.div 
+          <m.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary font-black uppercase text-[9px] tracking-[0.2em] mb-4"
           >
-            <Sparkles size={12} /> How GradLeap Works
+            <Sparkles size={12} /> Career Services we provide
           </m.div>
           <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
             Your Roadmap to <span className="text-primary">Success</span>
@@ -72,21 +72,21 @@ const CareerServices = () => {
 
         {/* --- HORIZONTAL ROADMAP --- */}
         <div className="relative min-h-[500px] flex items-center justify-center">
-          
+
           {/* SVG WAVE PATH */}
           <div className="absolute inset-0 px-10 hidden md:block">
-            <svg 
-              viewBox="0 0 1000 200" 
-              fill="none" 
+            <svg
+              viewBox="0 0 1000 200"
+              fill="none"
               className="w-full h-full opacity-20 dark:opacity-10 stroke-slate-300 dark:stroke-slate-700"
               style={{ strokeWidth: 4, strokeDasharray: "8 8" }}
             >
-              <m.path 
+              <m.path
                 initial={{ pathLength: 0 }}
                 whileInView={{ pathLength: 1 }}
                 transition={{ duration: 2, ease: "easeInOut" }}
-                d="M0,100 C150,100 250,20 400,100 C550,180 750,100 1000,100" 
-                className="stroke-primary" 
+                d="M0,100 C150,100 250,20 400,100 C550,180 750,100 1000,100"
+                className="stroke-primary"
                 style={{ strokeWidth: 5, strokeDasharray: "none" }}
               />
               <path d="M0,100 C150,100 250,20 400,100 C550,180 750,100 1000,100" />
@@ -105,18 +105,18 @@ const CareerServices = () => {
               >
                 {/* Milestone Node (Point on the line) */}
                 <div className="hidden md:block relative mb-6">
-                   <div className={`w-10 h-10 rounded-full ${step.bg} border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-xl relative z-20`}>
-                      <span className={`w-3 h-3 rounded-full ${step.accent} animate-pulse`} />
-                   </div>
-                   {/* Directional Arrow */}
-                   <div className={`absolute left-1/2 -translate-x-1/2 w-0.5 h-16 bg-gradient-to-b from-primary to-transparent 
-                      ${step.position === 'above' ? 'top-full' : 'bottom-full rotate-180'}`} 
-                   />
+                  <div className={`w-10 h-10 rounded-full ${step.bg} border-4 border-white dark:border-slate-900 flex items-center justify-center shadow-xl relative z-20`}>
+                    <span className={`w-3 h-3 rounded-full ${step.accent} animate-pulse`} />
+                  </div>
+                  {/* Directional Arrow */}
+                  <div className={`absolute left-1/2 -translate-x-1/2 w-0.5 h-16 bg-gradient-to-b from-primary to-transparent 
+                      ${step.position === 'above' ? 'top-full' : 'bottom-full rotate-180'}`}
+                  />
                 </div>
 
                 {/* Information Card */}
                 <div className="group bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-none hover:border-primary transition-all duration-300 w-full max-w-[240px] relative">
-                  
+
                   {/* Icon Badge */}
                   <div className={`w-10 h-10 rounded-xl ${step.bg} ${step.color} flex items-center justify-center mb-4 transition-transform group-hover:rotate-12`}>
                     {step.icon}
@@ -129,17 +129,12 @@ const CareerServices = () => {
                     {step.description}
                   </p>
 
-                  <Link 
+                  <Link
                     to={step.link}
                     className="flex items-center justify-between text-[10px] font-black uppercase text-primary tracking-widest group/link"
                   >
                     Details <ArrowRight size={14} className="transition-transform group-hover/link:translate-x-1" />
                   </Link>
-
-                  {/* Step Float Number */}
-                  <span className="absolute -bottom-4 -right-4 text-5xl font-black text-slate-50 dark:text-white/5 pointer-events-none group-hover:text-primary/10 transition-colors">
-                    {index + 1}
-                  </span>
                 </div>
               </m.div>
             ))}
@@ -148,10 +143,10 @@ const CareerServices = () => {
         </div>
 
         {/* Final CTA */}
-        <m.div 
-           initial={{ opacity: 0 }}
-           whileInView={{ opacity: 1 }}
-           className="mt-12 text-center"
+        <m.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          className="mt-12 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-2 bg-emerald-500/10 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">
             <GraduationCap size={14} /> Ready for the leap?
