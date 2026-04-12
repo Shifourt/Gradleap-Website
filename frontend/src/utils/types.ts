@@ -147,6 +147,8 @@ export interface Book {
   discounted_price: string;
   is_discounted: boolean;
   thumbnail: string;
+  is_featured?: boolean;
+  featured?: boolean;
 }
 
 // Optional: If you still need a simplified prop type for Cards

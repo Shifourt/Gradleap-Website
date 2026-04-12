@@ -8,7 +8,6 @@ const BookCard = ({
   id,
   title,
   slug,
-  category,
   author,
   thumbnail,
   thumbnail_url,
@@ -73,7 +72,7 @@ const BookCard = ({
         discounted_price,
         product_type
       };
-      
+
       await addToCart(id, 'BOOK', fallbackDetails);
       if (typeof setIsOpen === 'function') {
         setIsOpen(true);
@@ -107,9 +106,6 @@ const BookCard = ({
         )}
 
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          <span className="px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-[8px] font-black uppercase tracking-widest text-primary shadow-sm">
-            {category?.name}
-          </span>
 
           <span className={`px-2 py-1 rounded-lg backdrop-blur-md text-[8px] font-black uppercase tracking-widest text-white shadow-sm flex items-center gap-1
               ${product_type === "PHYSICAL" ? "bg-blue-600/90" : "bg-purple-600/90"}`}>

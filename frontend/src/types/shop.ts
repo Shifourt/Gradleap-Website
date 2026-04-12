@@ -32,6 +32,8 @@ export interface Book {
   discounted_price?: number;
   is_discounted: boolean;
   shopType?: 'book';
+  is_featured?: boolean;
+  featured?: boolean;
 }
 
 export type ShopItem = (Course & { shopType: 'course' }) | (Book & { shopType: 'book' });

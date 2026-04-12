@@ -12,7 +12,6 @@ import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 const FeaturedCoursesSection = () => {
   const [allCourses, setAllCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
   // ✅ Only fetch ownership if user is logged in
@@ -60,24 +59,15 @@ const FeaturedCoursesSection = () => {
 
     // Step B: Apply Category & Search Filters
     const searchFiltered = unownedCourses.filter((course) => {
-      const matchesCategory = activeCategory === 'All' || course.category?.name === activeCategory;
       const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      return matchesSearch;
     });
 
     // Step C: Prioritize Featured Courses, then slice to a maximum of 6
     const featured = searchFiltered.filter((c: any) => c.is_featured);
     return featured.length > 0 ? featured.slice(0, 6) : searchFiltered.slice(0, 6);
 
-  }, [allCourses, activeCategory, searchQuery, user, liveCourses, recordedCourses]);
-
-  // 3. Extract unique category names from the unowned courses
-  const categories = useMemo(() => {
-    // We only want to show categories that actually have unowned courses
-    const availableCourses = allCourses.filter(course => !isOwned(course));
-    const unique = new Set(availableCourses.map((c) => c.category?.name).filter(Boolean));
-    return ['All', ...Array.from(unique)];
-  }, [allCourses, user, liveCourses, recordedCourses]);
+  }, [allCourses, searchQuery, user, liveCourses, recordedCourses]);
 
   return (
     <section className="py-24 px-4 overflow-hidden relative">
@@ -118,23 +108,6 @@ const FeaturedCoursesSection = () => {
               />
             </div>
           </div>
-        </div>
-
-        {/* --- Categories --- */}
-        <div className="flex flex-wrap justify-center gap-3 mb-16">
-          {categories.map((cat: any) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`relative px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-widest transition-all duration-300 border-2
-                ${activeCategory === cat
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-xl scale-105'
-                  : 'bg-white dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:border-primary hover:text-primary'
-                }`}
-            >
-              {cat === 'All' ? '✨ Featured' : cat}
-            </button>
-          ))}
         </div>
 
         {/* --- Loading State --- */}
