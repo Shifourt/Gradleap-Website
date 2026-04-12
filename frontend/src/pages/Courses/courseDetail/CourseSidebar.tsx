@@ -23,12 +23,20 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   const navigate = useNavigate();
   // ✅ State to control the video popup
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const { cart, addToCart, removeFromCart, clearCart, getTotal, getPricing, paymentPlan: storePlan, setPaymentPlan: setStorePlan } = useCartStore() as any;
+  const { cart, addToCart, removeFromCart, clearCart, getTotal, getPricing, paymentPlan: storePlan, setPaymentPlan: setStorePlan, setActiveInstallmentCount } = useCartStore() as any;
+  
   const paymentPlan = storePlan;
   const setPaymentPlan = setStorePlan;
 
   const currentPlanSource = (course.course_type === 'LIVE' && selectedBatch) ? selectedBatch : course;
   const canInstallment = currentPlanSource.allow_installments && currentPlanSource.installment_count > 1;
+
+  // 🏹 THE ACCURACY SYNC: Tell the store exactly how many installments this course has
+  React.useEffect(() => {
+    if (canInstallment) {
+      setActiveInstallmentCount(currentPlanSource.installment_count);
+    }
+  }, [currentPlanSource.installment_count, canInstallment]);
   const installmentAmount = canInstallment 
     ? (parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()) / currentPlanSource.installment_count)
     : 0;
@@ -57,7 +65,6 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
         value: Number(actualPrice),
         currency: 'BDT'
       });
-      console.log(`🚀 Meta Pixel: Fired AddToCart for ${course.title} @ ৳${actualPrice}`);
     }
   };
 
@@ -138,12 +145,44 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                 </div>
               )}
 
-              {/* Installments - Hidden for now */}
-              {/* 
+              {/* Installments - Reactive */}
               {canInstallment && (
-                ...
+                <div className="p-4 bg-emerald-50/50 dark:bg-emerald-900/10 rounded-3xl border border-emerald-100 dark:border-emerald-900/30">
+                  <div className="flex items-center justify-between gap-4 mb-3">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600">Payment Selection</span>
+                    <div className="flex bg-white dark:bg-slate-800 p-1 rounded-xl border border-emerald-200/50 shadow-sm">
+                      <button 
+                        onClick={() => setPaymentPlan('full')} 
+                        className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all ${paymentPlan === 'full' ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
+                      >
+                        Full
+                      </button>
+                      <button 
+                        onClick={() => setPaymentPlan('installment')} 
+                        className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all ${paymentPlan === 'installment' ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}
+                      >
+                        Part
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {paymentPlan === 'installment' ? (
+                    <div className="space-y-1">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">৳{installmentAmount.toLocaleString()}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">/ month</span>
+                      </div>
+                      <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-tight">
+                        {currentPlanSource.installment_count} Months Plan • ৳{parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()).toLocaleString()} Total
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider leading-relaxed">
+                      Pay the full amount today for instant lifetime access to all materials.
+                    </p>
+                  )}
+                </div>
               )}
-              */}
 
               {/* Action Block */}
               <div className="grid grid-cols-1 gap-2 pt-2">

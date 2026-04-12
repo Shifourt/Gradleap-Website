@@ -16,8 +16,10 @@ interface CartStore {
   isLoading: boolean;
   requiresShipping: boolean;
   paymentPlan: 'full' | 'installment';
+  activeInstallmentCount: number;
   setIsOpen: (open: boolean) => void;
   setPaymentPlan: (plan: 'full' | 'installment') => void;
+  setActiveInstallmentCount: (count: number) => void;
   fetchCart: () => Promise<void>;
   addToCart: (productId: any, type: string, fallbackDetails?: any) => Promise<void>;
   removeFromCart: (cartItemId: number | string) => Promise<void>;
@@ -47,11 +49,13 @@ export const useCartStore = create<CartStore>((set, get) => ({
   isLoading: false,
   requiresShipping: getGuestCart().some(i => i.requires_shipping),
   paymentPlan: (sessionStorage.getItem('selected_payment_plan') as any) || 'full',
+  activeInstallmentCount: 1,
   setIsOpen: (open: boolean) => set({ isOpen: open }),
   setPaymentPlan: (plan: 'full' | 'installment') => {
     sessionStorage.setItem('selected_payment_plan', plan);
     set({ paymentPlan: plan });
   },
+  setActiveInstallmentCount: (count: number) => set({ activeInstallmentCount: count }),
 
   fetchCart: async () => {
     if (!storage.getToken()) {
@@ -116,15 +120,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     try {
       await api.post('/order/cart/', { item_type, item_id });
       const res = await api.get('/order/cart/') as any;
-
       const items = res.items || [];
       const requiresShipping = !!res.requires_shipping;
-      
-      console.log(`✅ [useCartStore] Successfully added. New Cart:`, items);
-
       set({ cart: items, requiresShipping, isOpen: true });
     } catch (error: any) {
-      console.error(`❌ [useCartStore] Add to cart failed:`, error.response?.data || error);
       if (error.response?.status === 400 || error.response?.status === 500) {
         const syncRes = await api.get('/order/cart/', { params: { _t: Date.now() } }) as any;
         set({ cart: syncRes.items || [], requiresShipping: !!syncRes.requires_shipping, isOpen: true });
@@ -148,9 +147,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
     try {
       await api.delete(`/order/cart/${cartItemId}/`);
-      console.log(`🗑️ [useCartStore] Successfully removed item ID: ${cartItemId}`);
     } catch (error) {
-      console.error("❌ [useCartStore] Remove failed, reverting...", error);
       set({ cart: previousCart, requiresShipping: previousCart.some(i => i.requires_shipping) });
     }
   },
@@ -165,9 +162,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
 
     try {
       await api.delete('/order/cart/clear/');
-    } catch (error) {
-      console.error("❌ [useCartStore] Clear cart failed", error);
-    }
+    } catch (error) {}
   },
 
   syncCart: async () => {
@@ -193,9 +188,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       storage.remove(STORAGE_KEYS.GUEST_CART);
       const res = await api.get('/order/cart/') as any;
       set({ cart: res.items || [], requiresShipping: !!res.requires_shipping });
-    } catch (error) {
-      console.error("❌ [useCartStore] Sync failed", error);
-    } finally {
+    } catch (error) {} finally {
       set({ isLoading: false });
     }
   },
@@ -204,12 +197,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
     const { paymentPlan } = get();
     const details = item.item_details || {};
     
-    // Resolve base price
     const basePrice = parseFloat((details.final_price ?? details.discounted_price ?? details.price ?? "0").toString());
     
-    // Resolve installment metadata (Check top level or batch)
     const batch = details.batch || (details.batches && details.batches[0]) || {};
-    const count = parseInt(details.installment_count || batch.installment_count || "1");
+    const count = parseInt(details.installment_count || batch.installment_count || get().activeInstallmentCount.toString() || "1");
     const installmentTotal = parseFloat(details.installment_total_price || batch.installment_total_price || basePrice.toString());
 
     if (paymentPlan === 'installment' && count > 1) {
