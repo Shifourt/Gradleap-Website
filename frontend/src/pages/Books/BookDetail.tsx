@@ -125,9 +125,22 @@ const BookDetail: React.FC = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950">
-      <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
-      <p className="text-slate-500 font-black uppercase tracking-widest text-[10px]">Accessing Library...</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 px-6 gap-6">
+      <Loader2 className="w-10 h-10 text-primary animate-spin" />
+      <m.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 3 }}
+        className="flex flex-col items-center gap-4"
+      >
+        <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Library link is taking long...</p>
+        <button 
+          onClick={() => window.location.reload()}
+          className="px-6 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-full font-black uppercase tracking-widest text-[9px] transition-all border border-primary/20 hover:scale-105 active:scale-95"
+        >
+          Reload Page
+        </button>
+      </m.div>
     </div>
   );
 

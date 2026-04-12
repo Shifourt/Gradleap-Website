@@ -66,6 +66,21 @@ const LoadingPage = () => {
             transform="translate(1000, 100)"
           />
         </m.svg>
+      <div className="relative z-10 flex flex-col items-center mt-0">
+        <m.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 3 }}
+          className="flex flex-col items-center gap-4"
+        >
+          <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Taking longer than usual?</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-6 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-full font-black uppercase tracking-widest text-[9px] transition-all border border-primary/20 hover:scale-105 active:scale-95"
+          >
+            Reload Page
+          </button>
+        </m.div>
       </div>
     </div>
   );

@@ -4,8 +4,8 @@ import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X, 
 import { useCartStore } from '../../../store/useCartStore';
 import { Course } from '@/src/utils/types';
 import { SmartImage } from '../../../components/SmartImage';
-// Make sure this path points correctly to where you saved the VideoPlayer component
 import VideoPlayer from '../../../components/VideoPlayer';
+import { fbEvent } from '../../../utils/pixel';
 
 interface CourseSidebarProps {
   course: Course;
@@ -23,7 +23,6 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
   const navigate = useNavigate();
   // ✅ State to control the video popup
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const { fbEvent } = require('../../../utils/pixel');
   const { cart, addToCart, removeFromCart, clearCart, getTotal, getPricing, paymentPlan: storePlan, setPaymentPlan: setStorePlan, setActiveInstallmentCount } = useCartStore() as any;
   
   const paymentPlan = storePlan;
