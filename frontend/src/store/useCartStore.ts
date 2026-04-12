@@ -60,26 +60,33 @@ export const useCartStore = create<CartStore>((set, get) => ({
   fetchCart: async () => {
     if (!storage.getToken()) {
       const guestCart = getGuestCart();
-      set({ cart: guestCart, requiresShipping: guestCart.some(i => i.requires_shipping) });
+      set({ cart: Array.isArray(guestCart) ? guestCart : [], requiresShipping: (Array.isArray(guestCart) ? guestCart : []).some(i => i.requires_shipping) });
       return;
     }
+    
+    // Fail-safe timeout: Stop loading after 10 seconds no matter what
+    const timeoutId = setTimeout(() => {
+      if (get().isLoading) {
+        set({ isLoading: false });
+        console.warn("⚠️ [useCartStore] FetchCart timed out - forcing loader off.");
+      }
+    }, 10000);
+
     set({ isLoading: true });
     try {
       console.group("🛒 [useCartStore] Fetching Cart");
       const res = await api.get('/order/cart/', { params: { _t: Date.now() } }) as any;
-      console.log("Unpacked Cart Data:", res);
-
-      const items = res.items || [];
+      
+      const items = Array.isArray(res.items) ? res.items : [];
       const requiresShipping = !!res.requires_shipping;
       
-      console.log("Final Cart Array:", items);
-      console.groupEnd();
-
       set({ cart: items, requiresShipping });
+      console.groupEnd();
     } catch (error) {
       console.error("❌ [useCartStore] Fetch error:", error);
       set({ cart: [], requiresShipping: false });
     } finally {
+      clearTimeout(timeoutId);
       set({ isLoading: false });
     }
   },
@@ -169,13 +176,15 @@ export const useCartStore = create<CartStore>((set, get) => ({
     const guestCart = getGuestCart();
     const token = storage.getToken();
 
-    if (!token || guestCart.length === 0) {
-      if (token) get().fetchCart();
+    if (!token || !Array.isArray(guestCart) || guestCart.length === 0) {
+      if (token) await get().fetchCart();
       return;
     }
 
     set({ isLoading: true });
     try {
+      console.log("🔄 [useCartStore] Syncing Guest Cart to Account...");
+      // Use Settled to keep going even if one item fails (e.g. already purchased)
       await Promise.allSettled(
         guestCart.map(item =>
           api.post('/order/cart/', {
@@ -186,9 +195,10 @@ export const useCartStore = create<CartStore>((set, get) => ({
       );
 
       storage.remove(STORAGE_KEYS.GUEST_CART);
-      const res = await api.get('/order/cart/') as any;
-      set({ cart: res.items || [], requiresShipping: !!res.requires_shipping });
-    } catch (error) {} finally {
+      await get().fetchCart();
+    } catch (error) {
+      console.error("❌ [useCartStore] Sync interrupted:", error);
+    } finally {
       set({ isLoading: false });
     }
   },

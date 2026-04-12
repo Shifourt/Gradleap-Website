@@ -147,6 +147,11 @@ export interface Book {
   discounted_price: string;
   is_discounted: boolean;
   thumbnail: string;
+  category?: Category;
+  release_date?: string;
+  pages?: number;
+  isbn?: string;
+  product_type?: 'PHYSICAL' | 'DIGITAL';
   is_featured?: boolean;
   featured?: boolean;
 }

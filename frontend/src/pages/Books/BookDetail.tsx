@@ -46,25 +46,30 @@ const BookDetail: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     const fetchBook = async () => {
+      if (!slug) return;
       try {
         setLoading(true);
-        if (slug) {
-          const data = await bookService.getBookBySlug(slug);
-          setBook(data);
-
-          // 🛡️ Meta Tracker
-          const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
-          fbEvent('ViewContent', {
-            content_name: data.title,
-            content_category: data.category?.name || 'Books',
-            content_ids: [data.slug || String(data.id)],
-            content_type: 'product',
-            value: Number(finalPrice),
-            currency: 'BDT'
-          });
+        const data = await bookService.getBookBySlug(slug);
+        
+        if (!data || !data.id) {
+          setBook(null);
+          return;
         }
+
+        setBook(data);
+
+        // 🛡️ Meta Tracker
+        const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
+        fbEvent('ViewContent', {
+          content_name: data.title,
+          content_category: data.category?.name || 'Books',
+          content_ids: [data.slug || String(data.id)],
+          content_type: 'product',
+          value: Number(finalPrice),
+          currency: 'BDT'
+        });
       } catch (err) {
-        console.error("Error fetching book:", err);
+        console.error("🔥 Book Detail Error:", err);
       } finally {
         setLoading(false);
       }

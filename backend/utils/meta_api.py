@@ -56,21 +56,26 @@ def send_fb_purchase(request, order=None, installment=None):
     if fbc: user_data["fbc"] = fbc
 
     # 💰 EVENT DATA
-    # Content IDs: Batch/Course IDs for orders, or the specific product for installments
+    # Generate a reliable URL using settings.FRONTEND_URL as a fallback
+    frontend_url = getattr(settings, 'FRONTEND_URL', 'https://gradleap.org').rstrip('/')
+    
+    # Content IDs calculation
     content_ids = []
     if order:
         content_ids = [str(item.course.id if item.course else item.batch.id if item.batch else item.book.id) for item in order.items.all()]
+        source_url = f"{frontend_url}/order-verify?tran_id={order.transaction_id}"
     else:
         # For installments, link to the parent course/batch
         enrollment = installment.enrollment
         content_ids = [str(enrollment.course.id if enrollment.course else enrollment.batch.id if enrollment.batch else enrollment.book.id)]
+        source_url = f"{frontend_url}/installment-verify?tran_id={installment.transaction_id}"
 
     event_data = {
         "event_name": "Purchase",
         "event_time": int(time.time()),
         "action_source": "website",
         "event_id": target_obj.transaction_id, # Deduplication ID
-        "event_source_url": request.build_absolute_uri(),
+        "event_source_url": source_url,
         "user_data": user_data,
         "custom_data": {
             "value": float(target_obj.total_amount if order else target_obj.amount),

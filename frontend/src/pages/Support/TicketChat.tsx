@@ -24,7 +24,7 @@ const TicketChat = () => {
   const fetchDetails = async (force = false) => {
     try {
       if (!id) return;
-      const data = await getTicketDetails(id, force);
+      const data = await getTicketDetails(id, force) as any;
 
       // 🔍 DEBUG 1: Log the full ticket object
       console.log("🎫 Full Ticket Data:", data);

@@ -95,11 +95,22 @@ const CourseDetail: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (slug) {
-      setLoading(true);
-      getCourseBySlug(slug).then((data: any) => {
+    if (!slug) return;
+
+    const fetchCourse = async () => {
+      try {
+        setLoading(true);
+        const data = await getCourseBySlug(slug);
+        
+        if (!data || !data.id) {
+          setCourse(null);
+          return;
+        }
+
         setCourse(data);
-        if (data.course_type === 'LIVE' && data.batches?.length > 0) setSelectedBatch(data.batches[0]);
+        if (data.course_type === 'LIVE' && data.batches?.length > 0) {
+          setSelectedBatch(data.batches[0]);
+        }
         
         // 🛡️ Meta Tracker
         const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
@@ -112,9 +123,15 @@ const CourseDetail: React.FC = () => {
           currency: 'BDT'
         });
 
+      } catch (err) {
+        console.error("🔥 Course Detail Error:", err);
+        setCourse(null);
+      } finally {
         setLoading(false);
-      }).catch(() => setLoading(false));
-    }
+      }
+    };
+
+    fetchCourse();
   }, [slug]);
 
   if (loading) return (
