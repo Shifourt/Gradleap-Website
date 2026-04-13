@@ -114,7 +114,6 @@ def send_fb_purchase(request, order=None, installment=None):
     # 🚀 SEND TO META
     params = {
         "access_token": access_token,
-        "test_event_code": "TEST63248"
     }
 
     try:
