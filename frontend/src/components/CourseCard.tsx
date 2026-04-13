@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { ArrowRight, BarChart, Video, PlayCircle, Globe, User, CheckCircle2 } from "lucide-react";
+import { PlayCircle, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { m } from "framer-motion";
 import { SmartImage } from "./SmartImage";
@@ -59,10 +59,10 @@ const CourseCard = ({
       className="group relative flex flex-col h-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden border border-slate-100 dark:border-slate-800/60 shadow-sm hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.06)] transition-all duration-500"
     >
       {/* Invisible link for entire card */}
-      <Link 
-        to={courseUrl} 
-        className="absolute inset-0 z-10" 
-        aria-label={`View ${course.title}`} 
+      <Link
+        to={courseUrl}
+        className="absolute inset-0 z-10"
+        aria-label={`View ${course.title}`}
         onClick={handleTrackAddToCart}
       />
 

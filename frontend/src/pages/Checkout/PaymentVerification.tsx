@@ -71,17 +71,19 @@ const PaymentVerification: React.FC = () => {
         if (res.status === 'success') {
           // ⚡️ Meta Pixel: Purchase
           // Fail-safe to prevent double counting on page refresh
-          const purchaseTrackedKey = `tracked_purchase_${res.tran_id}`;
-          if (!sessionStorage.getItem(purchaseTrackedKey)) {
+          const finalTranId = String(res.tran_id || params.tran_id || params.invoice_number || "unknown");
+          const purchaseTrackedKey = `tracked_purchase_${finalTranId}`;
+          
+          if (!sessionStorage.getItem(purchaseTrackedKey) && finalTranId !== "unknown") {
             fbEvent('Purchase', {
               value: Number(res.amount || 0),
               currency: 'BDT',
               content_ids: res.order_items?.map((item: any) => item.item_details?.slug || String(item.id)),
               content_type: 'product',
-              transaction_id: String(res.tran_id)
-            }, String(res.tran_id));
+              transaction_id: finalTranId
+            }, finalTranId);
             sessionStorage.setItem(purchaseTrackedKey, 'true');
-            console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${res.tran_id}`);
+            console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${finalTranId}`);
           }
 
           await clearCart();

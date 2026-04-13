@@ -34,6 +34,18 @@ const InstallmentVerification: React.FC = () => {
                 }) as any;
 
                 if (res.status === 'success') {
+                    // ⚡️ Meta Pixel: Purchase (Installment)
+                    const { fbEvent } = await import('../../utils/pixel');
+                    const eventId = String(tran_id);
+                    fbEvent('Purchase', {
+                        value: Number(res.amount || 0),
+                        currency: 'BDT',
+                        content_type: 'product',
+                        content_ids: res.items?.map((item: any) => item.slug || String(item.id)),
+                        transaction_id: eventId,
+                        status: 'installment'
+                    }, eventId);
+
                     setStatus('success');
                 } else {
                     setStatus('failed');

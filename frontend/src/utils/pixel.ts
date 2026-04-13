@@ -4,6 +4,10 @@
  */
 
 export const fbEvent = (name: string, data: Record<string, any> = {}, eventId?: string) => {
+  if (import.meta.env.DEV && name === 'Purchase' && !eventId) {
+    console.error("🕵️‍♂️ [Meta Pixel Debug]: DANGER! Purchase event fired WITHOUT an eventID. Deduplication will fail!");
+  }
+
   if (typeof window.fbq === 'function') {
     if (eventId) {
       // 🕵️‍♂️ Meta Deduplication: Linking Browser + Server events using a shared ID
@@ -12,6 +16,6 @@ export const fbEvent = (name: string, data: Record<string, any> = {}, eventId?: 
       window.fbq('track', name, data);
     }
   } else if (import.meta.env.DEV) {
-    console.warn(`⚠️ Meta Pixel missing. Event [${name}] dropped.`, data);
+    console.warn(`🚀 [Meta Pixel]: Event [${name}] payload:`, data, "ID:", eventId);
   }
 };
