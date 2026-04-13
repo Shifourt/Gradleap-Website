@@ -79,7 +79,7 @@ const PaymentVerification: React.FC = () => {
               content_ids: res.order_items?.map((item: any) => item.item_details?.slug || String(item.id)),
               content_type: 'product',
               transaction_id: String(res.tran_id)
-            });
+            }, String(res.tran_id));
             sessionStorage.setItem(purchaseTrackedKey, 'true');
             console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${res.tran_id}`);
           }
