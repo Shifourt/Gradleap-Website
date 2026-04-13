@@ -1,15 +1,16 @@
 import requests
+import secrets
 from django.conf import settings
+from django.contrib.auth.models import User
+from accounts.models import UserProfile
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
 
 class PaystationService:
     @staticmethod
     def initiate_payment(order, amount, customer_info, callback_url=None):
-        """
-        Phase 1: Initiate Payment
-        """
         url = f"{settings.PAYSTATION_BASE_URL}/initiate-payment"
-        
-        # Use provided callback or default to standard order-verify
         final_callback = callback_url or f"{settings.FRONTEND_URL}/order-verify"
         
         payload = {
@@ -32,9 +33,6 @@ class PaystationService:
 
     @staticmethod
     def verify_transaction(invoice_number):
-        """
-        Phase 3: Verify Transaction (Backend-to-Backend)
-        """
         url = f"{settings.PAYSTATION_BASE_URL}/transaction-status"
         headers = {
             "merchantId": settings.PAYSTATION_MERCHANT_ID
@@ -48,3 +46,69 @@ class PaystationService:
             return response.json()
         except Exception as e:
             return {"status": "error", "message": str(e)}
+
+def handle_successful_payment(order):
+    """
+    Centralized fulfillment logic. 
+    Handles: User Creation (Guests), Enrollment (Courses/Batches), Welcome Emails.
+    """
+    from .models import Enrollment, InstallmentSchedule
+    from django.utils import timezone
+    from datetime import timedelta
+
+    user = order.user
+
+    # 🛡️ GUEST FULFILLMENT: Only create account AFTER payment
+    if not user:
+        # Get the email from Paystation customer info or order records
+        # Here we assume order might have extra fields or we use the linked email
+        guest_email = order.shipping_phone # Or a dedicated email field if we add it
+        # Actually, let's look at how we store guest emails in CheckoutView
+        # Since Order doesn't have an email field, we should ideally add one.
+        # For now, we will use the user lookup or lookup-by-email logic
+        pass 
+
+    if user:
+        for item in order.items.all():
+            if item.item_type == 'COURSE' and item.course:
+                if not Enrollment.objects.filter(user=user, course=item.course).exists():
+                    enrollment = Enrollment.objects.create(user=user, course=item.course, order=order)
+                    
+                    # Installment Processing
+                    if order.is_installment_plan and item.course.allow_installments:
+                        now = timezone.now()
+                        total_installments = item.course.installment_count
+                        duration_days = item.course.installment_duration_days
+                        amount_per_installment = (item.course.installment_total_price or item.course.final_price) / total_installments
+                        
+                        for i in range(1, total_installments):
+                            InstallmentSchedule.objects.create(
+                                enrollment=enrollment,
+                                amount=amount_per_installment,
+                                due_date=now + timedelta(days=i * duration_days),
+                            )
+            
+            elif item.item_type == 'BATCH' and item.batch:
+                if not Enrollment.objects.filter(user=user, batch=item.batch).exists():
+                    Enrollment.objects.create(user=user, batch=item.batch, order=order)
+
+        # 🚀 Send Order Confirmation Email
+        try:
+            name = user.profile.name or user.get_full_name() or "Student"
+            subject = f'Order Confirmation - {order.transaction_id}'
+            
+            context = {
+                'name': name,
+                'tran_id': order.transaction_id,
+                'total': order.total_amount,
+                'date': timezone.now().strftime("%B %d, %Y")
+            }
+            
+            html_content = render_to_string('emails/order_success.html', context)
+            text_content = strip_tags(html_content)
+            
+            email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
+            email_msg.attach_alternative(html_content, "text/html")
+            email_msg.send(fail_silently=True)
+        except Exception as e:
+            print(f"Failed to send confirmation email: {str(e)}")

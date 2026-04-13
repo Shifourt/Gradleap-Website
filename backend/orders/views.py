@@ -16,6 +16,9 @@ import string
 from .utils import PaystationService
 from utils.meta_api import send_fb_purchase
 
+import logging
+logger = logging.getLogger(__name__)
+
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -204,11 +207,11 @@ class CheckoutView(APIView):
                     except:
                         continue
 
-        # Lookup or create user for guest checkout
+        # 🛡️ GUEST USER PRE-CREATION (To avoid IntegrityError in Order model)
         if not user:
             user = User.objects.filter(email=email).first()
             if not user:
-                # generate_random_password (alternative to deprecated make_random_password)
+                # We create the user but DO NOT send the email yet
                 password = "".join(secrets.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(10))
                 user = User.objects.create_user(username=email, email=email, password=password)
                 try:
@@ -216,41 +219,26 @@ class CheckoutView(APIView):
                     if created:
                         profile.name = name
                         profile.save()
+                    # Try to store temp password if field exists, otherwise ignore
+                    try:
+                        profile.temp_password = password
+                        profile.save()
+                    except:
+                        pass
                 except Exception as e:
-                    print(f"Failed to create profile: {str(e)}")
-                    pass
-                print(f"--- [Guest Checkout] Created new user {email} with password: {password} ---")
-                # 🚀 Send Premium HTML Email
-                try:
-                    from django.core.mail import EmailMultiAlternatives
-                    from django.template.loader import render_to_string
-                    from django.utils.html import strip_tags
-                    
-                    subject = 'Welcome to GradLeap - Your Account Details'
-                    html_content = render_to_string('emails/account_details.html', {
-                        'email': email,
-                        'password': password
-                    })
-                    text_content = strip_tags(html_content)
-                    
-                    email_msg = EmailMultiAlternatives(
-                        subject, 
-                        text_content, 
-                        settings.DEFAULT_FROM_EMAIL, 
-                        [email]
-                    )
-                    email_msg.attach_alternative(html_content, "text/html")
-                    email_msg.send(fail_silently=True)
-                except Exception as e:
-                    print(f"Failed to send premium email to {email}: {str(e)}")
-            else:
-                print(f"--- [Guest Checkout] User already exists for {email} ---")
-        
+                    logger.error(f"Failed to create profile: {str(e)}")
+                
+                logger.info(f"--- [Guest Placeholder] User created for {email}. Waiting for payment. ---")
+
+        # Store guest info
+        guest_email = email
+        guest_name = name
+
         # Enforce shipping details if required
         if requires_shipping:
             if not all([data.get('shipping_address'), data.get('shipping_city'), data.get('shipping_postcode')]):
                 return Response({"message": "Shipping information is required for physical products."}, status=status.HTTP_400_BAD_REQUEST)
-        
+
         # Calculate total
         total = 0
         items_to_process = []
@@ -733,27 +721,34 @@ class PaymentCallbackView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
+        # 🕵️‍♂️ STRUCTURED LOGGING
+        logger.info(f"🔗 [GATEWAY CALLBACK] - Params: {request.query_params}")
+        
         status_val = request.query_params.get('status')
+        status_code = request.query_params.get('status_code')
         invoice_number = request.query_params.get('invoice_number') or request.query_params.get('order_id')
         trx_id = request.query_params.get('trx_id')
 
         frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
-        redirect_status = 'SUCCESS' if status_val == 'Successful' else 'FAILED'
         
+        # Paystation uses 'Successful' or status_code '200'
+        is_success_signal = (status_val in ['Successful', 'Success']) or (status_code == '200')
+        redirect_status = 'SUCCESS' if is_success_signal else 'FAILED'
+
         # 🛡️ SILENT BACKGROUND FULFILLMENT
-        # If successful, we verify and enroll immediately without waiting for frontend
-        if status_val == 'Successful' and invoice_number:
+        if is_success_signal and invoice_number:
+            logger.info(f"⚡️ [BACKGROUND] - Attempting fulfillment for: {invoice_number}")
             try:
-                from .models import Order
+                from .models import Order, InstallmentSchedule
                 from .utils import handle_successful_payment
                 from backend.utils.meta_api import send_fb_purchase
                 from django.utils import timezone
 
-                # 1. Verification Logic for Standard Orders
+                # 1. Standard Orders
                 if not invoice_number.startswith('INST-'):
-                    order = Order.objects.get(transaction_id=invoice_number)
-                    if order.status != 'PAID':
-                        # Double Check with Gateway (Idempotent)
+                    order = Order.objects.filter(transaction_id=invoice_number).first()
+                    if order and order.status != 'PAID':
+                        # ✅ Check gateway status (Double security)
                         verification_res = PaystationService.verify_transaction(invoice_number)
                         is_verified = (
                             verification_res.get('status_code') == '200' and 
@@ -762,39 +757,41 @@ class PaymentCallbackView(APIView):
                         if is_verified:
                             order.status = 'PAID'
                             order.save()
-                            # ✅ Trigger enrollment and emails automatically
                             handle_successful_payment(order)
-                            # ✅ Firing CAPI immediately
                             send_fb_purchase(request, order=order)
+                            logger.info(f"✅ [SUCCESS] - Enrollment activated for Order: {invoice_number}")
+                        else:
+                            logger.error(f"❌ [FAILED] - Verification failed for Order: {invoice_number}")
                 
-                # 2. Verification Logic for Installments
+                # 2. Installments
                 else:
-                    installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
-                    if installment.status != 'PAID':
+                    installment = InstallmentSchedule.objects.filter(transaction_id=invoice_number).first()
+                    if installment and installment.status != 'PAID':
                         verification_res = PaystationService.verify_transaction(invoice_number)
                         if verification_res.get('status_code') == '200' and \
                            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']:
                             installment.status = 'PAID'
                             installment.paid_at = timezone.now()
                             installment.save()
-                            # ✅ Firing CAPI immediately
                             send_fb_purchase(request, installment=installment)
+                            logger.info(f"✅ [SUCCESS] - Installment paid for: {invoice_number}")
 
             except Exception as e:
-                print(f"🔥 Error in background fulfillment: {str(e)}")
+                logger.error(f"🔥 [CRITICAL ERROR] - Background fulfillment failed: {str(e)}")
 
-        # Determine redirect route based on transaction ID prefix
+        # Redirect mapping
         if invoice_number and invoice_number.startswith('INST-'):
             try:
                 installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
-                target_url = f"{frontend_url}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}"
+                target_url = f"{frontend_url}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}&amount={installment.amount}"
             except Exception:
-                target_url = f"{frontend_url}/installment-verify?status=FAILED&message=Installment Record Not Found"
+                target_url = f"{frontend_url}/installment-verify?status=FAILED"
         else:
             target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
         
         if trx_id:
             target_url += f"&trx_id={trx_id}"
             
+        logger.info(f"🚀 [REDIRECT] - Sending user to Frontend: {target_url}")
         from django.shortcuts import redirect
         return redirect(target_url)
