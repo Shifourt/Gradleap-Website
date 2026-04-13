@@ -569,9 +569,22 @@ class VerifyPaymentView(APIView):
                 except Exception as e:
                     print(f"Failed to send order email: {str(e)}")
             
+            # ✅ Restore items for high-fidelity Pixel tracking
+            order_items = []
+            for item in order.items.all():
+                order_items.append({
+                    "id": item.id,
+                    "item_details": {
+                        "slug": item.course.slug if item.course else item.batch.slug if item.batch else item.book.slug if item.book else "unknown"
+                    }
+                })
+
             return Response({
                 "status": "success",
-                "is_guest": not request.user.is_authenticated
+                "is_guest": not request.user.is_authenticated,
+                "amount": float(order.total_amount),
+                "tran_id": order.transaction_id,
+                "order_items": order_items
             }, status=status.HTTP_200_OK)
             
         return Response({"status": "failed", "message": "Payment was not successful"}, status=status.HTTP_400_BAD_REQUEST)
@@ -727,19 +740,57 @@ class PaymentCallbackView(APIView):
         frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         redirect_status = 'SUCCESS' if status_val == 'Successful' else 'FAILED'
         
+        # 🛡️ SILENT BACKGROUND FULFILLMENT
+        # If successful, we verify and enroll immediately without waiting for frontend
+        if status_val == 'Successful' and invoice_number:
+            try:
+                from .models import Order
+                from .utils import handle_successful_payment
+                from backend.utils.meta_api import send_fb_purchase
+                from django.utils import timezone
+
+                # 1. Verification Logic for Standard Orders
+                if not invoice_number.startswith('INST-'):
+                    order = Order.objects.get(transaction_id=invoice_number)
+                    if order.status != 'PAID':
+                        # Double Check with Gateway (Idempotent)
+                        verification_res = PaystationService.verify_transaction(invoice_number)
+                        is_verified = (
+                            verification_res.get('status_code') == '200' and 
+                            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
+                        )
+                        if is_verified:
+                            order.status = 'PAID'
+                            order.save()
+                            # ✅ Trigger enrollment and emails automatically
+                            handle_successful_payment(order)
+                            # ✅ Firing CAPI immediately
+                            send_fb_purchase(request, order=order)
+                
+                # 2. Verification Logic for Installments
+                else:
+                    installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
+                    if installment.status != 'PAID':
+                        verification_res = PaystationService.verify_transaction(invoice_number)
+                        if verification_res.get('status_code') == '200' and \
+                           verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']:
+                            installment.status = 'PAID'
+                            installment.paid_at = timezone.now()
+                            installment.save()
+                            # ✅ Firing CAPI immediately
+                            send_fb_purchase(request, installment=installment)
+
+            except Exception as e:
+                print(f"🔥 Error in background fulfillment: {str(e)}")
+
         # Determine redirect route based on transaction ID prefix
-        # Order IDs are PS-..., Installment IDs are INST-...
         if invoice_number and invoice_number.startswith('INST-'):
-            # It's an installment payment
-            # We need the installment ID to verify it on the frontend. 
-            # We could lookup by transaction_id in the DB
             try:
                 installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
                 target_url = f"{frontend_url}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}"
             except Exception:
                 target_url = f"{frontend_url}/installment-verify?status=FAILED&message=Installment Record Not Found"
         else:
-            # It's a standard order
             target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
         
         if trx_id:

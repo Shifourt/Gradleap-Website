@@ -45,9 +45,9 @@ const PaymentVerification: React.FC = () => {
       // Paystation uses invoice_number as the unique ID on callback
       const invoiceNumber = params.invoice_number;
       if (invoiceNumber && invoiceNumber.startsWith('PS-')) {
-          params.tran_id = invoiceNumber; 
+        params.tran_id = invoiceNumber;
       }
-      
+
       const isPaystation = params.tran_id?.startsWith('PS-');
 
       // 2. If it is NOT Paystation, and MISSING val_id -> Block it (It's a broken SSLCommerz attempt)
@@ -72,28 +72,30 @@ const PaymentVerification: React.FC = () => {
           // ⚡️ Meta Pixel: Purchase
           // Fail-safe to prevent double counting on page refresh
           const finalTranId = String(res.tran_id || params.tran_id || params.invoice_number || "unknown");
+          const finalValue = Number(res.amount || params.amount || 0);
           const purchaseTrackedKey = `tracked_purchase_${finalTranId}`;
           
           if (!sessionStorage.getItem(purchaseTrackedKey) && finalTranId !== "unknown") {
             fbEvent('Purchase', {
-              value: Number(res.amount || 0),
+              value: finalValue,
               currency: 'BDT',
               content_ids: res.order_items?.map((item: any) => item.item_details?.slug || String(item.id)),
               content_type: 'product',
-              transaction_id: finalTranId
+              transaction_id: finalTranId,
+              is_background_fulfilled: true
             }, finalTranId);
             sessionStorage.setItem(purchaseTrackedKey, 'true');
-            console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${finalTranId}`);
+            console.log(`🚀 Meta Pixel: SUCCESS - Fired Purchase for Order ${finalTranId} @ ৳${finalValue}`);
           }
 
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
           setIsGuest(!!res.is_guest);
           setStatus('success');
-          
+
           // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
           window.history.replaceState(null, '', '/order-verify?status=success');
-          
+
         } else {
           // ⚠️ Meta Pixel: PaymentFailure (Gateway/Validation Error)
           fbEvent('PaymentFailure', {
@@ -118,7 +120,7 @@ const PaymentVerification: React.FC = () => {
         });
 
         setStatus('failed');
-        
+
         // 🛠️ ULTIMATE CLEANUP: Completely replace the history entry with a clean URL
         window.history.replaceState(null, '', '/order-verify?status=failed');
 
@@ -160,7 +162,7 @@ const PaymentVerification: React.FC = () => {
           <div className="flex flex-col items-center animate-in zoom-in-95">
             <CheckCircle2 className="text-emerald-500 mb-6" size={48} />
             <h2 className="text-3xl font-black dark:text-white mb-2">Payment Successful!</h2>
-            
+
             {isGuest ? (
               <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 p-6 rounded-3xl mt-4 text-left">
                 <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 font-bold mb-2">
@@ -168,12 +170,12 @@ const PaymentVerification: React.FC = () => {
                   <span>Account Created</span>
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                  We've sent an email to your inbox with your **temporary password**. 
+                  We've sent an email to your inbox with your **temporary password**.
                   Please check your mail (and spam folder) to log in and access your content.
                 </p>
               </div>
             ) : (
-                <p className="text-slate-500 text-sm font-medium mb-4">Your order has been processed successfully.</p>
+              <p className="text-slate-500 text-sm font-medium mb-4">Your order has been processed successfully.</p>
             )}
 
             <button onClick={() => navigate(isGuest ? '/login' : '/dashboard')} className="w-full mt-8 bg-emerald-500 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 hover:bg-slate-900 transition-all">
