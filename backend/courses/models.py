@@ -68,14 +68,6 @@ class Batch(models.Model):
     enrollment_start_date = models.DateField()
     enrollment_end_date = models.DateField()
     max_students = models.IntegerField(default=50)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    discounted_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    
-    # Installment fields
-    allow_installments = models.BooleanField(default=False)
-    installment_count = models.IntegerField(default=1)
-    installment_duration_days = models.IntegerField(default=30)
-    installment_total_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     
     def __str__(self):
         return f"{self.course.title} - {self.batch_name}"
@@ -84,39 +76,39 @@ class Batch(models.Model):
         from django.utils.text import slugify
 
         # Handle unique slug generation by prefixing with course slug
-        # ONLY generate a new slug if it's a NEW batch (no ID) or name changed significantly
         if not self.slug:
              base_slug = slugify(self.batch_name)
              self.slug = f"{self.course.slug}-{base_slug}"
-
-        # Inherit price and installment settings from course if not set (0 or None)
-        if not self.price or self.price == 0:
-            self.price = self.course.price
-        
-        if self.discounted_price is None or self.discounted_price == 0:
-            self.discounted_price = self.course.discounted_price
-
-        # Inherit installment settings from course if not explicitly defined on batch
-        if not self.allow_installments:
-            self.allow_installments = self.course.allow_installments
-            self.installment_count = self.course.installment_count
-            self.installment_duration_days = self.course.installment_duration_days
-            self.installment_total_price = self.course.installment_total_price
-        else:
-            # If batch has installments enabled but individual fields are empty/zero, inherit them
-            if not self.installment_count or self.installment_count == 0:
-                self.installment_count = self.course.installment_count
-            if not self.installment_duration_days or self.installment_duration_days == 0:
-                self.installment_duration_days = self.course.installment_duration_days
-            if not self.installment_total_price or self.installment_total_price == 0:
-                # Use course installment price OR fallback to batch price if course also has 0
-                self.installment_total_price = self.course.installment_total_price or self.price
 
         super().save(*args, **kwargs)
 
     @property
     def is_discounted(self):
-        return bool(self.discounted_price)
+        return self.course.is_discounted
+
+    @property
+    def price(self):
+        return self.course.price
+
+    @property
+    def discounted_price(self):
+        return self.course.discounted_price
+
+    @property
+    def allow_installments(self):
+        return self.course.allow_installments
+
+    @property
+    def installment_count(self):
+        return self.course.installment_count
+
+    @property
+    def installment_duration_days(self):
+        return self.course.installment_duration_days
+
+    @property
+    def installment_total_price(self):
+        return self.course.installment_total_price
 
 class CourseModule(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='modules')

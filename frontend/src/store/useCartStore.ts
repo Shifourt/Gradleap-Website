@@ -201,11 +201,15 @@ export const useCartStore = create<CartStore>((set, get) => ({
     const { paymentPlan } = get();
     const details = item.item_details || {};
     
-    const basePrice = parseFloat((details.final_price ?? details.discounted_price ?? details.price ?? "0").toString());
+    // If it's a batch, we MUST use the parent course's pricing now
+    const course = item.item_type === 'BATCH' ? (details.course_details || details) : details;
+    
+    const basePrice = parseFloat((course.final_price ?? course.discounted_price ?? course.price ?? "0").toString());
     
     const batch = details.batch || (details.batches && details.batches[0]) || {};
-    const count = parseInt(details.installment_count || batch.installment_count || get().activeInstallmentCount.toString() || "1");
-    const installmentTotal = parseFloat(details.installment_total_price || batch.installment_total_price || basePrice.toString());
+    // Installment count and total price now also come from course if it's a batch
+    const count = parseInt(course.installment_count || batch.installment_count || get().activeInstallmentCount.toString() || "1");
+    const installmentTotal = parseFloat(course.installment_total_price || batch.installment_total_price || basePrice.toString());
 
     if (paymentPlan === 'installment' && count > 1) {
       return installmentTotal / count;

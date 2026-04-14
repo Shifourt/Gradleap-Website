@@ -41,15 +41,15 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
     ? (parseFloat(currentPlanSource.installment_total_price || currentPlanSource.price.toString()) / currentPlanSource.installment_count)
     : 0;
 
-  const isDiscounted = selectedBatch
-    ? (selectedBatch.discounted_price && parseFloat(selectedBatch.discounted_price) > 0)
-    : course.is_discounted;
+  // 🏹 UNIFIED PRICING: Always use course pricing for everything related to money
+  // The backend already ensures course settings are the source of truth
+  const isDiscounted = course.is_discounted && Number(course.discounted_price || 0) > 0;
+  
+  const displayPrice = isDiscounted 
+    ? (course.discounted_price || course.price) 
+    : course.price;
 
-  const displayPrice = isDiscounted
-    ? (selectedBatch ? selectedBatch.discounted_price : (course.discounted_price || course.price))
-    : (selectedBatch ? selectedBatch.price : course.price);
-
-  const originalPrice = selectedBatch ? selectedBatch.price : course.price;
+  const originalPrice = course.price;
 
   // 🏹 THE SOURCE OF TRUTH: The actual amount due today based on current selection
   const actualPrice = (paymentPlan === 'installment' && canInstallment)
@@ -117,7 +117,7 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                   <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
                     ৳{Number(actualPrice || 0).toLocaleString()}
                   </span>
-                  {isDiscounted && originalPrice && (
+                  {isDiscounted && Number(originalPrice) > Number(displayPrice) && (
                     <span className="text-sm text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>
                   )}
                 </div>
@@ -223,7 +223,9 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
         {!isEnrolled && (
           <div className="flex flex-col">
             <span className="text-xl font-black text-slate-900 dark:text-white leading-none">৳{Number(actualPrice || 0).toLocaleString()}</span>
-            {isDiscounted && <span className="text-[10px] text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>}
+            {isDiscounted && Number(originalPrice) > Number(displayPrice) && (
+               <span className="text-[10px] text-slate-400 line-through font-bold">৳{Number(originalPrice).toLocaleString()}</span>
+            )}
           </div>
         )}
         <div className="flex-1 flex justify-end">

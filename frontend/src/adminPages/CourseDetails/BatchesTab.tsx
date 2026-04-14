@@ -34,11 +34,7 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                         setBatchData({
                             name: '', start_date: '', end_date: '',
                             enrollment_start_date: '', enrollment_end_date: '',
-                            capacity: 20, price: 0,
-                            allow_installments: false,
-                            installment_count: 1,
-                            installment_duration_days: 30,
-                            installment_total_price: 0
+                            capacity: 20
                         });
                         setIsBatchModalOpen(true);
                     }}
@@ -77,12 +73,7 @@ export const BatchesTab: React.FC<BatchesTabProps> = ({
                                                 end_date: batch.end_date,
                                                 enrollment_start_date: batch.enrollment_start_date,
                                                 enrollment_end_date: batch.enrollment_end_date,
-                                                capacity: batch.capacity,
-                                                price: batch.price,
-                                                allow_installments: batch.allow_installments,
-                                                installment_count: batch.installment_count,
-                                                installment_duration_days: batch.installment_duration_days,
-                                                installment_total_price: batch.installment_total_price
+                                                capacity: batch.capacity
                                             });
                                             setIsEditingBatch(true);
                                             setIsBatchModalOpen(true);
