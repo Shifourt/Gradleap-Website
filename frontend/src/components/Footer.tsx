@@ -99,11 +99,14 @@ const Footer: React.FC = () => {
                 </div>
                 <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">contact@gradleap.org</span>
               </li>
-              <li className="flex items-center gap-4 group">
+              <li className="flex items-start gap-4 group">
                 <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
                   <Phone className="w-4 h-4" />
                 </div>
-                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 1805 047456</span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 1842 147978</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 1805 047456</span>
+                </div>
               </li>
             </ul>
           </div>

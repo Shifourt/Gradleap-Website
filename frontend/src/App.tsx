@@ -174,6 +174,7 @@ const App: React.FC = () => {
                     <Route path="/loading" element={<LoadingPage />} />
                     <Route path={ROUTES.BLOG} element={<BlogIndex />} />
                     <Route path={ROUTES.BLOG_DETAIL} element={<BlogDetail />} />
+                    <Route path={ROUTES.CONSULTANCY} element={<Consultation />} />
                     <Route path={ROUTES.CORPORATE_TRAINING} element={<CorporateTraining />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>

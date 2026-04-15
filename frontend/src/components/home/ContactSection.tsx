@@ -41,7 +41,8 @@ const ContactSection = () => {
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Call Support</p>
-                  <p className="text-slate-900 dark:text-white font-bold">+880 184 214 7978</p>
+                  <p className="text-slate-900 dark:text-white font-bold">+880 1842 147978</p>
+                  <p className="text-slate-900 dark:text-white font-bold">+880 1805 047456</p>
                 </div>
               </div>
 
