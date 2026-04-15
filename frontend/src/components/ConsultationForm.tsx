@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { m } from 'framer-motion';
-import { User, Mail, Phone, MessageSquare, Send } from 'lucide-react';
+import { User, Mail, Phone, MessageSquare, Send, ShieldCheck } from 'lucide-react';
 import { useNotification } from './NotificationContext';
 import api from '../api/axios';
 import { fbEvent } from '../utils/pixel';
-
-const API_URL = import.meta.env.VITE_API_URL;
 
 const ConsultationForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -16,6 +14,7 @@ const ConsultationForm: React.FC = () => {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const { showNotification } = useNotification();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,24 +22,21 @@ const ConsultationForm: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      // Real API Call
-      const response = await api.post(`/consultation-request/`, formData);
+      // With our axios interceptor, 'response' is actually the data object (e.g. {id: 123, ...})
+      const response: any = await api.post(`/consultation-request/`, formData);
       
-      if (response.status === 201 || response.status === 200) {
-        // ⚡️ Meta Pixel: Lead
-        fbEvent('Lead', {
-          content_name: 'Free Consultation',
-          content_category: 'Admissions'
-        });
+      // If we got here without throwing, it's a success in our axios setup
+      fbEvent('Lead', {
+        content_name: 'Free Consultation',
+        content_category: 'Admissions'
+      });
 
-        showNotification("Request Received! Our experts will call you within 24 hours.", "success");
-        // Clear form on success
-        setFormData({ name: '', email: '', phone: '', message: '' });
-      }
+      setIsSuccess(true);
+      showNotification("Request Received!", "success");
+      // Form fields are cleared in the 'Send Another Request' button handler
     } catch (error: any) {
       console.error("Consultation Error:", error);
-      const errorMessage = error.response?.data?.message || "Something went wrong. Please try again.";
-      showNotification(errorMessage, "error");
+      // errors are already handled/notified by axios interceptor but we keep this for local logging
     } finally {
       setIsSubmitting(false);
     }
@@ -49,6 +45,45 @@ const ConsultationForm: React.FC = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
+
+  if (isSuccess) {
+    return (
+      <m.div 
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="text-center py-10 space-y-6"
+      >
+        <div className="w-20 h-20 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20 shadow-lg shadow-emerald-500/10">
+          <m.div
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <ShieldCheck size={40} />
+          </m.div>
+        </div>
+        
+        <div className="space-y-2">
+          <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">Slot Secured!</h3>
+          <p className="text-slate-500 dark:text-slate-400 font-medium max-w-[280px] mx-auto text-sm">
+            Thank you, <span className="text-primary font-bold">{formData.name.split(' ')[0]}</span>. Our senior counsellor will call you on <span className="font-bold text-slate-900 dark:text-white">{formData.phone}</span> within 24 hours.
+          </p>
+        </div>
+
+        <m.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => {
+            setFormData({ name: '', email: '', phone: '', message: '' });
+            setIsSuccess(false);
+          }}
+          className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-colors decoration-primary underline-offset-4 hover:underline"
+        >
+          Send Another Request
+        </m.button>
+      </m.div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
