@@ -72,9 +72,9 @@ const PaymentVerification: React.FC = () => {
           // ⚡️ Meta Pixel: Purchase
           // Fail-safe to prevent double counting on page refresh
           const finalTranId = String(res.tran_id || params.tran_id || params.invoice_number || "unknown");
-          const finalValue = Number(res.amount || params.amount || 0);
+          const finalValue = Number(res.amount || params.amount);
           const purchaseTrackedKey = `tracked_purchase_${finalTranId}`;
-          
+
           if (!sessionStorage.getItem(purchaseTrackedKey) && finalTranId !== "unknown") {
             fbEvent('Purchase', {
               value: finalValue,
