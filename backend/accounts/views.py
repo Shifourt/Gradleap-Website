@@ -10,8 +10,6 @@ from .serializers import (
     RegisterSerializer, OTPSerializer, LoginSerializer,
     UserSerializer, ProfileUpdateSerializer
 )
-from django.conf import settings
-from django_q.tasks import async_task
 from .tasks import send_otp_email
 
 class RegisterView(APIView):
@@ -53,8 +51,11 @@ class RegisterView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
             
-            # Offload Email to Background Task
-            async_task(send_otp_email, email, code)
+            # Send Email Directly
+            try:
+                send_otp_email(email, code)
+            except Exception as e:
+                print(f"Failed to send welcome email: {str(e)}")
             
             print(f"--- OTP for {username} is: {code} ---")
             
@@ -122,8 +123,11 @@ class ResendOTPView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
 
-            # Offload Email to Background Task
-            async_task(send_otp_email, user.email, code, is_resend=True)
+            # Send Email Directly
+            try:
+                send_otp_email(user.email, code, is_resend=True)
+            except Exception as e:
+                print(f"Failed to resend OTP email: {str(e)}")
 
             print(f"--- Resent OTP for {user.username} is: {code} ---")
             return Response({"detail": "OTP resent successfully."}, status=status.HTTP_200_OK)
@@ -152,8 +156,11 @@ class LoginView(APIView):
                     otp_record, _ = OTPRecord.objects.get_or_create(user=user_obj)
                     code = otp_record.generate_otp()
 
-                    # Offload Email to Background Task
-                    async_task(send_otp_email, user_obj.email, code, is_resend=True)
+                    # Send Email Directly
+                    try:
+                        send_otp_email(user_obj.email, code, is_resend=True)
+                    except Exception as e:
+                        print(f"Failed to send login OTP email: {str(e)}")
 
                     print(f"--- Login attempt: Account unverified. Sent new OTP for {user_obj.username}: {code} ---")
                     
@@ -217,8 +224,11 @@ class ForgotPasswordView(APIView):
             otp_record, created = OTPRecord.objects.get_or_create(user=user)
             code = otp_record.generate_otp()
 
-            # Offload Email to Background Task
-            async_task(send_otp_email, user.email, code, is_password_reset=True)
+            # Send Email Directly (Synchronous for stability)
+            try:
+                send_otp_email(user.email, code, is_password_reset=True)
+            except Exception as e:
+                print(f"Failed to send reset email: {str(e)}")
 
             print(f"--- Password Reset OTP for {user.username} is: {code} ---")
             return Response({"detail": "Password reset OTP sent successfully."}, status=status.HTTP_200_OK)

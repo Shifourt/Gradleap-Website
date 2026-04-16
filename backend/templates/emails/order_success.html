@@ -12,22 +12,16 @@
         <p style="margin-bottom:0;"><strong>Date:</strong> {{ date }}</p>
     </div>
 
-    {% if password %}
-    <div style="background-color: #f1f5f9; border-radius: 16px; padding: 24px; margin-top: 24px; border: 2px dashed #e2e8f0;">
-        <h3 style="margin-top:0; color:#0f172a; font-size: 18px;">🔐 Your Login Credentials</h3>
-        <p style="margin-bottom:8px; font-size: 14px; color: #475569;">We have auto-created an account for you. Use these details to log in:</p>
-        <p style="margin-bottom:5px;"><strong>Email:</strong> {{ email }}</p>
-        <p style="margin-bottom:0;"><strong>Temporary Password:</strong> <code style="background: #fff; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 16px;">{{ password }}</code></p>
-        <p style="margin-top:12px; font-size: 12px; color: #94a3b8; font-style: italic;">* Please change your password after your first login for security.</p>
-    </div>
-    {% endif %}
-
-    <p>You can now access your learning materials by clicking the button below:</p>
+    <p>Your payment has been successfully verified. You can now access your learning materials in the dashboard.</p>
     
-    <div style="text-align: center;">
+    <p style="font-size: 13px; color: #64748b; background: #f8fafc; padding: 15px; border-radius: 12px; border-left: 4px solid #0f172a;">
+        <strong>Note:</strong> If you are a new student, please check your inbox for another email titled <strong>"Welcome to GradLeap - Your Account Details"</strong> which contains your temporary login password.
+    </p>
+
+    <div style="text-align: center; margin-top: 30px;">
         <a href="https://gradleap.org/dashboard" class="button">Go to My Dashboard</a>
     </div>
 
     <div class="divider"></div>
-    <p style="font-size: 14px; color: #64748b;">Happy Learning!</p>
+    <p style="font-size: 14px; color: #64748b;">Happy Learning!<br>Team GradLeap</p>
 {% endblock %}

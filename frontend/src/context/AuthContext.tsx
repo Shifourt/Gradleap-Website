@@ -28,6 +28,7 @@ interface AuthContextType {
   logout: () => void;
   requestPasswordReset: (username: string) => Promise<void>;
   confirmPasswordReset: (username: string, otp: string, newPassword: string) => Promise<void>;
+  confirmPasswordSetup: (uid: string, token: string, newPassword: string) => Promise<void>;
   updateProfile: (data: any) => Promise<void>;
   changePassword: (oldPassword: string, newPassword: string) => Promise<void>;
 }
@@ -139,6 +140,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   };
 
+  const confirmPasswordSetup = async (uid: string, token: string, newPassword: string) => {
+    // This uses the core Django reset endpoint logic but for the "Setup" flow
+    await api.post('/password-reset/confirm-secure/', {
+      uid,
+      token,
+      new_password: newPassword
+    });
+  };
+
   const logout = async () => {
     try {
       await api.post('/logout/');
@@ -167,7 +177,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     <AuthContext.Provider value={{
       user, loading, isAuthenticated: !!user,
       register, verifyOtp, resendOtp, login, logout, updateProfile,
-      requestPasswordReset, confirmPasswordReset, changePassword
+      requestPasswordReset, confirmPasswordReset, confirmPasswordSetup, changePassword
     }}>
       {children}
     </AuthContext.Provider>

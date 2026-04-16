@@ -69,45 +69,47 @@ def handle_successful_payment(order):
         pass 
 
     if user:
-        # Check if this user was just created as a guest and has a temp password staged
-        temp_password = None
-        try:
-            profile = user.profile
-            temp_password = getattr(profile, 'temp_password', None)
-            if temp_password:
-                # Clear it after use so it's not sent again
-                profile.temp_password = None
-                profile.save()
-        except:
-            pass
-
         for item in order.items.all():
-            # ... (enrollment logic remains same)
             if item.item_type == 'COURSE' and item.course:
                 if not Enrollment.objects.filter(user=user, course=item.course).exists():
                     enrollment = Enrollment.objects.create(user=user, course=item.course, order=order)
-                    # ... (installment logic)
+                    
+                    # Installment Processing
+                    if order.is_installment_plan and item.course.allow_installments:
+                        now = timezone.now()
+                        total_installments = item.course.installment_count
+                        duration_days = item.course.installment_duration_days
+                        amount_per_installment = (item.course.installment_total_price or item.course.final_price) / total_installments
+                        
+                        for i in range(1, total_installments):
+                            InstallmentSchedule.objects.create(
+                                enrollment=enrollment,
+                                amount=amount_per_installment,
+                                due_date=now + timedelta(days=i * duration_days),
+                            )
+            
+            elif item.item_type == 'BATCH' and item.batch:
+                if not Enrollment.objects.filter(user=user, batch=item.batch).exists():
+                    Enrollment.objects.create(user=user, batch=item.batch, order=order)
 
-        # 🚀 Send Unified Order Confirmation & Login Details Email
+        # 🚀 Send Simple Order Confirmation Email
         try:
             name = user.profile.name or user.get_full_name() or "Student"
-            subject = f'Your GradLeap Order & Access Details - {order.transaction_id}'
+            subject = f'Payment Confirmed - Order {order.transaction_id}'
             
             context = {
                 'name': name,
                 'tran_id': order.transaction_id,
                 'total': order.total_amount,
-                'date': timezone.now().strftime("%B %d, %Y"),
-                'email': user.email if temp_password else None,
-                'password': temp_password # This will only be present for new guests
+                'date': timezone.now().strftime("%B %d, %Y")
             }
             
-            # Using order_success.html which we will ensure handles these context variables
             html_content = render_to_string('emails/order_success.html', context)
             text_content = strip_tags(html_content)
             
             email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
             email_msg.attach_alternative(html_content, "text/html")
             email_msg.send(fail_silently=True)
+            logger.info(f"✅ Success email sent for {order.transaction_id}")
         except Exception as e:
-            print(f"Failed to send unified email: {str(e)}")
+            logger.error(f"Failed to send confirmation email: {str(e)}")

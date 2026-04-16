@@ -207,11 +207,11 @@ class CheckoutView(APIView):
                     except:
                         continue
 
-        # 🛡️ GUEST USER PRE-CREATION (To avoid IntegrityError in Order model)
+        # 🛡️ GUEST USER CREATION: Create account and SEND EMAIL IMMEDIATELY
         if not user:
             user = User.objects.filter(email=email).first()
             if not user:
-                # We create the user but DO NOT send the email yet
+                import secrets
                 password = "".join(secrets.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(10))
                 user = User.objects.create_user(username=email, email=email, password=password)
                 try:
@@ -219,16 +219,41 @@ class CheckoutView(APIView):
                     if created:
                         profile.name = name
                         profile.save()
-                    # Try to store temp password if field exists, otherwise ignore
-                    try:
-                        profile.temp_password = password
-                        profile.save()
-                    except:
-                        pass
                 except Exception as e:
                     logger.error(f"Failed to create profile: {str(e)}")
                 
-                logger.info(f"--- [Guest Placeholder] User created for {email}. Waiting for payment. ---")
+                # 🚀 Send Login Credentials Email Immediately
+                try:
+                    from django.core.mail import EmailMultiAlternatives
+                    from django.template.loader import render_to_string
+                    from django.utils.html import strip_tags
+                    
+                    subject = 'Welcome to GradLeap - Your Account Details'
+                    html_content = render_to_string('emails/account_details.html', {
+                        'email': email,
+                        'password': password
+                    })
+                    text_content = strip_tags(html_content)
+                    
+                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
+                    email_msg.attach_alternative(html_content, "text/html")
+                    email_msg.send(fail_silently=False) # Turned off for debugging
+                    logger.info(f"✅ SUCCESS: Welcome email sent to {email}")
+                except Exception as e:
+                    logger.error(f"❌ ERROR: Failed to send welcome email to {email}: {str(e)}")
+            else:
+                logger.info(f"ℹ️ INFO: User {email} already exists. Sending 'Order Started' reminder.")
+                try:
+                    from django.core.mail import send_mail
+                    send_mail(
+                        'GradLeap Order Initiated',
+                        f"Hello, we have started your order for {email}. Please complete the payment to access your materials. Since you already have an account, you can use your existing password to log in.",
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=True
+                    )
+                except:
+                    pass
 
         # Store guest info
         guest_email = email
