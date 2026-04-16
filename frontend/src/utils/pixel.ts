@@ -19,3 +19,23 @@ export const fbEvent = (name: string, data: Record<string, any> = {}, eventId?: 
     console.warn(`🚀 [Meta Pixel]: Event [${name}] payload:`, data, "ID:", eventId);
   }
 };
+
+/**
+ * 🔐 Advanced Matching: Send hashed user data to Meta for better attribution.
+ * Must be called as soon as user email/phone is known (e.g., Login or Checkout)
+ */
+export const fbIdentify = (email?: string, phone?: string) => {
+  if (typeof window.fbq === 'function' && (email || phone)) {
+    const pixelId = '2677457099287860'; // As seen in your screenshot
+    const identityData: Record<string, string> = {};
+    
+    if (email) identityData.em = email.trim().toLowerCase();
+    if (phone) identityData.ph = phone.trim().replace(/[^0-9]/g, '');
+
+    // 🕵️‍♂️ Safe Re-Initialization with User Data
+    window.fbq('init', pixelId, identityData);
+    if (import.meta.env.DEV) {
+      console.log(`🔐 [Meta Pixel]: Advanced Matching identified user with:`, identityData);
+    }
+  }
+};

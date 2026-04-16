@@ -6,19 +6,26 @@ import { useNotification } from "../../components/NotificationContext";
 import { useCartStore } from "../../store/useCartStore";
 import api from "../../api/axios";
 import { storage, STORAGE_KEYS } from "../../utils/storage";
-import { fbEvent } from '../../utils/pixel';
+import { fbEvent, fbIdentify } from '../../utils/pixel';
 
 import CheckoutOrderSummary from "../../components/checkout/CheckoutOrderSummary";
 import CheckoutForm from "../../components/checkout/CheckoutForm";
 
 const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user } = useAuth() as any;
   const { showNotification } = useNotification();
   const { cart, removeFromCart, getTotal, getPricing, clearCart, requiresShipping } = useCartStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [promoData, setPromoData] = useState<{ code: string; discountAmount: number } | null>(null);
+
+  useEffect(() => {
+    // 🔐 Advanced Matching: If user is already logged in, identify them immediately
+    if (isAuthenticated && user) {
+      fbIdentify(user.username || user.email, user.phone);
+    }
+  }, [isAuthenticated, user]);
 
   useEffect(() => {
     // 🔥 DYNAMIC PRICING SOURCE
@@ -100,6 +107,14 @@ const CheckoutPage: React.FC = () => {
   }, [cart]);
 
   const handlePayment = async (formData: any) => {
+    // 🔐 Advanced Matching: identify user just before gateway redirect
+    const customerEmail = formData.email || user?.username;
+    const customerPhone = formData.userPhone || user?.phone;
+    
+    if (customerEmail || customerPhone) {
+      fbIdentify(customerEmail, customerPhone);
+    }
+
     // Collect email from user if not authenticated
     if (!isAuthenticated && (!formData.email || !formData.name)) {
       showNotification("Please provide your name and email.", "error");
