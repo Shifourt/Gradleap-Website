@@ -26,6 +26,8 @@ export const Enrollments = () => {
   const [selectedEnrollment, setSelectedEnrollment] = useState<Enrollment | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [itemTypeFilter, setItemTypeFilter] = useState('ALL');
+  const [courseFilter, setCourseFilter] = useState('ALL');
+  const [bookFilter, setBookFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   
@@ -130,9 +132,35 @@ export const Enrollments = () => {
       (itemTypeFilter === 'COURSE' && e.course) ||
       (itemTypeFilter === 'BATCH' && e.batch) ||
       (itemTypeFilter === 'BOOK' && e.book);
+
+    const matchesCourse = courseFilter === 'ALL' || 
+      (e.course === parseInt(courseFilter));
+
+    const matchesBook = bookFilter === 'ALL' || (e.book === parseInt(bookFilter));
+
     const matchesStatus = statusFilter === 'ALL' || e.status === statusFilter;
-    return matchesSearch && matchesType && matchesStatus;
+    
+    return matchesSearch && matchesType && matchesStatus && matchesCourse && matchesBook;
   });
+
+  // Extract unique courses and books for filters
+  const uniqueCourses = Array.from(new Map(
+    enrollments
+      .filter(e => e.course_name && e.course)
+      .map(e => [e.course, { id: e.course, name: e.course_name }])
+  ).values());
+
+  const uniqueBooks = Array.from(new Map(
+    enrollments
+      .filter(e => e.book_name && e.book)
+      .map(e => [e.book, { id: e.book, name: e.book_name }])
+  ).values());
+
+  // Reset sub-filters when primary type changes
+  useEffect(() => {
+    setCourseFilter('ALL');
+    setBookFilter('ALL');
+  }, [itemTypeFilter]);
 
   return (
     <ManagementLayout
@@ -168,6 +196,32 @@ export const Enrollments = () => {
             <option value="BATCH">Live Batch</option>
             <option value="BOOK">Book</option>
           </select>
+
+          {(itemTypeFilter === 'COURSE' || itemTypeFilter === 'BATCH' || itemTypeFilter === 'ALL') && uniqueCourses.length > 0 && (
+            <select
+              value={courseFilter}
+              onChange={(e) => setCourseFilter(e.target.value)}
+              className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+            >
+              <option value="ALL">All Courses</option>
+              {uniqueCourses.map((c: any) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          )}
+
+          {(itemTypeFilter === 'BOOK' || itemTypeFilter === 'ALL') && uniqueBooks.length > 0 && (
+            <select
+              value={bookFilter}
+              onChange={(e) => setBookFilter(e.target.value)}
+              className="bg-slate-50 border-none rounded-xl text-sm px-4 py-2 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+            >
+              <option value="ALL">All Books</option>
+              {uniqueBooks.map((b: any) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          )}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
