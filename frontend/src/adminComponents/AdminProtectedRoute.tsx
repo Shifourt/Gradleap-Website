@@ -32,9 +32,9 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 text-center px-4">
                 <h1 className="text-3xl font-bold text-slate-900 mb-2 font-anek">Unauthorized</h1>
                 <p className="text-slate-500 mb-8 max-w-sm">You do not have permission to access the control center with your current account.</p>
-                
+
                 <div className="flex flex-col gap-3 w-full max-w-xs">
-                    <button 
+                    <button
                         onClick={() => {
                             localStorage.clear();
                             window.location.href = '/admin/login';
@@ -43,7 +43,7 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
                     >
                         Logout & Try Different Account
                     </button>
-                    
+
                     <a href="/" className="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition uppercase tracking-widest text-[10px]">
                         Return to Main Site
                     </a>

@@ -12,7 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'profile']
+        fields = ['id', 'username', 'email', 'is_staff', 'profile']
     
     def to_representation(self, instance):
         """ Flatten the profile fields into the user dictionary based on what the frontend expects. """
