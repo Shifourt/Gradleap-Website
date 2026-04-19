@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Filter, Search } from 'lucide-react';
+import { Plus, Filter, Search, Download } from 'lucide-react';
 import { cn } from '../utils/cn';
 
 interface ManagementLayoutProps {
@@ -20,13 +20,14 @@ export const ManagementLayout = ({
   description,
   onAdd,
   addButtonText = 'Add New',
+  onDownload,
   children,
   searchPlaceholder = 'Search...',
   onSearch,
   searchValue,
   filters,
   bulkActions
-}: ManagementLayoutProps) => {
+}: ManagementLayoutProps & { onDownload?: () => void }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
@@ -34,15 +35,26 @@ export const ManagementLayout = ({
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">{title}</h1>
           <p className="text-slate-500 mt-0.5 text-xs">{description}</p>
         </div>
-        {onAdd && (
-          <button 
-            onClick={onAdd}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-all shadow-md shadow-blue-900/10"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            {addButtonText}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {onDownload && (
+            <button 
+              onClick={onDownload}
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-50 transition-all shadow-sm"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download List
+            </button>
+          )}
+          {onAdd && (
+            <button 
+              onClick={onAdd}
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-all shadow-md shadow-blue-900/10"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {addButtonText}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">

@@ -6,7 +6,7 @@ import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
 import { OrderStatusModal } from '../adminComponents/OrderStatusModal';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
-import { CreditCard, User, Calendar, CheckCircle2, XCircle, Clock, Edit, Trash2 } from 'lucide-react';
+import { CreditCard, User, Calendar, CheckCircle2, XCircle, Clock, Edit, Trash2, Phone } from 'lucide-react';
 import { useNotification } from '../components/NotificationContext';
 
 const mockOrders: Order[] = [
@@ -133,8 +133,14 @@ export const Orders = () => {
           {
             header: 'Student',
             accessor: (item) => (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col gap-0.5">
                 <span className="font-bold text-slate-900">{item.student}</span>
+                {item.student_phone && (
+                  <div className="flex items-center gap-1 text-[10px] text-slate-400 font-medium">
+                    <Phone className="w-2.5 h-2.5" />
+                    <span>{item.student_phone}</span>
+                  </div>
+                )}
               </div>
             )
           },
@@ -176,7 +182,8 @@ export const Orders = () => {
         data={loading ? [] : orders.filter(o => 
           searchTerm === '' || 
           o.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) || 
-          o.student.toLowerCase().includes(searchTerm.toLowerCase())
+          o.student.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (o.student_phone || '').toLowerCase().includes(searchTerm.toLowerCase())
         )}
       />
       <AdminModal

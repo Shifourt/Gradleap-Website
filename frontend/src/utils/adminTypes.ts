@@ -119,6 +119,7 @@ export interface Order {
     amount: number;
     status: 'Completed' | 'Pending' | 'Failed';
     date: string;
+    student_phone?: string;
 }
 
 export interface Consultation {
@@ -316,6 +317,7 @@ export interface Enrollment {
     is_access_locked?: boolean;
     is_manually_unrestricted?: boolean;
     is_manually_restricted?: boolean;
+    student_phone?: string;
 }
 
 export interface QuizQuestion {

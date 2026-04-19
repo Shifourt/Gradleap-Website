@@ -47,13 +47,14 @@ class AdminEnrollmentFeedSerializer(serializers.ModelSerializer):
 
 class AdminOrderSerializer(serializers.ModelSerializer):
     student = serializers.SerializerMethodField()
+    student_phone = serializers.CharField(source='user.profile.phone', read_only=True)
     item = serializers.SerializerMethodField()
     amount = serializers.DecimalField(source='total_amount', max_digits=10, decimal_places=2, read_only=True)
     date = serializers.DateTimeField(source='created_at', format="%Y-%m-%d", read_only=True)
 
     class Meta:
         model = Order
-        fields = ['id', 'student', 'item', 'amount', 'status', 'date']
+        fields = ['id', 'student', 'student_phone', 'item', 'amount', 'status', 'date']
 
     def get_student(self, obj):
         return obj.user.get_full_name() or obj.user.username
@@ -69,6 +70,7 @@ class AdminOrderSerializer(serializers.ModelSerializer):
 class AdminEnrollmentSerializer(serializers.ModelSerializer):
     student_name = serializers.CharField(source='user.get_full_name', read_only=True)
     student_email = serializers.EmailField(source='user.email', read_only=True)
+    student_phone = serializers.CharField(source='user.profile.phone', read_only=True)
     course_name = serializers.CharField(source='course.title', read_only=True)
     batch_name = serializers.CharField(source='batch.batch_name', read_only=True)
     book_name = serializers.CharField(source='book.title', read_only=True)
@@ -78,7 +80,7 @@ class AdminEnrollmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Enrollment
         fields = [
-            'id', 'user', 'student_name', 'student_email', 'course', 'course_name', 
+            'id', 'user', 'student_name', 'student_email', 'student_phone', 'course', 'course_name', 
             'batch', 'batch_name', 'book', 'book_name',
             'date_enrolled', 'status', 'progress_percentage', 'is_eligible_for_certificate',
             'is_access_locked', 'is_manually_unrestricted', 'is_manually_restricted'

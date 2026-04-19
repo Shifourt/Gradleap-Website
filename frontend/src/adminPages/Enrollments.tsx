@@ -12,8 +12,46 @@ import { DataTable } from '../adminComponents/DataTable';
 import { AdminModal } from '../adminComponents/AdminModal';
 import { EnrollmentForm } from '../adminComponents/EnrollmentForm';
 import { DeleteConfirmModal } from '../adminComponents/DeleteConfirmModal';
-import { User, BookOpen, Calendar, CheckCircle2, Edit, Trash2, Lock, Unlock } from 'lucide-react';
+import { User, BookOpen, Calendar, CheckCircle2, Edit, Trash2, Lock, Unlock, Phone, Download } from 'lucide-react';
 import { useNotification } from '../components/NotificationContext';
+
+const exportToExcel = (data: Enrollment[]) => {
+  const headers = [
+    'Student Name',
+    'Email',
+    'Phone',
+    'Item Type',
+    'Item Name',
+    'Date Enrolled',
+    'Status',
+    'Progress (%)'
+  ];
+
+  const rows = data.map(e => [
+    e.student_name,
+    e.student_email,
+    e.student_phone || 'N/A',
+    e.course ? 'Recorded Course' : e.batch ? 'Live Batch' : e.book ? 'Book' : 'N/A',
+    e.course_name || e.batch_name || e.book_name || 'N/A',
+    e.date_enrolled,
+    e.status,
+    e.progress_percentage || 0
+  ]);
+
+  const csvContent = [
+    headers.join(','),
+    ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `enrollments_${new Date().toISOString().split('T')[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 
 
 export const Enrollments = () => {
@@ -124,6 +162,7 @@ export const Enrollments = () => {
     const matchesSearch = searchTerm === '' || 
       e.student_name.toLowerCase().includes(search) ||
       e.student_email.toLowerCase().includes(search) ||
+      (e.student_phone || '').toLowerCase().includes(search) ||
       (e.course_name || '').toLowerCase().includes(search) ||
       (e.batch_name || '').toLowerCase().includes(search) ||
       (e.book_name || '').toLowerCase().includes(search);
@@ -168,6 +207,7 @@ export const Enrollments = () => {
       description="Manage student course enrollments."
       addButtonText="New Enrollment"
       onAdd={handleAdd}
+      onDownload={() => exportToExcel(filteredEnrollments)}
       searchPlaceholder="Search by student or course..."
       onSearch={setSearchTerm}
       searchValue={searchTerm}
@@ -247,7 +287,15 @@ export const Enrollments = () => {
                   <User className="w-4 h-4 text-slate-400" />
                   <span className="font-medium text-slate-900">{item.student_name}</span>
                 </div>
-                <span className="text-[10px] text-slate-400 font-medium">{item.student_email}</span>
+                <div className="flex flex-col gap-0.5 mt-0.5">
+                  <span className="text-[10px] text-slate-400 font-medium leading-none">{item.student_email}</span>
+                  {item.student_phone && (
+                    <div className="flex items-center gap-1 text-[10px] text-slate-400 font-medium leading-none">
+                      <Phone className="w-2.5 h-2.5" />
+                      <span>{item.student_phone}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             )
           },
