@@ -1,0 +1,20 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+    <h1>Order Initiated!</h1>
+    <p>Hello,</p>
+    <p>We noticed you started an order for our materials using the email <strong>{{ email }}</strong>.</p>
+    
+    <div class="summary-card" style="border-left: 4px solid #3b82f6;">
+        <p style="margin-bottom:0;">It looks like you already have an account with us! You can complete your purchase and then log in using your <strong>existing password</strong> to access your materials instantly.</p>
+    </div>
+
+    <p>If you have forgotten your password, you can reset it anytime from the login page.</p>
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="https://gradleap.org/login" class="button">Log In to My Account</a>
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-size: 14px; color: #64748b;">If you didn't initiate this order, please ignore this email.</p>
+{% endblock %}

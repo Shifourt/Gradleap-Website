@@ -242,18 +242,24 @@ class CheckoutView(APIView):
                 except Exception as e:
                     logger.error(f"❌ ERROR: Failed to send welcome email to {email}: {str(e)}")
             else:
-                logger.info(f"ℹ️ INFO: User {email} already exists. Sending 'Order Started' reminder.")
+                logger.info(f"ℹ️ INFO: User {email} already exists. Sending 'Order Started' professional reminder.")
                 try:
-                    from django.core.mail import send_mail
-                    send_mail(
-                        'GradLeap Order Initiated',
-                        f"Hello, we have started your order for {email}. Please complete the payment to access your materials. Since you already have an account, you can use your existing password to log in.",
-                        settings.DEFAULT_FROM_EMAIL,
-                        [email],
-                        fail_silently=True
-                    )
-                except:
-                    pass
+                    from django.core.mail import EmailMultiAlternatives
+                    from django.template.loader import render_to_string
+                    from django.utils.html import strip_tags
+
+                    subject = 'GradLeap Order Initiated'
+                    context = {
+                        'email': email
+                    }
+                    html_content = render_to_string('emails/order_initiated.html', context)
+                    text_content = strip_tags(html_content)
+
+                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
+                    email_msg.attach_alternative(html_content, "text/html")
+                    email_msg.send(fail_silently=True)
+                except Exception as e:
+                    logger.error(f"Failed to send professional reminder: {str(e)}")
 
         # Store guest info
         guest_email = email
