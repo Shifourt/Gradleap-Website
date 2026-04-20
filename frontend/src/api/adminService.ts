@@ -23,7 +23,8 @@ import {
     BlogComment,
     Coupon,
     AdminInstallmentSchedule,
-    ServiceRequest
+    ServiceRequest,
+    FreeResource
 } from '../utils/adminTypes';
 
 // Prefix for all admin endpoints
@@ -339,7 +340,11 @@ export const adminService = {
     getAdminBatches,
     getOverdueInstallments,
     getAdminServiceRequests, updateAdminServiceRequest, deleteAdminServiceRequest,
-    toggleAdminEnrollmentRestriction
+    toggleAdminEnrollmentRestriction,
+    getAdminResources: (): Promise<FreeResource[]> => api.get(`${ADMIN_BASE}/resources/`),
+    createAdminResource: (data: FormData): Promise<FreeResource> => api.post(`${ADMIN_BASE}/resources/`, data),
+    updateAdminResource: (id: string, data: FormData): Promise<FreeResource> => api.patch(`${ADMIN_BASE}/resources/${id}/`, data),
+    deleteAdminResource: (id: string): Promise<void> => api.delete(`${ADMIN_BASE}/resources/${id}/`)
 };
 
 export default adminService;

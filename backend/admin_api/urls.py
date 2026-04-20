@@ -22,7 +22,8 @@ from .views import (
     AdminBlogPostListView, AdminBlogPostDetailView,
     AdminBlogCommentListView, AdminBlogCommentDetailView,
     CouponViewSet, AdminInstallmentListView,
-    AdminServiceRequestListView, AdminServiceRequestDetailView
+    AdminServiceRequestListView, AdminServiceRequestDetailView,
+    AdminFreeResourceViewSet
 )
 
 urlpatterns = [
@@ -97,5 +98,6 @@ router = DefaultRouter()
 router.register(r'courses', CourseViewSet, basename='admin_courses')
 router.register(r'quiz-questions', QuizQuestionViewSet, basename='admin_quiz_questions')
 router.register(r'promo-codes', CouponViewSet, basename='admin_promo_codes')
+router.register(r'resources', AdminFreeResourceViewSet, basename='admin_resources')
 
 urlpatterns += router.urls

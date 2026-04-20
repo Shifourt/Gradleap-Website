@@ -30,11 +30,12 @@ from .serializers import (
     AdminBatchSerializer, AdminQuizQuestionSerializer, AdminLiveSessionSerializer,
     AdminBlogCategorySerializer, AdminBlogPostSerializer, AdminBlogCommentSerializer,
     AdminCouponSerializer, AdminInstallmentScheduleSerializer,
-    AdminServiceRequestSerializer
+    AdminServiceRequestSerializer, AdminFreeResourceSerializer
 )
 from requests_app.models import ServiceRequest as ServiceRequestModel
 from blog_app.models import Category as BlogCategory, Post as BlogPost, Comment as BlogComment
 from orders.models import InstallmentSchedule
+from resources.models import FreeResource
 
 class DashboardStatsView(APIView):
     permission_classes = [IsAuthenticated, IsStaffOrInstructor]
@@ -727,3 +728,9 @@ class AdminServiceRequestDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminServiceRequestSerializer
     queryset = ServiceRequestModel.objects.all()
+
+class AdminFreeResourceViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated, IsStaff]
+    serializer_class = AdminFreeResourceSerializer
+    queryset = FreeResource.objects.all().order_by('-created_at')
+    parser_classes = (MultiPartParser, FormParser, JSONParser)

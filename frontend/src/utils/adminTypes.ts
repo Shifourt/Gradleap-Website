@@ -369,8 +369,18 @@ export interface ServiceRequest {
     service_type: 'cv' | 'cover-letter' | 'portfolio' | 'sop' | 'video-resume';
     name: string;
     email: string;
-    phone?: string;
-    message?: string;
     status: 'NEW' | 'IN_PROGRESS' | 'COMPLETED';
+    created_at: string;
+}
+
+export interface FreeResource {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    thumbnail: string;
+    pdf_file: string;
+    download_count: number;
+    is_active: boolean;
     created_at: string;
 }

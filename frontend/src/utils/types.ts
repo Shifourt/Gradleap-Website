@@ -156,6 +156,18 @@ export interface Book {
   featured?: boolean;
 }
 
+export interface FreeResource {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  thumbnail: string;
+  pdf_file: string;
+  download_count: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 // Optional: If you still need a simplified prop type for Cards
 export interface CourseCardProps {
   id: number;

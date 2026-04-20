@@ -29,6 +29,7 @@ const BlogComments = lazy(() => import('./adminPages/BlogComments').then(m => ({
 const PromoCodes = lazy(() => import('./adminPages/PromoCodes').then(m => ({ default: m.PromoCodes })));
 const OverdueInstallments = lazy(() => import('./adminPages/OverdueInstallments').then(m => ({ default: m.OverdueInstallments })));
 const ServiceRequests = lazy(() => import('./adminPages/ServiceRequests').then(m => ({ default: m.ServiceRequests })));
+const Resources = lazy(() => import('./adminPages/Resources').then(m => ({ default: m.Resources })));
 
 const AdminLoader = () => (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 gap-4">
@@ -81,6 +82,7 @@ export default function AdminApp() {
                                         <Route path="/promo-codes" element={<PromoCodes />} />
                                         <Route path="/overdue-installments" element={<OverdueInstallments />} />
                                         <Route path="/service-requests" element={<ServiceRequests />} />
+                                        <Route path="/resources" element={<Resources />} />
                                     </Routes>
                                 </Layout>
                             </AdminProtectedRoute>

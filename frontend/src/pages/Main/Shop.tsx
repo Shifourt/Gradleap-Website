@@ -8,10 +8,13 @@ import {
 } from "lucide-react";
 import { getCourses } from "../../api/courseService";
 import { bookService } from "../../api/bookService";
+import { getResources } from "../../api/resourceService";
 import CourseCard from "../../components/CourseCard";
 import BookCard from "../../components/BookCard";
+import ResourceCard from "../../components/ResourceCard";
 import { CourseCardSkeleton } from "../../components/shared/skeletons/CourseCardSkeleton";
 import { BookCardSkeleton } from "../../components/shared/skeletons/BookCardSkeleton";
+import { ResourceCardSkeleton } from "../../components/shared/skeletons/ResourceCardSkeleton";
 import { useAuth } from "../../context/AuthContext";
 import { useEnrolledCourses } from "../../hooks/useEnrolledCourses";
 import { ShopItem, Category } from "../../types/shop";
@@ -29,6 +32,7 @@ const useDebounce = <T,>(value: T, delay: number): T => {
 const Shop = () => {
   const [courses, setCourses] = useState<ShopItem[]>([]);
   const [books, setBooks] = useState<ShopItem[]>([]);
+  const [resources, setResources] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -58,12 +62,14 @@ const Shop = () => {
     const fetchShopData = async () => {
       setLoading(true);
       try {
-        const [courseData, bookData] = await Promise.all([
+        const [courseData, bookData, resourceData] = await Promise.all([
           getCourses(),
-          bookService.getAllBooks()
+          bookService.getAllBooks(),
+          getResources()
         ]);
         setCourses(courseData.map(c => ({ ...c, shopType: 'course' } as ShopItem)));
         setBooks(bookData.map(b => ({ ...b, shopType: 'book' } as ShopItem)));
+        setResources(resourceData.map(r => ({ ...r, shopType: 'resource' } as ShopItem)));
       } catch (err) {
         console.error("Shop Fetch Error:", err);
       } finally {
@@ -91,8 +97,9 @@ const Shop = () => {
     const term = debouncedSearch.toLowerCase();
     
     const items = [
-      ...(activeType === "books" ? [] : courses),
-      ...(activeType === "courses" ? [] : books)
+      ...(activeType === "books" || activeType === "resources" ? [] : courses),
+      ...(activeType === "courses" || activeType === "resources" ? [] : books),
+      ...(activeType === "courses" || activeType === "books" ? [] : resources)
     ];
 
     return items.filter(item => {
@@ -128,7 +135,7 @@ const Shop = () => {
             {/* Desktop Only Dropdowns */}
             <div className="hidden md:flex items-center gap-2">
               <div className="flex bg-slate-100 dark:bg-slate-900/50 p-1 rounded-full border border-slate-200/50 dark:border-slate-800/50">
-                {['courses', 'books'].map(t => (
+                {['courses', 'books', 'resources'].map(t => (
                   <button
                     key={t}
                     onClick={() => updateParam('type', t)}
@@ -202,7 +209,9 @@ const Shop = () => {
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
                 {[...Array(8)].map((_, i) => (
-                  activeType === 'courses' ? <CourseCardSkeleton key={i} /> : <BookCardSkeleton key={i} />
+                  activeType === 'courses' ? <CourseCardSkeleton key={i} /> : 
+                  activeType === 'books' ? <BookCardSkeleton key={i} /> : 
+                  <ResourceCardSkeleton key={i} />
                 ))}
               </div>
             ) : filteredItems.length > 0 ? (
@@ -219,11 +228,16 @@ const Shop = () => {
                       enrolledCourses={recordedCourses}
                       enrolledBatches={liveCourses}
                     />
-                  ) : (
+                  ) : item.shopType === 'book' ? (
                     <BookCard
                       key={`book-${item.id}`}
                       {...item}
                       enrolledEbooks={enrolledEbooks}
+                    />
+                  ) : (
+                    <ResourceCard
+                      key={`resource-${item.id}`}
+                      {...item}
                     />
                   )
                 ))}
@@ -281,12 +295,12 @@ const Shop = () => {
                 {/* Content Type */}
                 <div>
                   <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5 text-center">I am looking for</h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    {['courses', 'books'].map(t => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {['courses', 'books', 'resources'].map(t => (
                       <button
                         key={t}
                         onClick={() => updateParam('type', t)}
-                        className={`py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all
+                        className={`py-4 rounded-2xl text-[9px] font-black uppercase tracking-widest transition-all
                           ${activeType === t ? 'bg-blue-600 text-white shadow-xl shadow-blue-500/20' : 'bg-slate-50 dark:bg-slate-900 text-slate-400'}`}
                       >
                         {t === 'books' ? 'Library' : t}

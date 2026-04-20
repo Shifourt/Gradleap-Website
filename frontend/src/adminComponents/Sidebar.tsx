@@ -58,6 +58,7 @@ const menuGroups = [
       { icon: PackageCheck, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
       { icon: Ticket, label: 'Marketing Promo', path: '/promo-codes', roles: STAFF_ROLES },
       { icon: AlertCircle, label: 'Installments', path: '/overdue-installments', roles: STAFF_ROLES },
+      { icon: FileText, label: 'Free Resources', path: '/resources', roles: STAFF_ROLES },
     ]
   },
   {

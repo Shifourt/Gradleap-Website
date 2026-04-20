@@ -6,6 +6,7 @@ from books.models import Book, BookCategory
 from support.models import SupportTicket, ConsultationRequest, TicketCategory, TicketMessage
 from blog_app.models import Category as BlogCategory, Post as BlogPost, Comment as BlogComment
 from requests_app.models import ServiceRequest as ServiceRequestModel
+from resources.models import FreeResource
 
 # Existing Dashboard Serializers ...
 class AdminRecentTransactionSerializer(serializers.ModelSerializer):
@@ -411,3 +412,9 @@ class AdminServiceRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = ServiceRequestModel
         fields = ['id', 'service_type', 'name', 'email', 'phone', 'message', 'status', 'created_at']
+
+class AdminFreeResourceSerializer(serializers.ModelSerializer):
+    created_at = serializers.DateTimeField(format="%Y-%m-%d", read_only=True)
+    class Meta:
+        model = FreeResource
+        fields = ['id', 'title', 'slug', 'description', 'thumbnail', 'pdf_file', 'download_count', 'is_active', 'created_at']

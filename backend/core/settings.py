@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'support',
     'admin_api',
     'django_q',
+    'resources',
 ]
 
 
