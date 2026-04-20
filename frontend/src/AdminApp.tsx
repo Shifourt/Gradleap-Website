@@ -30,6 +30,7 @@ const PromoCodes = lazy(() => import('./adminPages/PromoCodes').then(m => ({ def
 const OverdueInstallments = lazy(() => import('./adminPages/OverdueInstallments').then(m => ({ default: m.OverdueInstallments })));
 const ServiceRequests = lazy(() => import('./adminPages/ServiceRequests').then(m => ({ default: m.ServiceRequests })));
 const Resources = lazy(() => import('./adminPages/Resources').then(m => ({ default: m.Resources })));
+const Bundles = lazy(() => import('./adminPages/Bundles').then(m => ({ default: m.Bundles })));
 
 const AdminLoader = () => (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 gap-4">
@@ -83,6 +84,7 @@ export default function AdminApp() {
                                         <Route path="/overdue-installments" element={<OverdueInstallments />} />
                                         <Route path="/service-requests" element={<ServiceRequests />} />
                                         <Route path="/resources" element={<Resources />} />
+                                        <Route path="/bundles" element={<Bundles />} />
                                     </Routes>
                                 </Layout>
                             </AdminProtectedRoute>

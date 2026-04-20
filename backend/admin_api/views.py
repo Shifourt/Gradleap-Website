@@ -30,7 +30,8 @@ from .serializers import (
     AdminBatchSerializer, AdminQuizQuestionSerializer, AdminLiveSessionSerializer,
     AdminBlogCategorySerializer, AdminBlogPostSerializer, AdminBlogCommentSerializer,
     AdminCouponSerializer, AdminInstallmentScheduleSerializer,
-    AdminServiceRequestSerializer, AdminFreeResourceSerializer
+    AdminServiceRequestSerializer, AdminFreeResourceSerializer,
+    AdminBundleSerializer
 )
 from requests_app.models import ServiceRequest as ServiceRequestModel
 from blog_app.models import Category as BlogCategory, Post as BlogPost, Comment as BlogComment
@@ -733,4 +734,11 @@ class AdminFreeResourceViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsStaff]
     serializer_class = AdminFreeResourceSerializer
     queryset = FreeResource.objects.all().order_by('-created_at')
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
+
+from bundles.models import Bundle as BundleModel
+class AdminBundleViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated, IsStaff]
+    serializer_class = AdminBundleSerializer
+    queryset = BundleModel.objects.all().order_by('-created_at')
     parser_classes = (MultiPartParser, FormParser, JSONParser)

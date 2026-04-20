@@ -24,7 +24,8 @@ import {
     Coupon,
     AdminInstallmentSchedule,
     ServiceRequest,
-    FreeResource
+    FreeResource,
+    Bundle
 } from '../utils/adminTypes';
 
 // Prefix for all admin endpoints
@@ -344,7 +345,11 @@ export const adminService = {
     getAdminResources: (): Promise<FreeResource[]> => api.get(`${ADMIN_BASE}/resources/`),
     createAdminResource: (data: FormData): Promise<FreeResource> => api.post(`${ADMIN_BASE}/resources/`, data),
     updateAdminResource: (id: string, data: FormData): Promise<FreeResource> => api.patch(`${ADMIN_BASE}/resources/${id}/`, data),
-    deleteAdminResource: (id: string): Promise<void> => api.delete(`${ADMIN_BASE}/resources/${id}/`)
+    deleteAdminResource: (id: string): Promise<void> => api.delete(`${ADMIN_BASE}/resources/${id}/`),
+    getAdminBundles: (): Promise<Bundle[]> => api.get(`${ADMIN_BASE}/bundles/`),
+    createAdminBundle: (data: FormData): Promise<Bundle> => api.post(`${ADMIN_BASE}/bundles/`, data),
+    updateAdminBundle: (id: string, data: FormData): Promise<Bundle> => api.patch(`${ADMIN_BASE}/bundles/${id}/`, data),
+    deleteAdminBundle: (id: string): Promise<void> => api.delete(`${ADMIN_BASE}/bundles/${id}/`)
 };
 
 export default adminService;

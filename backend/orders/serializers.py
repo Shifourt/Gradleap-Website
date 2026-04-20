@@ -31,6 +31,9 @@ class CartItemSerializer(serializers.ModelSerializer):
             }
         elif obj.item_type == 'BOOK' and obj.book:
             return BookSerializer(obj.book, context=context).data
+        elif obj.item_type == 'BUNDLE' and obj.bundle:
+            from bundles.serializers import BundleSerializer
+            return BundleSerializer(obj.bundle, context=context).data
         return {}
 
 class EnrollmentSerializer(serializers.ModelSerializer):

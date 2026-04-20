@@ -57,9 +57,16 @@ class CartView(APIView):
                 book = Book.objects.get(id=item_id)
             except Book.DoesNotExist:
                 return Response({"detail": "Book not found"}, status=status.HTTP_404_NOT_FOUND)
+        elif item_type == 'BUNDLE':
+            from bundles.models import Bundle
+            try:
+                bundle = Bundle.objects.get(id=item_id)
+            except Bundle.DoesNotExist:
+                return Response({"detail": "Bundle not found"}, status=status.HTTP_404_NOT_FOUND)
                 
         # Check if already in cart
-        if CartItem.objects.filter(user=request.user, item_type=item_type, course=course, batch=batch, book=book).exists():
+        bundle_obj = locals().get('bundle')
+        if CartItem.objects.filter(user=request.user, item_type=item_type, course=course, batch=batch, book=book, bundle=bundle_obj).exists():
             return Response({"detail": "Already in cart"}, status=status.HTTP_400_BAD_REQUEST)
             
         item = CartItem.objects.create(
@@ -67,7 +74,8 @@ class CartView(APIView):
             item_type=item_type,
             course=course,
             batch=batch,
-            book=book
+            book=book,
+            bundle=bundle_obj
         )
         serializer = CartItemSerializer(item, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -139,6 +147,11 @@ class ValidatePromoCodeView(APIView):
                     item_price = obj.final_price
                     if has_restrictions and coupon.books.filter(id=item_id).exists():
                         is_applicable = True
+                elif item_type == 'BUNDLE':
+                    from bundles.models import Bundle
+                    obj = Bundle.objects.get(id=item_id)
+                    item_price = obj.bundle_price
+                    is_applicable = not has_restrictions # Bundles usually standard applicable if no constraints
                 
                 if is_applicable:
                     applicable_total += item_price
@@ -202,6 +215,15 @@ class CheckoutView(APIView):
                     try:
                         book = Book.objects.get(id=item.get('item_id'))
                         if book.product_type == 'PHYSICAL':
+                            requires_shipping = True
+                            break
+                    except:
+                        continue
+                elif item.get('item_type') == 'BUNDLE':
+                    from bundles.models import Bundle
+                    try:
+                        bundle = Bundle.objects.get(id=item.get('item_id'))
+                        if any(b.product_type == 'PHYSICAL' for b in bundle.books.all()):
                             requires_shipping = True
                             break
                     except:
@@ -293,12 +315,15 @@ class CheckoutView(APIView):
                         total += batch.discounted_price or batch.price
                 elif item.item_type == 'BOOK' and book:
                     total += book.final_price
+                elif item.item_type == 'BUNDLE' and item.bundle:
+                    total += item.bundle.bundle_price
                     
                 items_to_process.append({
                     'item_type': item.item_type,
                     'course': course,
                     'batch': batch,
-                    'book': book
+                    'book': book,
+                    'bundle': item.bundle
                 })
         else:
             for item in cart_items_data:
@@ -332,12 +357,20 @@ class CheckoutView(APIView):
                         total += book.final_price
                     except Book.DoesNotExist:
                         continue
+                elif item_type == 'BUNDLE':
+                    from bundles.models import Bundle
+                    try:
+                        bundle = Bundle.objects.get(id=item_id)
+                        total += bundle.bundle_price
+                    except Bundle.DoesNotExist:
+                        continue
                     
                 items_to_process.append({
                     'item_type': item_type,
                     'course': course,
                     'batch': batch,
-                    'book': book
+                    'book': book,
+                    'bundle': bundle
                 })
                 
         # Handle promo code in checkout
@@ -373,6 +406,9 @@ class CheckoutView(APIView):
                             item_price = item['book'].final_price
                             if has_restrictions and coupon.books.filter(id=item['book'].id).exists():
                                 is_applicable = True
+                        elif item['item_type'] == 'BUNDLE' and item['bundle']:
+                            item_price = item['bundle'].bundle_price
+                            is_applicable = not has_restrictions
                                 
                         if is_applicable:
                             applicable_total += item_price
@@ -420,6 +456,8 @@ class CheckoutView(APIView):
                     price = item_data['batch'].discounted_price or item_data['batch'].price
             elif item_data['item_type'] == 'BOOK' and item_data['book']:
                 price = item_data['book'].final_price
+            elif item_data['item_type'] == 'BUNDLE' and item_data['bundle']:
+                price = item_data['bundle'].bundle_price
                 
             OrderItem.objects.create(
                 order=order,
@@ -427,6 +465,7 @@ class CheckoutView(APIView):
                 course=item_data['course'],
                 batch=item_data['batch'],
                 book=item_data['book'],
+                bundle=item_data.get('bundle'),
                 price=price
             )
             
@@ -558,6 +597,14 @@ class VerifyPaymentView(APIView):
                     elif item.item_type == 'BOOK' and item.book:
                         if not Enrollment.objects.filter(user=user, book=item.book).exists():
                             Enrollment.objects.create(user=user, book=item.book, order=order)
+                    elif item.item_type == 'BUNDLE' and item.bundle:
+                        # 🎁 Recursive Enrollment: Give the user everything inside the bundle
+                        for bundle_course in item.bundle.courses.all():
+                            if not Enrollment.objects.filter(user=user, course=bundle_course).exists():
+                                Enrollment.objects.create(user=user, course=bundle_course, order=order)
+                        for bundle_book in item.bundle.books.all():
+                            if not Enrollment.objects.filter(user=user, book=bundle_book).exists():
+                                Enrollment.objects.create(user=user, book=bundle_book, order=order)
                         
                 # Clear cart if authenticated
                 CartItem.objects.filter(user=user).delete()

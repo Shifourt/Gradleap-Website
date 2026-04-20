@@ -88,6 +88,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   addToCart: async (productId, type, fallbackDetails = {}) => {
     const item_type = type.toUpperCase() === 'RECORDED' ? 'COURSE' :
       type.toUpperCase() === 'EBOOK' ? 'BOOK' : 
+      type.toUpperCase() === 'BUNDLE' ? 'BUNDLE' :
       type.toUpperCase() === 'BOOK' ? 'BOOK' : 'BATCH';
     const item_id = parseInt(productId, 10);
     

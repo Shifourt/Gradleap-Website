@@ -9,9 +9,11 @@ import {
 import { getCourses } from "../../api/courseService";
 import { bookService } from "../../api/bookService";
 import { getResources } from "../../api/resourceService";
+import { bundleService } from "../../api/bundleService";
 import CourseCard from "../../components/CourseCard";
 import BookCard from "../../components/BookCard";
 import ResourceCard from "../../components/ResourceCard";
+import BundleCard from "../../components/BundleCard";
 import { CourseCardSkeleton } from "../../components/shared/skeletons/CourseCardSkeleton";
 import { BookCardSkeleton } from "../../components/shared/skeletons/BookCardSkeleton";
 import { ResourceCardSkeleton } from "../../components/shared/skeletons/ResourceCardSkeleton";
@@ -33,6 +35,7 @@ const Shop = () => {
   const [courses, setCourses] = useState<ShopItem[]>([]);
   const [books, setBooks] = useState<ShopItem[]>([]);
   const [resources, setResources] = useState<ShopItem[]>([]);
+  const [bundles, setBundles] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -62,14 +65,16 @@ const Shop = () => {
     const fetchShopData = async () => {
       setLoading(true);
       try {
-        const [courseData, bookData, resourceData] = await Promise.all([
+        const [courseData, bookData, resourceData, bundleData] = await Promise.all([
           getCourses(),
           bookService.getAllBooks(),
-          getResources()
+          getResources(),
+          bundleService.getAllBundles()
         ]);
         setCourses(courseData.map(c => ({ ...c, shopType: 'course' } as ShopItem)));
         setBooks(bookData.map(b => ({ ...b, shopType: 'book' } as ShopItem)));
         setResources(resourceData.map(r => ({ ...r, shopType: 'resource' } as ShopItem)));
+        setBundles(bundleData.map(b => ({ ...b, shopType: 'bundle' } as ShopItem)));
       } catch (err) {
         console.error("Shop Fetch Error:", err);
       } finally {
@@ -97,9 +102,10 @@ const Shop = () => {
     const term = debouncedSearch.toLowerCase();
     
     const items = [
-      ...(activeType === "books" || activeType === "resources" ? [] : courses),
-      ...(activeType === "courses" || activeType === "resources" ? [] : books),
-      ...(activeType === "courses" || activeType === "books" ? [] : resources)
+      ...(activeType === "books" || activeType === "resources" || activeType === "bundles" ? [] : courses),
+      ...(activeType === "courses" || activeType === "resources" || activeType === "bundles" ? [] : books),
+      ...(activeType === "courses" || activeType === "books" || activeType === "bundles" ? [] : resources),
+      ...(activeType === "courses" || activeType === "books" || activeType === "resources" ? [] : bundles)
     ];
 
     return items.filter(item => {
@@ -135,14 +141,14 @@ const Shop = () => {
             {/* Desktop Only Dropdowns */}
             <div className="hidden md:flex items-center gap-2">
               <div className="flex bg-slate-100 dark:bg-slate-900/50 p-1 rounded-full border border-slate-200/50 dark:border-slate-800/50">
-                {['courses', 'books', 'resources'].map(t => (
+                {['courses', 'books', 'resources', 'bundles'].map(t => (
                   <button
                     key={t}
                     onClick={() => updateParam('type', t)}
                     className={`px-5 py-2 rounded-full text-[9px] font-black uppercase tracking-widest transition-all
                       ${activeType === t ? 'bg-white dark:bg-slate-800 text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                   >
-                    {t === 'books' ? 'Library' : t}
+                    {t === 'books' ? 'Library' : t === 'bundles' ? 'Combo Offers' : t}
                   </button>
                 ))}
               </div>
@@ -234,6 +240,8 @@ const Shop = () => {
                       {...item}
                       enrolledEbooks={enrolledEbooks}
                     />
+                  ) : item.shopType === 'bundle' ? (
+                    <BundleCard key={`bundle-${item.id}`} bundle={item as any} />
                   ) : (
                     <ResourceCard
                       key={`resource-${item.id}`}
@@ -295,15 +303,15 @@ const Shop = () => {
                 {/* Content Type */}
                 <div>
                   <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-5 text-center">I am looking for</h4>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['courses', 'books', 'resources'].map(t => (
+                  <div className="grid grid-cols-2 gap-2">
+                    {['courses', 'books', 'resources', 'bundles'].map(t => (
                       <button
                         key={t}
                         onClick={() => updateParam('type', t)}
                         className={`py-4 rounded-2xl text-[9px] font-black uppercase tracking-widest transition-all
                           ${activeType === t ? 'bg-blue-600 text-white shadow-xl shadow-blue-500/20' : 'bg-slate-50 dark:bg-slate-900 text-slate-400'}`}
                       >
-                        {t === 'books' ? 'Library' : t}
+                        {t === 'books' ? 'Library' : t === 'bundles' ? 'Combo Offers' : t}
                       </button>
                     ))}
                   </div>

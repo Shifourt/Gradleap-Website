@@ -86,12 +86,22 @@ def send_fb_purchase(request, order=None, installment=None):
     # Content IDs calculation
     content_ids = []
     if order:
-        content_ids = [str(item.course.id if item.course else item.batch.id if item.batch else item.book.id) for item in order.items.all()]
+        for item in order.items.all():
+            item_id = "unknown"
+            if item.course: item_id = str(item.course.id)
+            elif item.batch: item_id = str(item.batch.id)
+            elif item.book: item_id = str(item.book.id)
+            elif item.bundle: item_id = str(item.bundle.id)
+            content_ids.append(item_id)
         source_url = f"{frontend_url}/order-verify?tran_id={order.transaction_id}"
     else:
         # For installments, link to the parent course/batch
         enrollment = installment.enrollment
-        content_ids = [str(enrollment.course.id if enrollment.course else enrollment.batch.id if enrollment.batch else enrollment.book.id)]
+        item_id = "unknown"
+        if enrollment.course: item_id = str(enrollment.course.id)
+        elif enrollment.batch: item_id = str(enrollment.batch.id)
+        elif enrollment.book: item_id = str(enrollment.book.id)
+        content_ids = [item_id]
         source_url = f"{frontend_url}/installment-verify?tran_id={installment.transaction_id}"
 
     event_data = {

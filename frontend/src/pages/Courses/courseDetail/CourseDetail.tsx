@@ -14,7 +14,6 @@ import { useEnrolledCourses } from '../../../hooks/useEnrolledCourses';
 import { fbEvent } from '../../../utils/pixel';
 
 // Components
-import CourseHeader from './CourseHeader';
 import CourseSidebar from './CourseSidebar';
 import RecordedCurriculum from './RecordedCurriculum';
 import LiveBatchSchedule from './LiveBatchSchedule';
@@ -101,7 +100,7 @@ const CourseDetail: React.FC = () => {
       try {
         setLoading(true);
         const data = await getCourseBySlug(slug);
-        
+
         if (!data || !data.id) {
           setCourse(null);
           return;
@@ -111,7 +110,7 @@ const CourseDetail: React.FC = () => {
         if (data.course_type === 'LIVE' && data.batches?.length > 0) {
           setSelectedBatch(data.batches[0]);
         }
-        
+
         // 🛡️ Meta Tracker
         const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
         fbEvent('ViewContent', {
@@ -137,14 +136,14 @@ const CourseDetail: React.FC = () => {
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 px-6 gap-6">
       <Loader2 className="animate-spin text-primary" size={40} />
-      <m.div 
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 3 }}
         className="flex flex-col items-center gap-4"
       >
         <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Course link is taking long...</p>
-        <button 
+        <button
           onClick={() => window.location.reload()}
           className="px-6 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-full font-black uppercase tracking-widest text-[9px] transition-all border border-primary/20 hover:scale-105 active:scale-95"
         >
@@ -184,7 +183,7 @@ const CourseDetail: React.FC = () => {
           {/* RIGHT: Course Information & Content */}
           <div className="lg:col-span-8 w-full">
             <m.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-              
+
               {/* Status Tags */}
               <div className="flex flex-wrap items-center gap-2 text-primary font-black text-[10px] uppercase tracking-widest mb-4">
                 <span className="bg-primary/10 px-3 py-1 rounded-full">{course.category?.name || "Premium Course"}</span>
@@ -210,8 +209,8 @@ const CourseDetail: React.FC = () => {
                   </div>
                   <span className="text-slate-900 dark:text-white">Mentor: {course.instructor_name || "GradLeap Expert"}</span>
                 </div>
-                <div className="flex items-center gap-2"><Globe size={14} className="text-primary"/> {course.language}</div>
-                <div className="flex items-center gap-2"><BarChart size={14} className="text-primary"/> {course.level}</div>
+                <div className="flex items-center gap-2"><Globe size={14} className="text-primary" /> {course.language}</div>
+                <div className="flex items-center gap-2"><BarChart size={14} className="text-primary" /> {course.level}</div>
               </div>
 
               {/* Description & Curriculum Tabs */}
@@ -276,30 +275,30 @@ const CourseDetail: React.FC = () => {
                         <div className="space-y-8">
                           {course.instructors && course.instructors.length > 0 ? (
                             <div className="grid grid-cols-1 gap-8">
-                                {course.instructors.map((instructor: any) => (
-                                  <div key={instructor.id} className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
-                                    <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border-4 border-slate-50 dark:border-slate-900 shadow-md">
-                                      {instructor.photo ? <img src={instructor.photo} alt={instructor.name} className="w-full h-full object-cover" /> : <User size={30} className="text-slate-400" />}
-                                    </div>
-                                    <div className="flex-1 text-center sm:text-left">
-                                      <h4 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{instructor.name}</h4>
-                                      <p className="text-primary text-[9px] font-black uppercase tracking-[0.2em] mt-1 mb-4">{instructor.designation || 'Lead Mentor'}</p>
-                                      <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">{instructor.bio || "GradLeap industry expert."}</p>
-                                    </div>
+                              {course.instructors.map((instructor: any) => (
+                                <div key={instructor.id} className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                                  <div className="w-24 h-24 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border-4 border-slate-50 dark:border-slate-900 shadow-md">
+                                    {instructor.photo ? <img src={instructor.photo} alt={instructor.name} className="w-full h-full object-cover" /> : <User size={30} className="text-slate-400" />}
                                   </div>
-                                ))}
-                            </div>
-                          ) : (
-                                <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
-                                  <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border-4 border-slate-50 dark:border-slate-900 shadow-md">
-                                    <User size={32} className="text-slate-400" />
-                                  </div>
-                                  <div className="text-center sm:text-left">
-                                    <h4 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{course.instructor_name}</h4>
-                                    <p className="text-primary text-[9px] font-black uppercase tracking-[0.2em] mt-1 mb-4">Lead Course Mentor</p>
-                                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">Expert industry professional at GradLeap.</p>
+                                  <div className="flex-1 text-center sm:text-left">
+                                    <h4 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{instructor.name}</h4>
+                                    <p className="text-primary text-[9px] font-black uppercase tracking-[0.2em] mt-1 mb-4">{instructor.designation || 'Lead Mentor'}</p>
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">{instructor.bio || "GradLeap industry expert."}</p>
                                   </div>
                                 </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="flex flex-col sm:flex-row gap-8 items-center sm:items-start bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                              <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 border-4 border-slate-50 dark:border-slate-900 shadow-md">
+                                <User size={32} className="text-slate-400" />
+                              </div>
+                              <div className="text-center sm:text-left">
+                                <h4 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">{course.instructor_name}</h4>
+                                <p className="text-primary text-[9px] font-black uppercase tracking-[0.2em] mt-1 mb-4">Lead Course Mentor</p>
+                                <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed font-medium">Expert industry professional at GradLeap.</p>
+                              </div>
+                            </div>
                           )}
                         </div>
                       )}

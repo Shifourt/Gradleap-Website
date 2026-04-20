@@ -92,6 +92,22 @@ def handle_successful_payment(order):
                 if not Enrollment.objects.filter(user=user, batch=item.batch).exists():
                     Enrollment.objects.create(user=user, batch=item.batch, order=order)
 
+            elif item.item_type == 'BOOK' and item.book:
+                if not Enrollment.objects.filter(user=user, book=item.book).exists():
+                    Enrollment.objects.create(user=user, book=item.book, order=order)
+
+            elif item.item_type == 'BUNDLE' and item.bundle:
+                # 🚀 RECURSIVE BUNDLE FULFILLMENT
+                bundle = item.bundle
+                # Unlock all books in this bundle
+                for book in bundle.books.all():
+                    if not Enrollment.objects.filter(user=user, book=book).exists():
+                        Enrollment.objects.create(user=user, book=book, order=order)
+                # Unlock all courses in this bundle (Future-Proof)
+                for course in bundle.courses.all():
+                    if not Enrollment.objects.filter(user=user, course=course).exists():
+                        Enrollment.objects.create(user=user, course=course, order=order)
+
         # 🚀 Send Simple Order Confirmation Email
         try:
             name = user.profile.name or user.get_full_name() or "Student"

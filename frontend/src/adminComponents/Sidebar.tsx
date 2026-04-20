@@ -55,6 +55,7 @@ const menuGroups = [
     title: 'Commerce',
     items: [
       { icon: ShoppingBag, label: 'Book Store', path: '/books', roles: STAFF_ROLES },
+      { icon: Tags, label: 'Combo Offers', path: '/bundles', roles: STAFF_ROLES },
       { icon: PackageCheck, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
       { icon: Ticket, label: 'Marketing Promo', path: '/promo-codes', roles: STAFF_ROLES },
       { icon: AlertCircle, label: 'Installments', path: '/overdue-installments', roles: STAFF_ROLES },

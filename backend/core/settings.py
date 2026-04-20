@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'admin_api',
     'django_q',
     'resources',
+    'bundles.apps.BundlesConfig',
 ]
 
 

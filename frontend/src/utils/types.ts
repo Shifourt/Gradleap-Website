@@ -168,6 +168,22 @@ export interface FreeResource {
   created_at: string;
 }
 
+export interface Bundle {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  thumbnail: string;
+  courses: Course[];
+  books: Book[];
+  discount_percentage: string;
+  total_original_price: string;
+  bundle_price: string;
+  savings: string;
+  is_active: boolean;
+  created_at: string;
+}
+
 // Optional: If you still need a simplified prop type for Cards
 export interface CourseCardProps {
   id: number;

@@ -418,3 +418,71 @@ class AdminFreeResourceSerializer(serializers.ModelSerializer):
     class Meta:
         model = FreeResource
         fields = ['id', 'title', 'slug', 'description', 'thumbnail', 'pdf_file', 'download_count', 'is_active', 'created_at']
+
+from bundles.models import Bundle as BundleModel
+class AdminBundleSerializer(serializers.ModelSerializer):
+    courses_details = serializers.SerializerMethodField()
+    books_details = serializers.SerializerMethodField()
+    total_original_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    bundle_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    savings = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    
+    # Standard list fields to handle both input and output of IDs
+    courses = serializers.PrimaryKeyRelatedField(many=True, queryset=Course.objects.all(), required=False)
+    books = serializers.PrimaryKeyRelatedField(many=True, queryset=Book.objects.all(), required=False)
+
+    class Meta:
+        model = BundleModel
+        fields = [
+            'id', 'title', 'slug', 'description', 'thumbnail', 
+            'courses', 'books', 'courses_details', 'books_details', 
+            'discount_percentage', 'total_original_price', 'bundle_price', 
+            'savings', 'is_active', 'created_at'
+        ]
+
+    def create(self, validated_data):
+        from decimal import Decimal
+        courses = validated_data.pop('courses', [])
+        books = validated_data.pop('books', [])
+        
+        # 🛡️ Force precision on discount
+        discount = validated_data.get('discount_percentage', 0)
+        validated_data['discount_percentage'] = Decimal(str(discount))
+        
+        bundle = BundleModel.objects.create(**validated_data)
+        bundle.courses.set(courses)
+        bundle.books.set(books)
+        return bundle
+
+    def update(self, instance, validated_data):
+        from decimal import Decimal
+        courses = validated_data.pop('courses', None)
+        books = validated_data.pop('books', None)
+        
+        # 🛡️ Force precision on discount if provided (Handle both string and number)
+        if 'discount_percentage' in validated_data:
+            try:
+                val = validated_data['discount_percentage']
+                instance.discount_percentage = Decimal(str(val))
+            except (ValueError, TypeError):
+                pass
+        
+        # Update other fields
+        for attr, value in validated_data.items():
+            if attr != 'discount_percentage':
+                setattr(instance, attr, value)
+        
+        instance.save()
+        
+        if courses is not None:
+            instance.courses.set(courses)
+        if books is not None:
+            instance.books.set(books)
+            
+        return instance
+
+    def get_courses_details(self, obj):
+        return [{"id": c.id, "title": c.title} for c in obj.courses.all()]
+
+    def get_books_details(self, obj):
+        return [{"id": b.id, "title": b.title} for b in obj.books.all()]

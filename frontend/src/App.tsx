@@ -40,6 +40,7 @@ const Login = lazy(() => import('../src/pages/Auth/Login'));
 const Register = lazy(() => import('../src/pages/Auth/Register'));
 const CourseDetail = lazy(() => import('../src/pages/Courses/courseDetail/CourseDetail'));
 const BookDetail = lazy(() => import('../src/pages/Books/BookDetail'));
+const BundleDetail = lazy(() => import('../src/pages/Bundles/BundleDetail'));
 const Shop = lazy(() => import('./pages/Main/Shop'));
 const Consultation = lazy(() => import('../src/pages/Services/Consultation'));
 const Profile = lazy(() => import('../src/pages/Dashboard/Profile'));
@@ -161,6 +162,7 @@ const App: React.FC = () => {
                     <Route path="/courses/recorded/:slug" element={<CourseDetail />} />
                     <Route path="/courses/live/:slug" element={<CourseDetail />} />
                     <Route path={ROUTES.EbookDetail} element={<BookDetail />} />
+                    <Route path={ROUTES.BUNDLE_DETAIL} element={<BundleDetail />} />
                     <Route path={ROUTES.RESEARCH} element={<ResearchPage />} />
                     <Route path={ROUTES.SERVICE_DYNAMIC} element={<ServiceDetail />} />
                     <Route path={ROUTES.SERVICES} element={<Services />} />

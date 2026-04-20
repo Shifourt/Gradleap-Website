@@ -299,6 +299,22 @@ export interface Batch {
     discount_percentage?: number;
 }
 
+export interface Bundle {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    thumbnail: string | File | null;
+    courses: Course[];
+    books: Book[];
+    discount_percentage: number;
+    total_original_price: number;
+    bundle_price: number;
+    savings: number;
+    is_active: boolean;
+    created_at: string;
+}
+
 export interface Enrollment {
     id: string;
     user: number;
@@ -310,6 +326,8 @@ export interface Enrollment {
     batch_name?: string;
     book?: number;
     book_name?: string;
+    bundle?: number;
+    bundle_name?: string;
     date_enrolled: string;
     status: 'Active' | 'Completed';
     progress_percentage?: number;
@@ -348,8 +366,10 @@ export interface Coupon {
     status: 'Active' | 'Inactive' | 'Upcoming' | 'Expired' | 'Limit Reached';
     courses: string[];
     books: string[];
+    bundles: string[];
     courses_details?: { id: string; title: string }[];
     books_details?: { id: string; title: string }[];
+    bundles_details?: { id: string; title: string }[];
     created_at: string;
 }
 

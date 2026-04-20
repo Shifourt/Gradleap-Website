@@ -15,6 +15,7 @@ export const ROUTES = {
   EBOOKS: '/shop?type=books',
   SHOP: '/shop',
   EbookDetail: '/books/:slug',
+  BUNDLE_DETAIL: '/bundles/:slug',
   MY_COURSES: '/dashboard/courses',
   EBooks: '/dashboard/e-books',
   CHECKOUT: '/checkout',

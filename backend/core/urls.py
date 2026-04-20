@@ -30,6 +30,7 @@ urlpatterns = [
     path('api/v1/', include('books.urls')),
     path('api/v1/', include('support.urls')),
     path('api/v1/', include('resources.urls')),
+    path('api/v1/', include('bundles.urls')),
     path('api/v1/order/', include('orders.urls')),
     path('api/v1/admin/', include('admin_api.urls')),
     path('summernote/', include('django_summernote.urls')),

@@ -11,9 +11,11 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
     const [files, setFiles] = useState<Record<string, File | null>>({});
     const [previews, setPreviews] = useState<Record<string, string>>({});
 
-    // 1. Initial State & Previews
+    // 1. Initial State Sync & Previews
     useEffect(() => {
         if (options.initialData) {
+            setFormData(options.initialData as T);
+            
             const initialPreviews: Record<string, string> = {};
             Object.entries(options.initialData).forEach(([key, value]) => {
                 if (typeof value === 'string' && (value.startsWith('http') || value.startsWith('/media/'))) {
@@ -23,13 +25,9 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
                     }
                 }
             });
-            
-            // Only update if serialized object differs to avoid infinite loop
-            if (JSON.stringify(initialPreviews) !== JSON.stringify(previews)) {
-                setPreviews(initialPreviews);
-            }
+            setPreviews(initialPreviews);
         }
-    }, [options.initialData]);
+    }, [JSON.stringify(options.initialData)]); 
 
     const slugify = (text: string) => {
         return text
@@ -132,10 +130,13 @@ export function useAdminForm<T extends Record<string, any>>(options: UseAdminFor
                     data.append(key, String(value ?? '0'));
                 }
             } else if (Array.isArray(value)) {
-                // IMPORTANT: For Many-to-Many fields like 'instructors', 
-                // Django MultiPartParser expects multiple appends with the same key
+                // Django MultiPartParser expects multiple appends with the same key.
+                // IDs MUST be integers for DRF PrimaryKeyRelatedFields.
                 value.forEach(item => {
-                    data.append(key, String(item));
+                    const val = (key === 'courses' || key === 'books' || key === 'instructors') 
+                        ? parseInt(String(item), 10) 
+                        : String(item);
+                    data.append(key, String(val));
                 });
             } else {
                 // For all other fields, don't append if it's explicitly null or undefined
