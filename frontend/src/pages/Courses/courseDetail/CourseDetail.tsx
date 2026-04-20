@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Loader2, User, BookOpen,
-  Calendar, Info, Globe, BarChart, CheckCircle
+  Calendar, Info, Globe, BarChart, CheckCircle, FileText
 } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 
@@ -35,7 +35,7 @@ const CourseDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [selectedBatch, setSelectedBatch] = useState<any>(null);
 
-  const [activeTab, setActiveTab] = useState<'about' | 'curriculum' | 'mentor'>('about');
+  const [activeTab, setActiveTab] = useState<'about' | 'syllabus' | 'curriculum' | 'mentor'>('about');
 
   const { recordedCourses, liveCourses } = useEnrolledCourses(user);
 
@@ -221,6 +221,7 @@ const CourseDetail: React.FC = () => {
                   <div className="flex overflow-x-auto gap-8 border-b border-slate-100 dark:border-slate-800 mb-8 no-scrollbar">
                     {[
                       { id: 'about', label: 'Overview', icon: Info },
+                      { id: 'syllabus', label: 'Syllabus', icon: FileText },
                       {
                         id: 'curriculum',
                         label: course.course_type === 'LIVE' ? 'Batches' : 'Curriculum',
@@ -253,6 +254,16 @@ const CourseDetail: React.FC = () => {
                       {activeTab === 'about' && (
                         <div className="prose prose-slate dark:prose-invert max-w-none font-medium text-slate-600 dark:text-slate-300"
                           dangerouslySetInnerHTML={{ __html: course.description }} />
+                      )}
+
+                      {activeTab === 'syllabus' && (
+                        <div className="prose prose-slate dark:prose-invert max-w-none font-medium text-slate-600 dark:text-slate-300">
+                          {course.short_description ? (
+                            <div dangerouslySetInnerHTML={{ __html: course.short_description }} />
+                          ) : (
+                            <p className="italic text-slate-500">Syllabus details will be updated soon.</p>
+                          )}
+                        </div>
                       )}
 
                       {activeTab === 'curriculum' && (
