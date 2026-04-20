@@ -31,7 +31,7 @@ class Course(models.Model):
     video_url = models.URLField(blank=True, null=True) # Promo video
     
     description = models.TextField(blank=True)
-    short_description = models.TextField(max_length=500, blank=True)
+    short_description = models.TextField(blank=True)
     
     is_featured = models.BooleanField(default=False)
     is_discounted = models.BooleanField(default=False)
