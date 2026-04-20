@@ -17,6 +17,27 @@ export const BundleForm = ({ initialData, onSubmit, isLoading }: BundleFormProps
     const [discount, setDiscount] = useState(Number(initialData?.discount_percentage || 0));
     const [isActive, setIsActive] = useState(initialData?.is_active ?? true);
     const [thumbnail, setThumbnail] = useState<File | null>(null);
+    const [isAutoSlug, setIsAutoSlug] = useState(!initialData?.slug);
+
+    const generateSlug = (text: string) => {
+        return text
+            .toLowerCase()
+            .replace(/[^\w ]+/g, '')
+            .replace(/ +/g, '-');
+    };
+
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
+        setTitle(val);
+        if (isAutoSlug) {
+            setSlug(generateSlug(val));
+        }
+    };
+
+    const handleSlugChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSlug(e.target.value);
+        setIsAutoSlug(false); // Stop auto-generation if user edits manually
+    };
     
     const [selectedCourses, setSelectedCourses] = useState<string[]>(
         initialData?.courses?.map(c => typeof c === 'object' ? String(c.id) : String(c)) || []
@@ -76,11 +97,11 @@ export const BundleForm = ({ initialData, onSubmit, isLoading }: BundleFormProps
                     <h4 className="font-bold border-b pb-1">Essential Details</h4>
                     <div>
                         <label className="block text-xs text-slate-500 mb-1">Bundle Title</label>
-                        <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border px-3 py-2 rounded" />
+                        <input required value={title} onChange={handleTitleChange} className="w-full border px-3 py-2 rounded" />
                     </div>
                     <div>
                         <label className="block text-xs text-slate-500 mb-1">Slug</label>
-                        <input required value={slug} onChange={(e) => setSlug(e.target.value)} className="w-full border px-3 py-2 rounded" />
+                        <input required value={slug} onChange={handleSlugChange} className="w-full border px-3 py-2 rounded" />
                     </div>
                     <div>
                         <label className="block text-xs text-slate-500 mb-1">Thumbnail</label>
