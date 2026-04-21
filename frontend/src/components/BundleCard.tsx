@@ -31,7 +31,7 @@ const BundleCard = ({ bundle }: { bundle: Bundle }) => {
           src={bundle.thumbnail as string}
           alt={bundle.title}
           maxSizeKB={150}
-          className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
         />
 
         {/* Premium "Combo" Badge */}

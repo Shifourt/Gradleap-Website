@@ -93,7 +93,7 @@ const BookCard = ({
           src={imageSrc}
           alt={title}
           maxSizeKB={100}
-          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 
+          className={`w-full h-full object-cover transition-transform duration-500
             ${!is_in_stock && !isOwnedEbook ? "opacity-40 grayscale" : ""}`}
         />
 

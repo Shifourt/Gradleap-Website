@@ -108,7 +108,7 @@ const CourseCard = ({
           src={course.thumbnail}
           alt={course.title}
           maxSizeKB={100}
-          className={`w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110 ${isOwned ? 'opacity-85 grayscale-[0.2]' : ''}`}
+          className={`w-full h-full object-cover transition-transform duration-[1.5s] ease-out ${isOwned ? 'opacity-85 grayscale-[0.2]' : ''}`}
         />
 
         {/* Dynamic Mode Badge Bottom-Right */}

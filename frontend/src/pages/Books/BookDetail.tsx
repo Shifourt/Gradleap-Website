@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   Globe, ShieldCheck, CheckCircle,
   Loader2, BookOpen, ShoppingCart,
-  Check, Hash, Truck, Download, Eye
+  Check, Truck, Download, Eye
 } from 'lucide-react';
 import { bookService } from "../../api/bookService";
 import { useCartStore } from "../../store/useCartStore";
@@ -11,7 +11,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 import { m } from 'framer-motion';
 import { SmartImage } from "../../components/SmartImage";
-import { storage, STORAGE_KEYS } from "../../utils/storage";
 import { RelatedBundleCallout } from '../../components/RelatedBundleCallout';
 import RelatedBooks from '../../components/RelatedBooks';
 import { fbEvent } from '../../utils/pixel';
