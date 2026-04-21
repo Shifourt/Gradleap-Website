@@ -4,7 +4,7 @@ import { m, AnimatePresence } from "framer-motion";
 import {
   Search, Sparkles, X, SlidersHorizontal,
   Book, FilterX,
-  Package, BookOpen
+  Package, BookOpen, FileText
 } from "lucide-react";
 import { getCourses } from "../../api/courseService";
 import { bookService } from "../../api/bookService";
@@ -167,7 +167,8 @@ const Shop = () => {
                   {[
                     { id: 'courses', label: 'Courses', icon: BookOpen },
                     { id: 'books', label: 'Library', icon: Book },
-                    { id: 'bundles', label: 'Bundles', icon: Package }
+                    { id: 'bundles', label: 'Bundles', icon: Package },
+                    { id: 'resources', label: 'Resources', icon: FileText }
                   ].map(t => (
                     <button
                       key={t.id}
@@ -187,7 +188,7 @@ const Shop = () => {
               </section>
 
               {/* Categories */}
-              {activeType !== 'bundles' && (
+              {activeType !== 'bundles' && activeType !== 'resources' && (
                 <section>
                   <div className="flex items-center justify-between mb-6 px-1">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Categories</h4>
