@@ -12,6 +12,8 @@ import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
 import { m } from 'framer-motion';
 import { SmartImage } from "../../components/SmartImage";
 import { storage, STORAGE_KEYS } from "../../utils/storage";
+import { RelatedBundleCallout } from '../../components/RelatedBundleCallout';
+import RelatedBooks from '../../components/RelatedBooks';
 import { fbEvent } from '../../utils/pixel';
 
 const BookDetail: React.FC = () => {
@@ -91,16 +93,6 @@ const BookDetail: React.FC = () => {
       product_type: book.product_type // Pass the actual product type
     };
     try {
-      // ⚡️ Meta Pixel: InitiateCheckout
-      const currentPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
-      fbEvent('InitiateCheckout', {
-        value: Number(currentPrice),
-        currency: 'BDT',
-        num_items: cart.length,
-        content_ids: cart.map(item => String(item.item_id)),
-        content_type: 'product'
-      });
-
       // ⚡️ Meta Pixel: AddToCart
       const finalPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
       fbEvent('AddToCart', {
@@ -120,6 +112,19 @@ const BookDetail: React.FC = () => {
   };
 
   const handleBuyNow = async () => {
+    if (!book) return;
+
+    // ⚡️ Meta Pixel: InitiateCheckout
+    const currentPrice = book.is_discounted ? (book.discounted_price || book.price) : book.price;
+    fbEvent('InitiateCheckout', {
+      content_name: book.title,
+      value: Number(currentPrice),
+      currency: 'BDT',
+      num_items: (cart?.length || 0) + 1,
+      content_ids: [book.slug || String(book.id)],
+      content_type: 'product'
+    });
+
     if (!isItemInCart) await handleAddToCart();
     navigate('/checkout');
   };
@@ -152,180 +157,185 @@ const BookDetail: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors overflow-x-hidden">
-      <div className="max-w-7xl mx-auto px-4 py-8 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors selection:bg-blue-100 pb-24 lg:pb-0">
 
-          {/* LEFT: Cover & Quick Info */}
-          <div className="lg:col-span-4 w-full">
-            <div className="sticky top-24 space-y-6 lg:space-y-8">
-              <m.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="aspect-[3/4] rounded-[1.5rem] lg:rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group"
+      {/* 📱 MOBILE PERSISTENT BUY BAR (ULTRA USER FRIENDLY) */}
+      {!loading && book && !isOwnedEbook && book.is_in_stock && (
+        <m.div
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: "spring", damping: 25, stiffness: 200 }}
+          className="lg:hidden fixed bottom-20 left-4 right-4 z-[100] bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/50 dark:border-slate-700/50 p-4 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex items-center justify-between gap-4"
+        >
+          <div className="pl-2">
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-0.5 whitespace-nowrap">Total Tuition</span>
+            <span className="text-xl font-black text-slate-900 dark:text-white tracking-tighter">৳{Math.round(book.is_discounted ? (book.discounted_price || 0) : (book.price || 0))}</span>
+          </div>
+          <button
+            onClick={handleBuyNow}
+            className="flex-1 py-4 px-6 bg-primary text-white font-black rounded-2xl text-[12px] uppercase tracking-[0.1em] shadow-xl shadow-primary/20 active:scale-95 transition-all text-center whitespace-nowrap"
+          >
+            এখনই কিনুন
+          </button>
+        </m.div>
+      )}
+
+      <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-6 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+          {/* 📙 1. COVER SECTION (Left - 3col) */}
+          <div className="lg:col-span-3 space-y-6">
+            <m.div
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="relative aspect-[4/5.5] rounded-[2.5rem] overflow-hidden shadow-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 group"
+            >
+              <SmartImage
+                src={book.thumbnail || book.cover_image}
+                alt={book.title}
+                maxSizeKB={100}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute top-4 left-4">
+                <span className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest text-primary border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-1.5">
+                  {book.product_type === 'DIGITAL' ? <Download size={12} /> : <Truck size={12} />}
+                  {book.product_type}
+                </span>
+              </div>
+            </m.div>
+
+            <div className="space-y-3">
+              <button
+                onClick={() => book.preview_url ? window.open(book.preview_url, '_blank') : null}
+                className="w-full py-4 px-6 border-2 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl font-black uppercase text-[12px] tracking-[0.2em] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
               >
-                <SmartImage
-                  src={book.thumbnail || book.cover_image || 'https://placehold.co/400x600?text=No+Cover'}
-                  alt={book.title}
-                  maxSizeKB={100}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-              </m.div>
+                <Eye size={18} /> একটু পড়ে দেখুন
+              </button>
+              <button className="w-full py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest hover:text-primary transition-colors text-center">
+                Add to wishlist
+              </button>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-2 gap-3 lg:gap-4">
-                {[
-                  {
-                    label: 'Format',
-                    value: book.product_type || 'Standard',
-                    icon: book.product_type === 'DIGITAL' ? <Download size={14} /> : <Truck size={14} />
-                  },
-                  { label: 'Pages', value: book.pages ? `${book.pages}` : 'N/A', icon: <BookOpen size={14} /> },
-                  { label: 'Language', value: book.language || 'Bengali', icon: <Globe size={14} /> },
-                  { label: 'ISBN', value: book.isbn || 'N/A', icon: <Hash size={14} /> }
-                ].map((spec, i) => (
-                  <div key={i} className="p-3 lg:p-4 rounded-2xl lg:rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-primary">{spec.icon}</span>
-                      <span className="text-[9px] uppercase font-black text-slate-400 tracking-widest">{spec.label}</span>
+          {/* ⚡ 2. CORE INFO SECTION (Center - 6col) */}
+          <div className="lg:col-span-6 space-y-8">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-primary/5 text-primary px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-primary/10">
+                  {book.category?.name || "Premium Library"}
+                </span>
+                <span className="w-1 h-1 rounded-full bg-slate-200" />
+                <span className={`text-[10px] font-black uppercase tracking-widest ${book.is_in_stock ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  {book.is_in_stock ? "Instock Now" : "Out of Stock"}
+                </span>
+              </div>
+
+              <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter leading-[1.1] capitalize">
+                {book.title}
+              </h1>
+
+              <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400 font-medium">
+                <p>By <span className="text-slate-900 dark:text-white font-black underline decoration-primary/20 underline-offset-4">{book.author}</span></p>
+                <div className="w-px h-4 bg-slate-200 dark:bg-slate-800" />
+                <div className="flex items-center gap-1.5 text-amber-500">
+                  <CheckCircle size={14} />
+                  <span className="text-[10px] font-black tracking-widest uppercase">Verified Resource</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-5 pt-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+                    ৳{Math.round(book.is_discounted ? (book.discounted_price || 0) : (book.price || 0))}
+                  </span>
+                  {book.is_discounted && (
+                    <div className="flex flex-col">
+                      <span className="text-sm text-slate-400 line-through font-bold">৳{Math.round(book.price)}</span>
+                      <span className="text-[9px] font-black text-rose-500 uppercase">Save {Math.round(((book.price - book.discounted_price) / book.price) * 100)}%</span>
                     </div>
-                    <span className="text-[11px] font-bold text-slate-900 dark:text-white uppercase truncate block">
-                      {spec.value}
-                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-4">
+                {isOwnedEbook ? (
+                  <button onClick={() => navigate('/dashboard')} className="px-10 py-4 bg-emerald-500 text-white font-black rounded-2xl text-[12px] uppercase tracking-widest shadow-xl shadow-emerald-500/20 active:scale-95 transition-all flex items-center gap-3">
+                    <BookOpen size={18} /> Start Reading
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={handleBuyNow}
+                      className="hidden lg:flex px-12 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-black rounded-2xl text-[18px] tracking-widest shadow-xl hover:bg-primary dark:hover:bg-primary hover:text-white active:scale-95 transition-all items-center justify-center"
+                    >
+                      এখনই কিনুন
+                    </button>
+                    <button
+                      onClick={handleAddToCart}
+                      className={`px-8 py-4 rounded-2xl font-black text-[12px] uppercase tracking-widest transition-all flex items-center gap-3 border-2
+                         ${isItemInCart ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm' : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-400 hover:text-slate-900 shadow-sm'}`}
+                    >
+                      {isItemInCart ? <Check size={20} className="text-emerald-500" /> : <ShoppingCart size={20} />}
+                      {isItemInCart ? "In Cart" : "Add to Cart"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* HIGH-DENSITY MOBILE BUNDLE PLACEMENT (USER FRIENDLY) */}
+            <div className="lg:hidden pt-4">
+              <RelatedBundleCallout type="book" currentId={book.id} />
+            </div>
+
+            <div className="space-y-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {[
+                  { label: 'Pages', value: book.pages || 'N/A', icon: <BookOpen size={12} /> },
+                  { label: 'Language', value: book.language || 'Bengali', icon: <Globe size={12} /> },
+                  { label: 'Edition', value: 'Latest', icon: <CheckCircle size={12} /> },
+                  { label: 'Type', value: book.product_type || 'Standard', icon: <Truck size={12} /> }
+                ].map((s, i) => (
+                  <div key={i} className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
+                      {s.icon} <span className="text-[8px] font-black uppercase tracking-widest">{s.label}</span>
+                    </div>
+                    <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase truncate">{s.value}</span>
                   </div>
                 ))}
+              </div>
+
+              <div className="p-8 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2.5rem] shadow-sm">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 underline decoration-primary/20 underline-offset-4 decoration-2">Book Overview</h4>
+                <div
+                  className="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 font-medium leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: book.description || "<p>No description provided.</p>" }}
+                />
               </div>
             </div>
           </div>
 
-          {/* RIGHT: Content & Actions */}
-          <div className="lg:col-span-8 w-full overflow-hidden">
-            <m.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="flex flex-wrap items-center gap-2 text-primary font-black text-[10px] uppercase tracking-widest mb-4">
-                <span className="bg-primary/10 px-3 py-1 rounded-full">{book.category?.name || "General"}</span>
-                <span className="w-1 h-1 rounded-full bg-slate-300 hidden sm:block"></span>
-                {book.is_in_stock ? (
-                  <span className="text-emerald-500 flex items-center gap-1"><CheckCircle size={12} /> Available</span>
-                ) : (
-                  <span className="text-rose-500 font-bold">Sold Out</span>
-                )}
-              </div>
+          {/* 🎁 3. BUNDLE SIDEBAR SECTION (Right - 3col) */}
+          <div className="hidden lg:block lg:col-span-3 space-y-6">
+            <div className="sticky top-24">
+              <RelatedBundleCallout type="book" currentId={book.id} variant="sidebar" />
 
-              {/* ✅ Added break-words to handle long Bengali/English titles */}
-              <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-slate-900 dark:text-white mb-6 leading-[1.1] tracking-tighter capitalize break-words">
-                {book.title}
-              </h1>
-
-              <p className="text-lg lg:text-xl text-slate-500 dark:text-slate-400 mb-8 lg:mb-10 italic">
-                Authored by <span className="text-slate-900 dark:text-white font-bold not-italic underline decoration-primary/30 underline-offset-4">{book.author}</span>
-              </p>
-
-              {/* Pricing Card - Reduced padding on mobile */}
-              <div className="bg-slate-50 dark:bg-slate-900/50 p-6 lg:p-10 rounded-[2rem] lg:rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm mb-10 lg:mb-12 relative overflow-hidden">
-                <div className="absolute -right-8 -bottom-8 text-slate-200 dark:text-slate-800/50 opacity-10 transform -rotate-12 pointer-events-none">
-                  {book.product_type === 'DIGITAL' ? <Download size={120} /> : <Truck size={120} />}
+              <div className="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-[2rem] shadow-sm">
+                <div className="flex items-center gap-3 text-blue-600 dark:text-blue-400 mb-2">
+                  <ShieldCheck size={18} />
+                  <span className="text-[10px] font-black uppercase tracking-widest">GradLeap Verified</span>
                 </div>
-
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-                  <div className="text-center md:text-left">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2">
-                      {book.product_type === 'DIGITAL' ? 'Instant access in dashboard' : 'Physical Shipping'}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
-                        ৳{book.is_discounted && book.discounted_price ? parseFloat(book.discounted_price).toLocaleString() : parseFloat(book.price || "0").toLocaleString()}
-                      </span>
-                      {book.is_discounted && book.price && (
-                        <span className="text-lg lg:text-xl text-slate-400 line-through font-bold">৳{parseFloat(book.price).toLocaleString()}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-
-                    {isOwnedEbook ? (
-                      <button
-                        onClick={() => navigate('/dashboard')}
-                        className="w-full sm:w-auto px-10 py-4 lg:py-5 bg-emerald-500 text-white font-black rounded-xl lg:rounded-2xl hover:scale-105 active:scale-95 transition shadow-xl shadow-emerald-500/20 text-center uppercase text-[10px] lg:text-xs tracking-widest flex items-center justify-center gap-2"
-                      >
-                        <BookOpen size={18} /> Read Now
-                      </button>
-                    ) : (
-                      <>
-                        {book.preview_url && (
-                          <button
-                            onClick={() => window.open(book.preview_url, '_blank')}
-                            className="w-full sm:w-auto px-4 py-2 lg:py-3 border-2 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-xl lg:rounded-2xl font-black uppercase text-[18px] tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
-                          >
-                            <Eye size={18} /> একটু পড়ে দেখুন
-                          </button>
-                        )}
-                        <button
-                          onClick={handleAddToCart}
-                          disabled={!book.is_in_stock}
-                          className={`w-full sm:w-auto px-6 py-4 lg:py-5 rounded-xl lg:rounded-2xl font-black uppercase text-[10px] lg:text-xs tracking-widest transition-all flex items-center justify-center gap-2
-                                            ${!book.is_in_stock ? "bg-slate-200 text-slate-400 cursor-not-allowed" :
-                              isItemInCart
-                                ? "bg-emerald-500 text-white"
-                                : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:text-white"
-                            }`}
-                        >
-                          {isItemInCart ? <Check size={18} /> : <ShoppingCart size={18} />}
-                          {isItemInCart ? "In Cart" : "Add to Cart"}
-                        </button>
-
-                        <button
-                          onClick={handleBuyNow}
-                          disabled={!book.is_in_stock}
-                          className="w-full sm:w-auto px-10 py-4 lg:py-5 bg-primary text-white font-black rounded-xl lg:rounded-2xl hover:scale-105 active:scale-95 transition shadow-xl shadow-primary/20 text-center uppercase text-[18px] tracking-widest disabled:opacity-50 disabled:hover:scale-100"
-                        >
-                          এখনই কিনুন
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
+                <p className="text-[10px] text-blue-600/80 dark:text-blue-400/60 font-medium leading-relaxed">
+                  100% Genuine educational resource. Secure checkout and instant delivery available for all formats.
+                </p>
               </div>
-
-              {/* Description - Added horizontal overflow protection */}
-              <div className="space-y-12 lg:space-y-16">
-                <section>
-                  <div className="flex items-center gap-3 mb-6 lg:mb-8">
-                    <div className="w-10 h-10 lg:w-12 lg:h-12 bg-primary/10 rounded-xl lg:rounded-2xl flex items-center justify-center text-primary">
-                      <BookOpen size={20} />
-                    </div>
-                    <div>
-                      <h2 className="text-xl lg:text-2xl font-black text-slate-900 dark:text-white tracking-tight uppercase leading-none">About the Book</h2>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Detailed Overview</p>
-                    </div>
-                  </div>
-                  {/* ✅ overflow-x-auto handles any rogue large images/tables in description */}
-                  <div
-                    className="text-slate-600 dark:text-slate-300 text-base lg:text-lg leading-relaxed font-medium prose dark:prose-invert max-w-full overflow-x-auto"
-                    dangerouslySetInnerHTML={{ __html: book.description || "<p>No description available.</p>" }}
-                  />
-                </section>
-
-                {/* Trust/Support Badges */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6 pt-10 border-t border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-4 p-5 lg:p-6 bg-slate-50 dark:bg-slate-900/50 rounded-[1.5rem] lg:rounded-[2rem]">
-                    <ShieldCheck className="w-6 h-6 lg:w-8 lg:h-8 text-emerald-500 shrink-0" />
-                    <div>
-                      <h4 className="font-black text-slate-900 dark:text-white uppercase text-[10px]">Verified Secure</h4>
-                      <p className="text-[10px] text-slate-500">Encrypted payment gateway.</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 p-5 lg:p-6 bg-slate-50 dark:bg-slate-900/50 rounded-[1.5rem] lg:rounded-[2rem]">
-                    <Globe className="w-6 h-6 lg:w-8 lg:h-8 text-blue-500 shrink-0" />
-                    <div>
-                      <h4 className="font-black text-slate-900 dark:text-white uppercase text-[10px]">{book.language || 'Bengali'} Edition</h4>
-                      <p className="text-[10px] text-slate-500">Original high-quality content.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </m.div>
+            </div>
           </div>
+
         </div>
+
+        {/* 📚 RELATED BOOKS SECTION */}
+        {book && <RelatedBooks currentBookId={book.id} categoryId={book.category?.id} />}
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
 import React, { useMemo } from "react";
-import { PlayCircle, CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { m } from "framer-motion";
 import { SmartImage } from "./SmartImage";
 import { formatCurrency } from "../utils/format";
+import { ShoppingCart, ShoppingBag, Check, CheckCircle2, PlayCircle, Eye } from "lucide-react";
+import { useCartStore } from "../store/useCartStore";
 
 // ✅ Added enrolled properties to the props
 const CourseCard = ({
@@ -39,17 +40,53 @@ const CourseCard = ({
     }
   }, [course.id, course.title, isLive, enrolledBatches, enrolledCourses]);
 
-  const handleTrackAddToCart = () => {
-    if (typeof window.fbq === 'function') {
-      const finalPrice = course.is_discounted ? (course.discounted_price || course.price) : course.price;
-      window.fbq('track', 'AddToCart', {
-        content_name: course.title,
-        content_ids: [String(course.id)],
-        content_type: 'product',
-        value: Number(finalPrice),
-        currency: 'BDT'
-      });
-      console.log(`🚀 Meta Pixel: Fired AddToCart for ${course.title} @ ৳${finalPrice}`);
+  const addToCart = useCartStore((state) => state.addToCart);
+  const cart = useCartStore((state) => state.cart);
+  const setIsOpen = useCartStore((state: any) => state.setIsOpen);
+  const navigate = useNavigate();
+
+  // Check if item is in cart
+  const cartItem = Array.isArray(cart) && cart.find(
+    (item) => String(item.item_id) === String(course.id) && item.item_type === (isLive ? 'BATCH' : 'RECORDED')
+  );
+  const isItemInCart = !!cartItem;
+
+  const handleActionClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (isOwned) {
+      navigate('/dashboard');
+      return;
+    }
+
+    if (isItemInCart) {
+        // Just open cart if already in
+        if (typeof setIsOpen === 'function') setIsOpen(true);
+        return;
+    }
+
+    try {
+        const type = isLive ? 'BATCH' : 'RECORDED';
+        // For simple card interaction, we use the first batch if live
+        const idToUse = isLive ? course.batches?.[0]?.id : course.id;
+        if (!idToUse) {
+            navigate(courseUrl); // Go to detail if no batch available
+            return;
+        }
+
+        const fallbackDetails = {
+            title: course.title,
+            thumbnail: course.thumbnail,
+            price: course.price,
+            discounted_price: course.discounted_price,
+            final_price: course.is_discounted ? (course.discounted_price || course.price) : course.price
+        };
+
+        await addToCart(idToUse, type, fallbackDetails);
+        if (typeof setIsOpen === 'function') setIsOpen(true);
+    } catch (error) {
+        console.error("Cart error", error);
     }
   };
 
@@ -63,7 +100,6 @@ const CourseCard = ({
         to={courseUrl}
         className="absolute inset-0 z-10"
         aria-label={`View ${course.title}`}
-        onClick={handleTrackAddToCart}
       />
 
       {/* 📸 Thumbnail Section */}
@@ -99,41 +135,45 @@ const CourseCard = ({
       </div>
 
       {/* 📝 Content Area */}
-      <div className="flex flex-col flex-grow p-6">
-
-        <h3 className="text-base font-black text-slate-900 dark:text-white mb-4 line-clamp-2 leading-snug transition-transform duration-500">
+      <div className="flex flex-col flex-grow px-5 pt-5 pb-3">
+        <h3 className="text-sm font-black text-slate-900 dark:text-white line-clamp-2 leading-tight transition-transform duration-500">
           {course.title}
         </h3>
       </div>
 
-      {/* 💰 Footer Area */}
-      <div className="px-6 pb-6 relative z-20">
-        <div className={`flex items-center justify-between p-2 rounded-2xl transition-all duration-500
-          ${isOwned
-            ? "bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-500/20 shadow-sm"
-            : "bg-slate-50/80 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800/50"}`}
-        >
-          <div className="pl-3">
-            <span className="block text-[7px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">
-              {isOwned ? "Your Access" : "Tuition"}
-            </span>
-            <div className={`text-base font-black tracking-tighter flex items-center gap-1.5
-              ${isOwned ? "text-emerald-500" : "text-slate-900 dark:text-white"}`}
-            >
-              {isOwned ? (
-                <span className="flex items-center gap-1.5 text-xs">Purchased <CheckCircle2 size={12} /></span>
-              ) : (
-                <>
-                  <span className="text-xl">{formatCurrency(course.is_discounted ? (course.discounted_price || course.price) : course.price)}</span>
-                  {course.is_discounted && (
-                    <span className="text-[10px] text-slate-300 line-through">
-                      {formatCurrency(course.price)}
-                    </span>
-                  )}
-                </>
+      <div className="px-5 pb-5 relative z-20">
+        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50 dark:border-slate-800">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-1.5">
+              <span className={`text-sm font-black ${isOwned ? 'text-emerald-500' : 'text-slate-900 dark:text-white'}`}>
+                {isOwned ? "Enrolled" : `৳${Math.round(course.is_discounted ? (Number(course.discounted_price) || 0) : (Number(course.price) || 0))}`}
+              </span>
+              {!isOwned && course.is_discounted && (
+                <span className="text-[9px] text-slate-400 line-through font-bold">৳{Math.round(Number(course.price))}</span>
               )}
             </div>
           </div>
+
+          <button
+            onClick={handleActionClick}
+            className={`
+              w-8 h-8 rounded-lg transition-all flex items-center justify-center z-20
+              ${isOwned
+                ? "bg-emerald-500 text-white hover:bg-emerald-600 hover:scale-105 shadow-md shadow-emerald-500/20"
+                : isItemInCart
+                  ? "bg-blue-600 text-white shadow-md text-white"
+                  : "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white active:scale-95 shadow-md"
+              }
+            `}
+          >
+            {isOwned ? (
+              <CheckCircle2 size={14} />
+            ) : isItemInCart ? (
+              <Check size={14} />
+            ) : (
+              <ShoppingCart size={14} />
+            )}
+          </button>
         </div>
       </div>
     </m.div>

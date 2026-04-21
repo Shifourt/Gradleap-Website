@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, ShoppingCart, Check, CheckCircle2, ShieldCheck, Clock, Users, X, Loader2, User, BookOpen, Calendar, Info, Globe, BarChart, CheckCircle } from 'lucide-react';
 import { useCartStore } from '../../../store/useCartStore';
+import { RelatedBundleCallout } from '../../../components/RelatedBundleCallout';
 import { Course } from '@/src/utils/types';
 import { SmartImage } from '../../../components/SmartImage';
 import VideoPlayer from '../../../components/VideoPlayer';
@@ -199,6 +200,11 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
                 >
                   {isItemInCart ? <><Check size={14} /> In Cart</> : <><ShoppingCart size={14} /> Add to Cart</>}
                 </button>
+              </div>
+
+              {/* 🎁 RELATED BUNDLE OFFER */}
+              <div className="pt-2">
+                <RelatedBundleCallout type="course" currentId={course.id} />
               </div>
             </div>
           )}
