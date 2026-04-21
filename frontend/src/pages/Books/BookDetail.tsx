@@ -201,19 +201,21 @@ const BookDetail: React.FC = () => {
                   {book.product_type}
                 </span>
               </div>
+
+              {/* 👁️ PREVIEW OVERLAY */}
+              <div className="absolute bottom-6 left-6 right-6">
+                 <button 
+                   onClick={() => book.preview_url ? window.open(book.preview_url, '_blank') : null}
+                   className="w-full py-4 bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/30 dark:border-white/10 text-white rounded-2xl font-black uppercase text-[11px] tracking-[0.2em] hover:bg-white/20 transition-all flex items-center justify-center gap-2 shadow-2xl"
+                 >
+                   <Eye size={16} /> একটু পড়ে দেখুন
+                 </button>
+              </div>
             </m.div>
 
-            <div className="space-y-3">
-              <button
-                onClick={() => book.preview_url ? window.open(book.preview_url, '_blank') : null}
-                className="w-full py-4 px-6 border-2 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl font-black uppercase text-[12px] tracking-[0.2em] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
-              >
-                <Eye size={18} /> একটু পড়ে দেখুন
-              </button>
-              <button className="w-full py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest hover:text-primary transition-colors text-center">
-                Add to wishlist
-              </button>
-            </div>
+            <button className="w-full py-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest hover:text-primary transition-colors text-center">
+              Add to wishlist
+            </button>
           </div>
 
           {/* ⚡ 2. CORE INFO SECTION (Center - 6col) */}
