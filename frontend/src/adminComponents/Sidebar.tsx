@@ -22,7 +22,8 @@ import {
   BookMarked,
   PackageCheck,
   CreditCard as PaymentIcon,
-  X
+  X,
+  Layers
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useAuth } from '../context/AuthContext';
@@ -55,6 +56,7 @@ const menuGroups = [
     title: 'Commerce',
     items: [
       { icon: ShoppingBag, label: 'Book Store', path: '/books', roles: STAFF_ROLES },
+      { icon: Layers, label: 'Book Categories', path: '/book-categories', roles: STAFF_ROLES },
       { icon: Tags, label: 'Combo Offers', path: '/bundles', roles: STAFF_ROLES },
       { icon: PackageCheck, label: 'Orders', path: '/orders', roles: STAFF_ROLES },
       { icon: Ticket, label: 'Marketing Promo', path: '/promo-codes', roles: STAFF_ROLES },

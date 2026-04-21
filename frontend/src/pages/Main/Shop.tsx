@@ -86,11 +86,15 @@ const Shop = () => {
   }, []);
 
   const categories = useMemo(() => {
-    return Array.from(new Set([
-      ...courses.map((c: any) => c.category?.name),
-      ...books.map((b: any) => b.category?.name)
-    ])).filter(Boolean).sort();
-  }, [courses, books]);
+    let source = [];
+    if (activeType === "books") source = books;
+    else if (activeType === "courses") source = courses;
+    else source = [...courses, ...books];
+
+    return Array.from(new Set(
+      source.map((item: any) => item.category?.name)
+    )).filter(Boolean).sort();
+  }, [courses, books, activeType]);
 
   const updateParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
