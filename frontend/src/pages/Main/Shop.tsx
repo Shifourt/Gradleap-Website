@@ -187,33 +187,35 @@ const Shop = () => {
               </section>
 
               {/* Categories */}
-              <section>
-                <div className="flex items-center justify-between mb-6 px-1">
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Categories</h4>
-                  {activeCategory !== 'all' && (
-                    <button onClick={() => updateParam("category", "all")} className="text-[9px] font-black text-rose-500 uppercase tracking-widest underline decoration-2 underline-offset-4">Reset</button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => updateParam("category", "all")}
-                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border
-                      ${activeCategory === "all" ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 shadow-lg shadow-slate-900/10' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 text-slate-400 hover:text-slate-900'}`}
-                  >
-                    All
-                  </button>
-                  {categories.map(cat => (
+              {activeType !== 'bundles' && (
+                <section>
+                  <div className="flex items-center justify-between mb-6 px-1">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Categories</h4>
+                    {activeCategory !== 'all' && (
+                      <button onClick={() => updateParam("category", "all")} className="text-[9px] font-black text-rose-500 uppercase tracking-widest underline decoration-2 underline-offset-4">Reset</button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <button
-                      key={cat}
-                      onClick={() => updateParam("category", cat)}
+                      onClick={() => updateParam("category", "all")}
                       className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border
-                        ${activeCategory === cat ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 text-slate-400 hover:text-slate-900'}`}
+                        ${activeCategory === "all" ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 shadow-lg shadow-slate-900/10' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 text-slate-400 hover:text-slate-900'}`}
                     >
-                      {cat}
+                      All
                     </button>
-                  ))}
-                </div>
-              </section>
+                    {categories.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => updateParam("category", cat)}
+                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border
+                          ${activeCategory === cat ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-800 text-slate-400 hover:text-slate-900'}`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               {/* Advanced Controls */}
               {activeType === 'courses' && (
