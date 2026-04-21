@@ -332,7 +332,7 @@ class CheckoutView(APIView):
                 course = None
                 batch = None
                 book = None
-                
+                bundle = None
                 if item_type == 'COURSE':
                     try:
                         course = Course.objects.get(id=item_id)
