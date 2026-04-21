@@ -2,10 +2,9 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { m, AnimatePresence } from "framer-motion";
 import {
-  Search, Sparkles, Filter, X, SlidersHorizontal,
-  Book, Monitor, LayoutGrid, ChevronRight,
-  ArrowRight, FilterX, ShoppingBag, ChevronDown,
-  Package, BookOpen, Layers
+  Search, Sparkles, X, SlidersHorizontal,
+  Book, FilterX,
+  Package, BookOpen
 } from "lucide-react";
 import { getCourses } from "../../api/courseService";
 import { bookService } from "../../api/bookService";
@@ -144,12 +143,12 @@ const Shop = () => {
           </div>
 
           <div className="flex items-center gap-2">
-             <button
-                onClick={() => setMobileFiltersOpen(true)}
-                className="lg:hidden flex items-center gap-2 px-4 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"
-              >
-                <SlidersHorizontal size={12} /> Filter
-              </button>
+            <button
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden flex items-center gap-2 px-4 py-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all"
+            >
+              <SlidersHorizontal size={12} /> Filter
+            </button>
           </div>
         </div>
       </header>
@@ -160,7 +159,7 @@ const Shop = () => {
           {/* ⚡ ROBUST FILTER SIDEBAR (LEFT) */}
           <aside className="hidden lg:block w-64 sticky top-24 order-1 shrink-0">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800/60 p-6 shadow-sm space-y-8">
-              
+
               {/* Type Switcher */}
               <section>
                 <h4 className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4 px-1">Resource Type</h4>
@@ -174,8 +173,8 @@ const Shop = () => {
                       key={t.id}
                       onClick={() => updateParam('type', t.id)}
                       className={`w-full flex items-center justify-between p-3 rounded-xl transition-all border
-                        ${activeType === t.id 
-                          ? 'bg-blue-600 border-blue-600 text-white shadow-md' 
+                        ${activeType === t.id
+                          ? 'bg-blue-600 border-blue-600 text-white shadow-md'
                           : 'bg-slate-50 dark:bg-slate-800/50 border-transparent text-slate-500 hover:border-slate-200 dark:hover:border-slate-700'}`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -234,18 +233,6 @@ const Shop = () => {
                   </div>
                 </section>
               )}
-
-              <div className="pt-4">
-                <div className="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-3xl border border-blue-100 dark:border-blue-800/50">
-                  <div className="flex items-center gap-3 text-blue-600 mb-2">
-                    <Sparkles size={16} />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Premium Content</span>
-                  </div>
-                  <p className="text-[10px] text-slate-500 dark:text-blue-200 font-medium leading-relaxed italic">
-                    Curated learning resources verified by industry experts.
-                  </p>
-                </div>
-              </div>
             </div>
           </aside>
 
@@ -255,9 +242,9 @@ const Shop = () => {
               {loading ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                   {[...Array(8)].map((_, i) => (
-                    activeType === 'courses' ? <CourseCardSkeleton key={i} /> : 
-                    activeType === 'books' ? <BookCardSkeleton key={i} /> : 
-                    <ResourceCardSkeleton key={i} />
+                    activeType === 'courses' ? <CourseCardSkeleton key={i} /> :
+                      activeType === 'books' ? <BookCardSkeleton key={i} /> :
+                        <ResourceCardSkeleton key={i} />
                   ))}
                 </div>
               ) : filteredItems.length > 0 ? (

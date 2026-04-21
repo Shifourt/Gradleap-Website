@@ -4,7 +4,6 @@ import { ArrowRight, PlayCircle } from 'lucide-react';
 import { ROUTES } from '../../routes/routes';
 import FloatingCode from '../FloatingCode';
 import FloatingParticles from '../FloatingParticles';
-import { SmartImage } from '../SmartImage';
 
 const HeroSection = () => {
   const { scrollY } = useScroll();
