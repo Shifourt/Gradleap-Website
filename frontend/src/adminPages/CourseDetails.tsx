@@ -9,7 +9,6 @@ import { useNotification } from '../components/NotificationContext';
 import { CourseHeader } from './CourseDetails/CourseHeader';
 import { CurriculumTab } from './CourseDetails/CurriculumTab';
 import { BatchesTab } from './CourseDetails/BatchesTab';
-import { DescriptionTab } from './CourseDetails/DescriptionTab';
 
 // Modals (DE-LAZIED for instant visibility)
 import { ModuleModal } from './CourseDetails/Modals/ModuleModal';
@@ -23,7 +22,7 @@ export const CourseDetails: React.FC = () => {
     const navigate = useNavigate();
     const [course, setCourse] = useState<(Course & { modules: Module[], batches: Batch[] }) | null>(null);
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'curriculum' | 'batches' | 'description'>('curriculum');
+    const [activeTab, setActiveTab] = useState<'curriculum' | 'batches'>('curriculum');
     const [expandedModules, setExpandedModules] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -206,7 +205,7 @@ export const CourseDetails: React.FC = () => {
             const formData = new FormData();
             Object.entries(lessonData).forEach(([key, value]) => {
                 if (value === null || value === undefined) return;
-                
+
                 // Special handling for files: Only append if it's a real File object
                 if (key === 'document_file') {
                     if (value instanceof File) {
@@ -215,7 +214,7 @@ export const CourseDetails: React.FC = () => {
                     // If it's a string (URL) or null, we don't append it to avoid backend validation issues
                     return;
                 }
-                
+
                 formData.append(key, value instanceof File ? value : String(value));
             });
             if (selectedModuleId) formData.append('module', selectedModuleId);
@@ -398,7 +397,6 @@ export const CourseDetails: React.FC = () => {
                 {[
                     { id: 'curriculum', label: 'Curriculum', icon: LayoutGrid },
                     { id: 'batches', label: 'Batches & Live', icon: Users },
-                    { id: 'description', label: 'Description', icon: Info },
                 ].map((tab) => (
                     <button
                         key={tab.id}
@@ -447,10 +445,6 @@ export const CourseDetails: React.FC = () => {
                         setSessionData={setSessionData}
                         handleDeleteSession={handleDeleteSession}
                     />
-                )}
-
-                {activeTab === 'description' && (
-                    <DescriptionTab course={course} />
                 )}
             </div>
 

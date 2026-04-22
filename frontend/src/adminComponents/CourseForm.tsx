@@ -10,7 +10,21 @@ interface CourseFormProps {
     isLoading?: boolean;
 }
 
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
+
 export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps) => {
+    // ... previous setup ...
+    const quillModules = {
+        toolbar: [
+            [{ 'header': [1, 2, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+            ['link'],
+            ['clean']
+        ],
+    };
+
     const {
         formData,
         setFormData,
@@ -73,13 +87,13 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4 max-h-[85vh] overflow-y-auto px-1 pr-1 custom-scrollbar">
-            
+
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                 <div className="p-4 space-y-4">
                     {/* Basic Info Section */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-                           <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Essential Details</h3>
+                            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Essential Details</h3>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -114,15 +128,15 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
 
                         <div className="space-y-2">
                             <label className="text-[10px] font-bold uppercase text-slate-500">Assign Instructors</label>
-                            
+
                             <div className="flex flex-wrap gap-1.5 mb-2">
                                 {(formData.instructors || []).map((id: string) => {
                                     const instructor = instructors.find(i => String(i.id) === String(id));
                                     return (
                                         <div key={id} className="flex items-center gap-2 px-2 py-1 bg-slate-100 border border-slate-200 text-slate-700 rounded-md text-[10px] font-black uppercase">
                                             <span>{instructor?.name || '...'}</span>
-                                            <button 
-                                                type="button" 
+                                            <button
+                                                type="button"
                                                 onClick={() => {
                                                     setFormData(prev => ({
                                                         ...prev,
@@ -175,7 +189,7 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                                     <span className="text-[9px] font-black uppercase text-slate-600">Featured</span>
                                 </label>
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" name="status" checked={formData.status === 'Published'} onChange={(e) => setFormData({...formData, status: e.target.checked ? 'Published' : 'Draft'})} className="w-4 h-4 rounded text-blue-600 focus:ring-0 border-slate-300" />
+                                    <input type="checkbox" name="status" checked={formData.status === 'Published'} onChange={(e) => setFormData({ ...formData, status: e.target.checked ? 'Published' : 'Draft' })} className="w-4 h-4 rounded text-blue-600 focus:ring-0 border-slate-300" />
                                     <span className="text-[9px] font-black uppercase text-slate-600">Published</span>
                                 </label>
                             </div>
@@ -238,30 +252,48 @@ export const CourseForm = ({ initialData, onSubmit, isLoading }: CourseFormProps
                     </div>
 
                     {/* Media & Assets */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase text-slate-500">Assets</label>
-                            <div className="space-y-2">
-                                <div className="space-y-1">
-                                    <span className="text-[9px] font-bold text-slate-400 block px-1">Thumbnail</span>
-                                    <input type="file" onChange={(e) => handleFileChange(e, 'thumbnail')} className="w-full text-[10px] text-slate-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[9px] file:font-black file:bg-blue-50 file:text-blue-600 cursor-pointer" />
-                                </div>
-                                <div className="space-y-1">
-                                    <span className="text-[9px] font-bold text-slate-400 block px-1">Promo Video URL</span>
-                                    <input type="text" name="video_url" value={formData.video_url} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none text-xs font-bold" placeholder="https://..." />
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+                            <div className="space-y-3">
+                                <label className="text-[10px] font-black uppercase text-slate-500">Assets</label>
+                                <div className="space-y-2">
+                                    <div className="space-y-1">
+                                        <span className="text-[9px] font-bold text-slate-400 block px-1">Thumbnail</span>
+                                        <input type="file" onChange={(e) => handleFileChange(e, 'thumbnail')} className="w-full text-[10px] text-slate-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-[9px] file:font-black file:bg-blue-50 file:text-blue-600 cursor-pointer" />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <span className="text-[9px] font-bold text-slate-400 block px-1">Promo Video URL</span>
+                                        <input type="text" name="video_url" value={formData.video_url} onChange={handleChange} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none text-xs font-bold" placeholder="https://..." />
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase text-slate-500">Summary</label>
-                            <textarea name="short_description" value={formData.short_description} onChange={handleChange} rows={4} className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none text-xs font-bold resize-none" placeholder="Card display summary..." />
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black uppercase text-slate-500">Curriculum Overview</label>
+                            <div className="rich-editor-sm">
+                                <ReactQuill
+                                    theme="snow"
+                                    value={formData.short_description}
+                                    onChange={(val) => setFormData(prev => ({ ...prev, short_description: val }))}
+                                    modules={quillModules}
+                                    className="bg-slate-50 rounded-lg overflow-hidden border border-slate-200"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-500">Full Description / Curriculum</label>
-                        <textarea name="description" value={formData.description} onChange={handleChange} rows={8} className="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-xl outline-none text-xs font-medium leading-relaxed" placeholder="Detailed content..." />
+                    <div className="space-y-1.5 border-t border-slate-100 pt-4">
+                        <label className="text-[10px] font-black uppercase text-slate-500">Full Description</label>
+                        <div className="rich-editor-lg">
+                            <ReactQuill
+                                theme="snow"
+                                value={formData.description}
+                                onChange={(val) => setFormData(prev => ({ ...prev, description: val }))}
+                                modules={quillModules}
+                                className="bg-slate-50 rounded-xl overflow-hidden border border-slate-200"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

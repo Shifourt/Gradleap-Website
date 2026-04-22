@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Loader2, User, BookOpen,
-  Calendar, Info, Globe, BarChart, CheckCircle, FileText
+  Info, Globe, BarChart, CheckCircle, FileText
 } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
 
@@ -16,7 +16,6 @@ import { fbEvent } from '../../../utils/pixel';
 // Components
 import CourseSidebar from './CourseSidebar';
 import RecordedCurriculum from './RecordedCurriculum';
-import LiveBatchSchedule from './LiveBatchSchedule';
 
 // Types
 import { Course } from '@/src/utils/types';
@@ -221,11 +220,9 @@ const CourseDetail: React.FC = () => {
                     {[
                       { id: 'about', label: 'Overview', icon: Info },
                       { id: 'syllabus', label: 'Syllabus', icon: FileText },
-                      {
-                        id: 'curriculum',
-                        label: course.course_type === 'LIVE' ? 'Batches' : 'Curriculum',
-                        icon: course.course_type === 'LIVE' ? Calendar : BookOpen
-                      },
+                      ...(course.course_type === 'RECORDED' ? [
+                        { id: 'curriculum', label: 'Modules', icon: BookOpen }
+                      ] : []),
                       { id: 'mentor', label: 'Instructor', icon: User }
                     ].map(tab => (
                       <button
@@ -267,7 +264,7 @@ const CourseDetail: React.FC = () => {
 
                       {activeTab === 'curriculum' && (
                         <div className="mt-2 text-slate-900 dark:text-white">
-                          {course.course_type === 'LIVE' ? <LiveBatchSchedule course={course} /> : <RecordedCurriculum course={course} />}
+                          <RecordedCurriculum course={course} />
                         </div>
                       )}
 
