@@ -129,3 +129,35 @@ def handle_successful_payment(order):
             logger.info(f"✅ Success email sent for {order.transaction_id}")
         except Exception as e:
             logger.error(f"Failed to send confirmation email: {str(e)}")
+
+def find_best_bundle(book_ids=None, course_ids=None):
+    """
+    Scans all active bundles and finds the one that matches the provided items.
+    Returns the bundle with the highest savings.
+    """
+    from bundles.models import Bundle
+    from decimal import Decimal
+
+    book_ids = set(map(str, book_ids or []))
+    course_ids = set(map(str, course_ids or []))
+    
+    if not book_ids and not course_ids:
+        return None
+
+    active_bundles = Bundle.objects.filter(is_active=True).prefetch_related('books', 'courses')
+    best_bundle = None
+    max_savings = Decimal('0.00')
+
+    for bundle in active_bundles:
+        bundle_book_ids = set(map(str, bundle.books.values_list('id', flat=True)))
+        bundle_course_ids = set(map(str, bundle.courses.values_list('id', flat=True)))
+
+        # Check if ALL items in the bundle are present in the cart
+        if bundle_book_ids.issubset(book_ids) and bundle_course_ids.issubset(course_ids):
+            # Calculate savings for this bundle
+            savings = bundle.savings
+            if savings > max_savings:
+                max_savings = savings
+                best_bundle = bundle
+
+    return best_bundle

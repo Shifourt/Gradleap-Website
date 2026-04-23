@@ -13,7 +13,7 @@ from books.models import Book
 import uuid
 import secrets
 import string
-from .utils import PaystationService
+from .utils import PaystationService, find_best_bundle
 from utils.meta_api import send_fb_purchase
 
 import logging
@@ -24,11 +24,26 @@ class CartView(APIView):
 
     def get(self, request):
         items = CartItem.objects.filter(user=request.user)
+        
+        # 🏹 DYNAMIC BUNDLE LOGIC
+        book_ids = [i.book.id for i in items if i.item_type == 'BOOK' and i.book]
+        course_ids = [i.course.id for i in items if i.item_type == 'COURSE' and i.course]
+        
+        best_bundle = find_best_bundle(book_ids, course_ids)
+        bundle_savings = float(best_bundle.savings) if best_bundle else 0
+        
         serializer = CartItemSerializer(items, many=True, context={'request': request})
         requires_shipping = any(item.requires_shipping for item in items)
+        
         return Response({
             "items": serializer.data,
-            "requires_shipping": requires_shipping
+            "requires_shipping": requires_shipping,
+            "applied_bundle": {
+                "id": best_bundle.id,
+                "title": best_bundle.title,
+                "savings": bundle_savings
+            } if best_bundle else None,
+            "bundle_savings": bundle_savings
         })
 
     def post(self, request):
@@ -60,13 +75,32 @@ class CartView(APIView):
         elif item_type == 'BUNDLE':
             from bundles.models import Bundle
             try:
-                bundle = Bundle.objects.get(id=item_id)
+                bundle_obj = Bundle.objects.get(id=item_id)
+                # 🏹 UNIFIED CART LOGIC: Expand bundle into individual items
+                created_items = []
+                
+                # Add all books from the bundle
+                for b in bundle_obj.books.all():
+                    if not CartItem.objects.filter(user=request.user, item_type='BOOK', book=b).exists():
+                        new_item = CartItem.objects.create(user=request.user, item_type='BOOK', book=b)
+                        created_items.append(new_item)
+                
+                # Add all courses from the bundle
+                for c in bundle_obj.courses.all():
+                    if not CartItem.objects.filter(user=request.user, item_type='COURSE', course=c).exists():
+                        new_item = CartItem.objects.create(user=request.user, item_type='COURSE', course=c)
+                        created_items.append(new_item)
+                
+                if not created_items:
+                    return Response({"detail": "All items from this bundle are already in your cart"}, status=status.HTTP_400_BAD_REQUEST)
+                
+                return Response({"detail": f"Added {len(created_items)} items from {bundle_obj.title}"}, status=status.HTTP_201_CREATED)
+                
             except Bundle.DoesNotExist:
                 return Response({"detail": "Bundle not found"}, status=status.HTTP_404_NOT_FOUND)
                 
-        # Check if already in cart
-        bundle_obj = locals().get('bundle')
-        if CartItem.objects.filter(user=request.user, item_type=item_type, course=course, batch=batch, book=book, bundle=bundle_obj).exists():
+        # Handle individual items (Course, Batch, Book)
+        if CartItem.objects.filter(user=request.user, item_type=item_type, course=course, batch=batch, book=book).exists():
             return Response({"detail": "Already in cart"}, status=status.HTTP_400_BAD_REQUEST)
             
         item = CartItem.objects.create(
@@ -74,8 +108,7 @@ class CartView(APIView):
             item_type=item_type,
             course=course,
             batch=batch,
-            book=book,
-            bundle=bundle_obj
+            book=book
         )
         serializer = CartItemSerializer(item, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -292,31 +325,33 @@ class CheckoutView(APIView):
             if not all([data.get('shipping_address'), data.get('shipping_city'), data.get('shipping_postcode')]):
                 return Response({"message": "Shipping information is required for physical products."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Calculate total
-        total = 0
+        # 🏹 HARDENED PRICING ENGINE (Decimal Safe)
+        from decimal import Decimal
+        total = Decimal('0.00')
         items_to_process = []
         is_installment_plan = (data.get('payment_plan') == 'installment')
         
-        if cart_items_db:
-            for item in cart_items_db:
+        if request.user.is_authenticated:
+            cart_items = CartItem.objects.filter(user=request.user)
+            for item in cart_items:
                 course = item.course
                 batch = item.batch
                 book = item.book
                 
                 if item.item_type == 'COURSE' and course:
                     if is_installment_plan and course.allow_installments and course.installment_count > 0:
-                        total += (course.installment_total_price or course.final_price) / course.installment_count
+                        total += Decimal(str(course.installment_total_price or course.final_price)) / Decimal(str(course.installment_count))
                     else:
-                        total += course.final_price
+                        total += Decimal(str(course.final_price))
                 elif item.item_type == 'BATCH' and batch:
                     if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
-                        total += (batch.installment_total_price or (batch.discounted_price or batch.price)) / batch.installment_count
+                        total += Decimal(str(batch.installment_total_price or (batch.discounted_price or batch.price))) / Decimal(str(batch.installment_count))
                     else:
-                        total += batch.discounted_price or batch.price
+                        total += Decimal(str(batch.discounted_price or batch.price))
                 elif item.item_type == 'BOOK' and book:
-                    total += book.final_price
+                    total += Decimal(str(book.final_price))
                 elif item.item_type == 'BUNDLE' and item.bundle:
-                    total += item.bundle.bundle_price
+                    total += Decimal(str(item.bundle.bundle_price))
                     
                 items_to_process.append({
                     'item_type': item.item_type,
@@ -337,31 +372,31 @@ class CheckoutView(APIView):
                     try:
                         course = Course.objects.get(id=item_id)
                         if is_installment_plan and course.allow_installments and course.installment_count > 0:
-                            total += (course.installment_total_price or course.final_price) / course.installment_count
+                            total += Decimal(str(course.installment_total_price or course.final_price)) / Decimal(str(course.installment_count))
                         else:
-                            total += course.final_price
+                            total += Decimal(str(course.final_price))
                     except Course.DoesNotExist:
                         continue
                 elif item_type == 'BATCH':
                     try:
                         batch = Batch.objects.get(id=item_id)
                         if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
-                            total += (batch.installment_total_price or (batch.discounted_price or batch.price)) / batch.installment_count
+                            total += Decimal(str(batch.installment_total_price or (batch.discounted_price or batch.price))) / Decimal(str(batch.installment_count))
                         else:
-                            total += (batch.discounted_price or batch.price)
+                            total += Decimal(str(batch.discounted_price or batch.price))
                     except Batch.DoesNotExist:
                         continue
                 elif item_type == 'BOOK':
                     try:
                         book = Book.objects.get(id=item_id)
-                        total += book.final_price
+                        total += Decimal(str(book.final_price))
                     except Book.DoesNotExist:
                         continue
                 elif item_type == 'BUNDLE':
                     from bundles.models import Bundle
                     try:
                         bundle = Bundle.objects.get(id=item_id)
-                        total += bundle.bundle_price
+                        total += Decimal(str(bundle.bundle_price))
                     except Bundle.DoesNotExist:
                         continue
                     
@@ -373,62 +408,68 @@ class CheckoutView(APIView):
                     'bundle': bundle
                 })
                 
+        # 🏹 DYNAMIC BUNDLE DETECTION (Checkout)
+        book_ids = [item['book'].id for item in items_to_process if item['item_type'] == 'BOOK' and item['book']]
+        course_ids = [item['course'].id for item in items_to_process if item['item_type'] == 'COURSE' and item['course']]
+        best_dynamic_bundle = find_best_bundle(book_ids, course_ids)
+        dynamic_bundle_savings = Decimal(str(best_dynamic_bundle.savings if best_dynamic_bundle else '0.00'))
+
         # Handle promo code in checkout
         promo_code = data.get('promo_code')
         applied_coupon = None
-        discount_amount = 0
+        coupon_discount = Decimal('0.00')
         
         if promo_code:
             try:
                 coupon = Coupon.objects.get(code=promo_code)
                 is_valid, _ = coupon.is_valid()
                 if is_valid:
-                    # Basic server side recalculation for safety
-                    # (Reusing logic would be better but let's keep it direct for now)
-                    applicable_total = 0
+                    applicable_total = Decimal('0.00')
                     has_restrictions = coupon.courses.exists() or coupon.books.exists()
                     
                     for item in items_to_process:
                         is_applicable = not has_restrictions
-                        item_price = 0
+                        item_price = Decimal('0.00')
                         if item['item_type'] == 'COURSE' and item['course']:
                             if is_installment_plan and item['course'].allow_installments and item['course'].installment_count > 0:
-                                item_price = (item['course'].installment_total_price or item['course'].final_price) / item['course'].installment_count
+                                item_price = Decimal(str(item['course'].installment_total_price or item['course'].final_price)) / Decimal(str(item['course'].installment_count))
                             else:
-                                item_price = item['course'].final_price
+                                item_price = Decimal(str(item['course'].final_price))
                             if has_restrictions and coupon.courses.filter(id=item['course'].id).exists():
                                 is_applicable = True
                         elif item['item_type'] == 'BATCH' and item['batch']:
-                            item_price = item['batch'].discounted_price or item['batch'].price
+                            item_price = Decimal(str(item['batch'].discounted_price or item['batch'].price))
                             if has_restrictions and item['batch'].course and coupon.courses.filter(id=item['batch'].course.id).exists():
                                 is_applicable = True
                         elif item['item_type'] == 'BOOK' and item['book']:
-                            item_price = item['book'].final_price
+                            item_price = Decimal(str(item['book'].final_price))
                             if has_restrictions and coupon.books.filter(id=item['book'].id).exists():
                                 is_applicable = True
                         elif item['item_type'] == 'BUNDLE' and item['bundle']:
-                            item_price = item['bundle'].bundle_price
+                            item_price = Decimal(str(item['bundle'].bundle_price))
                             is_applicable = not has_restrictions
                                 
                         if is_applicable:
                             applicable_total += item_price
                     
-                    if applicable_total >= coupon.min_purchase:
+                    if applicable_total >= Decimal(str(coupon.min_purchase)):
                         if coupon.discount_type == 'PERCENTAGE':
-                            discount_amount = (applicable_total * coupon.discount_value) / 100
+                            coupon_discount = (applicable_total * Decimal(str(coupon.discount_value))) / Decimal('100.00')
                         else:
-                            discount_amount = min(coupon.discount_value, total)
+                            coupon_discount = min(Decimal(str(coupon.discount_value)), total)
                         applied_coupon = coupon
             except Coupon.DoesNotExist:
                 pass
 
-        total = max(0, total - discount_amount)
+        # Final Total Calculation
+        final_discount = dynamic_bundle_savings + coupon_discount
+        total = max(Decimal('0.00'), total - final_discount)
         tran_id = f"PS-{uuid.uuid4().hex[:10].upper()}"
         
         order = Order.objects.create(
-            user=user,
+            user=request.user if request.user.is_authenticated else None,
             total_amount=total,
-            discount_amount=discount_amount,
+            discount_amount=final_discount,
             applied_coupon=applied_coupon,
             status='PENDING',
             transaction_id=tran_id,

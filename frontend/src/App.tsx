@@ -15,7 +15,9 @@ import { NotificationProvider } from '../src/components/NotificationContext';
 import { LazyMotion, domMax } from "framer-motion";
 import { fbEvent } from './utils/pixel';
 
-// Layouts & Components (Keep these static as they are small and used everywhere)
+import { useCartStore } from './store/useCartStore';
+
+// Layouts & Components
 import Navbar from '../src/components/navbar/Navbar';
 import Footer from '../src/components/Footer';
 import ProtectedRoute from '../src/components/ProtectedRoute';
@@ -125,15 +127,19 @@ const MaintenanceMode: React.FC<{ children: React.ReactNode }> = ({ children }) 
 const App: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const location = useLocation();
+  const fetchBundles = useCartStore((state) => state.fetchBundles);
 
   useEffect(() => {
+    // 🏹 INITIALIZE BUNDLE RULES (For Guest Discounts)
+    fetchBundles();
+
     // ⚡️ Meta Pixel PageView Tracking
     fbEvent('PageView');
 
     setProgress(40);
     const timer = setTimeout(() => setProgress(100), 200);
     return () => clearTimeout(timer);
-  }, [location]);
+  }, [location, fetchBundles]);
 
   return (
     <AuthProvider>

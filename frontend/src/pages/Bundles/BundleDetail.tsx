@@ -31,7 +31,13 @@ const BundleDetail: React.FC = () => {
 
   const isItemInCart = useMemo(() => {
     if (!bundle || !Array.isArray(cart)) return false;
-    return cart.some((item) => String(item.item_id) === String(bundle.id) && item.item_type === 'BUNDLE');
+    const bundleItemIds = [
+      ...bundle.books.map(b => b.id),
+      ...bundle.courses.map(c => c.id)
+    ];
+    return bundleItemIds.length > 0 && bundleItemIds.every(id => 
+      cart.some(item => item.item_id === id && (item.item_type === 'BOOK' || item.item_type === 'COURSE'))
+    );
   }, [cart, bundle]);
 
   useEffect(() => {
@@ -59,7 +65,11 @@ const BundleDetail: React.FC = () => {
       thumbnail: bundle.thumbnail,
       price: bundle.total_original_price,
       discounted_price: bundle.bundle_price,
-      final_price: bundle.bundle_price
+      final_price: bundle.bundle_price,
+      items: [
+        ...bundle.books.map(b => ({ ...b, type: 'BOOK' })),
+        ...bundle.courses.map(c => ({ ...c, type: 'COURSE' }))
+      ]
     };
 
     try {

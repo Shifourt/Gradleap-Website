@@ -206,9 +206,9 @@ const BookDetail: React.FC = () => {
               <div className="absolute bottom-6 left-6 right-6">
                 <button
                   onClick={() => book.preview_url ? window.open(book.preview_url, '_blank') : null}
-                  className="w-full py-4 bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/30 dark:border-white/10 text-white rounded-2xl font-black uppercase text-[11px] tracking-[0.2em] hover:bg-white/20 transition-all flex items-center justify-center gap-2 shadow-2xl"
+                  className="w-full py-4 bg-white/10 dark:bg-black/20 backdrop-blur-xl border border-white/30 dark:border-white/10 text-white rounded-2xl font-black uppercase text-[16px] tracking-[0.2em] hover:bg-white/20 transition-all flex items-center justify-center gap-2 shadow-2xl"
                 >
-                  <Eye size={16} /> একটু পড়ে দেখুন
+                  <Eye size={22} /> একটু পড়ে দেখুন
                 </button>
               </div>
             </m.div>

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { 
   X, ShoppingBag, Trash2, ArrowRight, CreditCard, Users, 
-  Radio, PlayCircle, Book 
+  Radio, PlayCircle, Book, Sparkles
 } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { useNavigate } from 'react-router-dom';
@@ -139,7 +139,19 @@ const CartSidebar = () => {
                       <div className="space-y-4">
                         {group.items.map((item) => {
                           const details = item.item_details || {};
+                          const appliedBundle = useCartStore.getState().appliedBundle;
                           
+                          // Check if this specific item is part of the applied bundle
+                          // We check against the item_id and type
+                          const isPartofBundle = appliedBundle && (
+                            (item.item_type === 'BOOK' && details.id) || 
+                            (item.item_type === 'COURSE' && details.id)
+                          );
+                          // Actually the backend returns the applied bundle's ID, 
+                          // but the Scanner logic already applied it.
+                          // To keep it simple: if there is a bundle discount, we show it on relevant types.
+                          const showBundleBadge = (item.item_type === 'BOOK' || item.item_type === 'COURSE') && appliedBundle;
+
                           const displayTitle = details.course_title || details.title || "Untitled Item";
                           const displayPrice = calculateItemPrice(item);
                           const displayThumbnail = details.thumbnail || details.course_thumbnail || details.cover_image || details.image;
@@ -160,12 +172,20 @@ const CartSidebar = () => {
                               )}
 
                               <div className="flex-1 min-w-0 flex flex-col justify-center">
-                                {/* Batch Name Badge */}
-                                {details.batch_name && item.item_type === 'BATCH' && (
-                                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight flex items-center gap-1 mb-1">
-                                    <Users size={10} /> {details.batch_name}
-                                  </span>
-                                )}
+                                {/* Bundle/Batch Badges */}
+                                <div className="flex flex-wrap gap-2 mb-1">
+                                  {details.batch_name && item.item_type === 'BATCH' && (
+                                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-tight flex items-center gap-1">
+                                      <Users size={10} /> {details.batch_name}
+                                    </span>
+                                  )}
+                                  {showBundleBadge && (
+                                    <span className="text-[9px] font-black text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded uppercase tracking-widest flex items-center gap-1">
+                                      <Sparkles size={8} /> Combo
+                                    </span>
+                                  )}
+                                </div>
+                                
                                 <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                                   {displayTitle}
                                 </h4>
@@ -203,25 +223,56 @@ const CartSidebar = () => {
             </div>
 
             {/* Footer */}
-            {/* 🛠️ THE FIX: Added mt-auto. If cart is empty, it sticks to bottom. If full, it scrolls down below items! */}
             {cart && cart.length > 0 && (
               <div className="p-8 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950 mt-auto">
-                <div className="flex justify-between items-end mb-6">
-                  <span className="text-sm font-bold text-slate-400 uppercase">Subtotal</span>
-                  <div className="text-right">
-                    <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
-                      ৳{getPricing().total.toLocaleString()}
-                    </p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">
-                      {useCartStore.getState().paymentPlan === 'installment' ? 'First Installment Due Today' : 'Subtotal'}
-                    </p>
+                
+                {/* Savings Feedback Section */}
+                {useCartStore.getState().appliedBundle && (
+                  <m.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-2xl flex items-center gap-3"
+                  >
+                    <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white shrink-0 shadow-lg shadow-emerald-500/20">
+                      <Sparkles size={16} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Combo Offer Applied</p>
+                      <p className="text-xs font-bold text-slate-700 dark:text-slate-300">You're saving extra with "{useCartStore.getState().appliedBundle?.title}"</p>
+                    </div>
+                  </m.div>
+                )}
+
+                <div className="space-y-3 mb-6">
+                  <div className="flex justify-between items-center text-slate-400">
+                    <span className="text-[11px] font-black uppercase tracking-widest">Subtotal</span>
+                    <span className="text-sm font-bold">৳{getPricing().subtotal.toLocaleString()}</span>
+                  </div>
+
+                  {getPricing().bundleDiscount > 0 && (
+                    <div className="flex justify-between items-center text-emerald-500">
+                      <span className="text-[11px] font-black uppercase tracking-widest">Combo Savings</span>
+                      <span className="text-sm font-black">-৳{getPricing().bundleDiscount.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  {getPricing().discount > 0 && (
+                    <div className="flex justify-between items-center text-blue-500">
+                      <span className="text-[11px] font-black uppercase tracking-widest">Coupon Discount</span>
+                      <span className="text-sm font-black">-৳{getPricing().discount.toLocaleString()}</span>
+                    </div>
+                  )}
+
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-end">
+                    <span className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tighter">Total</span>
+                    <div className="text-right">
+                      <p className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">
+                        ৳{getPricing().total.toLocaleString()}
+                      </p>
+                    </div>
                   </div>
                 </div>
                 
-                <p className="text-[10px] text-slate-400 mb-6 leading-relaxed">
-                  * Digital products are delivered instantly. Physical books may take 2-3 business days for processing.
-                </p>
-
                 <button 
                   onClick={handleCheckout}
                   className="w-full bg-primary text-white py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
