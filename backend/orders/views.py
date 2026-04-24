@@ -255,8 +255,9 @@ class CheckoutView(APIView):
             return Response({"message": "Shipping info required"}, status=status.HTTP_400_BAD_REQUEST)
 
         # 2. Get/Create User (Service Layer)
+        token = None
         if not user:
-            user, _ = CheckoutService.get_or_create_customer(email, name)
+            user, token = CheckoutService.get_or_create_customer(email, name)
 
         # 3. Process Order & Payment (Service Layer)
         result = CheckoutService.process_checkout(user, data, cart_items_data, email)
@@ -264,6 +265,7 @@ class CheckoutView(APIView):
         if result['success']:
             return Response({
                 "id": result['order_id'],
+                "token": token, # 🏹 Return token for auto-login
                 "payment_info": {"GatewayPageURL": result['payment_url']}
             }, status=status.HTTP_200_OK)
         

@@ -4,6 +4,7 @@ import secrets
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from django.db import transaction
+from rest_framework.authtoken.models import Token
 from django.conf import settings
 from orders.models import Order, OrderItem, CartItem
 from orders.utils import PaystationService
@@ -17,6 +18,7 @@ class CheckoutService:
     def get_or_create_customer(email, name):
         """
         Handles guest account creation or retrieval.
+        Returns the user and their Auth Token for auto-login.
         """
         user = User.objects.filter(email=email).first()
         is_new = False
@@ -40,7 +42,9 @@ class CheckoutService:
         else:
             NotificationService.send_order_initiated_reminder(email)
             
-        return user, is_new
+        # 🏹 Generate or get Token for auto-login
+        token, _ = Token.objects.get_or_create(user=user)
+        return user, token.key
 
     @staticmethod
     @transaction.atomic

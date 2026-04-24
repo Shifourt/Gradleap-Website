@@ -155,6 +155,13 @@ const CheckoutPage: React.FC = () => {
 
       const res = await api.post('/order/orders/checkout/', orderPayload) as any;
 
+      // 🏹 Guest Auto-Login: Capture token if provided
+      if (res.token) {
+        storage.setToken(res.token, true);
+        // We don't sync user yet since we don't have full userData, 
+        // but the token will trigger validateToken on return/reload.
+      }
+
       const paymentInfo = res.payment_info || {};
       const redirectUrl = paymentInfo.GatewayPageURL || paymentInfo.payment_url;
 
