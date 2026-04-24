@@ -49,10 +49,12 @@ const CheckoutPage: React.FC = () => {
       }) as any;
       
       if (res.valid) {
-        setPromoData({
+        const newPromo = {
           code: res.code,
           discountAmount: res.discount_amount
-        });
+        };
+        setPromoData(newPromo);
+        sessionStorage.setItem('applied_promo', JSON.stringify(newPromo));
         showNotification(`Promo code applied! You saved ৳${res.discount_amount}`, "success");
       }
     } catch (error: any) {
@@ -63,6 +65,7 @@ const CheckoutPage: React.FC = () => {
 
   const handleRemovePromo = () => {
     setPromoData(null);
+    sessionStorage.removeItem('applied_promo');
     showNotification("Promo code removed", "info");
   };
 
@@ -79,9 +82,11 @@ const CheckoutPage: React.FC = () => {
           showNotification("We detected your previous payment was successful!", "success");
           await clearCart();
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
+          sessionStorage.removeItem('applied_promo');
           navigate('/dashboard');
         } else {
           storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
+          sessionStorage.removeItem('applied_promo');
         }
       } catch (error) {
         storage.remove(STORAGE_KEYS.PENDING_ORDER_ID);
@@ -137,7 +142,7 @@ const CheckoutPage: React.FC = () => {
         shipping_name: formData.name || user?.name || user?.username || "Customer",
         email: formData.email,
         guest: !isAuthenticated,
-        cart_items: !isAuthenticated ? cart.map(item => ({ item_type: item.item_type, item_id: item.item_id })) : [],
+        cart_items: cart.map(item => ({ item_type: item.item_type, item_id: item.item_id })),
         shipping_address: formData.address,
         shipping_city: formData.city,
         shipping_postcode: formData.postcode,
@@ -157,6 +162,8 @@ const CheckoutPage: React.FC = () => {
         if (res.id) {
           storage.set(STORAGE_KEYS.PENDING_ORDER_ID, res.id.toString());
         }
+        // 🏹 Clear promo from session after checkout starts
+        sessionStorage.removeItem('applied_promo');
         window.location.href = redirectUrl;
       } else {
         showNotification("Checkout initialized, but no redirect link was found.", "error");

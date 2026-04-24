@@ -13,32 +13,53 @@ class PaystationService:
         url = f"{settings.PAYSTATION_BASE_URL}/initiate-payment"
         final_callback = callback_url or f"{settings.FRONTEND_URL}/order-verify"
         
+        # 🏹 Sanitize Phone: Paystation often rejects if there are spaces or +880
+        raw_phone = customer_info.get('phone') or order.shipping_phone or "00000000000"
+        clean_phone = "".join(filter(str.isdigit, str(raw_phone)))
+        if len(clean_phone) > 11: clean_phone = clean_phone[-11:] # Get last 11 digits
+        
+        # 🏹 Restored working Paystation Keys
         payload = {
             "merchantId": settings.PAYSTATION_MERCHANT_ID,
             "password": settings.PAYSTATION_PASSWORD,
-            "invoice_number": order.transaction_id,
+            "invoice_number": str(order.transaction_id),
             "currency": "BDT",
-            "payment_amount": int(amount),
-            "cust_name": customer_info.get('name', 'Customer'),
-            "cust_phone": customer_info.get('phone', '0000000000'),
-            "cust_email": customer_info.get('email', 'customer@example.com'),
+            "payment_amount": int(amount), 
+            "cust_name": str(customer_info.get('name') or "Customer")[:30],
+            "cust_phone": clean_phone,
+            "cust_email": str(customer_info.get('email') or "customer@example.com"),
+            "cust_address": str(order.shipping_address or "Digital Delivery")[:50],
+            "cust_city": str(order.shipping_city or "Dhaka")[:20],
+            "cust_postcode": str(order.shipping_postcode or "1000")[:10],
             "callback_url": final_callback
         }
 
         try:
+            # 🏹 PAYLOAD DEBUG: Check this in your terminal!
+            print(f"📡 Sending to Paystation: {payload}")
+            
+            # Paystation often expects Form-Data, not JSON
             response = requests.post(url, data=payload, timeout=10)
-            return response.json()
+            res_data = response.json()
+            
+            # 🏹 DEBUG LOG: This will show in your terminal exactly what Paystation is complaining about
+            if response.status_code != 200 or res_data.get('status') != 'success':
+                print(f"❌ Paystation Error: {res_data}")
+                
+            return res_data
         except Exception as e:
+            print(f"❌ Paystation Exception: {str(e)}")
             return {"status": "error", "message": str(e)}
 
     @staticmethod
     def verify_transaction(invoice_number):
         url = f"{settings.PAYSTATION_BASE_URL}/transaction-status"
         headers = {
-            "merchantId": settings.PAYSTATION_MERCHANT_ID
+            "merchantId": settings.PAYSTATION_MERCHANT_ID,
+            "password": settings.PAYSTATION_PASSWORD
         }
         payload = {
-            "invoice_number": invoice_number
+            "invoice_number": str(invoice_number)
         }
 
         try:

@@ -17,13 +17,15 @@ from .utils import PaystationService, find_best_bundle
 from utils.meta_api import send_fb_purchase
 
 import logging
+from django.db import transaction
 logger = logging.getLogger(__name__)
 
 class CartView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        items = CartItem.objects.filter(user=request.user)
+        # 🏹 Optimized query with select_related to avoid N+1 issues
+        items = CartItem.objects.filter(user=request.user).select_related('course', 'batch', 'book', 'bundle')
         
         # 🏹 DYNAMIC BUNDLE LOGIC
         book_ids = [i.book.id for i in items if i.item_type == 'BOOK' and i.book]
@@ -219,463 +221,68 @@ class CheckoutView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        from .services.checkout_service import CheckoutService
         user = request.user if request.user.is_authenticated else None
         data = request.data
         
         email = data.get('email')
         name = data.get('shipping_name', 'Customer')
         
-        # Calculate shipping requirement server-side
-        cart_items_data = [] # For guests
-        cart_items_db = [] # For authenticated users
+        # 1. Determine requirements & guest handling
         requires_shipping = False
+        cart_items_data = data.get('cart_items', []) if not user else []
         
-        if user:
-            cart_items_db = CartItem.objects.filter(user=user)
-            requires_shipping = any(item.requires_shipping for item in cart_items_db)
-            if not cart_items_db.exists():
-                return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
-        else:
+        # Shipping check for physical goods
+        if not user:
             if not email:
-                return Response({"message": "Email is required for guest checkout"}, status=status.HTTP_400_BAD_REQUEST)
-            cart_items_data = data.get('cart_items', [])
-            if not cart_items_data:
-                return Response({"message": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
-            
-            # Check requires_shipping for guest items
+                return Response({"message": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
             for item in cart_items_data:
                 if item.get('item_type') == 'BOOK':
                     try:
                         book = Book.objects.get(id=item.get('item_id'))
-                        if book.product_type == 'PHYSICAL':
-                            requires_shipping = True
-                            break
-                    except:
-                        continue
+                        if book.product_type == 'PHYSICAL': requires_shipping = True
+                    except: continue
                 elif item.get('item_type') == 'BUNDLE':
-                    from bundles.models import Bundle
                     try:
+                        from bundles.models import Bundle
                         bundle = Bundle.objects.get(id=item.get('item_id'))
-                        if any(b.product_type == 'PHYSICAL' for b in bundle.books.all()):
-                            requires_shipping = True
-                            break
-                    except:
-                        continue
+                        if any(b.product_type == 'PHYSICAL' for b in bundle.books.all()): requires_shipping = True
+                    except: continue
+        else:
+            requires_shipping = any(item.requires_shipping for item in CartItem.objects.filter(user=user))
 
-        # 🛡️ GUEST USER CREATION: Create account and SEND EMAIL IMMEDIATELY
+        if requires_shipping and not all([data.get('shipping_address'), data.get('shipping_city')]):
+            return Response({"message": "Shipping info required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Get/Create User (Service Layer)
         if not user:
-            user = User.objects.filter(email=email).first()
-            if not user:
-                import secrets
-                password = "".join(secrets.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(10))
-                user = User.objects.create_user(username=email, email=email, password=password)
-                try:
-                    profile, created = UserProfile.objects.get_or_create(user=user)
-                    if created:
-                        profile.name = name
-                        profile.save()
-                except Exception as e:
-                    logger.error(f"Failed to create profile: {str(e)}")
-                
-                # 🚀 Send Login Credentials Email Immediately
-                try:
-                    from django.core.mail import EmailMultiAlternatives
-                    from django.template.loader import render_to_string
-                    from django.utils.html import strip_tags
-                    
-                    subject = 'Welcome to GradLeap - Your Account Details'
-                    html_content = render_to_string('emails/account_details.html', {
-                        'email': email,
-                        'password': password
-                    })
-                    text_content = strip_tags(html_content)
-                    
-                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
-                    email_msg.attach_alternative(html_content, "text/html")
-                    email_msg.send(fail_silently=False) # Turned off for debugging
-                    logger.info(f"✅ SUCCESS: Welcome email sent to {email}")
-                except Exception as e:
-                    logger.error(f"❌ ERROR: Failed to send welcome email to {email}: {str(e)}")
-            else:
-                logger.info(f"ℹ️ INFO: User {email} already exists. Sending 'Order Started' professional reminder.")
-                try:
-                    from django.core.mail import EmailMultiAlternatives
-                    from django.template.loader import render_to_string
-                    from django.utils.html import strip_tags
+            user, _ = CheckoutService.get_or_create_customer(email, name)
 
-                    subject = 'GradLeap Order Initiated'
-                    context = {
-                        'email': email
-                    }
-                    html_content = render_to_string('emails/order_initiated.html', context)
-                    text_content = strip_tags(html_content)
-
-                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [email])
-                    email_msg.attach_alternative(html_content, "text/html")
-                    email_msg.send(fail_silently=True)
-                except Exception as e:
-                    logger.error(f"Failed to send professional reminder: {str(e)}")
-
-        # Store guest info
-        guest_email = email
-        guest_name = name
-
-        # Enforce shipping details if required
-        if requires_shipping:
-            if not all([data.get('shipping_address'), data.get('shipping_city'), data.get('shipping_postcode')]):
-                return Response({"message": "Shipping information is required for physical products."}, status=status.HTTP_400_BAD_REQUEST)
-
-        # 🏹 HARDENED PRICING ENGINE (Decimal Safe)
-        from decimal import Decimal
-        total = Decimal('0.00')
-        items_to_process = []
-        is_installment_plan = (data.get('payment_plan') == 'installment')
+        # 3. Process Order & Payment (Service Layer)
+        result = CheckoutService.process_checkout(user, data, cart_items_data, email)
         
-        if request.user.is_authenticated:
-            cart_items = CartItem.objects.filter(user=request.user)
-            for item in cart_items:
-                course = item.course
-                batch = item.batch
-                book = item.book
-                
-                if item.item_type == 'COURSE' and course:
-                    if is_installment_plan and course.allow_installments and course.installment_count > 0:
-                        total += Decimal(str(course.installment_total_price or course.final_price)) / Decimal(str(course.installment_count))
-                    else:
-                        total += Decimal(str(course.final_price))
-                elif item.item_type == 'BATCH' and batch:
-                    if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
-                        total += Decimal(str(batch.installment_total_price or (batch.discounted_price or batch.price))) / Decimal(str(batch.installment_count))
-                    else:
-                        total += Decimal(str(batch.discounted_price or batch.price))
-                elif item.item_type == 'BOOK' and book:
-                    total += Decimal(str(book.final_price))
-                elif item.item_type == 'BUNDLE' and item.bundle:
-                    total += Decimal(str(item.bundle.bundle_price))
-                    
-                items_to_process.append({
-                    'item_type': item.item_type,
-                    'course': course,
-                    'batch': batch,
-                    'book': book,
-                    'bundle': item.bundle
-                })
-        else:
-            for item in cart_items_data:
-                item_type = item.get('item_type')
-                item_id = item.get('item_id')
-                course = None
-                batch = None
-                book = None
-                bundle = None
-                if item_type == 'COURSE':
-                    try:
-                        course = Course.objects.get(id=item_id)
-                        if is_installment_plan and course.allow_installments and course.installment_count > 0:
-                            total += Decimal(str(course.installment_total_price or course.final_price)) / Decimal(str(course.installment_count))
-                        else:
-                            total += Decimal(str(course.final_price))
-                    except Course.DoesNotExist:
-                        continue
-                elif item_type == 'BATCH':
-                    try:
-                        batch = Batch.objects.get(id=item_id)
-                        if is_installment_plan and batch.allow_installments and batch.installment_count > 0:
-                            total += Decimal(str(batch.installment_total_price or (batch.discounted_price or batch.price))) / Decimal(str(batch.installment_count))
-                        else:
-                            total += Decimal(str(batch.discounted_price or batch.price))
-                    except Batch.DoesNotExist:
-                        continue
-                elif item_type == 'BOOK':
-                    try:
-                        book = Book.objects.get(id=item_id)
-                        total += Decimal(str(book.final_price))
-                    except Book.DoesNotExist:
-                        continue
-                elif item_type == 'BUNDLE':
-                    from bundles.models import Bundle
-                    try:
-                        bundle = Bundle.objects.get(id=item_id)
-                        total += Decimal(str(bundle.bundle_price))
-                    except Bundle.DoesNotExist:
-                        continue
-                    
-                items_to_process.append({
-                    'item_type': item_type,
-                    'course': course,
-                    'batch': batch,
-                    'book': book,
-                    'bundle': bundle
-                })
-                
-        # 🏹 DYNAMIC BUNDLE DETECTION (Checkout)
-        book_ids = [item['book'].id for item in items_to_process if item['item_type'] == 'BOOK' and item['book']]
-        course_ids = [item['course'].id for item in items_to_process if item['item_type'] == 'COURSE' and item['course']]
-        best_dynamic_bundle = find_best_bundle(book_ids, course_ids)
-        dynamic_bundle_savings = Decimal(str(best_dynamic_bundle.savings if best_dynamic_bundle else '0.00'))
-
-        # Handle promo code in checkout
-        promo_code = data.get('promo_code')
-        applied_coupon = None
-        coupon_discount = Decimal('0.00')
-        
-        if promo_code:
-            try:
-                coupon = Coupon.objects.get(code=promo_code)
-                is_valid, _ = coupon.is_valid()
-                if is_valid:
-                    applicable_total = Decimal('0.00')
-                    has_restrictions = coupon.courses.exists() or coupon.books.exists()
-                    
-                    for item in items_to_process:
-                        is_applicable = not has_restrictions
-                        item_price = Decimal('0.00')
-                        if item['item_type'] == 'COURSE' and item['course']:
-                            if is_installment_plan and item['course'].allow_installments and item['course'].installment_count > 0:
-                                item_price = Decimal(str(item['course'].installment_total_price or item['course'].final_price)) / Decimal(str(item['course'].installment_count))
-                            else:
-                                item_price = Decimal(str(item['course'].final_price))
-                            if has_restrictions and coupon.courses.filter(id=item['course'].id).exists():
-                                is_applicable = True
-                        elif item['item_type'] == 'BATCH' and item['batch']:
-                            item_price = Decimal(str(item['batch'].discounted_price or item['batch'].price))
-                            if has_restrictions and item['batch'].course and coupon.courses.filter(id=item['batch'].course.id).exists():
-                                is_applicable = True
-                        elif item['item_type'] == 'BOOK' and item['book']:
-                            item_price = Decimal(str(item['book'].final_price))
-                            if has_restrictions and coupon.books.filter(id=item['book'].id).exists():
-                                is_applicable = True
-                        elif item['item_type'] == 'BUNDLE' and item['bundle']:
-                            item_price = Decimal(str(item['bundle'].bundle_price))
-                            is_applicable = not has_restrictions
-                                
-                        if is_applicable:
-                            applicable_total += item_price
-                    
-                    if applicable_total >= Decimal(str(coupon.min_purchase)):
-                        if coupon.discount_type == 'PERCENTAGE':
-                            coupon_discount = (applicable_total * Decimal(str(coupon.discount_value))) / Decimal('100.00')
-                        else:
-                            coupon_discount = min(Decimal(str(coupon.discount_value)), total)
-                        applied_coupon = coupon
-            except Coupon.DoesNotExist:
-                pass
-
-        # Final Total Calculation
-        final_discount = dynamic_bundle_savings + coupon_discount
-        total = max(Decimal('0.00'), total - final_discount)
-        tran_id = f"PS-{uuid.uuid4().hex[:10].upper()}"
-        
-        order = Order.objects.create(
-            user=request.user if request.user.is_authenticated else None,
-            total_amount=total,
-            discount_amount=final_discount,
-            applied_coupon=applied_coupon,
-            status='PENDING',
-            transaction_id=tran_id,
-            shipping_name=data.get('shipping_name'),
-            shipping_address=data.get('shipping_address'),
-            shipping_city=data.get('shipping_city'),
-            shipping_postcode=data.get('shipping_postcode'),
-            shipping_country=data.get('shipping_country'),
-            shipping_phone=data.get('shipping_phone'),
-            payment_method=data.get('payment_method'),
-            is_installment_plan=is_installment_plan
-        )
-        
-        for item_data in items_to_process:
-            price = 0
-            if item_data['item_type'] == 'COURSE' and item_data['course']:
-                if is_installment_plan and item_data['course'].allow_installments and item_data['course'].installment_count > 0:
-                    price = (item_data['course'].installment_total_price or item_data['course'].final_price) / item_data['course'].installment_count
-                else:
-                    price = item_data['course'].final_price
-            elif item_data['item_type'] == 'BATCH' and item_data['batch']:
-                if is_installment_plan and item_data['batch'].allow_installments and item_data['batch'].installment_count > 0:
-                    price = (item_data['batch'].installment_total_price or (item_data['batch'].discounted_price or item_data['batch'].price)) / item_data['batch'].installment_count
-                else:
-                    price = item_data['batch'].discounted_price or item_data['batch'].price
-            elif item_data['item_type'] == 'BOOK' and item_data['book']:
-                price = item_data['book'].final_price
-            elif item_data['item_type'] == 'BUNDLE' and item_data['bundle']:
-                price = item_data['bundle'].bundle_price
-                
-            OrderItem.objects.create(
-                order=order,
-                item_type=item_data['item_type'],
-                course=item_data['course'],
-                batch=item_data['batch'],
-                book=item_data['book'],
-                bundle=item_data.get('bundle'),
-                price=price
-            )
-            
-        # PayStation Integration
-        customer_info = {
-            "name": data.get('shipping_name', 'Customer'),
-            "phone": data.get('shipping_phone', '0000000000'),
-            "email": email or (user.email if user else 'customer@example.com')
-        }
-        
-        paystation_res = PaystationService.initiate_payment(order, total, customer_info)
-        
-        if paystation_res.get('status') == 'success':
+        if result['success']:
             return Response({
-                "id": order.id,
-                "payment_info": {
-                    "GatewayPageURL": paystation_res.get('payment_url')
-                }
+                "id": result['order_id'],
+                "payment_info": {"GatewayPageURL": result['payment_url']}
             }, status=status.HTTP_200_OK)
-        else:
-            order.status = 'FAILED'
-            order.save()
-            return Response({
-                "message": paystation_res.get('message', 'Failed to initiate payment with PayStation')
-            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        return Response({"message": result['message']}, status=status.HTTP_400_BAD_REQUEST)
 
 class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        from .services.payment_service import PaymentService
         tran_id = request.data.get('tran_id')
-        status_val = request.data.get('status', '').upper()
         
         if not tran_id:
             return Response({"status": "failed", "message": "Missing tran_id"}, status=status.HTTP_400_BAD_REQUEST)
             
-        try:
-            # For guests, we might not have request.user. We must verify by tran_id alone.
-            order = Order.objects.get(transaction_id=tran_id)
-        except Order.DoesNotExist:
-            return Response({"status": "failed", "message": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
-            
-        # Phase 3: Independent Verification with PayStation
-        verification_res = PaystationService.verify_transaction(order.transaction_id)
+        result = PaymentService.verify_and_fulfill(tran_id, request=request)
         
-        # Verify status_code is 200 and data.trx_status is success or successful
-        is_verified = (
-            verification_res.get('status_code') == '200' and 
-            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
-        )
-
-        # Also match the amount for extra security
-        if is_verified:
-            paystation_amount = float(verification_res.get('data', {}).get('payment_amount', 0))
-            if abs(paystation_amount - float(order.total_amount)) > 1.0: # Allow 1 BDT difference for rounding
-                is_verified = False
-                print(f"⚠️ Security Alert: Amount mismatch for order {order.transaction_id}. Expected {order.total_amount}, got {paystation_amount}")
-
-        if is_verified:
-            order.status = 'PAID'
-            order.save()
-
-            # ⚡️ Facebook CAPI: Track Purchase (Server Side)
-            send_fb_purchase(request, order=order)
-            
-            # Update coupon usage if applicable
-            if order.applied_coupon:
-                order.applied_coupon.times_used += 1
-                order.applied_coupon.save()
-            
-            # Enroll user manually to avoid duplicate creation bugs
-            user = order.user
-            if user:
-                for item in order.items.all():
-                    if item.item_type == 'COURSE' and item.course:
-                        if not Enrollment.objects.filter(user=user, course=item.course).exists():
-                            enrollment = Enrollment.objects.create(user=user, course=item.course, order=order)
-                            if order.is_installment_plan and item.course.allow_installments and item.course.installment_count > 0:
-                                from django.utils import timezone
-                                from datetime import timedelta
-                                
-                                now = timezone.now()
-                                total_installments = item.course.installment_count
-                                duration_days = item.course.installment_duration_days
-                                amount_per_installment = (item.course.installment_total_price or item.course.final_price) / total_installments
-                                
-                                InstallmentSchedule.objects.create(
-                                    enrollment=enrollment,
-                                    amount=amount_per_installment,
-                                    due_date=now,
-                                    status='PAID',
-                                    paid_at=now,
-                                    transaction_id=tran_id
-                                )
-                                for i in range(1, total_installments):
-                                    InstallmentSchedule.objects.create(
-                                        enrollment=enrollment,
-                                        amount=amount_per_installment,
-                                        due_date=now + timedelta(days=duration_days * i),
-                                        status='PENDING'
-                                    )
-                    elif item.item_type == 'BATCH' and item.batch:
-                        if not Enrollment.objects.filter(user=user, batch=item.batch).exists():
-                            enrollment = Enrollment.objects.create(user=user, batch=item.batch, order=order)
-                            if order.is_installment_plan and item.batch.allow_installments and item.batch.installment_count > 0:
-                                from django.utils import timezone
-                                from datetime import timedelta
-                                
-                                now = timezone.now()
-                                total_installments = item.batch.installment_count
-                                duration_days = item.batch.installment_duration_days
-                                amount_per_installment = (item.batch.installment_total_price or (item.batch.discounted_price or item.batch.price)) / total_installments
-                                
-                                InstallmentSchedule.objects.create(
-                                    enrollment=enrollment,
-                                    amount=amount_per_installment,
-                                    due_date=now,
-                                    status='PAID',
-                                    paid_at=now,
-                                    transaction_id=tran_id
-                                )
-                                for i in range(1, total_installments):
-                                    InstallmentSchedule.objects.create(
-                                        enrollment=enrollment,
-                                        amount=amount_per_installment,
-                                        due_date=now + timedelta(days=duration_days * i),
-                                        status='PENDING'
-                                    )
-                    elif item.item_type == 'BOOK' and item.book:
-                        if not Enrollment.objects.filter(user=user, book=item.book).exists():
-                            Enrollment.objects.create(user=user, book=item.book, order=order)
-                    elif item.item_type == 'BUNDLE' and item.bundle:
-                        # 🎁 Recursive Enrollment: Give the user everything inside the bundle
-                        for bundle_course in item.bundle.courses.all():
-                            if not Enrollment.objects.filter(user=user, course=bundle_course).exists():
-                                Enrollment.objects.create(user=user, course=bundle_course, order=order)
-                        for bundle_book in item.bundle.books.all():
-                            if not Enrollment.objects.filter(user=user, book=bundle_book).exists():
-                                Enrollment.objects.create(user=user, book=bundle_book, order=order)
-                        
-                # Clear cart if authenticated
-                CartItem.objects.filter(user=user).delete()
-
-                # Send Professional HTML Confirmation Email
-                from django.core.mail import EmailMultiAlternatives
-                from django.template.loader import render_to_string
-                from django.utils.html import strip_tags
-                from django.utils import timezone
-
-                try:
-                    name = order.shipping_name or user.profile.name or user.get_full_name() or "Customer"
-                    subject = f'Order Confirmation - {order.transaction_id}'
-                    
-                    context = {
-                        'name': name,
-                        'tran_id': order.transaction_id,
-                        'total': order.total_amount,
-                        'date': timezone.now().strftime("%B %d, %Y")
-                    }
-                    
-                    html_content = render_to_string('emails/order_success.html', context)
-                    text_content = strip_tags(html_content)
-                    
-                    email_msg = EmailMultiAlternatives(subject, text_content, settings.DEFAULT_FROM_EMAIL, [user.email])
-                    email_msg.attach_alternative(html_content, "text/html")
-                    email_msg.send(fail_silently=True)
-                except Exception as e:
-                    print(f"Failed to send order email: {str(e)}")
-            
+        if result['success']:
+            order = result['order']
             # ✅ Restore items for high-fidelity Pixel tracking
             order_items = []
             for item in order.items.all():
@@ -694,7 +301,32 @@ class VerifyPaymentView(APIView):
                 "order_items": order_items
             }, status=status.HTTP_200_OK)
             
-        return Response({"status": "failed", "message": "Payment was not successful"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"status": "failed", "message": result.get('message', 'Verification failed')}, status=status.HTTP_400_BAD_REQUEST)
+
+class PaymentWebhookView(APIView):
+    """
+    🏹 Paystation Webhook Listener
+    Paystation calls this URL to confirm payment even if the user closes their browser.
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        from .services.payment_service import PaymentService
+        # Paystation sends data as Form-Data or JSON depending on config
+        tran_id = request.data.get('invoice_number') or request.data.get('tran_id')
+        
+        if not tran_id:
+            return Response({"status": "error", "message": "No transaction ID found"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        logger.info(f"🔔 Received Payment Webhook for {tran_id}")
+        
+        # Verify and Fulfill
+        result = PaymentService.verify_and_fulfill(tran_id)
+        
+        if result['success']:
+            return Response({"status": "success", "message": "Order fulfilled"}, status=status.HTTP_200_OK)
+            
+        return Response({"status": "error", "message": result.get('message')}, status=status.HTTP_400_BAD_REQUEST)
 
 class InstallmentScheduleSerializer(serializers.ModelSerializer):
     course_name = serializers.CharField(source='enrollment.course.title', read_only=True)
