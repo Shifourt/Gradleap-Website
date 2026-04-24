@@ -1,4 +1,5 @@
 import logging
+from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 from orders.models import Order, CartItem
@@ -15,33 +16,53 @@ class PaymentService:
     def fulfill_order(order):
         """
         The 'Source of Truth' for completing a paid order.
-        Handles enrollment, email notifications, and analytics.
+        Uses Idempotency Locks to prevent duplicate processing.
         """
+        # 1. Quick exit if already fulfilled
         if order.status == 'PAID':
             logger.info(f"ℹ️ Order {order.transaction_id} is already fulfilled.")
             return True
 
-        order.status = 'PAID'
-        order.save()
-
-        # 1. Update coupon usage
-        if order.applied_coupon:
-            order.applied_coupon.times_used += 1
-            order.applied_coupon.save()
-
-        # 2. Enroll user manually
-        user = order.user
-        if user:
-            EnrollmentService.enroll_user_in_order(order, user)
+        # 2. 🛡️ IDEMPOTENCY LOCK: Prevent multiple threads from touching this order
+        lock_key = f"lock_fulfill_{order.transaction_id}"
+        if cache.get(lock_key):
+            logger.warning(f"⚠️ Blocked duplicate fulfillment attempt for {order.transaction_id}")
+            return False
             
-            # 3. Clear cart
-            CartItem.objects.filter(user=user).delete()
+        # Set lock for 5 minutes (more than enough for fulfillment)
+        cache.set(lock_key, True, 300)
 
-            # 4. Send Success Notifications (Async)
-            NotificationService.send_order_success_confirmation(order, user)
-        
-        logger.info(f"✅ Order {order.transaction_id} fulfilled successfully.")
-        return True
+        try:
+            order.status = 'PAID'
+            order.save()
+
+            # 1. Update coupon usage
+            if order.applied_coupon:
+                order.applied_coupon.times_used += 1
+                order.applied_coupon.save()
+
+            # 2. Enroll user manually
+            user = order.user
+            if user:
+                EnrollmentService.enroll_user_in_order(order, user)
+                
+                # 3. Clear cart
+                CartItem.objects.filter(user=user).delete()
+
+                # 4. Send Success Notifications (Async)
+                NotificationService.send_order_success_confirmation(order, user)
+            
+            logger.info(f"✅ Order {order.transaction_id} fulfilled successfully.")
+            return True
+        except Exception as e:
+            logger.error(f"❌ Error during fulfillment for {order.transaction_id}: {str(e)}")
+            # We don't remove the lock here, so if it failed halfway, 
+            # we can debug before another attempt happens automatically.
+            raise e
+        finally:
+            # We keep the lock for the full 5 minutes for safety, 
+            # but we could remove it here if we wanted to allow immediate retries.
+            pass
 
     @staticmethod
     def verify_and_fulfill(tran_id, request=None):
@@ -64,21 +85,28 @@ class PaymentService:
                 verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
             )
 
-            # Security Match: Amount Check
+            # Trigger Fulfillment
             if is_verified:
                 paystation_amount = float(verification_res.get('data', {}).get('payment_amount', 0))
                 if abs(paystation_amount - float(order.total_amount)) > 1.0:
                     logger.error(f"⚠️ Security Alert: Amount mismatch for order {order.transaction_id}")
                     return {"success": False, "message": "Amount mismatch"}
 
-                # Trigger Fulfillment
                 PaymentService.fulfill_order(order)
                 
-                # Analytics (Only if request is provided)
                 if request:
                     send_fb_purchase(request, order=order)
                 
                 return {"success": True, "order": order}
+            
+            # 🏹 Fix: Capture actual failure reason from Paystation
+            res_data = verification_res.get('data', {})
+            trx_status = str(res_data.get('trx_status', '')).lower()
+            
+            if trx_status in ['failed', 'cancel', 'cancelled', 'failed-payment']:
+                logger.warning(f"❌ Payment definitive failure for {order.transaction_id}: {trx_status}")
+                order.status = 'FAILED'
+                order.save()
             
             return {"success": False, "message": "Payment verification failed"}
 
