@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 class CheckoutService:
     @staticmethod
-    def get_or_create_customer(email, name):
+    def get_or_create_customer(email, name, phone=None):
         """
         Handles guest account creation or retrieval.
         Returns the user and their Auth Token for auto-login.
@@ -28,6 +28,8 @@ class CheckoutService:
             user = User.objects.create_user(username=email, email=email, password=password)
             profile, _ = UserProfile.objects.get_or_create(user=user)
             profile.name = name
+            if phone:
+                profile.phone = phone
             profile.save()
             
             # Send credentials asynchronously

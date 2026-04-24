@@ -257,7 +257,8 @@ class CheckoutView(APIView):
         # 2. Get/Create User (Service Layer)
         token = None
         if not user:
-            user, token = CheckoutService.get_or_create_customer(email, name)
+            phone = data.get('shipping_phone')
+            user, token = CheckoutService.get_or_create_customer(email, name, phone=phone)
 
         # 3. Process Order & Payment (Service Layer)
         result = CheckoutService.process_checkout(user, data, cart_items_data, email)
