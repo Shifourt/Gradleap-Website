@@ -1,5 +1,4 @@
 import logging
-import threading
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
@@ -8,30 +7,37 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
+def send_html_email_task(subject, text_content, html_content, recipient_list):
+    """
+    Module-level task function for Django-Q to execute in the background.
+    """
+    try:
+        email_msg = EmailMultiAlternatives(
+            subject, 
+            text_content, 
+            settings.DEFAULT_FROM_EMAIL, 
+            recipient_list
+        )
+        email_msg.attach_alternative(html_content, "text/html")
+        email_msg.send(fail_silently=False)
+        logger.info(f"✅ Background Email Sent via Django-Q: '{subject}' to {recipient_list}")
+    except Exception as e:
+        logger.error(f"❌ Background Email Failed via Django-Q: {str(e)}")
+        raise e  # Let django-q handle the retry logic
+
 class NotificationService:
     @staticmethod
     def _send_async_email(subject, text_content, html_content, recipient_list):
         """
-        Internal helper to send email in a background thread.
+        Internal helper to enqueue the email task to django-q.
         """
-        def send():
-            try:
-                email_msg = EmailMultiAlternatives(
-                    subject, 
-                    text_content, 
-                    settings.DEFAULT_FROM_EMAIL, 
-                    recipient_list
-                )
-                email_msg.attach_alternative(html_content, "text/html")
-                email_msg.send(fail_silently=False)
-                logger.info(f"✅ Background Email Sent: '{subject}' to {recipient_list}")
-            except Exception as e:
-                logger.error(f"❌ Background Email Failed: {str(e)}")
-
-        # 🚀 Spin up a daemon thread so it doesn't block the request
-        thread = threading.Thread(target=send)
-        thread.daemon = True
-        thread.start()
+        from django_q.tasks import async_task
+        
+        # 🚀 Offload to Redis/ORM background worker for zero-blocking execution
+        async_task(
+            'orders.services.notification_service.send_html_email_task',
+            subject, text_content, html_content, recipient_list
+        )
 
     @staticmethod
     def send_order_initiated_reminder(email):

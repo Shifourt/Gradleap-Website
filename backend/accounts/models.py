@@ -25,7 +25,7 @@ class UserProfile(models.Model):
 
 class OTPRecord(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    otp = models.CharField(max_length=6)
+    otp = models.CharField(max_length=6, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
     def generate_otp(self):

@@ -20,7 +20,7 @@ class Course(models.Model):
     ]
     title = models.CharField(max_length=255)
     slug = models.SlugField(unique=True)
-    course_type = models.CharField(max_length=20, choices=COURSE_TYPES, default='RECORDED')
+    course_type = models.CharField(max_length=20, choices=COURSE_TYPES, default='RECORDED', db_index=True)
     category = models.ForeignKey(CourseCategory, on_delete=models.SET_NULL, null=True, related_name='courses')
     instructors = models.ManyToManyField(Instructor, related_name='courses', blank=True)
     
@@ -33,9 +33,9 @@ class Course(models.Model):
     description = models.TextField(blank=True)
     short_description = models.TextField(blank=True)
     
-    is_featured = models.BooleanField(default=False)
+    is_featured = models.BooleanField(default=False, db_index=True)
     is_discounted = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
     # Installment fields
@@ -133,7 +133,7 @@ class Lesson(models.Model):
     module = models.ForeignKey(CourseModule, on_delete=models.CASCADE, related_name='lessons')
     title = models.CharField(max_length=255)
     slug = models.SlugField(blank=True, null=True)
-    lesson_type = models.CharField(max_length=20, choices=LESSON_TYPES, default='VIDEO')
+    lesson_type = models.CharField(max_length=20, choices=LESSON_TYPES, default='VIDEO', db_index=True)
     
     # Content fields
     content = models.TextField(blank=True, help_text="Text content or HTML from summernote")
@@ -164,7 +164,7 @@ class LiveSession(models.Model):
     )
     batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name='live_sessions')
     title = models.CharField(max_length=255)
-    session_type = models.CharField(max_length=20, choices=SESSION_TYPES, default='LIVE')
+    session_type = models.CharField(max_length=20, choices=SESSION_TYPES, default='LIVE', db_index=True)
     
     # Timing fields: Mandatory ONLY for LIVE sessions
     date = models.DateField(null=True, blank=True)

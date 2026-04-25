@@ -2,6 +2,7 @@ from rest_framework import generics, status, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.throttling import ScopedRateThrottle
 from django.contrib.auth.models import User
 from accounts.models import UserProfile
 from django.core.mail import send_mail
@@ -219,6 +220,8 @@ class ValidatePromoCodeView(APIView):
 
 class CheckoutView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_init'
 
     def post(self, request):
         from .services.checkout_service import CheckoutService
@@ -274,6 +277,8 @@ class CheckoutView(APIView):
 
 class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_init'
 
     def post(self, request):
         from .services.payment_service import PaymentService
@@ -438,6 +443,8 @@ class PayInstallmentView(APIView):
 
 class VerifyInstallmentPaymentView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_init'
 
     def post(self, request):
         tran_id = request.data.get('tran_id')

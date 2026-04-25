@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout
 from django.contrib.auth.models import User
@@ -14,6 +15,8 @@ from .tasks import send_otp_email
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -64,6 +67,8 @@ class RegisterView(APIView):
 
 class VerifyOTPView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         serializer = OTPSerializer(data=request.data)
@@ -108,6 +113,8 @@ class VerifyOTPView(APIView):
 
 class ResendOTPView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         username = request.data.get('username')
@@ -135,6 +142,8 @@ class ResendOTPView(APIView):
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -212,6 +221,8 @@ class ProfileUpdateView(APIView):
 
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         username = request.data.get('username')
@@ -238,6 +249,8 @@ class ForgotPasswordView(APIView):
 
 class ResetPasswordView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_attempt'
 
     def post(self, request):
         username = request.data.get('username')
