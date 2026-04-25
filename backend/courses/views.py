@@ -1,7 +1,7 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from .models import Course, CourseCategory, Batch, Lesson, LiveSession, QuizQuestion, QuizAttempt, QuizAttemptQuestion, UserLessonProgress, Certificate
-from .serializers import CourseSerializer, CourseCategorySerializer, BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer
+from .serializers import CourseSerializer, CourseListSerializer, CourseCategorySerializer, BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer
 from rest_framework.pagination import PageNumberPagination
 import io
 from django.http import HttpResponse
@@ -24,19 +24,24 @@ class CourseCategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     pagination_class = None
 
-    @method_decorator(cache_page(60 * 60 * 24)) # Cache categories for 24 hours
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
-
 class CourseListView(generics.ListAPIView):
-    queryset = Course.objects.filter(is_active=True).select_related('category').prefetch_related('instructors')
-    serializer_class = CourseSerializer
+    serializer_class = CourseListSerializer
     permission_classes = [AllowAny]
-    pagination_class = StandardResultsSetPagination
+    pagination_class = None
 
-    @method_decorator(cache_page(60 * 60)) # Cache course list for 1 hour
-    def dispatch(self, *args, **kwargs):
-        return super().dispatch(*args, **kwargs)
+    def get_queryset(self):
+        queryset = Course.objects.filter(is_active=True).select_related('category').prefetch_related('instructors')
+        
+        # 🏹 Server-Side Filtering
+        course_type = self.request.query_params.get('course_type')
+        if course_type:
+            queryset = queryset.filter(course_type=course_type.upper())
+            
+        is_latest = self.request.query_params.get('latest')
+        if is_latest == 'true':
+            queryset = queryset.order_by('-created_at')
+            
+        return queryset
 
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
@@ -53,7 +58,10 @@ class MyCoursesListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Course.objects.filter(enrollments__user=self.request.user, course_type='RECORDED').distinct()
+        return Course.objects.filter(enrollments__user=self.request.user, course_type='RECORDED')\
+                     .select_related('category')\
+                     .prefetch_related('instructors')\
+                     .distinct()
 
 class MyBatchesListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
@@ -61,7 +69,10 @@ class MyBatchesListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Batch.objects.filter(enrollments__user=self.request.user).distinct()
+        return Batch.objects.filter(enrollments__user=self.request.user)\
+                    .select_related('course', 'course__category')\
+                    .prefetch_related('course__instructors')\
+                    .distinct()
 
 from rest_framework.views import APIView
 from rest_framework.response import Response

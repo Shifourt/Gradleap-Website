@@ -14,11 +14,11 @@ def hash_data(data):
         return None
     return hashlib.sha256(str(data).strip().lower().encode('utf-8')).hexdigest()
 
-def send_fb_purchase(request, order=None, installment=None):
+def send_fb_purchase(browser_data, order=None, installment=None):
     """
     Sends a Purchase event to Facebook Conversions API (CAPI).
     Higher quality matching is achieved by combining user data + browser markers.
-    Accepts either an 'order' or an 'installment' object.
+    Accepts either an 'order' or an 'installment' object and a 'browser_data' dict.
     """
     pixel_id = getattr(settings, 'FB_PIXEL_ID', None)
     access_token = getattr(settings, 'FB_ACCESS_TOKEN', None)
@@ -62,8 +62,8 @@ def send_fb_purchase(request, order=None, installment=None):
         "em": [hash_data(raw_email)],
         "ph": [hash_data(raw_phone)],
         "fn": [hash_data(raw_fn)],
-        "client_ip_address": request.META.get('REMOTE_ADDR'),
-        "client_user_agent": request.META.get('HTTP_USER_AGENT'),
+        "client_ip_address": browser_data.get('ip'),
+        "client_user_agent": browser_data.get('user_agent'),
     }
     
     if raw_ln:
@@ -74,8 +74,8 @@ def send_fb_purchase(request, order=None, installment=None):
         user_data["external_id"] = [hash_data(str(user.id))]
 
     # 🍪 BROWSER MARKERS (Essential for High-Quality Matching)
-    fbp = request.COOKIES.get('_fbp')
-    fbc = request.COOKIES.get('_fbc')
+    fbp = browser_data.get('fbp')
+    fbc = browser_data.get('fbc')
     if fbp: user_data["fbp"] = fbp
     if fbc: user_data["fbc"] = fbc
 

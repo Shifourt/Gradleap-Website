@@ -465,8 +465,16 @@ class VerifyInstallmentPaymentView(APIView):
             installment.paid_at = timezone.now()
             installment.save()
 
-            # ⚡️ Facebook CAPI: Track Installment Purchase (Server Side)
-            send_fb_purchase(request, installment=installment)
+            # 🚀 ASYNC Meta CAPI: Offload to background
+            from django_q.tasks import async_task
+            browser_data = {
+                'ip': request.META.get('REMOTE_ADDR'),
+                'user_agent': request.META.get('HTTP_USER_AGENT'),
+                'fbp': request.COOKIES.get('_fbp'),
+                'fbc': request.COOKIES.get('_fbc'),
+            }
+            async_task('utils.meta_api.send_fb_purchase', browser_data, installment=installment)
+            
             return Response({"status": "success"}, status=status.HTTP_200_OK)
             
         return Response({"status": "failed", "message": "Payment verification failed"}, status=status.HTTP_400_BAD_REQUEST)
@@ -500,7 +508,7 @@ class PaymentCallbackView(APIView):
 
                 # 1. Standard Orders
                 if not invoice_number.startswith('INST-'):
-                    order = Order.objects.filter(transaction_id=invoice_number).first()
+                    order = Order.objects.select_related('user', 'user__profile').filter(transaction_id=invoice_number).first()
                     if order and order.status != 'PAID':
                         # ✅ Check gateway status (Double security)
                         verification_res = PaystationService.verify_transaction(invoice_number)
@@ -512,14 +520,24 @@ class PaymentCallbackView(APIView):
                             order.status = 'PAID'
                             order.save()
                             handle_successful_payment(order)
-                            send_fb_purchase(request, order=order)
+                            
+                            # 🚀 ASYNC Meta CAPI: Offload to background
+                            from django_q.tasks import async_task
+                            browser_data = {
+                                'ip': request.META.get('REMOTE_ADDR'),
+                                'user_agent': request.META.get('HTTP_USER_AGENT'),
+                                'fbp': request.COOKIES.get('_fbp'),
+                                'fbc': request.COOKIES.get('_fbc'),
+                            }
+                            async_task('utils.meta_api.send_fb_purchase', browser_data, order=order)
+                            
                             logger.info(f"✅ [SUCCESS] - Enrollment activated for Order: {invoice_number}")
                         else:
                             logger.error(f"❌ [FAILED] - Verification failed for Order: {invoice_number}")
                 
                 # 2. Installments
                 else:
-                    installment = InstallmentSchedule.objects.filter(transaction_id=invoice_number).first()
+                    installment = InstallmentSchedule.objects.select_related('enrollment', 'enrollment__user').filter(transaction_id=invoice_number).first()
                     if installment and installment.status != 'PAID':
                         verification_res = PaystationService.verify_transaction(invoice_number)
                         if verification_res.get('status_code') == '200' and \
@@ -527,7 +545,17 @@ class PaymentCallbackView(APIView):
                             installment.status = 'PAID'
                             installment.paid_at = timezone.now()
                             installment.save()
-                            send_fb_purchase(request, installment=installment)
+                            
+                            # 🚀 ASYNC Meta CAPI: Offload to background
+                            from django_q.tasks import async_task
+                            browser_data = {
+                                'ip': request.META.get('REMOTE_ADDR'),
+                                'user_agent': request.META.get('HTTP_USER_AGENT'),
+                                'fbp': request.COOKIES.get('_fbp'),
+                                'fbc': request.COOKIES.get('_fbc'),
+                            }
+                            async_task('utils.meta_api.send_fb_purchase', browser_data, installment=installment)
+                            
                             logger.info(f"✅ [SUCCESS] - Installment paid for: {invoice_number}")
 
             except Exception as e:

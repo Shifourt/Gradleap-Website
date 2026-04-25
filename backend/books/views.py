@@ -22,7 +22,7 @@ class BookListView(generics.ListAPIView):
     queryset = Book.objects.filter(is_active=True).select_related('category')
     serializer_class = BookSerializer
     permission_classes = [AllowAny]
-    pagination_class = StandardResultsSetPagination
+    pagination_class = None
 
 from rest_framework.permissions import AllowAny, IsAuthenticated
 

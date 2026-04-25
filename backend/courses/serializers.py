@@ -90,6 +90,34 @@ class CourseModuleSerializer(serializers.ModelSerializer):
         model = CourseModule
         fields = '__all__'
 
+class CourseListSerializer(serializers.ModelSerializer):
+    category = CourseCategorySerializer(read_only=True)
+    instructors = InstructorSerializer(many=True, read_only=True)
+    final_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    instructor_name = serializers.SerializerMethodField()
+    discount_percentage = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Course
+        fields = [
+            'id', 'title', 'slug', 'course_type', 'category', 'instructors', 
+            'instructor_name', 'price', 'discounted_price', 'discount_percentage',
+            'is_discounted', 'final_price', 'thumbnail', 'is_featured', 'status'
+        ]
+
+    def get_instructor_name(self, obj):
+        return ", ".join([i.name for i in obj.instructors.all()]) if obj.instructors.exists() else "GradLeap Expert"
+
+    def get_discount_percentage(self, obj):
+        if obj.is_discounted and obj.price > 0 and obj.discounted_price:
+            percentage = ((obj.price - obj.discounted_price) / obj.price) * 100
+            return int(percentage)
+        return 0
+    
+    def get_status(self, obj):
+        return "Published"
+
 class CourseSerializer(serializers.ModelSerializer):
     category = CourseCategorySerializer(read_only=True)
     instructors = InstructorSerializer(many=True, read_only=True)

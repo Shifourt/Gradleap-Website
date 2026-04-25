@@ -95,7 +95,15 @@ class PaymentService:
                 PaymentService.fulfill_order(order)
                 
                 if request:
-                    send_fb_purchase(request, order=order)
+                    # 🚀 ASYNC Meta CAPI: Capture data and offload to background
+                    from django_q.tasks import async_task
+                    browser_data = {
+                        'ip': request.META.get('REMOTE_ADDR'),
+                        'user_agent': request.META.get('HTTP_USER_AGENT'),
+                        'fbp': request.COOKIES.get('_fbp'),
+                        'fbc': request.COOKIES.get('_fbc'),
+                    }
+                    async_task('utils.meta_api.send_fb_purchase', browser_data, order=order)
                 
                 return {"success": True, "order": order}
             
