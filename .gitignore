@@ -51,3 +51,9 @@ media/
 
 # PM2 Logs
 /root/.pm2/logs/
+
+# IDE and Agent folders
+.gsd/
+.gemini/
+.agent/
+.agents/
