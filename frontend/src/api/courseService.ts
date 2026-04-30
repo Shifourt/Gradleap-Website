@@ -8,8 +8,8 @@ const safeExtract = (data: any): any[] => {
   return [];
 };
 
-export const getCourses = async (): Promise<Course[]> => {
-  const res = await api.get('/courses/') as any;
+export const getCourses = async (params: any = {}): Promise<Course[]> => {
+  const res = await api.get('/courses/', { params }) as any;
   const list = safeExtract(res);
   return list.sort((a: any, b: any) => (a.title || '').localeCompare(b.title || ''));
 };

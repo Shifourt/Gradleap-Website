@@ -11,6 +11,8 @@ from orders.utils import PaystationService
 from orders.services.pricing_service import PricingService
 from orders.services.notification_service import NotificationService
 
+from books.models import Book
+
 logger = logging.getLogger(__name__)
 
 class CheckoutService:
@@ -49,8 +51,50 @@ class CheckoutService:
         return user, token.key
 
     @staticmethod
+    def validate_shipping_requirements(user, data, cart_items_data=None):
+        """
+        Validates if shipping info is required and present.
+        Returns (requires_shipping, error_message)
+        """
+        requires_shipping = False
+        
+        if not user:
+            # Check for physical books in guest cart
+            if not cart_items_data:
+                return False, None
+                
+            for item in cart_items_data:
+                if item.get('item_type') == 'BOOK':
+                    try:
+                        book = Book.objects.get(id=item.get('item_id'))
+                        if book.product_type == 'PHYSICAL':
+                            requires_shipping = True
+                            break
+                    except Book.DoesNotExist:
+                        continue
+                elif item.get('item_type') == 'BUNDLE':
+                    try:
+                        from bundles.models import Bundle
+                        bundle = Bundle.objects.get(id=item.get('item_id'))
+                        if any(b.product_type == 'PHYSICAL' for b in bundle.books.all()):
+                            requires_shipping = True
+                            break
+                    except Exception as e:
+                        logger.warning(f"Error checking bundle shipping requirements: {str(e)}")
+                        continue
+        else:
+            # Check for physical books in user cart
+            requires_shipping = any(item.requires_shipping for item in CartItem.objects.filter(user=user))
+
+        if requires_shipping and not all([data.get('shipping_address'), data.get('shipping_city')]):
+            return True, "Shipping address and city are required for physical items."
+
+        return requires_shipping, None
+
+    @staticmethod
     @transaction.atomic
     def process_checkout(user, data, cart_items_data, email):
+        # ... rest of the method as it was, but ensuring it's robust
         """
         Main orchestration logic for checkout.
         """

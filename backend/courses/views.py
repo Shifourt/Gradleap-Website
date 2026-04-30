@@ -1,7 +1,11 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from .models import Course, CourseCategory, Batch, Lesson, LiveSession, QuizQuestion, QuizAttempt, QuizAttemptQuestion, UserLessonProgress, Certificate
-from .serializers import CourseSerializer, CourseListSerializer, CourseCategorySerializer, BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer
+from .serializers import (
+    CourseSerializer, CourseListSerializer, CourseCategorySerializer, 
+    BatchSerializer, QuizQuestionSerializer, QuizAttemptSerializer,
+    LessonDetailSerializer, LiveSessionSerializer
+)
 from rest_framework.pagination import PageNumberPagination
 import io
 from django.http import HttpResponse
@@ -11,7 +15,9 @@ from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from django.core.cache import cache
+from django.db import transaction
 from orders.models import Enrollment
+from .permissions import HasStudyAccess
 
 class StandardResultsSetPagination(PageNumberPagination):
     page_size = 12
@@ -79,94 +85,39 @@ from rest_framework.response import Response
 from rest_framework import status
 
 class LessonDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
     def get(self, request, pk):
-        try:
-            lesson = Lesson.objects.get(pk=pk)
-        except Lesson.DoesNotExist:
-            return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
+        lesson = get_object_or_404(Lesson, pk=pk)
+        self.check_object_permissions(request, lesson)
 
-        # Security check: User must be enrolled in the course this lesson belongs to
-        enrollments = lesson.module.course.enrollments.filter(user=request.user)
-        user_is_enrolled = enrollments.exists()
-        
-        if user_is_enrolled and enrollments.first().is_access_locked:
-            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
-        
-        # If it's a preview lesson, anyone logged in can view it (optional logic, based on your frontend)
-        if not user_is_enrolled and not lesson.is_preview:
-            return Response({"detail": "You do not have access to this lesson."}, status=status.HTTP_403_FORBIDDEN)
-
-        data = {
-            "id": lesson.id,
-            "title": lesson.title,
-            "slug": lesson.slug,
-            "lesson_type": lesson.lesson_type,
-            "video_url": lesson.video_url,
-            "video_duration": lesson.video_duration,
-            "document_file": lesson.document_file.url if lesson.document_file else None,
-            "content": lesson.content,
-            "order": lesson.order,
-            "quiz_duration": lesson.quiz_duration,
-            "quiz_pass_percentage": lesson.quiz_pass_percentage,
-            "quiz_questions_count": lesson.questions.count() if lesson.lesson_type == 'QUIZ' else 0,
-            "is_locked": False if user_is_enrolled else not lesson.is_preview
-        }
-        
-        # Bring previous attempt result if exists
-        if lesson.lesson_type == 'QUIZ' and user_is_enrolled:
-            last_attempt = QuizAttempt.objects.filter(lesson=lesson, user=request.user).order_by('-created_at').first()
-            if last_attempt:
-                data['is_quiz_attemt'] = True
-                data['result'] = QuizAttemptSerializer(last_attempt).data
-
-        return Response(data, status=status.HTTP_200_OK)
+        serializer = LessonDetailSerializer(lesson, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class QuizQuestionsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
     def get(self, request, pk):
-        try:
-            lesson = Lesson.objects.get(pk=pk)
-        except Lesson.DoesNotExist:
-            return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
-
+        lesson = get_object_or_404(Lesson, pk=pk)
         if lesson.lesson_type != 'QUIZ':
             return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Check enrollment
-        enrollments = lesson.module.course.enrollments.filter(user=request.user)
-        user_is_enrolled = enrollments.exists()
-        if not user_is_enrolled:
-            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
-            
-        if enrollments.first().is_access_locked:
-            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
+        self.check_object_permissions(request, lesson)
             
         questions = lesson.questions.all()
         serializer = QuizQuestionSerializer(questions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 class QuizSubmitView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
+    @transaction.atomic
     def post(self, request, pk):
-        try:
-            lesson = Lesson.objects.get(pk=pk)
-        except Lesson.DoesNotExist:
-            return Response({"detail": "Lesson not found."}, status=status.HTTP_404_NOT_FOUND)
-            
+        lesson = get_object_or_404(Lesson, pk=pk)
         if lesson.lesson_type != 'QUIZ':
             return Response({"detail": "This lesson is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
             
-        enrollments = lesson.module.course.enrollments.filter(user=request.user)
-        user_is_enrolled = enrollments.exists()
-        if not user_is_enrolled:
-            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
-            
-        if enrollments.first().is_access_locked:
-            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
+        self.check_object_permissions(request, lesson)
 
         answers = request.data.get('answers', {})
         total_score = 0
@@ -215,74 +166,39 @@ class QuizSubmitView(APIView):
         return Response(QuizAttemptSerializer(attempt).data, status=status.HTTP_200_OK)
 
 class LiveSessionDetailView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
     def get(self, request, pk):
-        try:
-            session = LiveSession.objects.get(pk=pk)
-        except LiveSession.DoesNotExist:
-            return Response({"detail": "Live session not found."}, status=status.HTTP_404_NOT_FOUND)
+        session = get_object_or_404(LiveSession, pk=pk)
+        self.check_object_permissions(request, session)
 
-        # Check enrollment
-        enrollments = session.batch.enrollments.filter(user=request.user)
-        if not enrollments.exists():
-            return Response({"detail": "You do not have access to this batch."}, status=status.HTTP_403_FORBIDDEN)
-            
-        if enrollments.first().is_access_locked:
-            return Response({"detail": "Access restricted due to overdue installment payment.", "code": "INSTALLMENT_OVERDUE"}, status=status.HTTP_403_FORBIDDEN)
-
-        data = {
-            "id": session.id,
-            "title": session.title,
-            "date": session.date,
-            "start_time": session.start_time,
-            "end_time": session.end_time,
-            "meeting_link": session.meeting_link,
-            "recording_url": session.recording_url,
-            "document_file": session.document_file.url if session.document_file else None,
-            "description": session.description,
-            "is_completed": session.is_completed,
-            "session_type": session.session_type,
-            "quiz_duration": session.quiz_duration,
-            "quiz_pass_percentage": session.quiz_pass_percentage,
-            "quiz_questions_count": session.live_questions.count() if session.session_type == 'QUIZ' else 0,
-        }
-        
-        # Bring previous attempt result if exists
-        if session.session_type == 'QUIZ':
-            last_attempt = QuizAttempt.objects.filter(live_session=session, user=request.user).order_by('-created_at').first()
-            if last_attempt:
-                data['is_quiz_attemt'] = True
-                data['result'] = QuizAttemptSerializer(last_attempt).data
-                
-        return Response(data, status=status.HTTP_200_OK)
+        serializer = LiveSessionSerializer(session, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class LiveSessionQuizQuestionsView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
     def get(self, request, pk):
         session = get_object_or_404(LiveSession, pk=pk)
         if session.session_type != 'QUIZ':
             return Response({"detail": "This session is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Check enrollment
-        if not session.batch.enrollments.filter(user=request.user).exists():
-            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+        self.check_object_permissions(request, session)
             
         questions = session.live_questions.all()
         serializer = QuizQuestionSerializer(questions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 class LiveSessionQuizSubmitView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasStudyAccess]
 
+    @transaction.atomic
     def post(self, request, pk):
         session = get_object_or_404(LiveSession, pk=pk)
         if session.session_type != 'QUIZ':
             return Response({"detail": "This session is not a quiz."}, status=status.HTTP_400_BAD_REQUEST)
             
-        if not session.batch.enrollments.filter(user=request.user).exists():
-            return Response({"detail": "You do not have access to this quiz."}, status=status.HTTP_403_FORBIDDEN)
+        self.check_object_permissions(request, session)
 
         answers = request.data.get('answers', {})
         total_score = 0

@@ -197,7 +197,8 @@ class LogoutView(APIView):
     def post(self, request):
         try:
             request.user.auth_token.delete()
-        except:
+        except Exception as e:
+            logger.warning(f"Logout failed or token already deleted: {str(e)}")
             pass
         return Response({"detail": "Successfully logged out."}, status=status.HTTP_200_OK)
 

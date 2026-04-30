@@ -1,3 +1,4 @@
+import { m } from "framer-motion";
 import { BookOpen, Home, ChevronLeft, LayoutDashboard, Library, Settings, LogOut, User as UserIcon, Users, Presentation, Calendar } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 // ... (keep your other imports same)
@@ -15,11 +16,30 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
   const userRole = user?.role?.toUpperCase() || 'STUDENT';
 
   const navItemClass = (active: boolean) => `
-    relative w-full px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-200 group
+    relative w-full px-4 py-3 rounded-xl flex items-center gap-3 transition-all duration-300 group
     ${active
-      ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white font-medium"
-      : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:text-slate-900 dark:hover:text-slate-200"}
+      ? "text-primary dark:text-white font-black"
+      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}
   `;
+
+  const NavLink = ({ to, active, children }: { to: string, active: boolean, children: React.ReactNode }) => (
+    <Link to={to} className={navItemClass(active)} onClick={onClose}>
+      {active && (
+        <m.div
+          layoutId="sidebar-active"
+          className="absolute inset-0 bg-primary/10 dark:bg-primary/20 rounded-xl border border-primary/20"
+          initial={false}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        />
+      )}
+      <m.div 
+        whileTap={{ scale: 0.97 }}
+        className="relative z-10 flex items-center gap-3 w-full"
+      >
+        {children}
+      </m.div>
+    </Link>
+  );
 
   return (
     <aside className="relative w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 h-full flex flex-col">
@@ -50,10 +70,10 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
         <div>
           <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Main</div>
           <div className="space-y-1">
-            <Link to="/dashboard" className={navItemClass(location.pathname === '/dashboard')}>
+            <NavLink to="/dashboard" active={location.pathname === '/dashboard'}>
               <LayoutDashboard size={18} />
               <span className="text-sm font-bold">Overview</span>
-            </Link>
+            </NavLink>
           </div>
         </div>
 
@@ -62,15 +82,15 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
           <div>
             <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Learning Hub</div>
             <div className="space-y-1">
-              <Link to="/dashboard/courses" className={navItemClass(isActive('/dashboard/courses'))}>
+              <NavLink to="/dashboard/courses" active={isActive('/dashboard/courses')}>
                 <BookOpen size={18} />
                 <span className="text-sm font-bold">My Courses</span>
-              </Link>
+              </NavLink>
 
-              <Link to="/dashboard/library" className={navItemClass(isActive('/dashboard/library'))}>
+              <NavLink to="/dashboard/library" active={isActive('/dashboard/library')}>
                 <Library size={18} />
                 <span className="text-sm font-bold">My E-Books</span>
-              </Link>
+              </NavLink>
             </div>
           </div>
         )}
@@ -80,15 +100,15 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
           <div>
             <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Teaching Hub</div>
             <div className="space-y-1">
-              <Link to="/dashboard/teaching/batches" className={navItemClass(isActive('/dashboard/teaching/batches'))}>
+              <NavLink to="/dashboard/teaching/batches" active={isActive('/dashboard/teaching/batches')}>
                 <Presentation size={18} />
                 <span className="text-sm font-bold">My Batches</span>
-              </Link>
+              </NavLink>
 
-              <Link to="/dashboard/teaching/students" className={navItemClass(isActive('/dashboard/teaching/students'))}>
+              <NavLink to="/dashboard/teaching/students" active={isActive('/dashboard/teaching/students')}>
                 <Users size={18} />
                 <span className="text-sm font-bold">My Students</span>
-              </Link>
+              </NavLink>
             </div>
           </div>
         )}
@@ -97,10 +117,10 @@ const DashboardSidebar = ({ onClose }: { onClose?: () => void }) => {
         <div>
           <div className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-[0.2em] mb-3 px-3">Account Settings</div>
           <div className="space-y-1">
-             <Link to="/dashboard/settings" className={navItemClass(isActive('/dashboard/settings'))}>
+             <NavLink to="/dashboard/settings" active={isActive('/dashboard/settings')}>
                <Settings size={18} />
                <span className="text-sm font-bold">Settings</span>
-             </Link>
+             </NavLink>
           </div>
         </div>
       </nav>

@@ -1,4 +1,5 @@
 from rest_framework import generics, status, serializers
+from django.db.models import Sum, Q, Count
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -192,7 +193,10 @@ class ValidatePromoCodeView(APIView):
                 if is_applicable:
                     applicable_total += item_price
                     found_applicable_item = True
-            except:
+            except (Course.DoesNotExist, Batch.DoesNotExist, Book.DoesNotExist):
+                continue
+            except Exception as e:
+                logger.error(f"Error processing item in coupon validation: {str(e)}", exc_info=True)
                 continue
                 
         if has_restrictions and not found_applicable_item:
@@ -227,39 +231,20 @@ class CheckoutView(APIView):
         from .services.checkout_service import CheckoutService
         user = request.user if request.user.is_authenticated else None
         data = request.data
-        
         email = data.get('email')
         name = data.get('shipping_name', 'Customer')
-        
-        # 1. Determine requirements & guest handling
-        requires_shipping = False
         cart_items_data = data.get('cart_items', []) if not user else []
-        
-        # Shipping check for physical goods
+
+        # 1. Shipping Validation (Delegated to Service)
+        requires_shipping, error_message = CheckoutService.validate_shipping_requirements(user, data, cart_items_data)
+        if error_message:
+            return Response({"message": error_message}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Guest Handling (Delegated to Service)
+        token = None
         if not user:
             if not email:
                 return Response({"message": "Email is required"}, status=status.HTTP_400_BAD_REQUEST)
-            for item in cart_items_data:
-                if item.get('item_type') == 'BOOK':
-                    try:
-                        book = Book.objects.get(id=item.get('item_id'))
-                        if book.product_type == 'PHYSICAL': requires_shipping = True
-                    except: continue
-                elif item.get('item_type') == 'BUNDLE':
-                    try:
-                        from bundles.models import Bundle
-                        bundle = Bundle.objects.get(id=item.get('item_id'))
-                        if any(b.product_type == 'PHYSICAL' for b in bundle.books.all()): requires_shipping = True
-                    except: continue
-        else:
-            requires_shipping = any(item.requires_shipping for item in CartItem.objects.filter(user=user))
-
-        if requires_shipping and not all([data.get('shipping_address'), data.get('shipping_city')]):
-            return Response({"message": "Shipping info required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        # 2. Get/Create User (Service Layer)
-        token = None
-        if not user:
             phone = data.get('shipping_phone')
             user, token = CheckoutService.get_or_create_customer(email, name, phone=phone)
 
@@ -269,7 +254,7 @@ class CheckoutView(APIView):
         if result['success']:
             return Response({
                 "id": result['order_id'],
-                "token": token, # 🏹 Return token for auto-login
+                "token": token, 
                 "payment_info": {"GatewayPageURL": result['payment_url']}
             }, status=status.HTTP_200_OK)
         
@@ -328,13 +313,13 @@ class PaymentWebhookView(APIView):
             
         logger.info(f"🔔 Received Payment Webhook for {tran_id}")
         
-        # Verify and Fulfill
-        result = PaymentService.verify_and_fulfill(tran_id)
+        # Verify and Fulfill via Centralized Service
+        result = PaymentService.handle_gateway_callback(tran_id, request=request)
         
-        if result['success']:
+        if isinstance(result, dict) and result.get('success'):
             return Response({"status": "success", "message": "Order fulfilled"}, status=status.HTTP_200_OK)
             
-        return Response({"status": "error", "message": result.get('message')}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"status": "error", "message": "Fulfillment failed"}, status=status.HTTP_400_BAD_REQUEST)
 
 class InstallmentScheduleSerializer(serializers.ModelSerializer):
     course_name = serializers.CharField(source='enrollment.course.title', read_only=True)
@@ -349,13 +334,20 @@ class MyInstallmentPlansView(APIView):
         enrollments = Enrollment.objects.filter(
             user=request.user, 
             installments__isnull=False
+        ).annotate(
+            total_amt=Sum('installments__amount'),
+            paid_amt=Sum('installments__amount', filter=Q(installments__status='PAID'))
+        ).select_related(
+            'course', 'batch', 'batch__course'
+        ).prefetch_related(
+            'installments'
         ).distinct()
 
         plans = []
         for enrollment in enrollments:
             installments = enrollment.installments.all().order_by('due_date')
-            total = sum(i.amount for i in installments)
-            paid = sum(i.amount for i in installments if i.status == 'PAID')
+            total = enrollment.total_amt or 0
+            paid = enrollment.paid_amt or 0
             remaining = total - paid
             
             plans.append({
@@ -406,8 +398,7 @@ class PayInstallmentView(APIView):
         }
 
         # Override default callback for installments
-        from django.conf import settings
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
+        # Paystation will redirect to this URL after payment
         
         # Paystation will redirect to this URL after payment
         # Our PaymentCallbackView handles the redirect from Paystation back to the frontend
@@ -419,8 +410,6 @@ class PayInstallmentView(APIView):
         # The best way: Use our backend callback that then redirects to /installment-verify
         
         # Determine correct callback for installments
-        from django.conf import settings
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         # We tell Paystation to send the user back to OUR backend callback first, 
         # so we can process it and then redirect to the frontend.
         # But for direct reliability, we can also try sending them directly to the frontend
@@ -447,32 +436,17 @@ class VerifyInstallmentPaymentView(APIView):
     throttle_scope = 'payment_init'
 
     def post(self, request):
+        from .services.payment_service import PaymentService
         tran_id = request.data.get('tran_id')
         inst_id = request.data.get('inst_id')
         
         if not tran_id or not inst_id:
             return Response({"status": "failed", "message": "Missing arguments"}, status=status.HTTP_400_BAD_REQUEST)
             
-        try:
-            installment = InstallmentSchedule.objects.get(id=inst_id, transaction_id=tran_id, enrollment__user=request.user)
-        except InstallmentSchedule.DoesNotExist:
-            return Response({"status": "failed", "message": "Installment not found"}, status=status.HTTP_404_NOT_FOUND)
-            
-        # Phase 3: Independent Verification with PayStation
-        verification_res = PaystationService.verify_transaction(tran_id)
+        result = PaymentService.verify_and_fulfill_installment(tran_id, inst_id, user=request.user)
         
-        is_verified = (
-            verification_res.get('status_code') == '200' and 
-            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
-        )
-        
-        if is_verified:
-            from django.utils import timezone
-            installment.status = 'PAID'
-            installment.paid_at = timezone.now()
-            installment.save()
-
-            # 🚀 ASYNC Meta CAPI: Offload to background
+        if result['success']:
+            # 🚀 ASYNC Meta CAPI: Capture data and offload to background
             from django_q.tasks import async_task
             browser_data = {
                 'ip': request.META.get('REMOTE_ADDR'),
@@ -480,16 +454,16 @@ class VerifyInstallmentPaymentView(APIView):
                 'fbp': request.COOKIES.get('_fbp'),
                 'fbc': request.COOKIES.get('_fbc'),
             }
-            async_task('utils.meta_api.send_fb_purchase', browser_data, installment=installment)
-            
+            async_task('utils.meta_api.send_fb_purchase', browser_data, installment=result['installment'])
             return Response({"status": "success"}, status=status.HTTP_200_OK)
             
-        return Response({"status": "failed", "message": "Payment verification failed"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"status": "failed", "message": result.get('message', 'Verification failed')}, status=status.HTTP_400_BAD_REQUEST)
 
 class PaymentCallbackView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
+        from .services.payment_service import PaymentService
         # 🕵️‍♂️ STRUCTURED LOGGING
         logger.info(f"🔗 [GATEWAY CALLBACK] - Params: {request.query_params}")
         
@@ -498,85 +472,26 @@ class PaymentCallbackView(APIView):
         invoice_number = request.query_params.get('invoice_number') or request.query_params.get('order_id')
         trx_id = request.query_params.get('trx_id')
 
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
+        # Redirect logic
         
-        # Paystation uses 'Successful' or status_code '200'
+        # Paystation success signals
         is_success_signal = (status_val in ['Successful', 'Success']) or (status_code == '200')
         redirect_status = 'SUCCESS' if is_success_signal else 'FAILED'
 
-        # 🛡️ SILENT BACKGROUND FULFILLMENT
+        # 🛡️ SILENT BACKGROUND FULFILLMENT (Delegated to Service)
         if is_success_signal and invoice_number:
-            logger.info(f"⚡️ [BACKGROUND] - Attempting fulfillment for: {invoice_number}")
-            try:
-                from .models import Order, InstallmentSchedule
-                from .utils import handle_successful_payment
-                from backend.utils.meta_api import send_fb_purchase
-                from django.utils import timezone
-
-                # 1. Standard Orders
-                if not invoice_number.startswith('INST-'):
-                    order = Order.objects.select_related('user', 'user__profile').filter(transaction_id=invoice_number).first()
-                    if order and order.status != 'PAID':
-                        # ✅ Check gateway status (Double security)
-                        verification_res = PaystationService.verify_transaction(invoice_number)
-                        is_verified = (
-                            verification_res.get('status_code') == '200' and 
-                            verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
-                        )
-                        if is_verified:
-                            order.status = 'PAID'
-                            order.save()
-                            handle_successful_payment(order)
-                            
-                            # 🚀 ASYNC Meta CAPI: Offload to background
-                            from django_q.tasks import async_task
-                            browser_data = {
-                                'ip': request.META.get('REMOTE_ADDR'),
-                                'user_agent': request.META.get('HTTP_USER_AGENT'),
-                                'fbp': request.COOKIES.get('_fbp'),
-                                'fbc': request.COOKIES.get('_fbc'),
-                            }
-                            async_task('utils.meta_api.send_fb_purchase', browser_data, order=order)
-                            
-                            logger.info(f"✅ [SUCCESS] - Enrollment activated for Order: {invoice_number}")
-                        else:
-                            logger.error(f"❌ [FAILED] - Verification failed for Order: {invoice_number}")
-                
-                # 2. Installments
-                else:
-                    installment = InstallmentSchedule.objects.select_related('enrollment', 'enrollment__user').filter(transaction_id=invoice_number).first()
-                    if installment and installment.status != 'PAID':
-                        verification_res = PaystationService.verify_transaction(invoice_number)
-                        if verification_res.get('status_code') == '200' and \
-                           verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']:
-                            installment.status = 'PAID'
-                            installment.paid_at = timezone.now()
-                            installment.save()
-                            
-                            # 🚀 ASYNC Meta CAPI: Offload to background
-                            from django_q.tasks import async_task
-                            browser_data = {
-                                'ip': request.META.get('REMOTE_ADDR'),
-                                'user_agent': request.META.get('HTTP_USER_AGENT'),
-                                'fbp': request.COOKIES.get('_fbp'),
-                                'fbc': request.COOKIES.get('_fbc'),
-                            }
-                            async_task('utils.meta_api.send_fb_purchase', browser_data, installment=installment)
-                            
-                            logger.info(f"✅ [SUCCESS] - Installment paid for: {invoice_number}")
-
-            except Exception as e:
-                logger.error(f"🔥 [CRITICAL ERROR] - Background fulfillment failed: {str(e)}")
+            logger.info(f"⚡️ [BACKGROUND] - Attempting fulfillment via Service for: {invoice_number}")
+            PaymentService.handle_gateway_callback(invoice_number, request=request)
 
         # Redirect mapping
         if invoice_number and invoice_number.startswith('INST-'):
             try:
                 installment = InstallmentSchedule.objects.get(transaction_id=invoice_number)
-                target_url = f"{frontend_url}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}&amount={installment.amount}"
-            except Exception:
-                target_url = f"{frontend_url}/installment-verify?status=FAILED"
+                target_url = f"{settings.FRONTEND_URL}/installment-verify?status={redirect_status}&tran_id={invoice_number}&inst_id={installment.id}&amount={installment.amount}"
+            except InstallmentSchedule.DoesNotExist:
+                target_url = f"{settings.FRONTEND_URL}/installment-verify?status=FAILED"
         else:
-            target_url = f"{frontend_url}/order-verify?status={redirect_status}&tran_id={invoice_number}"
+            target_url = f"{settings.FRONTEND_URL}/order-verify?status={redirect_status}&tran_id={invoice_number}"
         
         if trx_id:
             target_url += f"&trx_id={trx_id}"

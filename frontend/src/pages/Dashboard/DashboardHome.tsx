@@ -5,6 +5,10 @@ import DashboardStats from "@/src/components/dashboard/DashboardStats";
 import DashboardCharts from "@/src/components/dashboard/DashboardCharts";
 import { useAuth } from "@/src/context/AuthContext";
 import { useEnrolledCourses } from "@/src/hooks/useEnrolledCourses";
+import { DashboardStatSkeleton } from "@/src/components/shared/skeletons/DashboardStatSkeleton";
+import { DashboardChartsSkeleton } from "@/src/components/shared/skeletons/DashboardChartsSkeleton";
+import { DashboardHeaderSkeleton } from "@/src/components/shared/skeletons/DashboardHeaderSkeleton";
+import { m, AnimatePresence } from "framer-motion";
 
 const DashboardHome = () => {
   const { user } = useAuth();
@@ -12,10 +16,19 @@ const DashboardHome = () => {
   const userRole = user?.role?.toUpperCase() || 'STUDENT';
 
   if (loading) return (
-    <div className="flex flex-col items-center justify-center py-20">
-      <Loader2 className="animate-spin text-primary mb-4" size={32} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Loading Dashboard...</p>
-    </div>
+    <m.div 
+      initial={{ opacity: 0 }} 
+      animate={{ opacity: 1 }} 
+      className="space-y-8"
+    >
+      <DashboardHeaderSkeleton />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <DashboardStatSkeleton />
+        <DashboardStatSkeleton />
+        <DashboardStatSkeleton />
+      </div>
+      <DashboardChartsSkeleton />
+    </m.div>
   );
 
   // 👨‍🏫 INSTRUCTOR VIEW

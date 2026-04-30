@@ -6,10 +6,8 @@ import {
   Book, FilterX,
   Package, BookOpen, FileText
 } from "lucide-react";
-import { getCourses } from "../../api/courseService";
-import { bookService } from "../../api/bookService";
-import { getResources } from "../../api/resourceService";
-import { bundleService } from "../../api/bundleService";
+import { useCourses } from "../../hooks/useCourses";
+import { useBooks, useResources, useBundles } from "../../hooks/useShopData";
 import CourseCard from "../../components/CourseCard";
 import BookCard from "../../components/BookCard";
 import ResourceCard from "../../components/ResourceCard";
@@ -19,7 +17,7 @@ import { BookCardSkeleton } from "../../components/shared/skeletons/BookCardSkel
 import { ResourceCardSkeleton } from "../../components/shared/skeletons/ResourceCardSkeleton";
 import { useAuth } from "../../context/AuthContext";
 import { useEnrolledCourses } from "../../hooks/useEnrolledCourses";
-import { ShopItem, Category } from "../../types/shop";
+import { ShopItem } from "../../types/shop";
 
 // 🚀 CUSTOM DEBOUNCE HOOK FOR PROFESSIONAL SEARCH
 const useDebounce = <T,>(value: T, delay: number): T => {
@@ -32,11 +30,18 @@ const useDebounce = <T,>(value: T, delay: number): T => {
 };
 
 const Shop = () => {
-  const [courses, setCourses] = useState<ShopItem[]>([]);
-  const [books, setBooks] = useState<ShopItem[]>([]);
-  const [resources, setResources] = useState<ShopItem[]>([]);
-  const [bundles, setBundles] = useState<ShopItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: coursesData = [], isLoading: coursesLoading } = useCourses();
+  const { data: booksData = [], isLoading: booksLoading } = useBooks();
+  const { data: resourcesData = [], isLoading: resourcesLoading } = useResources();
+  const { data: bundlesData = [], isLoading: bundlesLoading } = useBundles();
+
+  const courses = useMemo(() => coursesData.map(c => ({ ...c, shopType: 'course' } as ShopItem)), [coursesData]);
+  const books = useMemo(() => booksData.map(b => ({ ...b, shopType: 'book' } as ShopItem)), [booksData]);
+  const resources = useMemo(() => resourcesData.map(r => ({ ...r, shopType: 'resource' } as ShopItem)), [resourcesData]);
+  const bundles = useMemo(() => bundlesData.map(b => ({ ...b, shopType: 'bundle' } as ShopItem)), [bundlesData]);
+
+  const loading = coursesLoading || booksLoading || resourcesLoading || bundlesLoading;
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -60,29 +65,6 @@ const Shop = () => {
 
     setSearchParams(nextParams, { replace: true });
   }, [debouncedSearch, setSearchParams]);
-
-  useEffect(() => {
-    const fetchShopData = async () => {
-      setLoading(true);
-      try {
-        const [courseData, bookData, resourceData, bundleData] = await Promise.all([
-          getCourses(),
-          bookService.getAllBooks(),
-          getResources(),
-          bundleService.getAllBundles()
-        ]);
-        setCourses(courseData.map(c => ({ ...c, shopType: 'course' } as ShopItem)));
-        setBooks(bookData.map(b => ({ ...b, shopType: 'book' } as ShopItem)));
-        setResources(resourceData.map(r => ({ ...r, shopType: 'resource' } as ShopItem)));
-        setBundles(bundleData.map(b => ({ ...b, shopType: 'bundle' } as ShopItem)));
-      } catch (err) {
-        console.error("Shop Fetch Error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchShopData();
-  }, []);
 
   const categories = useMemo(() => {
     let source = [];
@@ -121,6 +103,19 @@ const Shop = () => {
       return matchCategory && matchSearch && matchMode;
     }).sort((a, b) => a.title.localeCompare(b.title));
   }, [activeType, activeCategory, debouncedSearch, activeMode, courses, books]);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.05 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
@@ -252,32 +247,37 @@ const Shop = () => {
                 </div>
               ) : filteredItems.length > 0 ? (
                 <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
                   className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
                 >
                   {filteredItems.map((item) => (
-                    item.shopType === 'course' ? (
-                      <CourseCard
-                        key={`course-${item.id}`}
-                        course={item}
-                        enrolledCourses={recordedCourses}
-                        enrolledBatches={liveCourses}
-                      />
-                    ) : item.shopType === 'book' ? (
-                      <BookCard
-                        key={`book-${item.id}`}
-                        {...item}
-                        enrolledEbooks={enrolledEbooks}
-                      />
-                    ) : item.shopType === 'bundle' ? (
-                      <BundleCard key={`bundle-${item.id}`} bundle={item as any} />
-                    ) : (
-                      <ResourceCard
-                        key={`resource-${item.id}`}
-                        {...item}
-                      />
-                    )
+                    <m.div 
+                      key={`${item.shopType}-${item.id}`} 
+                      variants={itemVariants}
+                      whileHover={{ y: -5 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
+                    >
+                      {item.shopType === 'course' ? (
+                        <CourseCard
+                          course={item}
+                          enrolledCourses={recordedCourses}
+                          enrolledBatches={liveCourses}
+                        />
+                      ) : item.shopType === 'book' ? (
+                        <BookCard
+                          {...item}
+                          enrolledEbooks={enrolledEbooks}
+                        />
+                      ) : item.shopType === 'bundle' ? (
+                        <BundleCard bundle={item as any} />
+                      ) : (
+                        <ResourceCard
+                          {...item}
+                        />
+                      )}
+                    </m.div>
                   ))}
                 </m.div>
               ) : (

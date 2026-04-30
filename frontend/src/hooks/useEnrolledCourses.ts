@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import api from "../api/axios";
 
 // Helper to safely extract arrays from any API response structure
@@ -10,42 +10,37 @@ const safeExtract = (data: any) => {
 };
 
 export const useEnrolledCourses = (user: any) => {
-  const [recordedCourses, setRecordedCourses] = useState<any[]>([]);
-  const [liveCourses, setLiveCourses] = useState<any[]>([]);
-  const [enrolledEbooks, setEnrolledEbooks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  // 1. Recorded Courses Query
+  const { data: recordedCourses = [], isLoading: isLoadingRecorded } = useQuery({
+    queryKey: ['enrolled', 'recorded', user?.id],
+    queryFn: async () => {
+      const res = await api.get("/my-courses/");
+      return safeExtract(res);
+    },
+    enabled: !!user,
+  });
 
-  useEffect(() => {
-    if (!user) return;
+  // 2. Live Batches Query
+  const { data: liveCourses = [], isLoading: isLoadingLive } = useQuery({
+    queryKey: ['enrolled', 'live', user?.id],
+    queryFn: async () => {
+      const res = await api.get("/my-batches/");
+      return safeExtract(res);
+    },
+    enabled: !!user,
+  });
 
-    const fetchData = async () => {
-      setLoading(true);
-      
-      try {
-        // 1. Fetch Recorded Courses
-        const courseRes = await api.get("/my-courses/");
-        console.log("📦 Recorded Unpacked:", courseRes); 
-        setRecordedCourses(safeExtract(courseRes));
+  // 3. Ebooks Query
+  const { data: enrolledEbooks = [], isLoading: isLoadingBooks } = useQuery({
+    queryKey: ['enrolled', 'books', user?.id],
+    queryFn: async () => {
+      const res = await api.get("/my-books/");
+      return safeExtract(res);
+    },
+    enabled: !!user,
+  });
 
-        // 2. Fetch Live Batches
-        const batchRes = await api.get("/my-batches/");
-        console.log("📹 Batches Unpacked:", batchRes);
-        setLiveCourses(safeExtract(batchRes));
-
-        // 3. Fetch Books
-        const bookRes = await api.get("/my-books/");
-        console.log("📚 Books Unpacked:", bookRes);
-        setEnrolledEbooks(safeExtract(bookRes));
-
-      } catch (error) {
-        console.error("❌ Data Sync Error:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [user]);
+  const loading = isLoadingRecorded || isLoadingLive || isLoadingBooks;
 
   return { loading, recordedCourses, liveCourses, enrolledEbooks };
 };

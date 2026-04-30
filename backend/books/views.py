@@ -18,9 +18,11 @@ class BookCategoryListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     pagination_class = None
 
+from .serializers import BookSerializer, BookListSerializer, BookCategorySerializer
+
 class BookListView(generics.ListAPIView):
     queryset = Book.objects.filter(is_active=True).select_related('category')
-    serializer_class = BookSerializer
+    serializer_class = BookListSerializer
     permission_classes = [AllowAny]
     pagination_class = None
 

@@ -4,7 +4,7 @@ import sys
 def simulate_callback(invoice_number):
     # This simulates PayStation redirecting to our backend
     # Local URL for testing (change if your port is different)
-    url = "http://localhost:8000/api/order/payment/callback/"
+    url = "http://localhost:8000/api/v1/order/payment/callback/"
     
     params = {
         "status": "Successful",

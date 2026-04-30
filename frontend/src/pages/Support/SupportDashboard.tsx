@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, MessageSquare, Loader2, Paperclip } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getMyTickets, getTicketCategories, createTicket, Ticket, TicketCategory } from '../../api/supportService';
+import { useQueryClient } from '@tanstack/react-query';
+import { useMyTickets, useSupportCategories } from '../../hooks/useSupport';
+import { createTicket, Ticket, TicketCategory } from '../../api/supportService';
 import { formatDate } from '../../utils/format';
 
 // 🛡️ SAFE EXTRACTOR: Handles both Array and Paginated Object responses
@@ -13,12 +15,16 @@ const safeExtract = (data: any) => {
 };
 
 const SupportDashboard = () => {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: rawTickets, isLoading: ticketsLoading } = useMyTickets();
+  const { data: rawCategories, isLoading: categoriesLoading } = useSupportCategories();
 
-  // Form State
-  const [categories, setCategories] = useState<TicketCategory[]>([]);
+  const tickets = useMemo(() => safeExtract(rawTickets), [rawTickets]);
+  const categories = useMemo(() => safeExtract(rawCategories), [rawCategories]);
+  
+  const loading = ticketsLoading || categoriesLoading;
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [newTicket, setNewTicket] = useState({
     subject: '',
     category: '',
@@ -27,30 +33,6 @@ const SupportDashboard = () => {
     file: null as File | null
   });
   const [creating, setCreating] = useState(false);
-
-  const fetchData = async (force = false) => {
-    setLoading(force ? false : true); // Don't show full loader if just refreshing after submit
-    try {
-      const [ticketData, catData] = await Promise.all([
-        getMyTickets(force), 
-        getTicketCategories()
-      ]);
-
-      // 🚀 THE FIX: Use safeExtract here
-      console.log("🎟️ Raw Ticket Data:", ticketData); // Check console to see structure
-      setTickets(safeExtract(ticketData));
-
-      setCategories(safeExtract(catData)); // Also safe-extract categories just in case
-    } catch (error) {
-      console.error("Failed to load support data", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +46,10 @@ const SupportDashboard = () => {
         attachment: newTicket.file
       });
       setIsModalOpen(false);
-      fetchData(true); // Force fresh data bypasses cache after creation
+      
+      // 🚀 THE NEW WAY: Invalidate the query so React Query refetches
+      queryClient.invalidateQueries({ queryKey: ['support', 'my-tickets'] });
+      
       setNewTicket({ subject: '', category: '', priority: 'MEDIUM', message: '', file: null });
     } catch (error) {
       alert("Failed to create ticket.");

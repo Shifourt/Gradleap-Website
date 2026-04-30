@@ -1,11 +1,12 @@
 from rest_framework import serializers
 from .models import Bundle
-from courses.serializers import CourseSerializer
-from books.serializers import BookSerializer
+from courses.serializers import CourseListSerializer
+from books.serializers import BookListSerializer
 
 class BundleSerializer(serializers.ModelSerializer):
-    courses = CourseSerializer(many=True, read_only=True)
-    books = BookSerializer(many=True, read_only=True)
+    """ Optimized for shop listing """
+    courses = CourseListSerializer(many=True, read_only=True)
+    books = BookListSerializer(many=True, read_only=True)
     
     total_original_price = serializers.ReadOnlyField()
     bundle_price = serializers.ReadOnlyField()

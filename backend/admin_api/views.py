@@ -402,7 +402,11 @@ class CourseViewSet(viewsets.ModelViewSet):
             try:
                 instructor = user.instructor_profile
                 return Course.objects.filter(instructors=instructor).order_by('-created_at')
-            except Exception:
+            except (AttributeError, User.instructor_profile.RelatedObjectDoesNotExist):
+                return Course.objects.none()
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Error fetching instructor courses: {str(e)}", exc_info=True)
                 return Course.objects.none()
         return Course.objects.all().order_by('-created_at')
 
@@ -413,7 +417,11 @@ class CourseViewSet(viewsets.ModelViewSet):
                 instructor = user.instructor_profile
                 course = serializer.save()
                 course.instructors.add(instructor)
-            except Exception:
+            except (AttributeError, User.instructor_profile.RelatedObjectDoesNotExist):
+                serializer.save()
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Error saving instructor course: {str(e)}", exc_info=True)
                 serializer.save()
         else:
             serializer.save()
@@ -539,7 +547,11 @@ class QuizAttemptListView(generics.ListAPIView):
             try:
                 instructor = user.instructor_profile
                 return QuizAttempt.objects.filter(lesson__module__course__instructors=instructor).order_by('-created_at')
-            except Exception:
+            except (AttributeError, User.instructor_profile.RelatedObjectDoesNotExist):
+                return QuizAttempt.objects.none()
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Error fetching instructor quiz attempts: {str(e)}", exc_info=True)
                 return QuizAttempt.objects.none()
         return QuizAttempt.objects.all().order_by('-created_at')
 
@@ -553,7 +565,11 @@ class QuizAttemptDetailView(generics.RetrieveDestroyAPIView):
             try:
                 instructor = user.instructor_profile
                 return QuizAttempt.objects.filter(lesson__module__course__instructors=instructor)
-            except Exception:
+            except (AttributeError, User.instructor_profile.RelatedObjectDoesNotExist):
+                return QuizAttempt.objects.none()
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Error fetching instructor quiz attempt detail: {str(e)}", exc_info=True)
                 return QuizAttempt.objects.none()
         return QuizAttempt.objects.all()
 

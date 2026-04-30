@@ -76,6 +76,8 @@ import UnderDevelopment from './pages/Main/UnderDevelopment';
 const BlogIndex = lazy(() => import('./pages/blog/BlogIndex'));
 const BlogDetail = lazy(() => import('./pages/blog/BlogDetail'));
 
+import CookieConsent from './components/common/CookieConsent';
+
 /* -------------------- */
 /* Main Layout */
 /* -------------------- */
@@ -86,6 +88,7 @@ const MainLayout: React.FC = () => {
       <main className="flex-grow">
         <Outlet />
       </main>
+      <CookieConsent />
       {/* Add the Mobile Search Component here */}
       <MobileSearchFAB />
       <Footer />

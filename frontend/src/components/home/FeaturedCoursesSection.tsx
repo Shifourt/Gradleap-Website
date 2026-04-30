@@ -2,16 +2,17 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { Search, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 import { getCourses } from '../../api/courseService';
+import { useCourses } from '../../hooks/useCourses';
 import CourseCard from '../../components/CourseCard';
 import { CourseCardSkeleton } from '../../components/shared/skeletons/CourseCardSkeleton';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/routes';
 import { useAuth } from '../../context/AuthContext';
 import { useEnrolledCourses } from '../../hooks/useEnrolledCourses';
+import PremiumButton from '../common/PremiumButton';
 
 const FeaturedCoursesSection = () => {
-  const [allCourses, setAllCourses] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: allCourses = [], isLoading: loading } = useCourses();
   const [searchQuery, setSearchQuery] = useState('');
 
   // ✅ Only fetch ownership if user is logged in
@@ -20,15 +21,6 @@ const FeaturedCoursesSection = () => {
   const recordedCourses = user ? enrollmentData.recordedCourses : [];
   const liveCourses = user ? enrollmentData.liveCourses : [];
   const enrollmentLoading = user ? enrollmentData.loading : false;
-
-  // 1. Fetch ALL real data first
-  useEffect(() => {
-    getCourses()
-      .then((data) => {
-        setAllCourses(data || []);
-      })
-      .finally(() => setLoading(false));
-  }, []);
 
   // 🛡️ OWNERSHIP CHECK HELPER
   const isOwned = (course: any) => {
@@ -68,6 +60,19 @@ const FeaturedCoursesSection = () => {
     return featured.length > 0 ? featured.slice(0, 6) : searchFiltered.slice(0, 6);
 
   }, [allCourses, searchQuery, user, liveCourses, recordedCourses]);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.9, y: 20 },
+    visible: { opacity: 1, scale: 1, y: 0 }
+  };
 
   return (
     <section className="py-24 px-4 overflow-hidden relative">
@@ -119,15 +124,21 @@ const FeaturedCoursesSection = () => {
           </div>
         ) : (
           <>
-            <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <m.div 
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            >
               <AnimatePresence mode='popLayout'>
                 {filteredCourses.map((course) => (
                   <m.div
                     layout
                     key={course.id}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    variants={itemVariants}
                     exit={{ opacity: 0, scale: 0.9 }}
+                    whileHover={{ y: -8 }}
                     transition={{ duration: 0.3 }}
                   >
                     {/* ✅ Passed enrolled data just in case the Card expects it */}
@@ -155,13 +166,10 @@ const FeaturedCoursesSection = () => {
 
         {/* --- Bottom CTA --- */}
         <div className="text-center mt-20 pt-10 border-t border-slate-200 dark:border-slate-800/50">
-          <Link
-            to={ROUTES.SHOP}
-            className="group relative inline-flex items-center gap-3 px-10 py-5 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-900 dark:hover:bg-white dark:hover:text-slate-900 transition-all shadow-xl shadow-primary/25 overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              Explore Full Catalog <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </span>
+          <Link to={ROUTES.SHOP}>
+            <PremiumButton size="xl" className="shadow-2xl">
+              Explore Full Catalog <ArrowRight size={18} className="ml-3" />
+            </PremiumButton>
           </Link>
         </div>
       </div>

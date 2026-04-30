@@ -7,11 +7,12 @@ import {
 import { m, AnimatePresence } from 'framer-motion';
 
 // API & Context
-import { getCourseBySlug } from '../../../api/courseService';
+import { useCourseDetail } from '../../../hooks/useCourses';
 import { useAuth } from '../../../context/AuthContext';
 import { useCartStore } from '../../../store/useCartStore';
 import { useEnrolledCourses } from '../../../hooks/useEnrolledCourses';
 import { fbEvent } from '../../../utils/pixel';
+import { CourseDetailSkeleton } from '../../../components/shared/skeletons/CourseDetailSkeleton';
 
 // Components
 import CourseSidebar from './CourseSidebar';
@@ -29,8 +30,7 @@ const CourseDetail: React.FC = () => {
   const cart = useCartStore((state) => state.cart);
   const setIsOpen = useCartStore((state: any) => state.setIsOpen);
 
-  const [course, setCourse] = useState<Course | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: course, isLoading: loading } = useCourseDetail(slug);
   const [selectedBatch, setSelectedBatch] = useState<any>(null);
 
   const [activeTab, setActiveTab] = useState<'about' | 'syllabus' | 'curriculum' | 'mentor'>('about');
@@ -91,66 +91,27 @@ const CourseDetail: React.FC = () => {
     navigate('/checkout');
   };
 
+  // Sync selected batch when course loads
   useEffect(() => {
-    window.scrollTo(0, 0);
-    if (!slug) return;
+    if (course?.course_type === 'LIVE' && course.batches?.length > 0) {
+      setSelectedBatch(course.batches[0]);
+    }
+    
+    if (course) {
+      // 🛡️ Meta Tracker
+      const finalPrice = course.is_discounted ? (course.discounted_price || course.price) : course.price;
+      fbEvent('ViewContent', {
+        content_name: course.title,
+        content_category: course.category?.name || 'Education',
+        content_ids: [course.slug || String(course.id)],
+        content_type: 'product',
+        value: Number(finalPrice),
+        currency: 'BDT'
+      });
+    }
+  }, [course]);
 
-    const fetchCourse = async () => {
-      try {
-        setLoading(true);
-        const data = await getCourseBySlug(slug);
-
-        if (!data || !data.id) {
-          setCourse(null);
-          return;
-        }
-
-        setCourse(data);
-        if (data.course_type === 'LIVE' && data.batches?.length > 0) {
-          setSelectedBatch(data.batches[0]);
-        }
-
-        // 🛡️ Meta Tracker
-        const finalPrice = data.is_discounted ? (data.discounted_price || data.price) : data.price;
-        fbEvent('ViewContent', {
-          content_name: data.title,
-          content_category: data.category?.name || 'Education',
-          content_ids: [data.slug || String(data.id)],
-          content_type: 'product',
-          value: Number(finalPrice),
-          currency: 'BDT'
-        });
-
-      } catch (err) {
-        console.error("🔥 Course Detail Error:", err);
-        setCourse(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCourse();
-  }, [slug]);
-
-  if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 px-6 gap-6">
-      <Loader2 className="animate-spin text-primary" size={40} />
-      <m.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 3 }}
-        className="flex flex-col items-center gap-4"
-      >
-        <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Course link is taking long...</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="px-6 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-full font-black uppercase tracking-widest text-[9px] transition-all border border-primary/20 hover:scale-105 active:scale-95"
-        >
-          Reload Page
-        </button>
-      </m.div>
-    </div>
-  );
+  if (loading) return <CourseDetailSkeleton />;
 
   if (!course) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 px-6">

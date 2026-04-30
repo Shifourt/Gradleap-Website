@@ -102,7 +102,13 @@ const PrivacyPolicy = () => {
 
             <section id="section-4" className="scroll-mt-32">
               <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-4">4. Automatically Collected Information</h2>
-              <p className="mb-2">We automatically collect certain data, including: device type, unique device ID, IP address, browser type, operating system, usage patterns, location data (inferred from IP), and App interaction details (with your permissions, e.g., camera/microphone for certain features).</p>
+              <p className="mb-2">We automatically collect certain data, including: device type, unique device ID, IP address, browser type, operating system, usage patterns, location data (inferred from IP), and App interaction details.</p>
+              <div className="p-4 bg-primary/5 border border-primary/10 rounded-2xl mb-2">
+                <p className="text-[11px] font-bold text-primary uppercase tracking-widest mb-1">Meta Advanced Matching & CAPI</p>
+                <p className="text-[12px] leading-relaxed">
+                  We use <strong>Meta Conversions API (CAPI)</strong> and <strong>Advanced Matching</strong> to better understand our audience. This involves sending cryptographically hashed identifiers (such as email addresses and phone numbers) to Meta. This data is "hashed" locally on your device or our secure server before transmission, ensuring your actual PII is never shared in plain text. This process helps us measure ad performance and deliver more relevant learning content to you.
+                </p>
+              </div>
               <p>For payments, we use third-party payment gateways/processors who handle card/banking details; they do not retain or share your Personal Information with us beyond what's necessary for processing.</p>
             </section>
 
@@ -112,14 +118,17 @@ const PrivacyPolicy = () => {
             </section>
 
             <section id="section-6" className="scroll-mt-32 p-8 bg-slate-50 dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800">
-              <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-4">6. Cookies</h2>
-              <p className="mb-2">We use cookies and similar technologies on the Website and App to enhance functionality, provide personalized experiences, analyze usage, and deliver targeted content/ads. Cookies help remember preferences, track sessions, and improve security.</p>
-              <p>Third-party providers (e.g., Google Analytics, ad networks) may also place cookies for analytics or advertising. You can manage cookies via your browser settings or opt out of interest-based ads:</p>
-              <div className="ml-1">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-4">6. Cookies & Tracking Technologies</h2>
+              <p className="mb-4 text-slate-500 font-bold uppercase text-[10px] tracking-widest">Pixel, CAPI, and Analytics</p>
+              <p className="mb-2">We use cookies and similar technologies (including Meta Pixel) on the Website and App to enhance functionality, provide personalized experiences, analyze usage, and deliver targeted content/ads. Cookies help remember preferences, track sessions, and improve security.</p>
+              <p className="mb-4">Third-party providers (e.g., Meta, Google Analytics) may also place cookies for analytics or advertising. You can manage cookies via our <strong>Cookie Consent Banner</strong> or your browser settings.</p>
+              <div className="ml-1 space-y-2">
                 <p>- Google Analytics opt-out: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank"
                 rel="noopener noreferrer" className="text-primary underline">tools.google.com/dlpage/gaoptout</a>.</p>
+                <p>- Meta Ad Preferences: <a href="https://www.facebook.com/adpreferences/ad_settings" target="_blank"
+                rel="noopener noreferrer" className="text-primary underline">facebook.com/adpreferences</a>.</p>
                 <p>- General opt-out resources: <a href="https://aboutads.info" target="_blank"
-                rel="noopener noreferrer" className="text-primary underline">.aboutads.info</a> or similar tools.</p>
+                rel="noopener noreferrer" className="text-primary underline">aboutads.info</a>.</p>
               </div>
             </section>
 

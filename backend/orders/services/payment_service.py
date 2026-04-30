@@ -2,7 +2,7 @@ import logging
 from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
-from orders.models import Order, CartItem
+from orders.models import Order, CartItem, InstallmentSchedule
 from orders.utils import PaystationService
 from orders.services.enrollment_service import EnrollmentService
 from orders.services.notification_service import NotificationService
@@ -65,6 +65,7 @@ class PaymentService:
             pass
 
     @staticmethod
+    @transaction.atomic
     def verify_and_fulfill(tran_id, request=None):
         """
         Verifies the payment with Paystation and triggers fulfillment.
@@ -122,4 +123,73 @@ class PaymentService:
             return {"success": False, "message": "Order not found"}
         except Exception as e:
             logger.error(f"❌ Payment verification exception: {str(e)}")
+            return {"success": False, "message": str(e)}
+    @staticmethod
+    @transaction.atomic
+    def verify_and_fulfill_installment(tran_id, inst_id, user=None):
+        """
+        Independent Verification for installments.
+        """
+        try:
+            query = {"id": inst_id, "transaction_id": tran_id}
+            if user:
+                query["enrollment__user"] = user
+                
+            installment = InstallmentSchedule.objects.get(**query)
+            
+            if installment.status == 'PAID':
+                return {"success": True, "installment": installment}
+
+            verification_res = PaystationService.verify_transaction(tran_id)
+            is_verified = (
+                verification_res.get('status_code') == '200' and 
+                verification_res.get('data', {}).get('trx_status', '').lower() in ['success', 'successful']
+            )
+
+            if is_verified:
+                installment.status = 'PAID'
+                installment.paid_at = timezone.now()
+                installment.save()
+                
+                # Meta CAPI trigger (Service handled logic)
+                return {"success": True, "installment": installment}
+                
+            return {"success": False, "message": "Verification failed"}
+        except InstallmentSchedule.DoesNotExist:
+            return {"success": False, "message": "Installment not found"}
+
+    @staticmethod
+    def handle_gateway_callback(invoice_number, request=None):
+        """
+        Centralized logic for processing any successful gateway signal.
+        Handles both Standard Orders and Installments.
+        """
+        if not invoice_number:
+            return False
+
+        try:
+            # 1. Standard Orders
+            if not invoice_number.startswith('INST-'):
+                return PaymentService.verify_and_fulfill(invoice_number, request=request)
+            
+            # 2. Installments
+            else:
+                installment = InstallmentSchedule.objects.filter(transaction_id=invoice_number).first()
+                if installment and installment.status != 'PAID':
+                    res = PaymentService.verify_and_fulfill_installment(invoice_number, installment.id)
+                    if res['success'] and request:
+                        # Async Meta CAPI for installments
+                        from django_q.tasks import async_task
+                        browser_data = {
+                            'ip': request.META.get('REMOTE_ADDR'),
+                            'user_agent': request.META.get('HTTP_USER_AGENT'),
+                            'fbp': request.COOKIES.get('_fbp'),
+                            'fbc': request.COOKIES.get('_fbc'),
+                        }
+                        async_task('utils.meta_api.send_fb_purchase', browser_data, installment=installment)
+                    return res
+                return {"success": True} if installment and installment.status == 'PAID' else {"success": False}
+
+        except Exception as e:
+            logger.error(f"🔥 Error in handle_gateway_callback: {str(e)}")
             return {"success": False, "message": str(e)}

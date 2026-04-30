@@ -9,14 +9,35 @@ class CourseCategorySerializer(serializers.ModelSerializer):
 
 class LiveSessionSerializer(serializers.ModelSerializer):
     quiz_details = serializers.SerializerMethodField()
+    quiz_questions_count = serializers.SerializerMethodField()
+    is_quiz_attempt = serializers.SerializerMethodField()
+    result = serializers.SerializerMethodField()
+    
     class Meta:
         model = LiveSession
         fields = [
             'id', 'title', 'session_type', 'date', 'start_time', 'end_time', 
             'meeting_link', 'recording_url', 'document_file', 'quiz', 'quiz_details',
             'quiz_duration', 'quiz_pass_percentage', 'total_questions', 'order',
-            'description', 'is_completed'
+            'description', 'is_completed', 'quiz_questions_count', 'is_quiz_attempt', 'result'
         ]
+
+    def get_quiz_questions_count(self, obj):
+        return obj.live_questions.count() if obj.session_type == 'QUIZ' else 0
+
+    def get_is_quiz_attempt(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated and obj.session_type == 'QUIZ':
+            return QuizAttempt.objects.filter(live_session=obj, user=request.user).exists()
+        return False
+
+    def get_result(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated and obj.session_type == 'QUIZ':
+            last_attempt = QuizAttempt.objects.filter(live_session=obj, user=request.user).order_by('-created_at').first()
+            if last_attempt:
+                return QuizAttemptSerializer(last_attempt).data
+        return None
 
     def get_quiz_details(self, obj):
         if obj.quiz:
@@ -67,6 +88,55 @@ class PublicLessonSerializer(serializers.ModelSerializer):
             return UserLessonProgress.objects.filter(user=request.user, lesson=obj, is_completed=True).exists()
         return False
 
+class LessonDetailSerializer(serializers.ModelSerializer):
+    is_completed = serializers.SerializerMethodField()
+    is_locked = serializers.SerializerMethodField()
+    quiz_questions_count = serializers.SerializerMethodField()
+    is_quiz_attempt = serializers.SerializerMethodField()
+    result = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lesson
+        fields = [
+            'id', 'title', 'slug', 'lesson_type', 'video_url', 'video_duration', 
+            'document_file', 'content', 'order', 'quiz_duration', 
+            'quiz_pass_percentage', 'quiz_questions_count', 'is_locked', 
+            'is_completed', 'is_quiz_attempt', 'result'
+        ]
+
+    def get_is_completed(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            from .models import UserLessonProgress
+            return UserLessonProgress.objects.filter(user=request.user, lesson=obj, is_completed=True).exists()
+        return False
+
+    def get_is_locked(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            enrollments = obj.module.course.enrollments.filter(user=request.user)
+            if enrollments.exists():
+                return False
+            return not obj.is_preview
+        return not obj.is_preview
+
+    def get_quiz_questions_count(self, obj):
+        return obj.questions.count() if obj.lesson_type == 'QUIZ' else 0
+
+    def get_is_quiz_attempt(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated and obj.lesson_type == 'QUIZ':
+            return QuizAttempt.objects.filter(lesson=obj, user=request.user).exists()
+        return False
+
+    def get_result(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated and obj.lesson_type == 'QUIZ':
+            last_attempt = QuizAttempt.objects.filter(lesson=obj, user=request.user).order_by('-created_at').first()
+            if last_attempt:
+                return QuizAttemptSerializer(last_attempt).data
+        return None
+
 class QuizQuestionSerializer(serializers.ModelSerializer):
     """ Excludes correct_answers so users can't cheat """
     class Meta:
@@ -98,13 +168,21 @@ class CourseListSerializer(serializers.ModelSerializer):
     discount_percentage = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
 
+    batches = serializers.SerializerMethodField()
+    
     class Meta:
         model = Course
         fields = [
             'id', 'title', 'slug', 'course_type', 'category', 'instructors', 
             'instructor_name', 'price', 'discounted_price', 'discount_percentage',
-            'is_discounted', 'final_price', 'thumbnail', 'is_featured', 'status'
+            'is_discounted', 'final_price', 'thumbnail', 'is_featured', 'status', 'batches'
         ]
+
+    def get_batches(self, obj):
+        # We only need the first batch ID for the cart interaction in the list view
+        if obj.course_type == 'LIVE':
+            return obj.batches.all().values('id')[:1]
+        return []
 
     def get_instructor_name(self, obj):
         return ", ".join([i.name for i in obj.instructors.all()]) if obj.instructors.exists() else "GradLeap Expert"
