@@ -212,6 +212,7 @@ FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
 # Facebook Conversions API (CAPI) Configuration
 FB_PIXEL_ID = os.getenv('FB_PIXEL_ID')
 FB_ACCESS_TOKEN = os.getenv('FB_ACCESS_TOKEN')
+FB_TEST_EVENT_CODE = os.getenv('FB_TEST_EVENT_CODE')
 
 # Jazzmin settings
 JAZZMIN_SETTINGS = {

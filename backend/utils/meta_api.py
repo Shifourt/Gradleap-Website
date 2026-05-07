@@ -120,6 +120,11 @@ def send_fb_purchase(browser_data, order=None, installment=None):
     }
 
     payload = {"data": [event_data]}
+    
+    # 🕵️‍♂️ TEST EVENT CODE (For real-time debugging in Events Manager)
+    test_code = getattr(settings, 'FB_TEST_EVENT_CODE', None)
+    if test_code:
+        payload["test_event_code"] = test_code
 
     # 🚀 SEND TO META
     params = {

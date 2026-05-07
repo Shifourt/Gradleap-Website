@@ -3,13 +3,14 @@
 <div align="center">
   
   <p align="center">
-    <strong>A high-performance Learning Management System (LMS) and e-commerce platform built for the next generation of learners.</strong>
+    <strong>A high-performance, resilient Learning Management System (LMS) and e-commerce platform built for the next generation of learners.</strong>
   </p>
 
   <p align="center">
     <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
     <img src="https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
     <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=react-query&logoColor=white" alt="TanStack Query" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind" />
     <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
   </p>
@@ -19,16 +20,16 @@
 
 ## 🌟 Overview
 
-GradLeap is a full-stack Learning Management System (LMS) and e-commerce platform designed to bridge the gap between learning and career success. It provides a seamless experience for students to purchase courses, read digital books, track their progress, and engage with AI-powered career assistants.
+GradLeap is a full-stack Learning Management System (LMS) and e-commerce platform designed to bridge the gap between learning and career success. It leverages a modern, decoupled architecture to provide high-fidelity user experiences and a hardened, service-oriented backend.
 
 ### 🚀 Key Features
 
-- **📚 Course & Book Store:** Integrated e-commerce marketplace for digital courses and interactive books.
-- **🖥️ Student Dashboard:** A personalized "My Learning" hub to track enrollments (Recorded, Live, Books).
-- **🧪 Interactive Learning:** Secure lessons, automated quizzes, and live session integrations.
-- **🛡️ Secure Payments:** Robust checkout flow with payment verification and installment management.
-- **🎫 Support System:** Full-featured ticketing system for student-instructor communication.
-- **📰 Blog Ecosystem:** Featured articles and industry insights to keep students updated.
+- **📚 Unified Marketplace:** Integrated e-commerce for digital courses, live batches, and physical books.
+- **🖥️ Premium Dashboard:** A high-motion "My Learning" hub with intelligent progress tracking and active nav indicators.
+- **⚡ Performance-First UI:** Zero Cumulative Layout Shift (CLS) using advanced skeleton loaders and optimized caching.
+- **🛡️ Hardened Security:** Unified permission classes, atomic transaction management, and service-layer isolation.
+- **🎫 Resilience System:** Global error boundaries and fail-safe initialization to prevent application crashes.
+- **🎫 Advanced Tracking:** Meta Conversions API (CAPI) and Pixel integration for high-accuracy attribution.
 
 ---
 
@@ -36,17 +37,19 @@ GradLeap is a full-stack Learning Management System (LMS) and e-commerce platfor
 
 ### Frontend
 - **Framework:** React 19 + Vite
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS + Framer Motion (for premium animations)
+- **Data Management:** **TanStack Query (React Query)** — Optimized server-state caching.
+- **Animations:** **Framer Motion** — Premium motion-first UX and micro-interactions.
+- **Resilience:** Global ErrorBoundary & Skeleton Loaders.
 - **State Management:** Zustand
-- **Icons:** Lucide React
+- **Language:** TypeScript
 
 ### Backend
-- **Framework:** Django + Django REST Framework (DRF)
-- **Database:** SQLite (Development) / PostgreSQL (Production)
-- **Task Queue:** Django Q2 + Redis
-- **AI Integration:** Google Generative AI (Gemini)
-- **Admin UI:** Django Jazzmin (for a premium dashboard experience)
+- **Framework:** Django 5.x + Django REST Framework (DRF)
+- **Architecture:** **Service-Oriented Design** (Decoupled business logic in `services.py`).
+- **Database:** SQLite (Dev) / PostgreSQL (Production)
+- **Background Tasks:** Django Q2 + Redis
+- **Security:** Unified permissions, rate-limiting, and atomic transactions.
+- **Admin UI:** Django Jazzmin.
 
 ---
 
@@ -54,22 +57,34 @@ GradLeap is a full-stack Learning Management System (LMS) and e-commerce platfor
 
 ```bash
 .
-├── backend/            # Django REST Framework application
-│   ├── accounts/       # User profiles, OTP, and authentication
-│   ├── courses/        # Course management and content delivery
-│   ├── books/          # Digital bookstore and reader support
-│   ├── orders/         # Cart system and payment processing
-│   ├── support/        # Helpdesk and ticket management
-│   └── blog_app/       # Blog and article management
-├── frontend/           # React application
+├── backend/            # Service-oriented Django API
+│   ├── accounts/       # Authentication & Profiles
+│   ├── courses/        # Learning content & Serializers
+│   ├── books/          # Digital & Physical bookstore
+│   ├── orders/         # PaymentService & Checkout logic
+│   ├── support/        # Helpdesk & Tickets
+│   └── core/           # Main settings & URL routing
+├── frontend/           # Motion-first React application
 │   ├── src/
-│   │   ├── components/ # Reusable UI components
-│   │   ├── pages/      # Route-level page views
-│   │   ├── store/      # Zustand state management
-│   │   └── services/   # API interaction layers
+│   │   ├── components/ # Atomic UI & Skeletons
+│   │   ├── hooks/      # Custom TanStack Query hooks
+│   │   ├── pages/      # Dynamic views
+│   │   └── utils/      # Meta Pixel & Utility helpers
 │   └── public/         # Static assets
 └── README.md
 ```
+
+---
+
+## 💡 Why these upgrades matter? (User-Friendly Guide)
+
+If you're not a developer, here is a quick breakdown of how our latest technical upgrades improve the user experience:
+
+- **🚀 Faster Loading (TanStack Query):** Instead of reloading the entire page every time, the app now "remembers" data you've already seen. It feels snappy and instant.
+- **✨ No More Jitter (Skeleton Loaders):** You know when a page "jumps" while loading an image? We've fixed that. Beautiful gray placeholders hold the spot so the layout stays perfectly still.
+- **💎 Premium Feel (Framer Motion):** Smooth transitions and subtle animations make the site feel like a high-end mobile app rather than a basic website.
+- **🛡️ Bulletproof Reliability (ErrorBoundary):** If a single button or section has a bug, the entire app won't crash. You'll see a friendly "Try Again" message instead of a white screen.
+- **🔐 Secure Payments (Service-Layer):** Our payment logic is now isolated and hardened, making it extremely secure and reducing the chance of failed orders.
 
 ---
 
@@ -78,13 +93,13 @@ GradLeap is a full-stack Learning Management System (LMS) and e-commerce platfor
 ### 1. Prerequisites
 - **Node.js** (v18+)
 - **Python** (v3.10+)
-- **Redis** (for background tasks)
+- **Redis** (Required for background tasks and caching)
 
 ### 2. Backend Setup
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate  # Or `venv\Scripts\activate` on Windows
+source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
@@ -101,9 +116,11 @@ npm run dev
 
 ## 📖 Documentation
 
-For detailed API definitions and integration guides, please refer to:
-- [GradLeap API Documentation](frontend/GradLeap_API_Documentation.md)
-- [Backend Documentation](backend/README.md)
+- [🔌 **Full API Endpoints List** (Commercial Reference)](API_ENDPOINTS.md)
+- [📱 **Mobile App Developer Guide** (Flutter Integration)](MOBILE_APP_DEVELOPER_GUIDE.md)
+- [GradLeap API Integration Guide](frontend/GradLeap_API_Documentation.md)
+- [Backend In-Depth Guide](backend/README.md)
+- [Meta Pixel & CAPI Setup](frontend/meta_tracking_docs.md)
 
 ---
 
