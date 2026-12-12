@@ -125,5 +125,5 @@ npm run dev
 ---
 
 <div align="center">
-  <p>Built with ❤️ by the GradLeap Team</p>
+  <p>Built by <a href="https://shifathossain.vercel.app">Shifat Hossain</a> · <a href="https://www.linkedin.com/in/shifathere/">LinkedIn</a></p>
 </div>
