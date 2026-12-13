@@ -1,17 +1,6 @@
 import { Course } from "./types";
 //Job placements
-import Asif from "../assets/humans/asif.png"
-import Mithila from "../assets/humans/Mithila.jpeg"
-import Ramiz from "../assets/humans/ramiz.jpg"
-import Rahul from "../assets/humans/rahul.jpg"
-import Rafi from "../assets/humans/rafi.jpg"
-import Prince from "../assets/humans/prince.jpeg"
-import Shafinaz from "../assets/humans/Shafinaz.jpeg"
-//Mentors
-import Farzana from "../assets/humans/Farzana Karim.jpeg"
-import Sady from "../assets/humans/Sady Sarowar.jpeg"
-import ramen from "../assets/humans/RAMEN-KUMAR-DAS.jpeg"
-import Shahriar from "../assets/humans/Shahriar Jahan Rafi.jpeg"
+import Human from "../assets/humans/human.jpeg"
 //Gallery
 import gallery1 from "../assets/gallery/1.jpg"
 import gallery2 from "../assets/gallery/1.jpg"
@@ -261,78 +250,78 @@ export const JobPlacementcategories = [
 export const students = [
   {
     id: 1,
-    name: "Asif Mahmud",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Visual Desginer",
     company: "Petrichor Tech Lab",
-    image: Asif,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Visual Desginer"
   },
   {
     id: 2,
-    name: "Mithila Ghosh",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Product Research & Development",
     company: "Petrichor Tech Lab",
-    image: Mithila,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Product Research & Development"
   },
   {
     id: 3,
-    name: "Ramiz Wasid Rahman",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Public Relations",
     company: "GradLeap",
-    image: Ramiz,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Public Relations"
   },
   {
     id: 4,
-    name: "Rahul Saha",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Software Engineer",
     company: "Petrichor Tech Lab",
-    image: Rahul,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Software Engineer"
   },
   {
     id: 5,
-    name: "Shifat Hossain",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Software Engineer",
     company: "Petrichor Tech Lab",
-    image: Rafi,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Software Engineer"
   },
   {
     id: 6,
-    name: "Prince",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Social Media Manager",
     company: "GradLeap",
-    image: Prince,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Social Media Manager"
   },
   {
     id: 7,
-    name: "Shafinaz Ferdousi",
+    name: "Human",
     course: "Full Stack Web Development",
     batch: "Batch 8",
     role: "Public Relations",
     company: "GradLeap",
-    image: Shafinaz,
+    image: Human,
     companyLogo: "https://ui-avatars.com/api/?name=L+I&background=fff&color=000",
     category: "Public Relations"
   },
@@ -401,8 +390,8 @@ export const SERVICES_DATA: Record<string, any> = {
 export const TRAINERS = [
   {
     id: 1,
-    name: "Shahriar Jahan Rafi",
-    image: Shahriar,
+    name: "Human",
+    image: Human,
     role: "Lead Mentor & Career Consultant",
     qualifications:
       "BSc in CSE | MS in Applied Statistics & Data Science (JU) | MS in Computer Science & Technology (Chd, China) | ACMP (IBA, DU)",
@@ -411,8 +400,8 @@ export const TRAINERS = [
   },
   {
     id: 2,
-    name: "Farzana Karim Hridi",
-    image: Farzana,
+    name: "Human",
+    image: Human,
     role: "Lecturer in English | ELT Expert & Phonics Specialist",
     qualifications:
       "MA in ELT (University of Dhaka), BA (Hons) in English",
@@ -421,8 +410,8 @@ export const TRAINERS = [
   },
   {
     id: 3,
-    name: "Sady Sarowar",
-    image: Sady,
+    name: "Human",
+    image: Human,
     role: "Co-ordinator | Presentation Team",
     qualifications:
       "Public Relations, Marketing, and ICT Coordination",
@@ -431,8 +420,8 @@ export const TRAINERS = [
   },
   {
     id: 4,
-    name: "Prince Moulik",
-    image: Prince,
+    name: "Human",
+    image: Human,
     role: "Mentor | Digital Marketing & Media Communication",
     qualifications:
       "MSS, BSS in Mass Communication | Digital Marketing & Graphics Design (NSDA, Level-4)",
@@ -441,8 +430,8 @@ export const TRAINERS = [
   },
   {
     id: 5,
-    name: "Ramen Kumar Das",
-    image: ramen,
+    name: "Human",
+    image: Human,
     role: "Mentor | NLP, Machine Learning & Deep Learning",
     qualifications:
       "M.Sc. Eng. in Information Security (Ongoing, BUET) | MIT (Jahangirnagar University) | B.Sc. in ICE (PUST)",
