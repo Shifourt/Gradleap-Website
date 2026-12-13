@@ -91,26 +91,52 @@ If you're not a developer, here is a quick breakdown of how our latest technical
 ## ⚙️ Getting Started
 
 ### 1. Prerequisites
+
 - **Node.js** (v18+)
-- **Python** (v3.10+)
-- **Redis** (Required for background tasks and caching)
+- **Python** (v3.10+, 3.12 recommended)
+- **Redis** (optional — only needed in production; local dev falls back to in-memory cache and the Django ORM task broker)
+- **macOS only:** `brew install cairo pkg-config` (needed to build `pycairo`, a dependency of `svglib`)
 
 ### 2. Backend Setup
+
 ```bash
 cd backend
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+```
+
+Create `backend/.env` with a local development secret key:
+
+```bash
+cat > .env <<'ENV'
+SECRET_KEY=dev-only-change-me
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+ENV
+```
+
+Then migrate and run (SQLite is used by default; set `DATABASE_URL` for PostgreSQL):
+
+```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
+The API runs at `http://127.0.0.1:8000`.
+
+> **Windows:** use `python` instead of `python3`, and activate the venv with `venv\Scripts\activate`.
+
 ### 3. Frontend Setup
+
 ```bash
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
+
+The frontend runs at `http://localhost:5173` and talks to the backend via `VITE_API_URL` in `frontend/.env`.
 
 ---
 
