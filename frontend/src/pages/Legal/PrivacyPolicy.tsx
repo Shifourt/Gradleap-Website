@@ -33,7 +33,7 @@ const PrivacyPolicy = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 pt-32 pb-20">
       <div className="max-w-7xl mx-auto px-6">
-        
+
         {/* --- HEADER --- */}
         <div className="mb-16 border-b border-slate-100 dark:border-slate-900 pb-12">
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6">
@@ -48,7 +48,7 @@ const PrivacyPolicy = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-          
+
           {/* --- STICKY SIDEBAR NAV --- */}
           <aside className="lg:col-span-3 h-[70vh] sticky top-32 hidden lg:block overflow-y-auto pr-4 scrollbar-hide">
             <nav className="space-y-1">
@@ -67,7 +67,7 @@ const PrivacyPolicy = () => {
 
           {/* --- FULL CONTENT STREAM --- */}
           <main className="lg:col-span-9 space-y-16 text-sm leading-[1.8] text-slate-600 dark:text-slate-400 font-medium">
-            
+
             <section id="section-1" className="scroll-mt-32">
               <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-4">1. Definitions</h2>
               <p className="mb-2">-“We”, “Our”, and “Us” — Refers to GradLeap, the creators of this Privacy Policy.</p>
@@ -124,11 +124,11 @@ const PrivacyPolicy = () => {
               <p className="mb-4">Third-party providers (e.g., Meta, Google Analytics) may also place cookies for analytics or advertising. You can manage cookies via our <strong>Cookie Consent Banner</strong> or your browser settings.</p>
               <div className="ml-1 space-y-2">
                 <p>- Google Analytics opt-out: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank"
-                rel="noopener noreferrer" className="text-primary underline">tools.google.com/dlpage/gaoptout</a>.</p>
+                  rel="noopener noreferrer" className="text-primary underline">tools.google.com/dlpage/gaoptout</a>.</p>
                 <p>- Meta Ad Preferences: <a href="https://www.facebook.com/adpreferences/ad_settings" target="_blank"
-                rel="noopener noreferrer" className="text-primary underline">facebook.com/adpreferences</a>.</p>
+                  rel="noopener noreferrer" className="text-primary underline">facebook.com/adpreferences</a>.</p>
                 <p>- General opt-out resources: <a href="https://aboutads.info" target="_blank"
-                rel="noopener noreferrer" className="text-primary underline">aboutads.info</a>.</p>
+                  rel="noopener noreferrer" className="text-primary underline">aboutads.info</a>.</p>
               </div>
             </section>
 
@@ -197,9 +197,9 @@ const PrivacyPolicy = () => {
             </section>
 
             <section id="section-16" className="scroll-mt-32 bg-primary/5 p-8 rounded-3xl text-center">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-2">16. Support & Complaints</h2>
-                <p className="mb-4">Contact our team for suggestions or privacy concerns.</p>
-                <a href="mailto:support@gradleap.org" className="text-primary font-black text-lg hover:underline underline-offset-4">support@gradleap.org</a>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter mb-2">16. Support & Complaints</h2>
+              <p className="mb-4">Contact our team for suggestions or privacy concerns.</p>
+              <a href="mailto:support@gradleap.org" className="text-primary font-black text-lg hover:underline underline-offset-4">XXXX@gradleap.org</a>
             </section>
 
             <section id="section-17" className="scroll-mt-32 pb-20">

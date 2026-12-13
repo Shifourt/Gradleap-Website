@@ -32,7 +32,7 @@ const Footer: React.FC = () => {
               <NavLogo />
             </Link>
             <p className="text-xs font-bold text-slate-700 dark:text-slate-300 opacity-30 tracking-wider">
-              Trade License: TRAD/DNCC/027276/2025
+              Trade License: TRAD/XXXX/XXXXXX/XXXX
             </p>
             <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm font-medium">
               Empowering the next generation of tech leaders with advanced
@@ -90,22 +90,22 @@ const Footer: React.FC = () => {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-                  DIT Road, East Rampura, <br /> Rampura, Dhaka-1219
+                  XXXXXXX, XXXXXXX, <br /> XXXXXX
                 </span>
               </li>
               <li className="flex items-center gap-4 group">
                 <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
                   <Mail className="w-4 h-4" />
                 </div>
-                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">contact@gradleap.org</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">XXXX@gradleap.org</span>
               </li>
               <li className="flex items-start gap-4 group">
                 <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary group-hover:text-white transition-colors">
                   <Phone className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 1842 147978</span>
-                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880 1805 047456</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880XXXXXXXXX</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-400 font-medium">+880XXXXXXXXX</span>
                 </div>
               </li>
             </ul>
@@ -147,23 +147,23 @@ const Footer: React.FC = () => {
             <div className="block">© {currentYear} <span className="text-primary">GradLeap</span>. Built for the future.</div>
             <div className="pt-2">Developed & Maintained By
               <a
-                href="https://petrichortechlab.com/"
+                href="https://shifathossain.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ml-1 font-medium underline decoration-muted-foreground/30 underline-offset-4 transition-colors text-primary hover:decoration-primary"
               >
-                Petrichor Tech Lab.
+                Shifat Hossain.
               </a>
-              <span className="ml-2">— 880 167 003 6956</span></div>
+            </div>
           </div>
 
           {/* Social Icons with Hover Animation */}
           <div className="flex gap-2">
             {[
-              { icon: Linkedin, href: "https://www.linkedin.com/company/gradleap2020", label: "LinkedIn" },
-              { icon: Instagram, href: "https://www.instagram.com/gradleapbd", label: "Instagram" },
-              { icon: Facebook, href: "https://www.facebook.com/share/17dM6AKV4L", label: "Facebook" },
-              { icon: Youtube, href: "https://www.youtube.com/@GradLeap2024", label: "YouTube" },
+              { icon: Linkedin, href: "https://shifathossain.vercel.app/", label: "LinkedIn" },
+              { icon: Instagram, href: "https://shifathossain.vercel.app/", label: "Instagram" },
+              { icon: Facebook, href: "https://shifathossain.vercel.app/", label: "Facebook" },
+              { icon: Youtube, href: "https://shifathossain.vercel.app/", label: "YouTube" },
             ].map((social) => (
               <m.a
                 key={social.label}

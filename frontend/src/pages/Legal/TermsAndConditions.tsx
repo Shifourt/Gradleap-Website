@@ -1,12 +1,12 @@
 import React from 'react';
 import { m } from 'framer-motion';
-import { 
-  Scale, 
-  ShieldCheck, 
-  RefreshCcw, 
-  FileText, 
-  ChevronRight, 
-  AlertTriangle, 
+import {
+  Scale,
+  ShieldCheck,
+  RefreshCcw,
+  FileText,
+  ChevronRight,
+  AlertTriangle,
   Gavel,
   ShieldAlert
 } from 'lucide-react';
@@ -32,10 +32,10 @@ const TermsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 pt-32 pb-20">
       <div className="max-w-7xl mx-auto px-6">
-        
+
         {/* Header Section */}
         <div className="mb-16 border-b border-slate-100 dark:border-slate-900 pb-12">
-          <m.div 
+          <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-6"
@@ -51,7 +51,7 @@ const TermsPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-          
+
           {/* Sidebar Navigation */}
           <aside className="lg:col-span-3 h-fit sticky top-32 hidden lg:block">
             <nav className="space-y-1">
@@ -73,7 +73,7 @@ const TermsPage: React.FC = () => {
 
           {/* Main Content Area */}
           <main className="lg:col-span-9 space-y-16 text-slate-600 dark:text-slate-400 font-medium leading-[1.8] text-sm">
-            
+
             {/* Acceptance Section */}
             <section id="intro" className="scroll-mt-32">
               <h2 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-6">Terms and Conditions</h2>
@@ -214,7 +214,7 @@ const TermsPage: React.FC = () => {
                 <p><strong>23. Suspension & Termination:</strong> Violations may result in immediate suspension/termination and disclosure of information if required by law.</p>
                 <p><strong>24. Governing Law:</strong> These Terms are governed by the laws of Bangladesh. Disputes shall be resolved exclusively in the courts of Dhaka, which you submit to.</p>
                 <p><strong>25. Modification Rights:</strong> We may modify, suspend, or discontinue any part of the Services without notice. Terms may be updated without notice. No compensation is owed for changes/terminations. Prices may change.</p>
-                
+
                 <div className="bg-slate-900 text-white p-8 rounded-3xl">
                   <h4 className="font-black uppercase tracking-[0.2em] mb-4 text-primary text-xs">26. Disclaimer (General)</h4>
                   <p className="text-[10px] leading-relaxed uppercase opacity-80">THE WEBSITE, APPLICATION, AND SERVICES ARE PROVIDED “AS IS” WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND. WE DISCLAIM ALL WARRANTIES (EXPRESS/IMPLIED) INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, TIMELINESS, COMPLETENESS, OR NON-INFRINGEMENT. YOUR USE IS AT YOUR OWN RISK; WE ARE NOT LIABLE FOR ANY DAMAGES ARISING FROM USE.</p>
@@ -234,7 +234,7 @@ const TermsPage: React.FC = () => {
                 </div>
 
                 <p><strong>28. Feedback:</strong> Feedback is non-confidential; we may use it freely without obligation.</p>
-                <p><strong>29. Customer Service:</strong> Contact us at <strong>support@gradleap.org</strong> for issues.</p>
+                <p><strong>29. Customer Service:</strong> Contact us at <strong>XXXX@gradleap.org</strong> for issues.</p>
               </div>
             </section>
 
@@ -263,16 +263,16 @@ const TermsPage: React.FC = () => {
                   <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-widest mb-6">Applicable Cases</h4>
                   <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0">
                     <li className="flex items-start gap-3 p-4 bg-emerald-50/50 dark:bg-emerald-900/10 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span className="text-xs font-bold">Wrong purchase (may transfer/voucher)</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                      <span className="text-xs font-bold">Wrong purchase (may transfer/voucher)</span>
                     </li>
                     <li className="flex items-start gap-3 p-4 bg-emerald-50/50 dark:bg-emerald-900/10 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span className="text-xs font-bold">Failure to deliver promised resources</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                      <span className="text-xs font-bold">Failure to deliver promised resources</span>
                     </li>
                     <li className="flex items-start gap-3 p-4 bg-emerald-50/50 dark:bg-emerald-900/10 rounded-xl border border-emerald-100 dark:border-emerald-900/30">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span className="text-xs font-bold">Mistaken live vs. recorded purchase</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                      <span className="text-xs font-bold">Mistaken live vs. recorded purchase</span>
                     </li>
                   </ul>
                 </div>
@@ -290,16 +290,16 @@ const TermsPage: React.FC = () => {
                 </div>
 
                 <div className="p-8 rounded-[3rem] bg-primary/5 border border-primary/20 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-                        <RefreshCcw size={80} />
-                    </div>
-                    <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-widest mb-4">Refund Process</h4>
-                    <p className="text-xs leading-relaxed max-w-2xl relative z-10">
-                        Course access will be <strong>locked</strong> during the review period. If approved, you will be unenrolled and your progress/data will be removed. Refunds are processed within <strong>7-14 working days</strong> to the original payment method or issued as a voucher. Confirmation will be sent via email/SMS.
-                    </p>
-                    <p className="mt-6 text-[10px] font-black uppercase tracking-widest opacity-60 italic">
-                        GradLeap reserves the right to modify Terms, policies, or handle cases individually.
-                    </p>
+                  <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
+                    <RefreshCcw size={80} />
+                  </div>
+                  <h4 className="text-slate-900 dark:text-white font-black uppercase tracking-widest mb-4">Refund Process</h4>
+                  <p className="text-xs leading-relaxed max-w-2xl relative z-10">
+                    Course access will be <strong>locked</strong> during the review period. If approved, you will be unenrolled and your progress/data will be removed. Refunds are processed within <strong>7-14 working days</strong> to the original payment method or issued as a voucher. Confirmation will be sent via email/SMS.
+                  </p>
+                  <p className="mt-6 text-[10px] font-black uppercase tracking-widest opacity-60 italic">
+                    GradLeap reserves the right to modify Terms, policies, or handle cases individually.
+                  </p>
                 </div>
               </div>
             </section>
