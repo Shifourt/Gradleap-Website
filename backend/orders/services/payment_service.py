@@ -78,6 +78,11 @@ class PaymentService:
             if order.status == 'PAID':
                 return {"success": True, "order": order}
 
+            # Local/demo checkout: no real gateway to verify against.
+            if PaystationService.demo_mode():
+                PaymentService.fulfill_order(order)
+                return {"success": True, "order": order}
+
             # Independent Verification with PayStation
             verification_res = PaystationService.verify_transaction(order.transaction_id)
             

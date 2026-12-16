@@ -42,7 +42,9 @@ This is the hardened, service-oriented backend for the GradLeap LMS. It manages 
    ENV
    ```
 
-   For production, also set `DATABASE_URL` (PostgreSQL) and `REDIS_URL` (background tasks). Never commit `.env` to Git.
+   For production, also set `DATABASE_URL` (PostgreSQL) and `REDIS_URL` (background tasks). Never commit `.env` to Git. See `backend/.env.example` for every variable.
+
+   **Local checkout:** add `DEMO_PAYMENTS=True` (and `FRONTEND_URL=http://localhost:3000`) to `backend/.env`. Checkout then skips the real PayStation gateway and fulfils the order locally, so the full buy flow works on your computer. In production, remove it and set the real `PAYSTATION_MERCHANT_ID` / `PAYSTATION_PASSWORD`.
 
 3. **Create the database tables:**
 

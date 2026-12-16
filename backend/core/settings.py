@@ -207,7 +207,10 @@ PAYSTATION_MERCHANT_ID = os.getenv('PAYSTATION_MERCHANT_ID')
 PAYSTATION_PASSWORD = os.getenv('PAYSTATION_PASSWORD')
 PAYSTATION_BASE_URL = os.getenv('PAYSTATION_BASE_URL', 'https://api.paystation.com.bd')
 # Use frontend URL from env or default to localhost for redirect
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+# Local/demo checkout: when True (or PayStation keys are missing in DEBUG),
+# checkout skips the real gateway and fulfils locally. Never enable in production.
+DEMO_PAYMENTS = os.getenv('DEMO_PAYMENTS', 'False') == 'True'
 
 # Facebook Conversions API (CAPI) Configuration
 FB_PIXEL_ID = os.getenv('FB_PIXEL_ID')

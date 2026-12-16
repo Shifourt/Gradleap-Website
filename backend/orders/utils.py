@@ -9,7 +9,18 @@ from django.utils.html import strip_tags
 
 class PaystationService:
     @staticmethod
+    def demo_mode():
+        """True when checkout should skip the real gateway (local/demo)."""
+        return bool(getattr(settings, 'DEMO_PAYMENTS', False)) or (
+            settings.DEBUG and not (settings.PAYSTATION_MERCHANT_ID and settings.PAYSTATION_PASSWORD))
+
+    @staticmethod
     def initiate_payment(order, amount, customer_info, callback_url=None):
+        if PaystationService.demo_mode():
+            print(f"🧪 DEMO payment for {order.transaction_id}: skipping PayStation gateway")
+            return {"status": "success",
+                    "payment_url": f"{settings.FRONTEND_URL}/order-verify?tran_id={order.transaction_id}",
+                    "demo": True}
         url = f"{settings.PAYSTATION_BASE_URL}/initiate-payment"
         final_callback = callback_url or f"{settings.FRONTEND_URL}/order-verify"
         
