@@ -22,22 +22,31 @@ The motion-first React application for the GradLeap ecosystem. Built for extreme
 
 ## 🚀 Quick Start
 
-1. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+### First time only
 
-2. **Environment Configuration:**
-   Create a `.env.local` file:
-   ```env
-   VITE_API_URL=http://localhost:8000/api/v1
-   VITE_SERVICES_API_URL=http://localhost:8000
-   ```
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-3. **Development Mode:**
-   ```bash
-   npm run dev
-   ```
+`.env` points the frontend at your local backend
+(`VITE_API_URL=http://127.0.0.1:8000/api/v1`, plus `VITE_SERVICES_API_URL`
+for the service-request form and blog images). In production, set both
+variables in your hosting dashboard instead — never commit a real `.env`.
+
+### Every time after that
+
+```bash
+npm run dev
+```
+
+Frontend runs at `http://localhost:3000`. Backend must be running too
+(see the [backend guide](../backend/README.md)).
+
+> Changed `.env`? Restart `npm run dev` — Vite reads `.env` only at startup.
+> Requests going to `localhost:3000/...` instead of `127.0.0.1:8000/...`?
+> Your `.env` is missing or stale: `cp .env.example .env`, then restart.
 
 ## 📦 Scripts
 - `npm run dev` - Start development server.
