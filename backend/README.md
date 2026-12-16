@@ -21,26 +21,102 @@ This is the hardened, service-oriented backend for the GradLeap LMS. It manages 
 
 ## 🛠️ Setup Instructions
 
-1. **Environment Configuration:**
-   Create a `.env` file based on `.env.example`. Ensure `REDIS_URL` is set for background tasks.
-   
-2. **Installation:**
+### First time only
+
+1. **Create the virtual environment and install packages:**
+
    ```bash
-   python -m venv venv
+   cd backend
+   python3 -m venv venv
    source venv/bin/activate
    pip install -r requirements.txt
    ```
 
-3. **Database & Migrations:**
+2. **Create `backend/.env`** with a local development secret key. Without `SECRET_KEY`, Django refuses to start ("The SECRET_KEY setting must not be empty"):
+
+   ```bash
+   cat > .env <<'ENV'
+   SECRET_KEY=dev-only-change-me
+   DEBUG=True
+   ALLOWED_HOSTS=localhost,127.0.0.1
+   ENV
+   ```
+
+   For production, also set `DATABASE_URL` (PostgreSQL) and `REDIS_URL` (background tasks). Never commit `.env` to Git.
+
+3. **Create the database tables:**
+
    ```bash
    python manage.py migrate
+   ```
+
+4. **Create your admin login** (see Admin Panels below):
+
+   ```bash
    python manage.py createsuperuser
    ```
 
-4. **Run Server:**
+   It asks for a username, email, and password. This is the account you use to log in to both admin panels. Use a strong password in production; never share it or commit it anywhere.
+
+5. **Start the server:**
+
    ```bash
    python manage.py runserver
    ```
+
+   The API runs at `http://127.0.0.1:8000`. Stop it with `Ctrl+C`.
+
+### Every time after that
+
+No reinstall, no migrate. Just activate and run:
+
+```bash
+cd backend
+source venv/bin/activate
+python manage.py runserver
+```
+
+> **Windows:** use `python` instead of `python3`, and activate the venv with `venv\Scripts\activate`.
+>
+> **"No module named 'django'"?** Packages are not installed in this venv yet. Activate the venv, then run `pip install -r requirements.txt` once.
+
+## 🔐 Admin Panels
+
+GradLeap has **two** admin panels. Both use the same superuser account created with `createsuperuser` above. They are the most important screens for running the platform day to day, so keep the login safe.
+
+### 1. Django Admin — `http://127.0.0.1:8000/admin/`
+
+The built-in Django admin (Jazzmin theme, "GradLeap Services Admin"). This is the direct database-level panel:
+
+- View, add, edit, and delete records for every app: accounts, courses, books, orders, support tickets, blog posts.
+- Check payments and enrollments when something looks wrong.
+- Manage users and permissions (staff / superuser flags).
+- Best for: fixing data, checking raw records, emergency corrections.
+
+Log in with the superuser **username + password**.
+
+### 2. Frontend Control Center — `http://localhost:3000/admin/login`
+
+The custom admin dashboard inside the React frontend ("Control Center — Authorized Personnel Only"), powered by the `admin_api` app. This is the day-to-day operations panel:
+
+- Dashboard data points for internal management (sales, enrollments, content) without touching raw database tables.
+- Safer for non-technical staff: only the actions the dashboard exposes are possible.
+- Best for: daily operations, monitoring, and routine management.
+
+Log in with the same superuser **username (or email) + password**. The account must be staff/superuser; a normal student account cannot enter.
+
+### Admin account help
+
+- **Forgot the password?** Reset it from the terminal:
+
+  ```bash
+  cd backend
+  source venv/bin/activate
+  python manage.py changepassword <username>
+  ```
+
+- **Need another admin?** Run `python manage.py createsuperuser` again, or promote an existing user in Django Admin → Users (tick **Staff status** and **Superuser status**).
+- **Security rules:** strong unique password, never commit it, never share the superuser account with students, and remove staff access when someone leaves the team.
 
 ## 📖 Backend Patterns
 - **Serializers:** Use unified serializers for consistent data manifestation.

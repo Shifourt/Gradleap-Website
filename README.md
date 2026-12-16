@@ -157,7 +157,7 @@ cd frontend
 npm run dev
 ```
 
-The frontend runs at `http://localhost:5173` and talks to the backend via `VITE_API_URL` in `frontend/.env`.
+The frontend runs at `http://localhost:3000` and talks to the backend via `VITE_API_URL` in `frontend/.env`.
 
 ---
 
