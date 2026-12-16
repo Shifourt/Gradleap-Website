@@ -118,6 +118,8 @@ class Command(BaseCommand):
                             "title": f"Lesson {m}.{lesson_no}: Demo Topic",
                             "lesson_type": "VIDEO",
                             "video_duration": "10:30",
+                            # Placeholder video so the player works in showcase
+                            "video_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
                             "is_preview": lesson_no == 1,
                             "content": "Demo lesson content.",
                         })
