@@ -2,7 +2,9 @@ import axios from 'axios';
 import { storage } from '../utils/storage';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  // Local dev fallback so registration works even without frontend/.env.
+  // Production must set VITE_API_URL in the hosting dashboard.
+  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1',
 });
 
 // Create a custom event for global notifications

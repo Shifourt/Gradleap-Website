@@ -157,7 +157,13 @@ cd frontend
 npm run dev
 ```
 
-The frontend runs at `http://localhost:3000` and talks to the backend via `VITE_API_URL` in `frontend/.env`.
+The frontend runs at `http://localhost:3000` and talks to the backend via `VITE_API_URL` in `frontend/.env`. For local development it must be:
+
+```bash
+VITE_API_URL=http://127.0.0.1:8000/api/v1
+```
+
+In production, set `VITE_API_URL=https://your-domain.com/api/v1` in your hosting dashboard instead. After changing `frontend/.env`, restart `npm run dev` — Vite only reads it at startup.
 
 ---
 
