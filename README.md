@@ -99,6 +99,8 @@ If you're not a developer, here is a quick breakdown of how our latest technical
 
 ### 2. Backend Setup
 
+**First time only** — create the virtual environment and install packages:
+
 ```bash
 cd backend
 python3 -m venv venv
@@ -116,23 +118,42 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 ENV
 ```
 
-Then migrate and run (SQLite is used by default; set `DATABASE_URL` for PostgreSQL):
+Then create the database tables and start the server (SQLite is used by default; set `DATABASE_URL` for PostgreSQL). Run each command and wait for it to finish before the next:
 
 ```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
-The API runs at `http://127.0.0.1:8000`.
+**Every time after that** — no reinstall, no migrate. Just activate and run:
+
+```bash
+cd backend
+source venv/bin/activate
+python manage.py runserver
+```
+
+The API runs at `http://127.0.0.1:8000`. Stop it with `Ctrl+C`.
 
 > **Windows:** use `python` instead of `python3`, and activate the venv with `venv\Scripts\activate`.
 
+> **"No module named 'django'"?** The packages are not installed in this venv yet. Activate the venv, then run `pip install -r requirements.txt` once.
+
 ### 3. Frontend Setup
+
+**First time only:**
 
 ```bash
 cd frontend
 cp .env.example .env
 npm install
+npm run dev
+```
+
+**Every time after that:**
+
+```bash
+cd frontend
 npm run dev
 ```
 
