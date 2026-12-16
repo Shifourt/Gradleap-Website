@@ -118,6 +118,22 @@ Log in with the same superuser **username (or email) + password**. The account m
 - **Need another admin?** Run `python manage.py createsuperuser` again, or promote an existing user in Django Admin → Users (tick **Staff status** and **Superuser status**).
 - **Security rules:** strong unique password, never commit it, never share the superuser account with students, and remove staff access when someone leaves the team.
 
+## 🌱 Demo / Showcase Data
+
+To fill an empty local database with dummy content for showcasing:
+
+```bash
+cd backend
+source venv/bin/activate
+python manage.py seed_demo
+```
+
+This creates 4 course categories, 3 instructors, 6 courses (each with
+3 modules, 9 lessons and a batch), 3 book categories, 4 books, 1 bundle,
+2 blog posts and 1 free resource. Safe to run again — it updates the same
+demo rows instead of duplicating them. Demo data only: never run it on a
+production database with real students.
+
 ## 📖 Backend Patterns
 - **Serializers:** Use unified serializers for consistent data manifestation.
 - **Permissions:** Apply standard classes (e.g., `IsStudent`, `HasPurchasedCourse`).
