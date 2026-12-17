@@ -88,6 +88,26 @@ If you're not a developer, here is a quick breakdown of how our latest technical
 
 ---
 
+## 🍴 Fork & Clone
+
+Want to try GradLeap locally or build on it?
+
+1. Click **Fork** at the top-right of this repo to copy it to your GitHub account.
+2. Clone your fork:
+
+```bash
+git clone https://github.com/<your-username>/Gradleap-Website.git
+cd Gradleap-Website
+```
+
+3. Follow the **Getting Started** setup instructions below — backend first, then frontend.
+
+Found a bug or built something useful? Open an issue or send a pull request from your fork.
+
+⭐ If GradLeap helped you or you like the project, please leave a star behind — it really helps.
+
+---
+
 ## ⚙️ Getting Started
 
 ### 1. Prerequisites
